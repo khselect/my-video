@@ -28,6 +28,7 @@
 | [21. 나레이션 생성 계획 · 판단 칸 제거 · 길이 경고](#21-나레이션-생성-계획--판단-칸-제거--길이-경고-2026-11-13) | 완료 | `narrate.py` `plan()`·`pace_warning()`, `app.py` `narration_plan()`, Studio 4단계 |
 | [22. 유튜브 썸네일 생성 (7 게시)](#22-유튜브-썸네일-생성-7-게시-2026-11-15) | 완료 (실제 강의·실제 Claude 호출로 검증) | `tools/thumbnail.py`, `app.py` `prompt_thumb()`·`make_thumb`, Studio 7단계 |
 | [24. 제작 도구 선택](#24-제작-도구-선택) | 구현 | `studio/app.py`, `studio/index.html` |
+| [26. 참고 스타일 메모 확장 — 검정 대비·초록 강조 (LEC2)](#26-참고-스타일-메모-확장--검정-대비초록-강조-lec2-2026-11-26) | 문서 (실제 제작 미검증) | `studio/style-briefs/lec2-dark-contrast.md` |
 | [23. 장면 검수·부분 제작·승인 기록](#23-장면-검수부분-제작승인-기록-2026-11-19) | 구현 · 실제 렌더와 Chrome에서 검증 | `studio/app.py`, `studio/index.html`, `tools/qa_render.py`, `tools/scene_timeline.py` |
 | [25. Lecture Studio 화면별 사용법 영상](#25-lecture-studio-화면별-사용법-영상-2026-11-19) | 장면 제작·검수 완료 | `lectures/Lecture_Studio_화면별사용법/` |
 | [11. 교훈·문제 해결](#11-교훈문제-해결) | — | — |
@@ -345,3 +346,11 @@ PC 기본값과 작업별 선택을 추가했다. 작업 로그에는 선택한 
 - [HyperFrames 프로젝트](../lectures/Lecture_Studio_화면별사용법/index.html)의 49개 장면을 나레이션 매니페스트에 맞춰 415.44초로 구성했다.
 - 스튜디오 조작은 기존 도움말 캡처에 입력란과 버튼을 강조해 설명했다. 나레이션의 로컬 단어 타임코드로 도형과 강조 시점을 맞췄다.
 - 전체 장면과 전환은 스냅샷으로 검수했다. HyperFrames 0.9.70의 `check --json` 결과는 오류 0개다. 남은 경고는 배경과 앰버 연결점을 구성하는 루트 레이어 2개다. [영상 검수 기록](../lectures/Lecture_Studio_화면별사용법/REVIEW.md)
+
+## 26. 참고 스타일 메모 확장 — 검정 대비·초록 강조 (LEC2) (2026-11-26)
+
+- 썸네일 1장으로 만든 참고 스타일 메모(`SKILL_LEC2.md`)를 강의 생성 규칙 문서 수준으로 넓혀 [studio/style-briefs/lec2-dark-contrast.md](../studio/style-briefs/lec2-dark-contrast.md)에 두었다. 강의의 `style-ref/brief.md` 로 복사해 쓴다.
+- Studio 형식(고정 제목 7개, `## 효과 사양표`, 마지막 `IMAGE_STYLE:` 줄)은 그대로 두어 `ref_hint()` 가 FX 상수 규칙까지 전달한다.
+- 더한 것: 근거 표시 3종 (추정)/(측정)/(설계), 색 토큰과 WCAG 대비비(측정), 화면 구역(헤드라인 640–900 · 자막 930–1026), **강조 문법 L0~L3**(단어 시각 −0.15s 앞당김, 장면당 예산, `CUES` 큐 — html-motion `highlights` 와 같은 필드), shape 7종 대응표, 관통 초록 점, 금지 패턴, `const FX` 묶음, 측정 가능한 합격 조건, 확장 규칙 표.
+- 참고 영상 본편을 보지 못해 움직임 값은 모두 (설계) 시작값이다. 본편 스크린샷이나 `ref_measure.py` 측정이 생기면 14절 순서로 교체한다.
+
