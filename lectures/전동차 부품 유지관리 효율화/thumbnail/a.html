@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1280, height=720">
+  <title>데이터로 전동차 정비</title>
+  <style>
+    @font-face {
+      font-family: Pretendard;
+      src: url("../assets/fonts/Pretendard-Black.woff2") format("woff2");
+      font-weight: 900;
+      font-display: block;
+    }
+
+    html, body { width: 1280px; height: 720px; margin: 0; overflow: hidden; }
+    body {
+      background: radial-gradient(ellipse at 18% 16%, #fffaf0, #f1eee5 76%);
+      color: #14213d;
+      font-family: Pretendard, "Apple SD Gothic Neo", sans-serif;
+    }
+
+    main {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 100%;
+      padding: 0 64px;
+    }
+
+    h1 {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      font-size: 177px;
+      font-weight: 900;
+      line-height: 1.03;
+      letter-spacing: -.048em;
+      white-space: nowrap;
+    }
+
+    h1 span { color: #087876; }
+
+    .chart {
+      position: absolute;
+      top: 207px;
+      right: 64px;
+      width: 572px;
+      height: 306px;
+      margin: 0;
+      overflow: hidden;
+      border: 1px solid #cbdedc;
+      border-radius: 22px;
+      background: #eff8f7;
+      box-shadow: 0 12px 28px #14213d15;
+      mask-image: linear-gradient(to right, transparent, #000 44%);
+    }
+
+    /* Crop f1 to the plot, keeping its scale, threshold and legend together. */
+    .chart img {
+      position: absolute;
+      left: -245px;
+      top: -93px;
+      width: 896px;
+      height: 504px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1><span>데이터로</span><br>전동차 정비</h1>
+    <figure class="chart">
+      <img src="frames/f1.jpg" alt="피크 시간에 투입 가능한 전동차 편성 수의 확률 분포">
+    </figure>
+  </main>
+</body>
+</html>

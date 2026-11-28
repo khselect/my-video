@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Lecture Studio 화면별 사용법</title>
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground:#f6f3ec; --panel:#1b1e2d; --ink:#1b1e2d; --muted:#515568; --accent:#ffb547;
+      }
+      * { margin:0; box-sizing:border-box; }
+      html, body { width:1920px; height:1080px; overflow:hidden; background:var(--ground); color:var(--ink); }
+      #root { position:relative; width:1920px; height:1080px; isolation:isolate; }
+      .clip { position:absolute; inset:0; }
+      #bg { z-index:0; }
+      #field {
+        position:absolute; inset:-108px;
+        background:var(--ground);
+      }
+      #field::after {
+        content:""; position:absolute; inset:0; opacity:.19;
+        background-image:radial-gradient(circle, #9a8d78 1px, transparent 1.5px);
+        background-size:28px 28px;
+        mask-image:linear-gradient(180deg,transparent 17%,black 60%,transparent 97%);
+      }
+      .scene-host { z-index:1; }
+      #narration-captions { z-index:3; pointer-events:none; }
+      .shot { position:absolute; inset:0; }
+      .scene-transition { position:absolute; inset:0; }
+      .player-play {
+        position:absolute; width:60px; height:60px; background:var(--accent);
+        clip-path:polygon(19% 4%, 19% 96%, 94% 50%);
+      }
+      .thumb-title-band { position:absolute; border-radius:12px; background:#101a35; border:2px solid #364572; }
+      .confirm-badge {
+        position:absolute; width:35px; height:35px; border-radius:9px;
+        background:#163741; border:2px solid #4fd1c5;
+      }
+      .confirm-badge::before {
+        content:""; position:absolute; width:14px; height:8px; left:8px; top:7px;
+        border:solid #4fd1c5; border-width:0 0 3px 3px; transform:rotate(-45deg);
+      }
+      .scene-chapter {
+        position:absolute; left:200px; top:104px; font-size:30px; line-height:38px; color:var(--muted);
+        letter-spacing:.03em; font-weight:700;
+      }
+      .scene-title {
+        position:absolute; left:198px; top:153px;
+        font-size:76px; line-height:1.12; font-weight:900; letter-spacing:-.047em; white-space:nowrap; color:var(--ink); z-index:2;
+      }
+      .title-mark {
+        position:absolute; left:201px; top:217px; width:144px; height:18px; border-radius:2px;
+        background:var(--accent); transform-origin:0 50%;
+      }
+      .diagram { position:absolute; inset:0; width:1920px; height:1080px; pointer-events:none; }
+      .label {
+        position:absolute; font-weight:700; line-height:1.16; letter-spacing:-.027em;
+        white-space:nowrap; font-feature-settings:"ss06" on;
+      }
+      .plate { position:absolute; border-radius:11px; object-fit:contain; box-shadow:0 12px 20px #28233323; }
+      .spot {
+        position:absolute; border-radius:9px; border:4px solid #9a5c08;
+        box-shadow:0 0 0 3px var(--accent), 0 0 20px #ffb54745;
+        pointer-events:none;
+      }
+      #continuity { z-index:4; pointer-events:none; }
+      #continuity-rail {
+        position:absolute; left:200px; top:1011px; width:1520px; height:2px;
+        background:#c8bfae; border-radius:4px;
+      }
+      #continuity-fill {
+        position:absolute; left:200px; top:1011px; width:1520px; height:2px;
+        background:linear-gradient(90deg,#c8bfae 0%,#d69340 86%,#ffb547 100%); transform-origin:0 50%;
+      }
+      #continuity-dot {
+        position:absolute; left:190px; top:1002px; width:20px; height:20px; border-radius:50%;
+        background:var(--accent); box-shadow:0 0 0 1px #996923, 0 0 0 7px #ffb54729;
+      }
+    </style>
+  <style id="studio-lecture-background">
+body > [data-composition-id]:not([data-composition-src]):not(:has(#bg)) { isolation:isolate }
+body > [data-composition-id]:not([data-composition-src]):not(:has(#bg))::before, body > [data-composition-id]:not([data-composition-src]) #bg::after {
+ content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIwIDEwODAiIHByZXNlcnZlQXNwZWN0UmF0aW89Im5vbmUiPgo8ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSI1NSUiIGN5PSIyOCUiIHI9Ijk1JSI+PHN0b3Agc3RvcC1jb2xvcj0iI2YxZWNlMiIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNiOGFhOTkiLz48L3JhZGlhbEdyYWRpZW50PjxwYXR0ZXJuIGlkPSJwIiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB3aWR0aD0iOTYiIGhlaWdodD0iOTYiPgo8ZyBzdHJva2U9IiM0MzNjMzUiIG9wYWNpdHk9Ii4xNCIgc3Ryb2tlLXdpZHRoPSIuOCI+PHBhdGggZD0iTTE3IDcybDEgLTEiLz48cGF0aCBkPSJNMzIgMTVsNCAtMSIvPjxwYXRoIGQ9Ik01NyA2MGw0IC0xIi8+PHBhdGggZD0iTTI2IDEybDQgLTEiLz48cGF0aCBkPSJNMyA0OWw0IC0xIi8+PHBhdGggZD0iTTc3IDBsNCAtMSIvPjxwYXRoIGQ9Ik0zNCA5MmwyIC0xIi8+PHBhdGggZD0iTTc1IDEzbDMgLTEiLz48cGF0aCBkPSJNMyAybDEgLTEiLz48cGF0aCBkPSJNODMgNjlsMSAtMSIvPjxwYXRoIGQ9Ik00OCA4N2wyIC0xIi8+PHBhdGggZD0iTTU0IDkybDEgLTEiLz48cGF0aCBkPSJNNjcgMjhsNCAtMSIvPjxwYXRoIGQ9Ik02MyA3MGwyIC0xIi8+PHBhdGggZD0iTTQ0IDI5bDIgLTEiLz48cGF0aCBkPSJNNTggMzdsMSAtMSIvPjxwYXRoIGQ9Ik01MyA3MWwxIC0xIi8+PHBhdGggZD0iTTIzIDgwbDMgLTEiLz48cGF0aCBkPSJNMTUgOTVsMyAtMSIvPjxwYXRoIGQ9Ik05MiA5MWw0IC0xIi8+PHBhdGggZD0iTTY0IDg1bDIgLTEiLz48cGF0aCBkPSJNMzggMzZsNCAtMSIvPjxwYXRoIGQ9Ik02NCA1MGwxIC0xIi8+PHBhdGggZD0iTTYxIDMxbDQgLTEiLz48cGF0aCBkPSJNNTMgODVsMiAtMSIvPjxwYXRoIGQ9Ik00NiA3MGwzIC0xIi8+PHBhdGggZD0iTTExIDU2bDEgLTEiLz48cGF0aCBkPSJNMjAgNjZsNCAtMSIvPjxwYXRoIGQ9Ik00NyA2MmwxIC0xIi8+PHBhdGggZD0iTTYwIDVsMyAtMSIvPjxwYXRoIGQ9Ik05MCA3OGw0IC0xIi8+PHBhdGggZD0iTTgyIDIxbDIgLTEiLz48cGF0aCBkPSJNNjQgMjlsMSAtMSIvPjxwYXRoIGQ9Ik0yNSA2OWwyIC0xIi8+PHBhdGggZD0iTTUxIDY1bDMgLTEiLz48cGF0aCBkPSJNNzMgNDVsNCAtMSIvPjxwYXRoIGQ9Ik0zNCA4NGwxIC0xIi8+PHBhdGggZD0iTTQ5IDk0bDIgLTEiLz48cGF0aCBkPSJNNjYgNzFsMiAtMSIvPjxwYXRoIGQ9Ik01NCA3bDQgLTEiLz48cGF0aCBkPSJNNDYgNzJsMiAtMSIvPjxwYXRoIGQ9Ik02NCA1Mmw0IC0xIi8+PHBhdGggZD0iTTQ1IDUzbDMgLTEiLz48cGF0aCBkPSJNMCA2OGwzIC0xIi8+PHBhdGggZD0iTTU4IDc2bDEgLTEiLz48cGF0aCBkPSJNMjkgODFsMiAtMSIvPjxwYXRoIGQ9Ik03MCA3NGwyIC0xIi8+PHBhdGggZD0iTTExIDcwbDMgLTEiLz48cGF0aCBkPSJNNCA4NmwxIC0xIi8+PHBhdGggZD0iTTEwIDJsNCAtMSIvPjxwYXRoIGQ9Ik0xIDM1bDIgLTEiLz48cGF0aCBkPSJNMzQgMTRsMiAtMSIvPjxwYXRoIGQ9Ik00NCAzN2wxIC0xIi8+PHBhdGggZD0iTTIxIDIwbDMgLTEiLz48cGF0aCBkPSJNNjcgMjFsMyAtMSIvPjxwYXRoIGQ9Ik04MiA5MWwzIC0xIi8+PHBhdGggZD0iTTU4IDg5bDMgLTEiLz48cGF0aCBkPSJNNjMgNjBsMSAtMSIvPjxwYXRoIGQ9Ik0zIDM5bDQgLTEiLz48cGF0aCBkPSJNNDMgNTNsMiAtMSIvPjxwYXRoIGQ9Ik0zMyAxM2wzIC0xIi8+PHBhdGggZD0iTTkzIDY1bDIgLTEiLz48cGF0aCBkPSJNNzcgNTVsMSAtMSIvPjxwYXRoIGQ9Ik0yOCAybDQgLTEiLz48cGF0aCBkPSJNMTggNGwyIC0xIi8+PHBhdGggZD0iTTU3IDkwbDQgLTEiLz48cGF0aCBkPSJNNjkgMjhsNCAtMSIvPjxwYXRoIGQ9Ik0yOCA2N2wxIC0xIi8+PHBhdGggZD0iTTUwIDg2bDMgLTEiLz48cGF0aCBkPSJNODQgODBsNCAtMSIvPjxwYXRoIGQ9Ik03IDk0bDMgLTEiLz48cGF0aCBkPSJNMTYgMjdsMSAtMSIvPjxwYXRoIGQ9Ik0zOSA5bDEgLTEiLz48cGF0aCBkPSJNMzkgMzhsMiAtMSIvPjxwYXRoIGQ9Ik01MyA3MmwzIC0xIi8+PHBhdGggZD0iTTE2IDFsMSAtMSIvPjxwYXRoIGQ9Ik03NSAyN2w0IC0xIi8+PHBhdGggZD0iTTIxIDkwbDEgLTEiLz48cGF0aCBkPSJNNDggMjVsMyAtMSIvPjxwYXRoIGQ9Ik0xMiAyNmw0IC0xIi8+PHBhdGggZD0iTTc1IDI0bDQgLTEiLz48cGF0aCBkPSJNMTMgODVsNCAtMSIvPjxwYXRoIGQ9Ik0zNyA2NGw0IC0xIi8+PHBhdGggZD0iTTIgNDFsNCAtMSIvPjxwYXRoIGQ9Ik0zNiAybDIgLTEiLz48cGF0aCBkPSJNMjUgNDFsMiAtMSIvPjxwYXRoIGQ9Ik00MyA1NGwyIC0xIi8+PHBhdGggZD0iTTM0IDg2bDEgLTEiLz48cGF0aCBkPSJNNDggNzBsMyAtMSIvPjxwYXRoIGQ9Ik04NyA2OGw0IC0xIi8+PHBhdGggZD0iTTY4IDMwbDEgLTEiLz48cGF0aCBkPSJNOTIgNWwxIC0xIi8+PHBhdGggZD0iTTE3IDIxbDIgLTEiLz48cGF0aCBkPSJNNjggMjdsMyAtMSIvPjxwYXRoIGQ9Ik00MiA3NmwzIC0xIi8+PHBhdGggZD0iTTQ3IDQzbDMgLTEiLz48cGF0aCBkPSJNMTQgMzdsMiAtMSIvPjxwYXRoIGQ9Ik03NyA5MWw0IC0xIi8+PHBhdGggZD0iTTE3IDc0bDEgLTEiLz48cGF0aCBkPSJNNDEgNWw0IC0xIi8+PHBhdGggZD0iTTkgNDhsMiAtMSIvPjxwYXRoIGQ9Ik0xNiA0M2wxIC0xIi8+PHBhdGggZD0iTTc4IDc1bDQgLTEiLz48cGF0aCBkPSJNOSA3M2wyIC0xIi8+PHBhdGggZD0iTTcyIDEwbDMgLTEiLz48cGF0aCBkPSJNNDYgMzdsMSAtMSIvPjxwYXRoIGQ9Ik01OCAzNWwxIC0xIi8+PHBhdGggZD0iTTUgMzdsMSAtMSIvPjxwYXRoIGQ9Ik03OCA4NWwxIC0xIi8+PHBhdGggZD0iTTExIDUybDEgLTEiLz48cGF0aCBkPSJNNSAyNGwyIC0xIi8+PHBhdGggZD0iTTc1IDUzbDIgLTEiLz48cGF0aCBkPSJNMTQgNTdsMiAtMSIvPjxwYXRoIGQ9Ik04NyAzMGwyIC0xIi8+PHBhdGggZD0iTTk1IDEzbDQgLTEiLz48cGF0aCBkPSJNNDggNjlsMyAtMSIvPjxwYXRoIGQ9Ik03MCAzMmw0IC0xIi8+PHBhdGggZD0iTTQwIDEybDIgLTEiLz48cGF0aCBkPSJNODMgNDBsMSAtMSIvPjxwYXRoIGQ9Ik0zIDFsMyAtMSIvPjwvZz48L3BhdHRlcm4+PC9kZWZzPgo8cmVjdCB3aWR0aD0iMTkyMCIgaGVpZ2h0PSIxMDgwIiBmaWxsPSJ1cmwoI2cpIi8+PHJlY3Qgd2lkdGg9IjE5MjAiIGhlaWdodD0iMTA4MCIgZmlsbD0idXJsKCNwKSIvPjwvc3ZnPg==") center/cover;
+ opacity:0.70;
+}
+body > [data-composition-id]:not([data-composition-src]):not(:has(#bg))::before { z-index:-1 }
+body > [data-composition-id]:not([data-composition-src]) #bg::after { z-index:1 }
+</style>
+</head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="415.44" data-width="1920" data-height="1080">
+      <div id="bg" class="clip" data-start="0" data-duration="415.44" data-track-index="0" data-track-kind="graphics" aria-hidden="true">
+        <div id="field"></div>
+      </div>
+      <div id="s01" class="clip scene-host" data-composition-id="s01" data-composition-src="compositions/s01.html" data-start="0.0" data-duration="7.52" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s02" class="clip scene-host" data-composition-id="s02" data-composition-src="compositions/s02.html" data-start="7.52" data-duration="8.48" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s03" class="clip scene-host" data-composition-id="s03" data-composition-src="compositions/s03.html" data-start="16.0" data-duration="7.6" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s04" class="clip scene-host" data-composition-id="s04" data-composition-src="compositions/s04.html" data-start="23.6" data-duration="7.76" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s05" class="clip scene-host" data-composition-id="s05" data-composition-src="compositions/s05.html" data-start="31.36" data-duration="8.4" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s06" class="clip scene-host" data-composition-id="s06" data-composition-src="compositions/s06.html" data-start="39.76" data-duration="8.0" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s07" class="clip scene-host" data-composition-id="s07" data-composition-src="compositions/s07.html" data-start="47.76" data-duration="8.72" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s08" class="clip scene-host" data-composition-id="s08" data-composition-src="compositions/s08.html" data-start="56.48" data-duration="8.48" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s09" class="clip scene-host" data-composition-id="s09" data-composition-src="compositions/s09.html" data-start="64.96" data-duration="9.52" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s10" class="clip scene-host" data-composition-id="s10" data-composition-src="compositions/s10.html" data-start="74.48" data-duration="9.76" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s11" class="clip scene-host" data-composition-id="s11" data-composition-src="compositions/s11.html" data-start="84.24" data-duration="8.72" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s12" class="clip scene-host" data-composition-id="s12" data-composition-src="compositions/s12.html" data-start="92.96" data-duration="8.88" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s13" class="clip scene-host" data-composition-id="s13" data-composition-src="compositions/s13.html" data-start="101.84" data-duration="8.72" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s14" class="clip scene-host" data-composition-id="s14" data-composition-src="compositions/s14.html" data-start="110.56" data-duration="8.72" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s15" class="clip scene-host" data-composition-id="s15" data-composition-src="compositions/s15.html" data-start="119.28" data-duration="8.56" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s16" class="clip scene-host" data-composition-id="s16" data-composition-src="compositions/s16.html" data-start="127.84" data-duration="9.36" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s17" class="clip scene-host" data-composition-id="s17" data-composition-src="compositions/s17.html" data-start="137.2" data-duration="8.16" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s18" class="clip scene-host" data-composition-id="s18" data-composition-src="compositions/s18.html" data-start="145.36" data-duration="8.96" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s19" class="clip scene-host" data-composition-id="s19" data-composition-src="compositions/s19.html" data-start="154.32" data-duration="7.52" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s20" class="clip scene-host" data-composition-id="s20" data-composition-src="compositions/s20.html" data-start="161.84" data-duration="8.88" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s21" class="clip scene-host" data-composition-id="s21" data-composition-src="compositions/s21.html" data-start="170.72" data-duration="7.36" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s22" class="clip scene-host" data-composition-id="s22" data-composition-src="compositions/s22.html" data-start="178.08" data-duration="7.84" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s23" class="clip scene-host" data-composition-id="s23" data-composition-src="compositions/s23.html" data-start="185.92" data-duration="8.08" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s24" class="clip scene-host" data-composition-id="s24" data-composition-src="compositions/s24.html" data-start="194.0" data-duration="9.36" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s25" class="clip scene-host" data-composition-id="s25" data-composition-src="compositions/s25.html" data-start="203.36" data-duration="8.0" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s26" class="clip scene-host" data-composition-id="s26" data-composition-src="compositions/s26.html" data-start="211.36" data-duration="8.48" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s27" class="clip scene-host" data-composition-id="s27" data-composition-src="compositions/s27.html" data-start="219.84" data-duration="8.88" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s28" class="clip scene-host" data-composition-id="s28" data-composition-src="compositions/s28.html" data-start="228.72" data-duration="8.56" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s29" class="clip scene-host" data-composition-id="s29" data-composition-src="compositions/s29.html" data-start="237.28" data-duration="7.52" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s30" class="clip scene-host" data-composition-id="s30" data-composition-src="compositions/s30.html" data-start="244.8" data-duration="8.64" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s31" class="clip scene-host" data-composition-id="s31" data-composition-src="compositions/s31.html" data-start="253.44" data-duration="8.96" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s32" class="clip scene-host" data-composition-id="s32" data-composition-src="compositions/s32.html" data-start="262.4" data-duration="8.32" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s33" class="clip scene-host" data-composition-id="s33" data-composition-src="compositions/s33.html" data-start="270.72" data-duration="8.16" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s34" class="clip scene-host" data-composition-id="s34" data-composition-src="compositions/s34.html" data-start="278.88" data-duration="9.36" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s35" class="clip scene-host" data-composition-id="s35" data-composition-src="compositions/s35.html" data-start="288.24" data-duration="8.08" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s36" class="clip scene-host" data-composition-id="s36" data-composition-src="compositions/s36.html" data-start="296.32" data-duration="8.4" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s37" class="clip scene-host" data-composition-id="s37" data-composition-src="compositions/s37.html" data-start="304.72" data-duration="8.4" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s38" class="clip scene-host" data-composition-id="s38" data-composition-src="compositions/s38.html" data-start="313.12" data-duration="8.08" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s39" class="clip scene-host" data-composition-id="s39" data-composition-src="compositions/s39.html" data-start="321.2" data-duration="8.08" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s40" class="clip scene-host" data-composition-id="s40" data-composition-src="compositions/s40.html" data-start="329.28" data-duration="8.88" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s41" class="clip scene-host" data-composition-id="s41" data-composition-src="compositions/s41.html" data-start="338.16" data-duration="8.0" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s42" class="clip scene-host" data-composition-id="s42" data-composition-src="compositions/s42.html" data-start="346.16" data-duration="7.84" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s43" class="clip scene-host" data-composition-id="s43" data-composition-src="compositions/s43.html" data-start="354.0" data-duration="8.0" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s44" class="clip scene-host" data-composition-id="s44" data-composition-src="compositions/s44.html" data-start="362.0" data-duration="8.72" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s45" class="clip scene-host" data-composition-id="s45" data-composition-src="compositions/s45.html" data-start="370.72" data-duration="9.68" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s46" class="clip scene-host" data-composition-id="s46" data-composition-src="compositions/s46.html" data-start="380.4" data-duration="8.72" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s47" class="clip scene-host" data-composition-id="s47" data-composition-src="compositions/s47.html" data-start="389.12" data-duration="8.56" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s48" class="clip scene-host" data-composition-id="s48" data-composition-src="compositions/s48.html" data-start="397.68" data-duration="8.16" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s49" class="clip scene-host" data-composition-id="s49" data-composition-src="compositions/s49.html" data-start="405.84" data-duration="9.6" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="continuity" class="clip" data-start="0" data-duration="415.44" data-track-index="2" data-track-kind="graphics" aria-hidden="true">
+        <div id="continuity-rail"></div>
+        <div id="continuity-fill"></div>
+        <div id="continuity-dot"></div>
+      </div>
+      <div id="narration-captions" class="clip" data-composition-id="narration-captions" data-composition-src="compositions/narration-captions.html" data-start="0" data-duration="415.44" data-track-index="4" data-track-kind="captions" data-width="1920" data-height="1080"></div>
+      <audio id="vo" class="clip" src="assets/voice/narration.wav" data-start="0" data-duration="415.44" data-volume="1" data-track-index="3"></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const shots = [
+        ["s01", 960, "push-in", "open"],
+        ["s02", 960, "key-zoom", "match-cut"],
+        ["s03", 1120, "pan", "zoom-through"],
+        ["s04", 515, "parallax", "wipe"],
+        ["s05", 1055, "tilt", "mask-reveal"],
+        ["s06", 1300, "focus", "match-cut"],
+        ["s07", 1055, "key-zoom", "zoom-through"],
+        ["s08", 857, "pan", "wipe"],
+        ["s09", 960, "parallax", "mask-reveal"],
+        ["s10", 680, "tilt", "match-cut"],
+        ["s11", 759, "focus", "zoom-through"],
+        ["s12", 1328, "key-zoom", "wipe"],
+        ["s13", 1494, "pan", "mask-reveal"],
+        ["s14", 1000, "parallax", "match-cut"],
+        ["s15", 1110, "tilt", "zoom-through"],
+        ["s16", 1350, "focus", "wipe"],
+        ["s17", 1365, "key-zoom", "mask-reveal"],
+        ["s18", 957, "pan", "match-cut"],
+        ["s19", 1468, "parallax", "zoom-through"],
+        ["s20", 755, "tilt", "wipe"],
+        ["s21", 1490, "focus", "mask-reveal"],
+        ["s22", 480, "key-zoom", "match-cut"],
+        ["s23", 1085, "pan", "zoom-through"],
+        ["s24", 826, "parallax", "wipe"],
+        ["s25", 962, "tilt", "mask-reveal"],
+        ["s26", 979, "focus", "match-cut"],
+        ["s27", 1066, "key-zoom", "zoom-through"],
+        ["s28", 1350, "pan", "wipe"],
+        ["s29", 825, "parallax", "mask-reveal"],
+        ["s30", 950, "tilt", "match-cut"],
+        ["s31", 1340, "focus", "zoom-through"],
+        ["s32", 1490, "key-zoom", "wipe"],
+        ["s33", 1110, "pan", "mask-reveal"],
+        ["s34", 1437, "parallax", "match-cut"],
+        ["s35", 1210, "tilt", "zoom-through"],
+        ["s36", 1207, "focus", "wipe"],
+        ["s37", 961, "key-zoom", "mask-reveal"],
+        ["s38", 1360, "pan", "match-cut"],
+        ["s39", 1320, "parallax", "zoom-through"],
+        ["s40", 1220, "tilt", "wipe"],
+        ["s41", 783, "focus", "mask-reveal"],
+        ["s42", 1497, "key-zoom", "match-cut"],
+        ["s43", 956, "pan", "zoom-through"],
+        ["s44", 1427, "parallax", "wipe"],
+        ["s45", 1389, "tilt", "mask-reveal"],
+        ["s46", 1430, "focus", "match-cut"],
+        ["s47", 1245, "key-zoom", "zoom-through"],
+        ["s48", 1263, "pan", "wipe"],
+        ["s49", 960, "pull-out", "mask-reveal"],
+      ];
+      const marker = "#continuity-dot";
+      const trace = "#continuity-fill";
+      const field = "#field";
+      const offset = aim => aim - 200;
+      const traceScale = aim => offset(aim) / 1520;
+      const resetField = { x: 0, y: 0, filter: "blur(0px)" };
+      const seams = {"match-cut": 1.57, "zoom-through": 1.34, "wipe": 2.03, "mask-reveal": 1.29};
+
+      tl.set(field, resetField, 0);
+      tl.set(marker, { x: offset(shots[0][1]) }, 0);
+      tl.set(trace, { scaleX: traceScale(shots[0][1]) }, 0);
+      shots.forEach(([id, aim, camera, seam], index) => {
+        const timing = document.getElementById(id).dataset;
+        const start = Number(timing.start);
+        const duration = Number(timing.duration);
+
+        if (index > 0) {
+          const ease = seam === "wipe" ? "expo.inOut" : "power2.inOut";
+          tl.to(marker, { x: offset(aim), duration: 0.68, ease }, start - 0.34);
+          tl.to(trace, { scaleX: traceScale(aim), duration: 0.68, ease }, start - 0.34);
+          tl.to(marker, {
+            scaleX: seams[seam], scaleY: seam === "zoom-through" ? 1.32 : 0.85,
+            duration: 0.25, ease: "power2.in"
+          }, start - 0.25);
+          tl.to(marker, { scaleX: 1, scaleY: 1, duration: 0.29, ease: "power3.out" }, start);
+        }
+        if (camera === "parallax") {
+          tl.to(field, {
+            x: index % 2 ? -22 : 22, y: -6, duration: duration * 0.52, ease: "sine.inOut"
+          }, start + 0.55);
+          tl.to(field, { x: 0, y: 0, duration: 0.52, ease: "sine.inOut" }, start + duration - 0.55);
+        }
+        if (camera === "focus") {
+          tl.to(field, { filter: "blur(4px)", duration: duration * 0.43, ease: "sine.inOut" }, start + 0.55);
+          tl.to(field, { filter: "blur(0px)", duration: 0.55, ease: "sine.inOut" }, start + duration - 0.58);
+        }
+      });
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

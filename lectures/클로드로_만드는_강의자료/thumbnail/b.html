@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>썸네일 b — 타이포</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+  @font-face { font-family: "Pretendard"; font-weight: 700; src: url("../assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+  @font-face { font-family: "Pretendard"; font-weight: 900; src: url("../assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+  :root { --paper: #f6f5f1; --ink: #1d2030; --accent: #ffb547; --line: #dedad0; --muted: #5d6378; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1280px; height: 720px; margin: 0; overflow: hidden; }
+  body { position: relative; font-family: "Pretendard", "Apple SD Gothic Neo", sans-serif; color: var(--ink); background: var(--paper); }
+  #title { position: absolute; left: 96px; top: 150px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.08; font-size: 168px; }
+  #title .hl { background: linear-gradient(transparent 60%, var(--accent) 60%); padding: 0 8px; }
+  /* 영상 관통 요소: 앰버 점 + 바닥 축선 */
+  #axis { position: absolute; left: 96px; top: 560px; width: 760px; height: 6px; border-radius: 3px; background: var(--line); }
+  #dot { position: absolute; left: 836px; top: 545px; width: 36px; height: 36px; border-radius: 50%; background: var(--accent);
+         box-shadow: 0 0 0 6px rgba(255,181,71,0.22), 0 6px 14px rgba(29,32,48,0.18); }
+  #kicker { position: absolute; left: 100px; top: 96px; font-size: 32px; font-weight: 700; color: var(--muted); }
+</style>
+</head>
+<body>
+  <div id="kicker">Lecture Studio</div>
+  <div id="title">편집 없이<br><span class="hl">강의 영상</span></div>
+  <div id="axis"></div>
+  <div id="dot"></div>
+</body>
+</html>

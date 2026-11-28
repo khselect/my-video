@@ -1,0 +1,47 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+    .demo-window { position:absolute; left:380px; top:299px; width:1160px; height:595px; border:2px solid #c8c0b1; border-radius:26px; background:#fff; box-shadow:0 24px 50px #25223320; }
+    #s05-drop { left:395px; top:311px; width:1130px; height:261px; box-shadow:none; }
+    #s05-preview { left:400px; top:571px; width:1120px; height:290px; object-fit:cover; object-position:top; opacity:0; box-shadow:none; }
+    #s05-current-file { position:absolute; left:824px; top:468px; width:270px; height:29px; background:white; }
+    #s05-file-picker { left:811px; top:429px; width:296px; height:53px; opacity:0; }
+  </style>
+  <div id="root" data-composition-id="s05" data-width="1920" data-height="1080" data-shape="transform" data-camera="tilt" data-transition="match-cut">
+    <div id="s05-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s05-chapter" class="scene-chapter" data-var-text="s05-chapter">원문</div>
+      <h1 id="s05-title" class="scene-title" data-var-text="s05-title">파일 놓기 → 텍스트 추출</h1>
+      <div id="s05-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s05-cam" class="shot" data-layout-allow-overflow>
+        <div class="demo-window" aria-hidden="true"></div>
+        <img id="s05-drop" class="plate" data-var-src="s05-drop" data-layout-allow-overlap src="assets/studio/s05-drop.png" alt="Lecture Studio 원문 파일 놓기 영역" />
+        <img id="s05-preview" class="plate" data-var-src="s05-preview" data-layout-allow-overlap src="assets/studio/s05-preview.png" alt="와이블 분포 원문의 추출 결과" />
+        <div id="s05-current-file" aria-hidden="true" data-layout-allow-overlap></div>
+        <div id="s05-file-picker" class="spot" aria-hidden="true" data-layout-allow-overlap></div>
+        <svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true" data-layout-allow-overlap>
+          <g id="s05-file" opacity="0">
+            <path d="M272 464h60l22 22v83h-82Z" fill="#fffaf1" stroke="#1b1e2d" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M332 464v22h22 M287 510h52 M287 528h43 M287 545h32" fill="none" stroke="#1b1e2d" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="354" cy="568" r="13" fill="#ffb547" stroke="#875009" stroke-width="2"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s05-file", { opacity:0, x:-26, y:16 }, { opacity:1, x:0, y:0, duration:0.46, ease:"power3.out" }, 1.72);
+    tl.to("#s05-file", { x:820, y:-78, duration:0.78, ease:"power2.inOut" }, 2.78);
+    tl.to("#s05-file", { opacity:0, scale:0.9, svgOrigin:"312 510", duration:0.22, ease:"power2.in" }, 4.17);
+    tl.to("#s05-current-file", { opacity:0, duration:0.32, ease:"power2.out" }, 3.56);
+    tl.fromTo("#s05-preview", { opacity:0, clipPath:"inset(0% 0% 100% 0%)" }, { opacity:1, clipPath:"inset(0% 0% 0% 0%)", duration:0.60, ease:"power3.out" }, 3.56);
+    tl.fromTo("#s05-file-picker", { opacity:0 }, { opacity:1, duration:0.32, ease:"power2.out" }, 6.32);
+    tl.to("#s05-cam", { y:-16, duration:0.76, ease:"sine.inOut" }, 2.78);
+    tl.fromTo("#s05-accent", { scaleX:0.35 }, { scaleX:1, duration:0.44, ease:"power3.out" }, 3.56);
+    tl.fromTo("#s05-cam", { clipPath:"inset(29% 8% 37% 8% round 22px)" }, { clipPath:"inset(0% 0% 0% 0% round 0px)", duration:0.32, ease:"power3.out" }, 0);
+    window.__timelines["s05"] = tl;
+  </script>
+</template>

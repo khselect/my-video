@@ -1,0 +1,39 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+  </style>
+  <div id="root" data-composition-id="s11" data-width="1920" data-height="1080" data-shape="stack" data-camera="focus" data-transition="wipe">
+    <div id="s11-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s11-chapter" class="scene-chapter" data-var-text="s11-chapter">대본</div>
+      <h1 id="s11-title" class="scene-title" data-var-text="s11-title">도형 · 그림 설명</h1>
+      <div id="s11-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s11-cam" class="shot" data-layout-allow-overflow>
+        <svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true" data-layout-allow-overlap>
+          <g id="s11-draft-mask"><rect x="269" y="361" width="402" height="438" rx="21" fill="none" stroke="#51596c" stroke-width="2" stroke-dasharray="9 14"/><rect x="1029" y="353" width="627" height="438" rx="23" fill="none" stroke="#51596c" stroke-width="2" stroke-dasharray="9 14"/></g>
+          <g id="s11-shape" opacity="0"><path d="M274 652L465 364L668 652Z" fill="#1b1e2d" stroke="#ffb547" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /><rect x="430" y="600" width="158" height="149" rx="24" fill="#192547" stroke="#55c5a5" stroke-width="3" /></g>
+          <g id="s11-route" opacity="0"><path d="M376 767 C451 832 677 785 776 623 S891 521 1026 521" fill="none" stroke="#ffb547" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 16"/><path d="M1001 521L1030 521" fill="none" stroke="#ffb547" stroke-width="5" stroke-linecap="round"/><path d="M1014.7 530.4L1030 521L1014.7 511.6" fill="none" stroke="#ffb547" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+          <g id="s11-notes" opacity="0"><rect x="1029" y="353" width="627" height="438" rx="23" fill="#1b1e2d" stroke="#51596c" stroke-width="3" /><path d="M1101 506L1543 506" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/><path d="M1101 569L1584 569" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/><path d="M1101 632L1458 632" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/></g>
+          <g id="s11-key" opacity="0"><circle cx="775" cy="622" r="16" fill="#ffb547" stroke="none" stroke-width="4"/><circle cx="775" cy="622" r="35" fill="none" stroke="#ffb547" stroke-width="4"/></g>
+        </svg>
+        <div id="s11-field" class="label" data-var-text="s11-field" style="left:1098px;top:411px;color:#55c5a5;font-size:36px;opacity:0">그림 설명</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s11-shape", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 1.92);
+    tl.fromTo("#s11-route", {"opacity": 0, "scaleX": 0.65, "svgOrigin": "180 600"}, {"opacity": 1, "scaleX": 1, "duration": 0.5, "ease": "power3.out"}, 6.46);
+    tl.fromTo("#s11-notes", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 3.04);
+    tl.fromTo("#s11-field", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 3.04);
+    tl.fromTo("#s11-key", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 6.64);
+    tl.fromTo("#s11-key", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 6.64);
+    tl.to("#s11-cam", {"scale": 1.036, "duration": 3.75, "ease": "sine.inOut"}, 0.55);
+    tl.fromTo("#s11-accent", {"scaleX": 0.21}, {"scaleX": 1, "duration": 0.41, "ease": "power3.out"}, 1.92);
+    tl.fromTo("#s11-cam", {"scale": 1.16, "transformOrigin": "759px 345px"}, {"scale": 1, "duration": 0.34, "ease": "power3.out"}, 0);
+    tl.to("#s11-cam", {"clipPath": "inset(0% 0% 0% 32%)", "duration": 0.265, "ease": "power2.in"}, 8.44);
+    window.__timelines["s11"] = tl;
+  </script>
+</template>

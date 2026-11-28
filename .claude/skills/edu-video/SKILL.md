@@ -5,6 +5,9 @@ description: PDF·HTML·Markdown 문서를 진행자 없는 애니메이션 강�
 
 # edu-video — 문서 → 애니메이션 강의 영상
 
+Studio 프로젝트에서는 제작 전에 해당 `lecture.json`의 `background_mood`를 읽는다. 값이 있으면 스토리보드, 장면의 배경색·질감·조명과 썸네일에 일관되게 반영하고 글자 대비를 확인한다. 비어 있으면 선택한 영상 스타일의 기본 배경을 쓴다.
+
+
 입력: PDF / HTML / Markdown 문서 1개 (또는 URL을 저장한 HTML)
 출력: 1920×1080 MP4 (진행자 없음) + 대본 `script.json` + HyperFrames 프로젝트 폴더
 
@@ -67,12 +70,16 @@ python3 tools/voice_clone.py mux out/lecture.mp4 <프로젝트폴더>/script.jso
 
 ## 4. 장면 제작
 
+Studio에서 **원본 HTML 화면 연출**을 선택하면 [HTML 화면 연출 규약](references/html-motion.md)을 적용한다. 공식·측정값은 원문을 사용한다. 비교·변환·과정은 대사에 맞춘 설명용 모식도를 생성하고, 연속 장면에 걸쳐 대상과 축을 유지한다.
+
 - `templates/example-lecture/`가 기준 구현이다. 새 장면은 이 파일들을 복사해 고친다.
 - 장면 1개 = `compositions/<id>.html` 1개. 호스트 id = composition id = timeline key (다르면 렌더가 45초씩 멈춘다).
 - 장면 길이는 `script.json`의 `duration`을 그대로 쓰고, 내레이션이 그 요소를 **말하는 순간** 화면에 등장시킨다.
 - 내레이션 `<audio id="vo-<id>" data-start=… data-volume="1">`는 루트 `index.html`에 둔다.
 - 디자인 토큰·타이포·금지 패턴: `references/style-guide.md`.
 - **이징·카메라·장면 연결·글자 유지 시간: `references/motion-rules.md`** (모든 장면에 적용, 끝에 6절 체크리스트로 확인).
+
+시리즈 가이드가 있으면 제작 전에 기준 프레임을 열고 장면별 주인공·변화·마지막 상태를 정한다. 조작 시연은 실제 UI 캡처, 절차와 상태 변화는 편집 가능한 도형·텍스트, 질감 중심 장면은 이미지 에셋을 쓴다. 변경 장면의 초반·중간·후반 프레임을 열어 기준 화면과 비교하고 필요한 장면을 수정한다.
 
 ## 5. 검수 → 렌더
 

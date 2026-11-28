@@ -1,0 +1,72 @@
+{
+  "versions": [
+    {
+      "version": "v001",
+      "file": "v001_2026-11-19_8f35cdf-dirty.mp4",
+      "kind": "render",
+      "engine": "hyperframes",
+      "composition": null,
+      "created": "2026-11-19T22:23:54",
+      "render_seconds": 91.4,
+      "source": {
+        "commit": "8f35cdf",
+        "dirty": true,
+        "branch": "claude/my-video-git-pull-49kwdy",
+        "changed": [
+          "\"lectures/Lecture_Studio_\\355\\231\\224\\353\\251\\264\\353\\263\\204\\354\\202\\254\\354\\232\\251\\353\\262\\225/\""
+        ]
+      },
+      "command": "npx hyperframes render -o renders/v001_2026-11-19_8f35cdf-dirty.mp4",
+      "note": "",
+      "bytes": 52467265,
+      "sha256": "430a16820bbdb61ab637f6705d31a6b105a43390ad7bab2406970c4a1d5ed084",
+      "seconds": 415.47,
+      "resolution": "1920x1080",
+      "has_audio": true,
+      "qa": {
+        "overall": "warn",
+        "blank": "pass",
+        "freeze": "warn",
+        "loudness": "pass",
+        "readtime": "pass",
+        "messages": [
+          "멈춤: 4초 이상 멈춘 구간 10개"
+        ]
+      }
+    },
+    {
+      "version": "v002",
+      "file": "v002_2026-11-20_5616b54-dirty.mp4",
+      "kind": "render",
+      "engine": "hyperframes",
+      "composition": null,
+      "created": "2026-11-20T13:50:44",
+      "render_seconds": 112.7,
+      "source": {
+        "commit": "5616b54",
+        "dirty": true,
+        "branch": "claude/my-video-git-pull-49kwdy",
+        "changed": [
+          "\"lectures/Lecture_Studio_\\355\\231\\224\\353\\251\\264\\353\\263\\204\\354\\202\\254\\354\\232\\251\\353\\262\\225/\""
+        ]
+      },
+      "command": "npx hyperframes render -o renders/v002_2026-11-20_5616b54-dirty.mp4",
+      "note": "장면 생성시 '스타일 가이드' 적용 및 배경 개선",
+      "bytes": 60934591,
+      "sha256": "3a5b8b1aa9d1cc50594bf16446d2b6e2d6fb99259deeb67f0af304a7fe2451d4",
+      "seconds": 415.47,
+      "resolution": "1920x1080",
+      "has_audio": true,
+      "qa": {
+        "overall": "warn",
+        "blank": "pass",
+        "freeze": "warn",
+        "loudness": "pass",
+        "readtime": "pass",
+        "messages": [
+          "멈춤: 4초 이상 멈춘 구간 8개"
+        ]
+      }
+    }
+  ]
+}

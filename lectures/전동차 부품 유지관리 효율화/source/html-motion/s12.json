@@ -1,0 +1,31 @@
+{
+  "section": "#s6",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "초기형",
+      "start": 0.3,
+      "end": 3.2
+    },
+    {
+      "text": "우발형",
+      "start": 3.2,
+      "end": 5.42
+    },
+    {
+      "text": "마모형",
+      "start": 5.42,
+      "end": 8.3
+    }
+  ],
+  "motion": {
+    "file": "rail-explain.html",
+    "id": 12,
+    "draw": "hazard",
+    "topic": "부품의 고장률",
+    "title": "사용 기간에 따라 달라지는 세 가지 모양",
+    "source": "설명용 모식도",
+    "beat": 3.2
+  }
+}

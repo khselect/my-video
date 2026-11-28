@@ -1,0 +1,36 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+  </style>
+  <div id="root" data-composition-id="s44" data-width="1920" data-height="1080" data-shape="stack" data-camera="parallax" data-transition="mask-reveal">
+    <div id="s44-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s44-chapter" class="scene-chapter" data-var-text="s44-chapter">게시</div>
+      <h1 id="s44-title" class="scene-title" data-var-text="s44-title">세부정보 → 썸네일</h1>
+      <div id="s44-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s44-cam" class="shot" data-layout-allow-overflow>
+        <svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true" data-layout-allow-overlap>
+          <g id="s44-table"><rect x="688" y="340" width="958" height="510" rx="22" fill="#1b1e2d" stroke="#51596c" stroke-width="3" /><path d="M688 427L1646 427" fill="none" stroke="#51596c" stroke-width="3" stroke-linecap="round"/><rect x="746" y="483" width="463" height="75" rx="13" fill="#222635" stroke="#51596c" stroke-width="3" /><path d="M767 542L1188 542" fill="none" stroke="#51596c" stroke-width="2" stroke-linecap="round"/><rect x="746" y="598" width="463" height="132" rx="13" fill="#222635" stroke="#51596c" stroke-width="3" /><path d="M767 714L1188 714" fill="none" stroke="#51596c" stroke-width="2" stroke-linecap="round"/><rect x="1282" y="480" width="304" height="173" rx="15" fill="none" stroke="#ffb547" stroke-width="3" stroke-dasharray="10 12"/></g>
+          <g id="s44-upload" opacity="0"><rect x="263" y="464" width="304" height="173" rx="22" fill="#171a28" stroke="#51596c" stroke-width="3" /><path d="M287 492L543 492" fill="none" stroke="#51596c" stroke-width="2" stroke-linecap="round"/><path d="M287 608L543 608" fill="none" stroke="#51596c" stroke-width="3" stroke-linecap="round"/><path d="M317.72 578.1800000000001v-72.66m0 72.66h197.6" fill="none" stroke="#8b93a6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><path d="M323.8 515.9C402.84000000000003 517.63 415.0 566.0699999999999 509.24 569.53" fill="none" stroke="#55c5a5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M332.92 597.21L463.64 597.21" fill="none" stroke="#55c5a5" stroke-width="3" stroke-linecap="round"/></g>
+          <g id="s44-check" opacity="0"><rect x="1407" y="724" width="50" height="50" rx="12" fill="#1b1e2d" stroke="#55c5a5" stroke-width="3" /><path d="M1420 749 l8 9 l16 -19" fill="none" stroke="#55c5a5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+        </svg>
+        <div id="s44-screen-label" class="label" data-var-text="s44-screen-label" style="left:744px;top:362px;color:#f4f1ea;font-size:44px;opacity:0">세부정보</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s44-screen-label", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 3.66);
+    tl.fromTo("#s44-upload", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 1.3);
+    tl.to("#s44-upload", {"x": 1019, "y": 16, "duration": 0.76, "ease": "power2.inOut"}, 4.56);
+    tl.fromTo("#s44-check", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 7.26);
+    tl.fromTo("#s44-check", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 7.26);
+    tl.to("#s44-cam", {"x": -44, "y": -12, "duration": 4.534, "ease": "sine.inOut"}, 0.55);
+    tl.fromTo("#s44-accent", {"scaleX": 0.21}, {"scaleX": 1, "duration": 0.41, "ease": "power3.out"}, 3.66);
+    tl.fromTo("#s44-cam", {"clipPath": "inset(0% 36% 0% 0%)"}, {"clipPath": "inset(0% 0% 0% 0%)", "duration": 0.34, "ease": "power2.out"}, 0);
+    tl.to("#s44-cam", {"clipPath": "inset(29% 8% 30% 8% round 38px)", "duration": 0.275, "ease": "power2.in"}, 8.43);
+    window.__timelines["s44"] = tl;
+  </script>
+</template>

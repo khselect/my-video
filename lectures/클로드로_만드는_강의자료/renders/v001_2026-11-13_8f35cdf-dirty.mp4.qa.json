@@ -1,0 +1,163 @@
+{
+  "file": "v001_2026-11-13_8f35cdf-dirty.mp4",
+  "checked": "2026-11-13T11:33:08",
+  "overall": "warn",
+  "media": {
+    "seconds": 48.73,
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "has_audio": true
+  },
+  "normalized": null,
+  "checks": {
+    "blank": {
+      "status": "warn",
+      "message": "빈 화면 5구간, 가장 긴 것 0.3초",
+      "segments": [
+        {
+          "t": 6.6,
+          "seconds": 0.1,
+          "kind": "empty"
+        },
+        {
+          "t": 13.3,
+          "seconds": 0.1,
+          "kind": "empty"
+        },
+        {
+          "t": 13.6,
+          "seconds": 0.2,
+          "kind": "empty"
+        },
+        {
+          "t": 41.4,
+          "seconds": 0.1,
+          "kind": "empty"
+        },
+        {
+          "t": 41.8,
+          "seconds": 0.3,
+          "kind": "empty"
+        }
+      ],
+      "thresholds": {
+        "edge": 0.6,
+        "std": 12.0,
+        "warn_s": 0.3,
+        "fail_s": 1.0
+      }
+    },
+    "freeze": {
+      "status": "pass",
+      "message": "4초 이상 멈춘 구간 없음",
+      "segments": [],
+      "thresholds": {
+        "diff": 0.15,
+        "warn_s": 4.0
+      }
+    },
+    "loudness": {
+      "status": "pass",
+      "message": "-14.1 LUFS (목표 -14±1), 피크 -2.5 dBTP (≤ -1)",
+      "lufs": -14.07,
+      "true_peak": -2.49,
+      "lra": 3.9
+    },
+    "readtime": {
+      "status": "warn",
+      "message": "글자에 비해 짧은 장면 2개 (기준: 글자 수÷5+1.5초, 장면 단위 근사)",
+      "scenes": [
+        {
+          "scene": "s02",
+          "chars": 29,
+          "seconds": 6.8,
+          "need": 7.3
+        },
+        {
+          "scene": "s05",
+          "chars": 29,
+          "seconds": 7.3,
+          "need": 7.3
+        }
+      ]
+    }
+  },
+  "motion_per_second": [
+    0.09,
+    0.219,
+    0.479,
+    5.31,
+    0.521,
+    0.328,
+    3.383,
+    0.258,
+    0.354,
+    0.413,
+    1.719,
+    0.979,
+    0.673,
+    10.915,
+    0.38,
+    0.529,
+    0.656,
+    0.732,
+    0.575,
+    0.301,
+    42.499,
+    0.15,
+    0.208,
+    0.305,
+    0.311,
+    0.187,
+    0.609,
+    7.321,
+    0.452,
+    0.776,
+    0.736,
+    0.623,
+    0.498,
+    0.11,
+    7.24,
+    0.094,
+    0.708,
+    0.176,
+    0.773,
+    0.093,
+    0.064,
+    10.577,
+    0.19,
+    0.287,
+    0.398,
+    1.059,
+    1.058,
+    0.076,
+    0.015
+  ],
+  "timings": {
+    "extract": {
+      "started": "2026-11-13T10:50:35",
+      "seconds": 0.8
+    },
+    "claude-script": {
+      "started": "2026-11-13T10:57:16",
+      "seconds": 58.1
+    },
+    "narrate": {
+      "started": "2026-11-13T11:14:36",
+      "seconds": 8.8
+    },
+    "claude-visuals": {
+      "started": "2026-11-13T11:19:38",
+      "seconds": 577.9
+    },
+    "check": {
+      "started": "2026-11-13T11:32:28",
+      "seconds": 3.2
+    },
+    "render": {
+      "started": "2026-11-13T11:32:45",
+      "seconds": 18.9
+    }
+  }
+}

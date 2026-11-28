@@ -1,0 +1,17 @@
+{
+  "section": "#s13",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "교체 주기, 점검 주기",
+      "start": 0.3,
+      "end": 4.1
+    },
+    {
+      "text": "예비품 수",
+      "start": 4.1,
+      "end": 8.62
+    }
+  ]
+}

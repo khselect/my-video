@@ -1,0 +1,17 @@
+{
+  "section": "#s16",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "허용하는 월 헛경보 (출입문 전체) 1건",
+      "start": 0.3,
+      "end": 3.52
+    },
+    {
+      "text": "고장의 33%",
+      "start": 3.52,
+      "end": 7.18
+    }
+  ]
+}

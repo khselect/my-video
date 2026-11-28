@@ -1,0 +1,17 @@
+{
+  "section": "#s17",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "위험 순으로 점검하는 비율 10%",
+      "start": 0.3,
+      "end": 4.16
+    },
+    {
+      "text": "61%",
+      "start": 4.16,
+      "end": 8.3
+    }
+  ]
+}

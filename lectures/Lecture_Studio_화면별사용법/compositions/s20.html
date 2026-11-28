@@ -1,0 +1,40 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+  </style>
+  <div id="root" data-composition-id="s20" data-width="1920" data-height="1080" data-shape="axis" data-camera="tilt" data-transition="mask-reveal">
+    <div id="s20-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s20-chapter" class="scene-chapter" data-var-text="s20-chapter">나레이션</div>
+      <h1 id="s20-title" class="scene-title" data-var-text="s20-title">걸린 장면 ↔ 맞게 들림</h1>
+      <div id="s20-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s20-cam" class="shot" data-layout-allow-overflow>
+        <svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true" data-layout-allow-overlap>
+          <g id="s20-decision"><path d="M359 563H707 M796 563H1004Q1060 563 1094 527L1210 406H1592 M796 563H1004Q1060 563 1094 600L1210 724H1592" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M351 535 l29 53 h-58 z" fill="#1b1e2d" stroke="#f07976" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M351 554L351 569" fill="none" stroke="#f07976" stroke-width="5" stroke-linecap="round"/><circle cx="351" cy="578" r="2.7" fill="#f07976" stroke="none" stroke-width="4"/></g>
+          <g id="s20-listen" opacity="0"><rect x="686" y="493" width="140" height="140" rx="25" fill="#1b294b" stroke="#55c5a5" stroke-width="3" /><path d="M738.4 530 L788 562 L738.4 594 Z" fill="#55c5a5" stroke="#55c5a5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></g>
+          <g id="s20-correct" opacity="0"><rect x="1181" y="350" width="438" height="111" rx="16" fill="#1a363e" stroke="#55c5a5" stroke-width="3" /><rect x="1533" y="380" width="50" height="50" rx="12" fill="#1b1e2d" stroke="#55c5a5" stroke-width="3" /><path d="M1546 405 l8 9 l16 -19" fill="none" stroke="#55c5a5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+          <g id="s20-retry" opacity="0"><rect x="1181" y="670" width="438" height="111" rx="16" fill="#3a2440" stroke="#f07976" stroke-width="3" /><path d="M1573 713a24 24 0 1 0 1 30m-1 -30h-16m16 0v-16" fill="none" stroke="#f07976" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+          <g id="s20-retry-ready"><rect x="1181" y="670" width="438" height="111" rx="16" fill="#182241" stroke="#8b93a6" stroke-width="3" /></g>
+        </svg>
+        <div id="s20-correct-text" class="label" data-var-text="s20-correct-text" style="left:1220px;top:381px;color:#f4f1ea;font-size:43px;opacity:0">맞게 들림</div>
+        <div id="s20-retry-text" class="label" data-var-text="s20-retry-text" style="left:1220px;top:704px;color:#aeb8d8;font-size:43px">다시 생성</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s20-listen", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 2.14);
+    tl.fromTo("#s20-listen", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 2.14);
+    tl.fromTo("#s20-correct", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 3.32);
+    tl.fromTo("#s20-correct-text", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 4.6);
+    tl.fromTo("#s20-retry", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 6.8);
+    tl.to("#s20-retry-ready", {"opacity": 0, "duration": 0.3, "ease": "power2.in"}, 6.8);
+    tl.to("#s20-cam", {"y": -48, "duration": 3.996, "ease": "sine.inOut"}, 0.55);
+    tl.fromTo("#s20-accent", {"scaleX": 0.21}, {"scaleX": 1, "duration": 0.41, "ease": "power3.out"}, 4.6);
+    tl.fromTo("#s20-cam", {"clipPath": "inset(0% 36% 0% 0%)"}, {"clipPath": "inset(0% 0% 0% 0%)", "duration": 0.34, "ease": "power2.out"}, 0);
+    tl.to("#s20-cam", {"clipPath": "inset(29% 8% 30% 8% round 38px)", "duration": 0.275, "ease": "power2.in"}, 8.59);
+    window.__timelines["s20"] = tl;
+  </script>
+</template>

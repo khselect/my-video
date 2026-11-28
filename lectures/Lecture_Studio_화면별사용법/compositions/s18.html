@@ -1,0 +1,47 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+  </style>
+  <div id="root" data-composition-id="s18" data-width="1920" data-height="1080" data-shape="transform" data-camera="pan" data-transition="zoom-through">
+    <div id="s18-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s18-chapter" class="scene-chapter" data-var-text="s18-chapter">나레이션</div>
+      <h1 id="s18-title" class="scene-title" data-var-text="s18-title">전체 생성 → 변경 장면 생성</h1>
+      <div id="s18-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s18-cam" class="shot" data-layout-allow-overflow>
+        <svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true" data-layout-allow-overlap>
+          <g id="s18-table"><rect x="340" y="532" width="1225" height="305" rx="25" fill="#1b1e2d" stroke="#51596c" stroke-width="3" /><path d="M392 593L942 593" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/><circle cx="1457" cy="593" r="10" fill="#8b93a6" stroke="none" stroke-width="4"/><path d="M392 682L1004 682" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/><circle cx="1457" cy="682" r="10" fill="#8b93a6" stroke="none" stroke-width="4"/><path d="M392 771L1066 771" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/><circle cx="1457" cy="771" r="10" fill="#8b93a6" stroke="none" stroke-width="4"/></g>
+          <g id="s18-all-button" opacity="0"><rect x="682" y="337" width="550" height="108" rx="20" fill="#48341e" stroke="#ffb547" stroke-width="3" /></g>
+          <g id="s18-changed" opacity="0"><rect x="682" y="337" width="550" height="108" rx="20" fill="#48341e" stroke="#ffb547" stroke-width="3" /><circle cx="1139" cy="391" r="14" fill="#ffb547" stroke="none" stroke-width="4"/><circle cx="1180" cy="391" r="14" fill="#ffb547" stroke="none" stroke-width="4"/></g>
+          <g id="s18-sentence" opacity="0"><rect x="1271" y="652" width="131" height="58" rx="9" fill="#403121" stroke="#ffb547" stroke-width="2" /><path d="M1457 654 l29 53 h-58 z" fill="#1b1e2d" stroke="#f07976" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M1457 673L1457 688" fill="none" stroke="#f07976" stroke-width="5" stroke-linecap="round"/><circle cx="1457" cy="697" r="2.7" fill="#f07976" stroke="none" stroke-width="4"/></g>
+          <g id="s18-speaker" opacity="0"><rect x="1271" y="742" width="131" height="58" rx="9" fill="#403121" stroke="#ffb547" stroke-width="2" /><path d="M1457 743 l29 53 h-58 z" fill="#1b1e2d" stroke="#f07976" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M1457 762L1457 777" fill="none" stroke="#f07976" stroke-width="5" stroke-linecap="round"/><circle cx="1457" cy="786" r="2.7" fill="#f07976" stroke="none" stroke-width="4"/></g>
+        </svg>
+        <div id="s18-all-text" class="label" data-var-text="s18-all-text" style="left:957px;top:368px;color:#f4f1ea;font-size:44px;translate:-50% 0;opacity:0">전체 생성</div>
+        <div id="s18-change-text" class="label" data-var-text="s18-change-text" style="left:762px;top:369px;color:#f4f1ea;font-size:43px;opacity:0">변경 장면</div>
+        <div id="s18-sentence-label" class="label" data-var-text="s18-sentence-label" style="left:1300px;top:663px;color:#ffcf87;font-size:32px;opacity:0">문장</div>
+        <div id="s18-speaker-label" class="label" data-var-text="s18-speaker-label" style="left:1300px;top:752px;color:#ffcf87;font-size:32px;opacity:0">화자</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s18-all-button", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 1.3);
+    tl.fromTo("#s18-all-text", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 1.3);
+    tl.fromTo("#s18-changed", {"opacity": 0, "x": -26}, {"opacity": 1, "x": 0, "duration": 0.48, "ease": "expo.out"}, 5.73);
+    tl.to("#s18-all-button", {"scaleX": 1.1, "opacity": 0, "duration": 0.45, "ease": "power2.inOut"}, 5.73);
+    tl.to("#s18-all-text", {"x": -67, "opacity": 0, "duration": 0.3, "ease": "power2.in"}, 5.73);
+    tl.fromTo("#s18-change-text", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 5.73);
+    tl.fromTo("#s18-sentence", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 2.88);
+    tl.fromTo("#s18-sentence", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 2.88);
+    tl.fromTo("#s18-speaker", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 4.04);
+    tl.fromTo("#s18-speaker", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 4.04);
+    tl.fromTo("#s18-sentence-label", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 2.88);
+    tl.fromTo("#s18-speaker-label", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 4.04);
+    tl.to("#s18-cam", {"x": -63, "duration": 4.122, "ease": "sine.inOut"}, 0.55);
+    tl.fromTo("#s18-accent", {"scaleX": 0.21}, {"scaleX": 1, "duration": 0.41, "ease": "power3.out"}, 6.86);
+    tl.to("#s18-cam", {"scale": 1.3, "transformOrigin": "957px 540px", "duration": 0.285, "ease": "power3.in"}, 8.66);
+    window.__timelines["s18"] = tl;
+  </script>
+</template>

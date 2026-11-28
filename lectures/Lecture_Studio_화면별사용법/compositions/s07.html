@@ -1,0 +1,72 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+    .approval-stair { position:absolute; top:291px; left:652px; width:823px; display:grid; gap:9px; list-style:none; padding:0; }
+    .approval-step { position:relative; display:flex; align-items:center; gap:25px; height:67px; padding:0 29px; border:2px solid #c7bfb2; border-radius:15px; background:#fffdfa; font-size:34px; font-weight:700; box-shadow:0 5px 10px #27233212; }
+    .step-number { color:#535768; text-align:center; width:32px; }
+    .step-check, .step-pending { position:absolute; right:32px; width:32px; height:32px; border-radius:50%; opacity:0; }
+    .step-check { background:#17785d; }
+    .step-check::after { content:""; position:absolute; left:8px; top:8px; width:13px; height:8px; border:solid #fff; border-width:0 0 4px 4px; transform:rotate(-45deg); }
+    .step-pending { background:#a33339; }
+    .step-pending::after { content:""; position:absolute; top:14px; left:8px; width:16px; height:4px; border-radius:3px; background:#fff; }
+  </style>
+  <div id="root" data-composition-id="s07" data-width="1920" data-height="1080" data-shape="cycle" data-camera="key-zoom" data-transition="wipe">
+    <div id="s07-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s07-chapter" class="scene-chapter" data-var-text="s07-chapter">원문</div>
+      <h1 id="s07-title" class="scene-title" data-var-text="s07-title">수정 후 다시 승인</h1>
+      <div id="s07-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s07-cam" class="shot" data-layout-allow-overflow>
+        <ol class="approval-stair" aria-label="Lecture Studio 제작 단계" data-layout-allow-overlap>
+          <li id="s07-step-1" class="approval-step" data-layout-allow-overlap>
+            <span class="step-number">1</span><span>원문</span>
+            <span class="step-check" aria-hidden="true"></span><span class="step-pending" aria-hidden="true"></span>
+          </li>
+          <li id="s07-step-2" class="approval-step" data-layout-allow-overlap>
+            <span class="step-number">2</span><span>기획</span>
+            <span class="step-check" aria-hidden="true"></span><span class="step-pending" aria-hidden="true"></span>
+          </li>
+          <li id="s07-step-3" class="approval-step" data-layout-allow-overlap>
+            <span class="step-number">3</span><span>대본</span>
+            <span class="step-check" aria-hidden="true"></span><span class="step-pending" aria-hidden="true"></span>
+          </li>
+          <li id="s07-step-4" class="approval-step" data-layout-allow-overlap>
+            <span class="step-number">4</span><span>나레이션</span>
+            <span class="step-check" aria-hidden="true"></span><span class="step-pending" aria-hidden="true"></span>
+          </li>
+          <li id="s07-step-5" class="approval-step" data-layout-allow-overlap>
+            <span class="step-number">5</span><span>장면</span>
+            <span class="step-check" aria-hidden="true"></span><span class="step-pending" aria-hidden="true"></span>
+          </li>
+          <li id="s07-step-6" class="approval-step" data-layout-allow-overlap>
+            <span class="step-number">6</span><span>렌더</span>
+            <span class="step-check" aria-hidden="true"></span><span class="step-pending" aria-hidden="true"></span>
+          </li>
+          <li id="s07-step-7" class="approval-step" data-layout-allow-overlap>
+            <span class="step-number">7</span><span>게시</span>
+            <span class="step-check" aria-hidden="true"></span><span class="step-pending" aria-hidden="true"></span>
+          </li>
+        </ol>
+        <svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true" data-layout-allow-overlap>
+          <path id="s07-return" d="M1478 846h70q50 0 50-50V358q0-39-42-39h-73m18-14-18 14 18 14" fill="none" stroke="#b76b0a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 13" opacity="0"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(".approval-step", { opacity:0, y:26 }, { opacity:1, y:0, duration:0.46, stagger:0.09, ease:"power3.out" }, 0.14);
+    tl.fromTo(".step-check", { opacity:0, scale:0.7 }, { opacity:1, scale:1, duration:0.34, stagger:0.08, ease:"power3.out" }, 2.02);
+    tl.to("#s07-step-1", { backgroundColor:"#ffebc9", borderColor:"#875009", duration:0.32, ease:"power2.out" }, 3.02);
+    tl.to(".approval-step:not(:first-child) .step-check", { opacity:0, duration:0.22, stagger:0.08, ease:"power2.in" }, 4.34);
+    tl.to(".approval-step:not(:first-child)", { borderColor:"#c98481", backgroundColor:"#fff5f3", duration:0.29, stagger:0.08, ease:"power2.inOut" }, 4.34);
+    tl.fromTo(".approval-step:not(:first-child) .step-pending", { opacity:0, scale:0.72 }, { opacity:1, scale:1, duration:0.34, stagger:0.08, ease:"power3.out" }, 4.48);
+    tl.to("#s07-return", { opacity:1, duration:0.48, ease:"power3.out" }, 6.46);
+    tl.fromTo("#s07-cam", { scale:1.12, transformOrigin:"1055px 548px" }, { scale:1, duration:0.68, ease:"power2.inOut" }, 0);
+    tl.fromTo("#s07-accent", { scaleX:0.35 }, { scaleX:1, duration:0.43, ease:"power3.out" }, 4.34);
+    tl.to("#s07-cam", { clipPath:"inset(0% 0% 0% 32%)", duration:0.265, ease:"power2.in" }, 8.44);
+    window.__timelines["s07"] = tl;
+  </script>
+</template>

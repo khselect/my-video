@@ -1,0 +1,38 @@
+{
+  "id": "edu-html",
+  "name": "원본 HTML 화면 연출",
+  "category": "lecture",
+  "kind": "원본 슬라이드 · 나레이션 모션그래픽",
+  "summary": "키워드를 설명하는 동안 해당 문구를 화면에 남깁니다. 비교·과정 설명에는 나레이션에 맞춘 모션그래픽을 생성하고 실제 수치를 읽는 장면에는 원본 그래프를 사용합니다.",
+  "skill_dir": ".claude/skills/edu-video",
+  "engine": "edu-video",
+  "narration": "sync",
+  "fit": [
+    "HTML 발표 자료",
+    "인터랙티브 그래프"
+  ],
+  "cautions": [],
+  "options": [
+    {
+      "key": "captions",
+      "label": "자막",
+      "type": "select",
+      "default": "on",
+      "choices": [
+        [
+          "on",
+          "나레이션 자막 표시"
+        ],
+        [
+          "off",
+          "자막 없음"
+        ]
+      ]
+    }
+  ],
+  "plan": {
+    "rows": "scenes",
+    "columns": [],
+    "note": "대사에서 설명하는 대상과 변화 시점을 장면별로 정합니다. 설명 중인 키워드와 수치는 모식도에 직접 표시합니다."
+  }
+}

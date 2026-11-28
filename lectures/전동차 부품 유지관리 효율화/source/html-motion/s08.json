@@ -1,0 +1,26 @@
+{
+  "section": "#s4",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "94%이면",
+      "start": 0.3,
+      "end": 3.58
+    },
+    {
+      "text": "94.9%로 올라갑니다",
+      "start": 3.58,
+      "end": 8.22
+    }
+  ],
+  "focus": "[data-w=\"peak\"]",
+  "slider": {
+    "selector": "input[data-k=\"A\"]",
+    "from": 0.92,
+    "to": 0.94
+  },
+  "start": 0.3,
+  "end": 3.58,
+  "release": 8.22
+}

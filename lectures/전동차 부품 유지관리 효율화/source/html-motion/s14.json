@@ -1,0 +1,17 @@
+{
+  "section": "#s6",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "출입문 구동부",
+      "start": 0.3,
+      "end": 4.26
+    },
+    {
+      "text": "주기 교체 효과",
+      "start": 4.26,
+      "end": 7.9
+    }
+  ]
+}

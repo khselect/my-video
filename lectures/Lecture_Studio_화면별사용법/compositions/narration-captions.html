@@ -1,0 +1,117 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; pointer-events:none; }
+    .narration-cue {
+      position:absolute; inset:auto 190px 108px; text-align:center;
+      color:#1b1e2d; font:700 38px/1.25 Pretendard,sans-serif;
+    }
+    .narration-cue span {
+      display:inline-block; padding:6px 19px; border-radius:8px; background:#faf7eef5;
+    }
+  </style>
+  <div id="root" data-composition-id="narration-captions" data-width="1920" data-height="1080">
+    <div id="vo-s01-1" class="clip narration-cue" data-start="0.160" data-duration="3.870" data-track-index="0"><span data-var-text="vo-s01-1">강의 자료를 영상으로 바꾸려면 어디서 시작할까요?</span></div>
+    <div id="vo-s01-2" class="clip narration-cue" data-start="4.030" data-duration="3.320" data-track-index="0"><span data-var-text="vo-s01-2">렉처 스튜디오에서 차례대로 해 봅시다.</span></div>
+    <div id="vo-s02-1" class="clip narration-cue" data-start="7.680" data-duration="4.700" data-track-index="0"><span data-var-text="vo-s02-1">예제로는 와이블 분포로 부품 수명을 읽는 강의를 골라,</span></div>
+    <div id="vo-s02-2" class="clip narration-cue" data-start="12.380" data-duration="3.450" data-track-index="0"><span data-var-text="vo-s02-2">완성한 영상을 게시할 준비까지 해 볼게요.</span></div>
+    <div id="vo-s03-1" class="clip narration-cue" data-start="16.160" data-duration="2.620" data-track-index="0"><span data-var-text="vo-s03-1">터미널에 실행 명령을 입력하고,</span></div>
+    <div id="vo-s03-2" class="clip narration-cue" data-start="18.780" data-duration="4.650" data-track-index="0"><span data-var-text="vo-s03-2">브라우저에서 이 컴퓨터의 스튜디오 화면을 열어 주세요.</span></div>
+    <div id="vo-s04-1" class="clip narration-cue" data-start="23.760" data-duration="3.340" data-track-index="0"><span data-var-text="vo-s04-1">왼쪽의 새 프로젝트에 공백 없는 이름과</span></div>
+    <div id="vo-s04-2" class="clip narration-cue" data-start="27.100" data-duration="4.090" data-track-index="0"><span data-var-text="vo-s04-2">화면에 표시할 제목을 넣고 만들기를 눌러 주세요.</span></div>
+    <div id="vo-s05-1" class="clip narration-cue" data-start="31.520" data-duration="5.540" data-track-index="0"><span data-var-text="vo-s05-1">원문 탭에 강의 자료 파일을 끌어다 놓으면 본문이 추출됩니다.</span></div>
+    <div id="vo-s05-2" class="clip narration-cue" data-start="37.060" data-duration="2.530" data-track-index="0"><span data-var-text="vo-s05-2">파일 선택 버튼으로 넣어도 돼요.</span></div>
+    <div id="vo-s06-1" class="clip narration-cue" data-start="39.920" data-duration="3.680" data-track-index="0"><span data-var-text="vo-s06-1">추출 결과 미리보기에서 표와 목록이 깨지거나</span></div>
+    <div id="vo-s06-2" class="clip narration-cue" data-start="43.600" data-duration="3.990" data-track-index="0"><span data-var-text="vo-s06-2">페이지가 빠지지 않았는지 확인하고 승인하세요.</span></div>
+    <div id="vo-s07-1" class="clip narration-cue" data-start="47.920" data-duration="2.950" data-track-index="0"><span data-var-text="vo-s07-1">오른쪽 아래에서 단계를 승인하세요.</span></div>
+    <div id="vo-s07-2" class="clip narration-cue" data-start="50.870" data-duration="5.440" data-track-index="0"><span data-var-text="vo-s07-2">앞 단계를 수정하면 뒤 단계는 다시 확인하고 승인해야 합니다.</span></div>
+    <div id="vo-s08-1" class="clip narration-cue" data-start="56.640" data-duration="3.880" data-track-index="0"><span data-var-text="vo-s08-1">기획 화면에는 영상 제목과 핵심 아이디어,</span></div>
+    <div id="vo-s08-2" class="clip narration-cue" data-start="60.520" data-duration="4.270" data-track-index="0"><span data-var-text="vo-s08-2">시청 대상과 목표 길이, 강조할 관점을 적어 주세요.</span></div>
+    <div id="vo-s09-1" class="clip narration-cue" data-start="65.120" data-duration="6.100" data-track-index="0"><span data-var-text="vo-s09-1">예제라면 와이블 분포로 부품 수명을 읽는다는 핵심을 먼저 적고,</span></div>
+    <div id="vo-s09-2" class="clip narration-cue" data-start="71.220" data-duration="3.090" data-track-index="0"><span data-var-text="vo-s09-2">대상과 길이까지 채워 저장하세요.</span></div>
+    <div id="vo-s10-1" class="clip narration-cue" data-start="74.640" data-duration="3.360" data-track-index="0"><span data-var-text="vo-s10-1">대본에서 클로드로 초안 생성을 누르면,</span></div>
+    <div id="vo-s10-2" class="clip narration-cue" data-start="78.000" data-duration="6.070" data-track-index="0"><span data-var-text="vo-s10-2">방금 저장한 기획과 원문을 바탕으로 장면 초안이 나옵니다.</span></div>
+    <div id="vo-s11-1" class="clip narration-cue" data-start="84.400" data-duration="4.580" data-track-index="0"><span data-var-text="vo-s11-1">초안의 각 장면에 도형을 고른 뒤 그림 설명을 적어,</span></div>
+    <div id="vo-s11-2" class="clip narration-cue" data-start="88.980" data-duration="3.810" data-track-index="0"><span data-var-text="vo-s11-2">화면에서 무엇이 어떻게 움직일지 정하세요.</span></div>
+    <div id="vo-s12-1" class="clip narration-cue" data-start="93.120" data-duration="3.580" data-track-index="0"><span data-var-text="vo-s12-1">나레이션 칸은 귀로 들을 문장으로 다듬고,</span></div>
+    <div id="vo-s12-2" class="clip narration-cue" data-start="96.700" data-duration="4.970" data-track-index="0"><span data-var-text="vo-s12-2">화면 문구 칸에는 눈에 먼저 들어올 핵심만 남기세요.</span></div>
+    <div id="vo-s13-1" class="clip narration-cue" data-start="102.000" data-duration="3.940" data-track-index="0"><span data-var-text="vo-s13-1">장면의 원문 위치에서 문서 제목을 고르고</span></div>
+    <div id="vo-s13-2" class="clip narration-cue" data-start="105.940" data-duration="4.450" data-track-index="0"><span data-var-text="vo-s13-2">근거 보기를 눌러, 설명이 원문에 맞는지 대조하세요.</span></div>
+    <div id="vo-s14-1" class="clip narration-cue" data-start="110.720" data-duration="4.990" data-track-index="0"><span data-var-text="vo-s14-1">설명 순서가 어색하면 위아래 화살표로 장면을 옮기세요.</span></div>
+    <div id="vo-s14-2" class="clip narration-cue" data-start="115.710" data-duration="3.400" data-track-index="0"><span data-var-text="vo-s14-2">구성이 자연스러우면 대본을 저장합니다.</span></div>
+    <div id="vo-s15-1" class="clip narration-cue" data-start="119.440" data-duration="3.740" data-track-index="0"><span data-var-text="vo-s15-1">나레이션 화면에서 음성을 만드는 방식과</span></div>
+    <div id="vo-s15-2" class="clip narration-cue" data-start="123.180" data-duration="4.490" data-track-index="0"><span data-var-text="vo-s15-2">전체 장면에 적용할 기본 화자를 골라 주세요.</span></div>
+    <div id="vo-s16-1" class="clip narration-cue" data-start="128.000" data-duration="4.300" data-track-index="0"><span data-var-text="vo-s16-1">큐웬 기본 화자를 고르면 제공된 목소리를 씁니다.</span></div>
+    <div id="vo-s16-2" class="clip narration-cue" data-start="132.300" data-duration="4.730" data-track-index="0"><span data-var-text="vo-s16-2">내 목소리로 읽으려면 별도 프로필을 만드세요.</span></div>
+    <div id="vo-s17-1" class="clip narration-cue" data-start="137.360" data-duration="3.700" data-track-index="0"><span data-var-text="vo-s17-1">특정 장면의 말하는 목소리만 바꾸고 싶다면,</span></div>
+    <div id="vo-s17-2" class="clip narration-cue" data-start="141.060" data-duration="4.130" data-track-index="0"><span data-var-text="vo-s17-2">표에서 해당 행의 화자 칸을 열어 새로 고르세요.</span></div>
+    <div id="vo-s18-1" class="clip narration-cue" data-start="145.520" data-duration="3.070" data-track-index="0"><span data-var-text="vo-s18-1">처음에는 전체 생성을 누릅니다.</span></div>
+    <div id="vo-s18-2" class="clip narration-cue" data-start="148.590" data-duration="5.560" data-track-index="0"><span data-var-text="vo-s18-2">문장이나 목소리를 바꿨다면 생성 버튼에서 바뀐 장면을 확인하세요.</span></div>
+    <div id="vo-s19-1" class="clip narration-cue" data-start="154.480" data-duration="2.880" data-track-index="0"><span data-var-text="vo-s19-1">음성이 나오면 다시 듣기 검사를 눌러,</span></div>
+    <div id="vo-s19-2" class="clip narration-cue" data-start="157.360" data-duration="4.310" data-track-index="0"><span data-var-text="vo-s19-2">이름이 틀리게 읽혔거나 빠진 말이 있는지 확인하세요.</span></div>
+    <div id="vo-s20-1" class="clip narration-cue" data-start="162.000" data-duration="3.370" data-track-index="0"><span data-var-text="vo-s20-1">검사에 걸린 장면을 들어 보세요.</span></div>
+    <div id="vo-s20-2" class="clip narration-cue" data-start="165.370" data-duration="5.180" data-track-index="0"><span data-var-text="vo-s20-2">바르게 들리면 맞게 들림을, 고쳐야 하면 다시 생성을 누르세요.</span></div>
+    <div id="vo-s21-1" class="clip narration-cue" data-start="170.880" data-duration="2.300" data-track-index="0"><span data-var-text="vo-s21-1">바뀐 장면을 모두 생성하고</span></div>
+    <div id="vo-s21-2" class="clip narration-cue" data-start="173.180" data-duration="4.730" data-track-index="0"><span data-var-text="vo-s21-2">현재 대본과 화자에 맞는 음성이 준비되면 나레이션을 승인하세요.</span></div>
+    <div id="vo-s22-1" class="clip narration-cue" data-start="178.240" data-duration="4.580" data-track-index="0"><span data-var-text="vo-s22-1">장면 탭에서 예제처럼 강의를 만들 때는 강의 동영상을 고르고,</span></div>
+    <div id="vo-s22-2" class="clip narration-cue" data-start="182.820" data-duration="2.930" data-track-index="0"><span data-var-text="vo-s22-2">원하는 스타일 카드를 선택하세요.</span></div>
+    <div id="vo-s23-1" class="clip narration-cue" data-start="186.080" data-duration="3.960" data-track-index="0"><span data-var-text="vo-s23-1">나레이션이 타이밍을 정한다는 표시가 붙은 스타일에서는,</span></div>
+    <div id="vo-s23-2" class="clip narration-cue" data-start="190.040" data-duration="3.790" data-track-index="0"><span data-var-text="vo-s23-2">음성 길이에 맞춰 화면이 이어집니다.</span></div>
+    <div id="vo-s24-1" class="clip narration-cue" data-start="194.160" data-duration="3.080" data-track-index="0"><span data-var-text="vo-s24-1">화면 톤과 강조색, 자막을 고르고</span></div>
+    <div id="vo-s24-2" class="clip narration-cue" data-start="197.240" data-duration="5.950" data-track-index="0"><span data-var-text="vo-s24-2">스타일과 옵션을 저장하세요. 강조색은 핵심 단어에만 씁니다.</span></div>
+    <div id="vo-s25-1" class="clip narration-cue" data-start="203.520" data-duration="3.000" data-track-index="0"><span data-var-text="vo-s25-1">원하는 분위기의 링크와 캡처가 있다면</span></div>
+    <div id="vo-s25-2" class="clip narration-cue" data-start="206.520" data-duration="4.670" data-track-index="0"><span data-var-text="vo-s25-2">참고 스타일에 넣고, 스타일 메모 만들기를 눌러 보세요.</span></div>
+    <div id="vo-s26-1" class="clip narration-cue" data-start="211.520" data-duration="4.600" data-track-index="0"><span data-var-text="vo-s26-1">비슷한 움직임을 연구하려면 참고 영상 파일을 올리고,</span></div>
+    <div id="vo-s26-2" class="clip narration-cue" data-start="216.120" data-duration="3.550" data-track-index="0"><span data-var-text="vo-s26-2">살펴볼 구간을 지정한 뒤 측정하세요.</span></div>
+    <div id="vo-s27-1" class="clip narration-cue" data-start="220.000" data-duration="3.290" data-track-index="0"><span data-var-text="vo-s27-1">음악을 올리면 박을 분석할 수 있어요.</span></div>
+    <div id="vo-s27-2" class="clip narration-cue" data-start="223.290" data-duration="5.260" data-track-index="0"><span data-var-text="vo-s27-2">장면 경계는 음성을 따르고, 장면 속 강조는 박에 맞춥니다.</span></div>
+    <div id="vo-s28-1" class="clip narration-cue" data-start="228.880" data-duration="3.460" data-track-index="0"><span data-var-text="vo-s28-1">장면 구성표에서 화면 구성과 카메라,</span></div>
+    <div id="vo-s28-2" class="clip narration-cue" data-start="232.340" data-duration="4.770" data-track-index="0"><span data-var-text="vo-s28-2">다음 장면으로 넘어가는 방식과 고칠 내용을 정하세요.</span></div>
+    <div id="vo-s29-1" class="clip narration-cue" data-start="237.440" data-duration="3.300" data-track-index="0"><span data-var-text="vo-s29-1">장면을 만들기 전에 스토리보드를 먼저 만들어,</span></div>
+    <div id="vo-s29-2" class="clip narration-cue" data-start="240.740" data-duration="3.890" data-track-index="0"><span data-var-text="vo-s29-2">화면을 잇는 요소와 필요한 소재를 살펴보세요.</span></div>
+    <div id="vo-s30-1" class="clip narration-cue" data-start="244.960" data-duration="4.130" data-track-index="0"><span data-var-text="vo-s30-1">스토리보드의 계획을 읽고 방향이 맞으면 승인하세요.</span></div>
+    <div id="vo-s30-2" class="clip narration-cue" data-start="249.090" data-duration="4.180" data-track-index="0"><span data-var-text="vo-s30-2">그다음 이 구성으로 장면 제작을 누릅니다.</span></div>
+    <div id="vo-s31-1" class="clip narration-cue" data-start="253.600" data-duration="3.850" data-track-index="0"><span data-var-text="vo-s31-1">일부 행만 고쳤으면 바뀐 행만 반영하세요.</span></div>
+    <div id="vo-s31-2" class="clip narration-cue" data-start="257.450" data-duration="4.780" data-track-index="0"><span data-var-text="vo-s31-2">스타일을 바꾸거나 장면을 지웠다면 전체 제작을 고릅니다.</span></div>
+    <div id="vo-s32-1" class="clip narration-cue" data-start="262.560" data-duration="2.820" data-track-index="0"><span data-var-text="vo-s32-1">스냅샷을 찍어 시간대별 화면을 보고,</span></div>
+    <div id="vo-s32-2" class="clip narration-cue" data-start="265.380" data-duration="5.170" data-track-index="0"><span data-var-text="vo-s32-2">규칙 검사를 눌러 연출에서 손볼 곳이 있는지 확인하세요.</span></div>
+    <div id="vo-s33-1" class="clip narration-cue" data-start="270.880" data-duration="2.940" data-track-index="0"><span data-var-text="vo-s33-1">렌더 탭에서 이번에 바뀐 점을 적고</span></div>
+    <div id="vo-s33-2" class="clip narration-cue" data-start="273.820" data-duration="4.890" data-track-index="0"><span data-var-text="vo-s33-2">새 버전 렌더를 누르면, 영상 파일이 버전 표에 쌓입니다.</span></div>
+    <div id="vo-s34-1" class="clip narration-cue" data-start="279.040" data-duration="4.520" data-track-index="0"><span data-var-text="vo-s34-1">렌더할 때 음량을 맞추고 빈 화면이나 멈춤,</span></div>
+    <div id="vo-s34-2" class="clip narration-cue" data-start="283.560" data-duration="4.510" data-track-index="0"><span data-var-text="vo-s34-2">글자를 읽을 시간이 충분한지 자동으로 검사합니다.</span></div>
+    <div id="vo-s35-1" class="clip narration-cue" data-start="288.400" data-duration="4.470" data-track-index="0"><span data-var-text="vo-s35-1">참고 영상을 측정했다면 렌더 결과와 대조하세요.</span></div>
+    <div id="vo-s35-2" class="clip narration-cue" data-start="292.870" data-duration="3.280" data-track-index="0"><span data-var-text="vo-s35-2">음악을 올렸다면 박자 검사도 확인하세요.</span></div>
+    <div id="vo-s36-1" class="clip narration-cue" data-start="296.480" data-duration="4.740" data-track-index="0"><span data-var-text="vo-s36-1">버전 표에서 볼 영상을 선택하고 경고의 초로 이동을 눌러,</span></div>
+    <div id="vo-s36-2" class="clip narration-cue" data-start="301.220" data-duration="3.330" data-track-index="0"><span data-var-text="vo-s36-2">문제가 표시된 시점을 재생해 보세요.</span></div>
+    <div id="vo-s37-1" class="clip narration-cue" data-start="304.880" data-duration="4.080" data-track-index="0"><span data-var-text="vo-s37-1">빈 화면 경고가 있다면 직전과 직후 버튼을 눌러,</span></div>
+    <div id="vo-s37-2" class="clip narration-cue" data-start="308.960" data-duration="3.990" data-track-index="0"><span data-var-text="vo-s37-2">장면이 넘어가는 양쪽 화면을 살펴보세요.</span></div>
+    <div id="vo-s38-1" class="clip narration-cue" data-start="313.280" data-duration="3.020" data-track-index="0"><span data-var-text="vo-s38-1">글자를 고칠 때는 문구 편집을,</span></div>
+    <div id="vo-s38-2" class="clip narration-cue" data-start="316.300" data-duration="4.730" data-track-index="0"><span data-var-text="vo-s38-2">배치나 움직임을 고칠 때는 장면 편집을 눌러 이동하세요.</span></div>
+    <div id="vo-s39-1" class="clip narration-cue" data-start="321.360" data-duration="3.640" data-track-index="0"><span data-var-text="vo-s39-1">기본 강의 스타일에서는 장면을 고쳐 제작한 뒤,</span></div>
+    <div id="vo-s39-2" class="clip narration-cue" data-start="325.000" data-duration="4.110" data-track-index="0"><span data-var-text="vo-s39-2">이 장면 미리보기로 결과를 먼저 확인할 수 있어요.</span></div>
+    <div id="vo-s40-1" class="clip narration-cue" data-start="329.440" data-duration="5.250" data-track-index="0"><span data-var-text="vo-s40-1">렌더 표에서 실제로 게시할 버전을 선택하고 승인하세요.</span></div>
+    <div id="vo-s40-2" class="clip narration-cue" data-start="334.690" data-duration="3.300" data-track-index="0"><span data-var-text="vo-s40-2">게시할 버전이 바뀌면 다시 승인합니다.</span></div>
+    <div id="vo-s41-1" class="clip narration-cue" data-start="338.320" data-duration="3.640" data-track-index="0"><span data-var-text="vo-s41-1">게시 탭에서 썸네일에 넣을 큰 문구를 적고,</span></div>
+    <div id="vo-s41-2" class="clip narration-cue" data-start="341.960" data-duration="4.030" data-track-index="0"><span data-var-text="vo-s41-2">배경에 쓸 장면을 가져올 렌더 버전을 고르세요.</span></div>
+    <div id="vo-s42-1" class="clip narration-cue" data-start="346.320" data-duration="3.860" data-track-index="0"><span data-var-text="vo-s42-1">시안 세 개를 만들고 작은 미리보기에서 글자가</span></div>
+    <div id="vo-s42-2" class="clip narration-cue" data-start="350.180" data-duration="3.650" data-track-index="0"><span data-var-text="vo-s42-2">읽히는지 보세요. 필요하면 고치기를 누릅니다.</span></div>
+    <div id="vo-s43-1" class="clip narration-cue" data-start="354.160" data-duration="4.000" data-track-index="0"><span data-var-text="vo-s43-1">마음에 드는 시안에서 이 시안으로 선택을 누르면,</span></div>
+    <div id="vo-s43-2" class="clip narration-cue" data-start="358.160" data-duration="3.670" data-track-index="0"><span data-var-text="vo-s43-2">유튜브에 올릴 썸네일 파일이 저장됩니다.</span></div>
+    <div id="vo-s44-1" class="clip narration-cue" data-start="362.160" data-duration="4.400" data-track-index="0"><span data-var-text="vo-s44-1">저장한 썸네일은 유튜브 스튜디오의 세부정보에서</span></div>
+    <div id="vo-s44-2" class="clip narration-cue" data-start="366.560" data-duration="3.990" data-track-index="0"><span data-var-text="vo-s44-2">올립니다. 선택한 시안이 맞는지 확인하세요.</span></div>
+    <div id="vo-s45-1" class="clip narration-cue" data-start="370.880" data-duration="4.260" data-track-index="0"><span data-var-text="vo-s45-1">게시 전에는 합성 음성과 영상의 표시를 확인하고,</span></div>
+    <div id="vo-s45-2" class="clip narration-cue" data-start="375.140" data-duration="5.090" data-track-index="0"><span data-var-text="vo-s45-2">화면 속 숫자와 사실을 원문과 대조하세요.</span></div>
+    <div id="vo-s46-1" class="clip narration-cue" data-start="380.560" data-duration="3.600" data-track-index="0"><span data-var-text="vo-s46-1">도구 라이선스와 복제한 목소리의 주인도 확인하고,</span></div>
+    <div id="vo-s46-2" class="clip narration-cue" data-start="384.160" data-duration="4.790" data-track-index="0"><span data-var-text="vo-s46-2">제목과 설명, 선택한 썸네일까지 점검하세요.</span></div>
+    <div id="vo-s47-1" class="clip narration-cue" data-start="389.280" data-duration="4.690" data-track-index="0"><span data-var-text="vo-s47-1">게시할 버전을 골라 올린 뒤 게시 주소를 기록하세요.</span></div>
+    <div id="vo-s47-2" class="clip narration-cue" data-start="393.970" data-duration="3.540" data-track-index="0"><span data-var-text="vo-s47-2">점검을 모두 마치면 승인할 수 있어요.</span></div>
+    <div id="vo-s48-1" class="clip narration-cue" data-start="397.840" data-duration="4.560" data-track-index="0"><span data-var-text="vo-s48-1">생성이나 렌더가 멈추면 진행률 창에서 로그 보기를 눌러,</span></div>
+    <div id="vo-s48-2" class="clip narration-cue" data-start="402.400" data-duration="3.270" data-track-index="0"><span data-var-text="vo-s48-2">마지막 줄에 나온 오류부터 확인하세요.</span></div>
+    <div id="vo-s49-1" class="clip narration-cue" data-start="406.000" data-duration="5.400" data-track-index="0"><span data-var-text="vo-s49-1">원문을 확인하고 기획부터 게시까지 화면 순서대로 따라가면,</span></div>
+    <div id="vo-s49-2" class="clip narration-cue" data-start="411.400" data-duration="3.870" data-track-index="0"><span data-var-text="vo-s49-2">한곳에서 강의 영상을 완성할 수 있어요.</span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused:true });
+    window.__timelines["narration-captions"] = tl;
+  </script>
+</template>

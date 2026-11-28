@@ -1,0 +1,40 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+  </style>
+  <div id="root" data-composition-id="s03" data-width="1920" data-height="1080" data-shape="checklist-terminal" data-camera="pan" data-transition="wipe">
+    <div id="s03-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s03-chapter" class="scene-chapter" data-var-text="s03-chapter">둘러보기</div>
+      <h1 id="s03-title" class="scene-title" data-var-text="s03-title">스튜디오 실행</h1>
+      <div id="s03-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s03-cam" class="shot" data-layout-allow-overflow>
+        <svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true" data-layout-allow-overlap>
+          <g id="s03-terminal"><rect x="263" y="343" width="1394" height="271" rx="21" fill="#1b1e2d" stroke="#51596c" stroke-width="3" /><path d="M263 415L1657 415" fill="none" stroke="#51596c" stroke-width="2" stroke-linecap="round"/><circle cx="303" cy="380" r="8" fill="#55c5a5" stroke="none" stroke-width="4"/><circle cx="333" cy="380" r="8" fill="#8b93a6" stroke="none" stroke-width="4"/><circle cx="363" cy="380" r="8" fill="#8b93a6" stroke="none" stroke-width="4"/><path d="M320 490l23 19l-23 19" fill="none" stroke="#ffb547" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /></g>
+          <g id="s03-confirmed" opacity="0"><rect x="1507" y="485" width="50" height="50" rx="12" fill="#1b1e2d" stroke="#55c5a5" stroke-width="3" /><path d="M1520 510 l8 9 l16 -19" fill="none" stroke="#55c5a5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+          <g id="s03-browser" data-hold opacity="0"><rect x="263" y="684" width="1394" height="126" rx="13" fill="#222635" stroke="#51596c" stroke-width="3" /><path d="M284 794L1636 794" fill="none" stroke="#51596c" stroke-width="2" stroke-linecap="round"/><path d="M313 749l-8 8a12 12 0 0 0 17 17l17 -17a12 12 0 0 0 0 -17M339 731l8 -8a12 12 0 0 0 -17 -17l-17 17a12 12 0 0 0 0 17" fill="none" stroke="#ffb547" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+          <g id="s03-browser-open" opacity="0"><rect x="1507" y="722" width="50" height="50" rx="12" fill="#1b1e2d" stroke="#ffb547" stroke-width="3" /><path d="M1520 747 l8 9 l16 -19" fill="none" stroke="#ffb547" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+        </svg>
+        <div id="s03-command" class="label" data-var-text="s03-command" style="left:380px;top:478px;color:#f4f1ea;font-size:48px;opacity:0">python3 studio/app.py</div>
+        <div id="s03-address" class="label" data-var-text="s03-address" style="left:388px;top:715px;color:#f4f1ea;font-size:44px;opacity:0">http://127.0.0.1:8765</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s03-command", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 1.3);
+    tl.fromTo("#s03-confirmed", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 2.28);
+    tl.fromTo("#s03-confirmed", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 2.28);
+    tl.fromTo("#s03-browser", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 1.22);
+    tl.fromTo("#s03-address", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 1.22);
+    tl.fromTo("#s03-browser-open", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 2.9);
+    tl.fromTo("#s03-browser-open", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 2.9);
+    tl.to("#s03-cam", {"x": 63, "duration": 0.76, "ease": "sine.inOut"}, 2.38);
+    tl.fromTo("#s03-accent", {"scaleX": 0.21}, {"scaleX": 1, "duration": 0.41, "ease": "power3.out"}, 1.3);
+    tl.fromTo("#s03-cam", {"scale": 1.16, "transformOrigin": "1120px 345px"}, {"scale": 1, "duration": 0.34, "ease": "power3.out"}, 0);
+    tl.to("#s03-cam", {"clipPath": "inset(0% 0% 0% 32%)", "duration": 0.265, "ease": "power2.in"}, 7.32);
+    window.__timelines["s03"] = tl;
+  </script>
+</template>

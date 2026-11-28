@@ -1,0 +1,17 @@
+{
+  "section": "#s5",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "가용도가 오른다 (A↑)",
+      "start": 0.3,
+      "end": 4.5
+    },
+    {
+      "text": "고장이 사고로 번지지 않게",
+      "start": 4.5,
+      "end": 8.06
+    }
+  ]
+}

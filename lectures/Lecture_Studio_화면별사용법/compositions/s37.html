@@ -1,0 +1,40 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+  </style>
+  <div id="root" data-composition-id="s37" data-width="1920" data-height="1080" data-shape="axis" data-camera="key-zoom" data-transition="match-cut">
+    <div id="s37-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s37-chapter" class="scene-chapter" data-var-text="s37-chapter">렌더</div>
+      <h1 id="s37-title" class="scene-title" data-var-text="s37-title">직전 ↔ 직후</h1>
+      <div id="s37-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s37-cam" class="shot" data-layout-allow-overflow>
+        <svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true" data-layout-allow-overlap>
+          <g id="s37-axis"><path d="M280 705L1640 705" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/><path d="M960 651L960 780" fill="none" stroke="#f07976" stroke-width="4" stroke-linecap="round"/><path d="M960 676 l29 53 h-58 z" fill="#1b1e2d" stroke="#f07976" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M960 695L960 710" fill="none" stroke="#f07976" stroke-width="5" stroke-linecap="round"/><circle cx="960" cy="719" r="2.7" fill="#f07976" stroke="none" stroke-width="4"/></g>
+          <g id="s37-before" opacity="0"><rect x="280" y="360" width="538" height="301" rx="22" fill="#171a28" stroke="#51596c" stroke-width="3" /><path d="M304 388L794 388" fill="none" stroke="#51596c" stroke-width="2" stroke-linecap="round"/><path d="M304 632L794 632" fill="none" stroke="#51596c" stroke-width="3" stroke-linecap="round"/><path d="M549 660L549 706" fill="none" stroke="#55c5a5" stroke-width="4" stroke-linecap="round"/><circle cx="549" cy="705" r="10" fill="#55c5a5" stroke="none" stroke-width="4"/></g>
+          <g id="s37-after" opacity="0"><rect x="1102" y="360" width="538" height="301" rx="22" fill="#171a28" stroke="#51596c" stroke-width="3" /><path d="M1126 388L1616 388" fill="none" stroke="#51596c" stroke-width="2" stroke-linecap="round"/><path d="M1126 632L1616 632" fill="none" stroke="#51596c" stroke-width="3" stroke-linecap="round"/><path d="M1371 660L1371 706" fill="none" stroke="#ffb547" stroke-width="4" stroke-linecap="round"/><circle cx="1371" cy="705" r="10" fill="#ffb547" stroke="none" stroke-width="4"/></g>
+        </svg>
+        <img id="s37-before-view" class="plate" data-var-src="s37-before-view" data-layout-allow-overlap src="assets/studio/s37-before.png" alt="" style="left:292px;top:366px;width:514px;height:289px;opacity:0" />
+        <img id="s37-after-view" class="plate" data-var-src="s37-after-view" data-layout-allow-overlap src="assets/studio/s37-after.png" alt="" style="left:1114px;top:366px;width:514px;height:289px;opacity:0" />
+        <div id="s37-before-text" class="label" data-var-text="s37-before-text" style="left:549px;top:738px;color:#17684e;font-size:40px;translate:-50% 0;opacity:0">직전</div>
+        <div id="s37-after-text" class="label" data-var-text="s37-after-text" style="left:1371px;top:738px;color:#875009;font-size:40px;translate:-50% 0;opacity:0">직후</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s37-before", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 2.18);
+    tl.fromTo("#s37-before-view", {"opacity": 0, "scale": 0.97}, {"opacity": 1, "scale": 1, "duration": 0.48, "ease": "power3.out"}, 2.18);
+    tl.fromTo("#s37-after", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 3.02);
+    tl.fromTo("#s37-after-view", {"opacity": 0, "scale": 0.97}, {"opacity": 1, "scale": 1, "duration": 0.48, "ease": "power3.out"}, 3.02);
+    tl.fromTo("#s37-before-text", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 2.18);
+    tl.fromTo("#s37-after-text", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 3.02);
+    tl.to("#s37-cam", {"scale": 1.071, "duration": 0.82, "ease": "power2.inOut"}, 3.02);
+    tl.to("#s37-cam", {"scale": 1, "duration": 0.77, "ease": "power2.inOut"}, 4.24);
+    tl.fromTo("#s37-accent", {"scaleX": 0.21}, {"scaleX": 1, "duration": 0.41, "ease": "power3.out"}, 3.02);
+    tl.fromTo("#s37-cam", {"clipPath": "inset(29% 8% 41% 8% round 38px)"}, {"clipPath": "inset(0% 0% 0% 0% round 0px)", "duration": 0.32, "ease": "power3.out"}, 0);
+    window.__timelines["s37"] = tl;
+  </script>
+</template>

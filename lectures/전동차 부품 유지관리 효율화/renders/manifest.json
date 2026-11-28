@@ -1,0 +1,256 @@
+{
+  "versions": [
+    {
+      "version": "v001",
+      "file": "v001_2026-11-20_5616b54-dirty.mp4",
+      "kind": "render",
+      "engine": "hyperframes",
+      "composition": null,
+      "created": "2026-11-20T20:28:22",
+      "render_seconds": 73.6,
+      "source": {
+        "commit": "5616b54",
+        "dirty": true,
+        "branch": "claude/my-video-git-pull-49kwdy",
+        "changed": [
+          "\"lectures/\\354\\240\\204\\353\\217\\231\\354\\260\\250 \\353\\266\\200\\355\\222\\210 \\354\\234\\240\\354\\247\\200\\352\\264\\200\\353\\246\\254 \\355\\232\\250\\354\\234\\250\\355\\231\\224/\""
+        ]
+      },
+      "command": "npx hyperframes render -o renders/v001_2026-11-20_5616b54-dirty.mp4",
+      "note": "",
+      "bytes": 34982671,
+      "sha256": "423d1c446d3ac2a5ec192b6592ac63b6b98f382cc2915a401057512ddb5deddd",
+      "seconds": 402.2,
+      "resolution": "1920x1080",
+      "has_audio": true,
+      "qa": {
+        "overall": "warn",
+        "blank": "pass",
+        "freeze": "warn",
+        "loudness": "pass",
+        "readtime": "pass",
+        "messages": [
+          "멈춤: 4초 이상 멈춘 구간 7개"
+        ]
+      }
+    },
+    {
+      "version": "v002",
+      "file": "v002_2026-11-20_5616b54-dirty.mp4",
+      "kind": "render",
+      "engine": "hyperframes",
+      "composition": null,
+      "created": "2026-11-20T22:03:52",
+      "render_seconds": 121.5,
+      "source": {
+        "commit": "5616b54",
+        "dirty": true,
+        "branch": "claude/my-video-git-pull-49kwdy",
+        "changed": [
+          "\"lectures/\\354\\240\\204\\353\\217\\231\\354\\260\\250 \\353\\266\\200\\355\\222\\210 \\354\\234\\240\\354\\247\\200\\352\\264\\200\\353\\246\\254 \\355\\232\\250\\354\\234\\250\\355\\231\\224/\""
+        ]
+      },
+      "command": "npx hyperframes render -o renders/v002_2026-11-20_5616b54-dirty.mp4",
+      "note": "바뀐 원본 html 화면 연출 적용",
+      "bytes": 160195738,
+      "sha256": "9f6b4cb8ab27eeebd9cfa24e56b87b0e9e5334a8c7a9401f7d2c477624039048",
+      "seconds": 402.2,
+      "resolution": "1920x1080",
+      "has_audio": true,
+      "qa": {
+        "overall": "warn",
+        "blank": "pass",
+        "freeze": "warn",
+        "loudness": "pass",
+        "readtime": "pass",
+        "messages": [
+          "멈춤: 4초 이상 멈춘 구간 6개"
+        ]
+      }
+    },
+    {
+      "version": "v003",
+      "file": "v003_2026-11-20_5616b54-dirty.mp4",
+      "kind": "render",
+      "engine": "hyperframes",
+      "composition": null,
+      "created": "2026-11-20T22:35:41",
+      "render_seconds": 122.7,
+      "source": {
+        "commit": "5616b54",
+        "dirty": true,
+        "branch": "claude/my-video-git-pull-49kwdy",
+        "changed": [
+          "\"lectures/\\354\\240\\204\\353\\217\\231\\354\\260\\250 \\353\\266\\200\\355\\222\\210 \\354\\234\\240\\354\\247\\200\\352\\264\\200\\353\\246\\254 \\355\\232\\250\\354\\234\\250\\355\\231\\224/\""
+        ]
+      },
+      "command": "npx hyperframes render -o renders/v003_2026-11-20_5616b54-dirty.mp4",
+      "note": "‘원본 HTML 화면 연출’ 카드의 기본 동작을 비교 영상 B 방식으로 변경",
+      "bytes": 25282456,
+      "sha256": "54db5dc4bfd0df04f7ea8295dbcd532d4d8e6cf3be50da4e7e219c2a2699e9d4",
+      "seconds": 402.2,
+      "resolution": "1920x1080",
+      "has_audio": true,
+      "catalog_music": {
+        "provider": "openverse",
+        "id": "304468d2-bc8f-4f3a-a313-3b5c7d063e5d",
+        "title": "Jazzy Vibes #81 - Jazz Piano Medley",
+        "creator": "Tri-Tachyon",
+        "page": "https://freesound.org/people/Tri-Tachyon/sounds/541689",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "license": "CC BY",
+        "preview": "https://cdn.freesound.org/previews/541/541689_3492460-hq.mp3",
+        "file": "openverse-304468d2-bc8f-4f3a-a313-3b5c7d063e5d.mp3",
+        "level": 12
+      },
+      "qa": {
+        "overall": "warn",
+        "blank": "pass",
+        "freeze": "warn",
+        "loudness": "pass",
+        "readtime": "pass",
+        "messages": [
+          "멈춤: 4초 이상 멈춘 구간 28개"
+        ]
+      }
+    },
+    {
+      "version": "v004",
+      "file": "v004_2026-11-20_5616b54-dirty.mp4",
+      "kind": "render",
+      "engine": "hyperframes",
+      "composition": null,
+      "created": "2026-11-20T23:30:57",
+      "render_seconds": 102.9,
+      "source": {
+        "commit": "5616b54",
+        "dirty": true,
+        "branch": "claude/my-video-git-pull-49kwdy",
+        "changed": [
+          "\"lectures/\\354\\240\\204\\353\\217\\231\\354\\260\\250 \\353\\266\\200\\355\\222\\210 \\354\\234\\240\\354\\247\\200\\352\\264\\200\\353\\246\\254 \\355\\232\\250\\354\\234\\250\\355\\231\\224/\""
+        ]
+      },
+      "command": "npx hyperframes render -o renders/v004_2026-11-20_5616b54-dirty.mp4",
+      "note": "같은 슬라이드에 이어지는 대사를 한 구간으로 묶어, 앞부분에서는 핵심 문구나 공식을 크게 보여주고 뒷부분에서는 원본 그림·표·그래프로 전환",
+      "bytes": 47722908,
+      "sha256": "23533c3f6213304334c93bcf59ca39f59ffb75729c1bde376ac1c7bee8847fc4",
+      "seconds": 402.2,
+      "resolution": "1920x1080",
+      "has_audio": true,
+      "catalog_music": {
+        "provider": "openverse",
+        "id": "304468d2-bc8f-4f3a-a313-3b5c7d063e5d",
+        "title": "Jazzy Vibes #81 - Jazz Piano Medley",
+        "creator": "Tri-Tachyon",
+        "page": "https://freesound.org/people/Tri-Tachyon/sounds/541689",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "license": "CC BY",
+        "preview": "https://cdn.freesound.org/previews/541/541689_3492460-hq.mp3",
+        "file": "openverse-304468d2-bc8f-4f3a-a313-3b5c7d063e5d.mp3",
+        "level": 12
+      },
+      "qa": {
+        "overall": "warn",
+        "blank": "pass",
+        "freeze": "warn",
+        "loudness": "pass",
+        "readtime": "pass",
+        "messages": [
+          "멈춤: 4초 이상 멈춘 구간 29개"
+        ]
+      }
+    },
+    {
+      "version": "v005",
+      "file": "v005_2026-11-21_5616b54-dirty.mp4",
+      "kind": "render",
+      "engine": "hyperframes",
+      "composition": null,
+      "created": "2026-11-21T00:17:20",
+      "render_seconds": 104.7,
+      "source": {
+        "commit": "5616b54",
+        "dirty": true,
+        "branch": "claude/my-video-git-pull-49kwdy",
+        "changed": [
+          "\"lectures/\\354\\240\\204\\353\\217\\231\\354\\260\\250 \\353\\266\\200\\355\\222\\210 \\354\\234\\240\\354\\247\\200\\352\\264\\200\\353\\246\\254 \\355\\232\\250\\354\\234\\250\\355\\231\\224/\""
+        ]
+      },
+      "command": "npx hyperframes render -o renders/v005_2026-11-21_5616b54-dirty.mp4",
+      "note": "5 장면 → 원본 HTML 화면 연출 카드에 나레이션 모션그래픽을 반영",
+      "bytes": 47212870,
+      "sha256": "e7aaa1d59b6071acc148e4e4578590ce1b1b0b0330b1d4bbc12b712a0b5f3b9f",
+      "seconds": 402.2,
+      "resolution": "1920x1080",
+      "has_audio": true,
+      "catalog_music": {
+        "provider": "openverse",
+        "id": "304468d2-bc8f-4f3a-a313-3b5c7d063e5d",
+        "title": "Jazzy Vibes #81 - Jazz Piano Medley",
+        "creator": "Tri-Tachyon",
+        "page": "https://freesound.org/people/Tri-Tachyon/sounds/541689",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "license": "CC BY",
+        "preview": "https://cdn.freesound.org/previews/541/541689_3492460-hq.mp3",
+        "file": "openverse-304468d2-bc8f-4f3a-a313-3b5c7d063e5d.mp3",
+        "level": 12
+      },
+      "qa": {
+        "overall": "warn",
+        "blank": "pass",
+        "freeze": "warn",
+        "loudness": "pass",
+        "readtime": "pass",
+        "messages": [
+          "멈춤: 4초 이상 멈춘 구간 29개"
+        ]
+      }
+    },
+    {
+      "version": "v006",
+      "file": "v006_2026-11-21_5616b54-dirty.mp4",
+      "kind": "render",
+      "engine": "hyperframes",
+      "composition": null,
+      "created": "2026-11-21T00:38:12",
+      "render_seconds": 118.3,
+      "source": {
+        "commit": "5616b54",
+        "dirty": true,
+        "branch": "claude/my-video-git-pull-49kwdy",
+        "changed": [
+          "\"lectures/\\354\\240\\204\\353\\217\\231\\354\\260\\250 \\353\\266\\200\\355\\222\\210 \\354\\234\\240\\354\\247\\200\\352\\264\\200\\353\\246\\254 \\355\\232\\250\\354\\234\\250\\355\\231\\224/\""
+        ]
+      },
+      "command": "npx hyperframes render -o renders/v006_2026-11-21_5616b54-dirty.mp4",
+      "note": "나레이션 모식도 13개 장면 재제작 및 강조 키워드 가시성 개선",
+      "bytes": 40372478,
+      "sha256": "50b2c2559d148943a2607b6d802c2b9f14dff154393f6f3c9de64dd0aa1feb91",
+      "seconds": 402.2,
+      "resolution": "1920x1080",
+      "has_audio": true,
+      "catalog_music": {
+        "provider": "openverse",
+        "id": "304468d2-bc8f-4f3a-a313-3b5c7d063e5d",
+        "title": "Jazzy Vibes #81 - Jazz Piano Medley",
+        "creator": "Tri-Tachyon",
+        "page": "https://freesound.org/people/Tri-Tachyon/sounds/541689",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "license": "CC BY",
+        "preview": "https://cdn.freesound.org/previews/541/541689_3492460-hq.mp3",
+        "file": "openverse-304468d2-bc8f-4f3a-a313-3b5c7d063e5d.mp3",
+        "level": 12
+      },
+      "qa": {
+        "overall": "warn",
+        "blank": "pass",
+        "freeze": "warn",
+        "loudness": "pass",
+        "readtime": "pass",
+        "messages": [
+          "멈춤: 4초 이상 멈춘 구간 24개"
+        ]
+      }
+    }
+  ]
+}

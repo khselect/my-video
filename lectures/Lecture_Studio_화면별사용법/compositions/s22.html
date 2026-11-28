@@ -1,0 +1,39 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+  </style>
+  <div id="root" data-composition-id="s22" data-width="1920" data-height="1080" data-shape="source-figure" data-camera="key-zoom" data-transition="zoom-through">
+    <div id="s22-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s22-chapter" class="scene-chapter" data-var-text="s22-chapter">장면</div>
+      <h1 id="s22-title" class="scene-title" data-var-text="s22-title">강의 동영상 · 스타일 카드</h1>
+      <div id="s22-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s22-cam" class="shot" data-layout-allow-overflow>
+        <svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true" data-layout-allow-overlap>
+          <g id="s22-mat"><rect x="192" y="357" width="1056" height="469" rx="24" fill="#292d3d" stroke="#51596c" stroke-width="3" /></g>
+          <g id="s22-pointer-1" opacity="0"><path d="M1253 410L1288 410" fill="none" stroke="#ffb547" stroke-width="4" stroke-linecap="round"/><circle cx="1251" cy="410" r="6" fill="#ffb547" stroke="none" stroke-width="4"/></g>
+        </svg>
+        <img id="s22-screen" class="plate" data-var-src="s22-screen" data-layout-allow-overlap src="assets/studio/s22-screen.png" alt="" style="left:205px;top:370px;width:1030px;height:443px" />
+        <div id="s22-focus-1" class="spot" data-layout-allow-overlap style="left:213px;top:435px;width:314px;height:40px;opacity:0"></div>
+        <div id="s22-caption-1" class="label" data-var-text="s22-caption-1" style="left:1308px;top:390px;color:#1b1e2d;font-size:36px;opacity:0">강의 동영상</div>
+        <div id="s22-focus-2" class="spot" data-layout-allow-overlap style="left:214px;top:478px;width:331px;height:102px;opacity:0"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s22-focus-1", {"opacity": 0, "scale": 1.08}, {"opacity": 1, "scale": 1, "duration": 0.44, "ease": "power3.out"}, 2.04);
+    tl.fromTo("#s22-pointer-1", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 2.04);
+    tl.fromTo("#s22-pointer-1", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 2.04);
+    tl.fromTo("#s22-caption-1", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 2.04);
+    tl.to("#s22-focus-1", {"opacity": 0, "duration": 0.26, "ease": "power2.in"}, 5.86);
+    tl.fromTo("#s22-focus-2", {"opacity": 0, "scale": 1.08}, {"opacity": 1, "scale": 1, "duration": 0.44, "ease": "power3.out"}, 5.86);
+    tl.to("#s22-cam", {"scale": 1.071, "duration": 0.82, "ease": "power2.inOut"}, 2.04);
+    tl.to("#s22-cam", {"scale": 1, "duration": 0.77, "ease": "power2.inOut"}, 3.26);
+    tl.fromTo("#s22-accent", {"scaleX": 0.21}, {"scaleX": 1, "duration": 0.41, "ease": "power3.out"}, 2.04);
+    tl.to("#s22-cam", {"scale": 1.3, "transformOrigin": "480px 540px", "duration": 0.285, "ease": "power3.in"}, 7.54);
+    window.__timelines["s22"] = tl;
+  </script>
+</template>

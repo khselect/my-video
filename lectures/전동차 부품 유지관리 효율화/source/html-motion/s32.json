@@ -1,0 +1,26 @@
+{
+  "section": "#s16",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "평균 6일 전에 경보",
+      "start": 0.3,
+      "end": 5.02
+    },
+    {
+      "text": "16일 먼저",
+      "start": 5.02,
+      "end": 9.1
+    }
+  ],
+  "motion": {
+    "file": "rail-explain.html",
+    "id": 32,
+    "draw": "alarms",
+    "topic": "이상 징후 조기 경보",
+    "title": "경보를 받고 점검할 수 있는 시간",
+    "source": "모의 실험",
+    "beat": 5.02
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "section": "#s25",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "공통 원인 고장",
+      "start": 0.3,
+      "end": 3.76
+    },
+    {
+      "text": "실제 위험은 더 큽니다",
+      "start": 3.76,
+      "end": 8.14
+    }
+  ]
+}

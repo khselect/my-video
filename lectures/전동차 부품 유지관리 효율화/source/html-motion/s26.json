@@ -1,0 +1,17 @@
+{
+  "section": "#s16",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "모든 문에 같은 기준을 쓰는 방법",
+      "start": 0.3,
+      "end": 3.38
+    }
+  ],
+  "motion": {
+    "file": "door-pattern.html",
+    "phase": 1,
+    "beat": 3.38
+  }
+}

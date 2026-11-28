@@ -1,0 +1,1315 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>품질경영·신뢰성공학·이력관리 — 현장 데이터 기반 의사결정</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f4f6fa;
+        --bg2: #eaeef5;
+        --surface: #ffffff;
+        --surface2: #f6f8fc;
+        --line: rgba(24, 34, 60, 0.11);
+        --line2: rgba(24, 34, 60, 0.22);
+        --ink: #1b2233;
+        --muted: #566175;
+        --faint: #8a96a8;
+        --amber: #c2710a;
+        --amber-s: rgba(201, 113, 10, 0.12);
+        --cyan: #0c9a8c;
+        --cyan-s: rgba(12, 154, 140, 0.12);
+        --red: #d62f43;
+        --red-s: rgba(214, 47, 67, 0.1);
+        --green: #1d9b54;
+        --green-s: rgba(29, 155, 84, 0.12);
+        --blue: #2c6be0;
+        --blue-s: rgba(44, 107, 224, 0.12);
+        --mono: "IBM Plex Mono", ui-monospace, monospace;
+        --sans: "Pretendard", "Pretendard Variable", -apple-system, sans-serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        background: #dfe5ee;
+        font-family: var(--sans);
+        color: var(--ink);
+        overflow: hidden;
+      }
+      #viewport {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(
+          130% 120% at 50% -10%,
+          #ffffff 0%,
+          #dde4ee 75%
+        );
+      }
+      #stage {
+        position: relative;
+        width: 1280px;
+        height: 720px;
+        transform-origin: center center;
+        background: var(--bg);
+        box-shadow: 0 24px 70px rgba(28, 40, 72, 0.2);
+        overflow: hidden;
+        border: 1px solid var(--line);
+      }
+      .slide {
+        position: absolute;
+        inset: 0;
+        padding: 54px 64px;
+        display: none;
+        flex-direction: column;
+        background: linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+      }
+      .slide.active {
+        display: flex;
+        animation: fade 0.45s ease;
+      }
+      @keyframes fade {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .slide::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+          linear-gradient(var(--line) 1px, transparent 1px),
+          linear-gradient(90deg, var(--line) 1px, transparent 1px);
+        background-size: 40px 40px;
+        opacity: 0.35;
+        mask-image: radial-gradient(
+          110% 90% at 50% 0%,
+          #000 35%,
+          transparent 78%
+        );
+      }
+      .slide > * {
+        position: relative;
+        z-index: 1;
+      }
+
+      /* shared atoms */
+      .kicker {
+        font-family: var(--mono);
+        font-size: 13px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--amber);
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .kicker::before {
+        content: "";
+        width: 26px;
+        height: 2px;
+        background: var(--amber);
+      }
+      .kicker.cy {
+        color: var(--cyan);
+      }
+      .kicker.cy::before {
+        background: var(--cyan);
+      }
+      h1.title {
+        font-size: 44px;
+        font-weight: 800;
+        line-height: 1.12;
+        letter-spacing: -0.01em;
+        margin-top: 14px;
+      }
+      h1.title b {
+        color: var(--amber);
+      }
+      h1.title i {
+        font-style: normal;
+        color: var(--cyan);
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 18px;
+        line-height: 1.55;
+        margin-top: 14px;
+        max-width: 920px;
+      }
+      .foot {
+        position: absolute;
+        bottom: 22px;
+        left: 64px;
+        right: 64px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-family: var(--mono);
+        font-size: 11.5px;
+        color: var(--faint);
+        letter-spacing: 0.08em;
+        border-top: 1px solid var(--line);
+        padding-top: 12px;
+      }
+      .foot .tag {
+        color: var(--muted);
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 20px 22px;
+        box-shadow: 0 2px 6px rgba(28, 40, 72, 0.05);
+      }
+      .card.hl {
+        border-color: rgba(255, 176, 46, 0.32);
+        background: linear-gradient(180deg, var(--amber-s), var(--surface));
+      }
+      .chip {
+        font-family: var(--mono);
+        font-size: 11px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        border: 1px solid var(--line2);
+        color: var(--muted);
+        letter-spacing: 0.05em;
+      }
+      .lab {
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--faint);
+      }
+      .big {
+        font-family: var(--mono);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1;
+      }
+      .ie {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--cyan);
+        background: var(--cyan-s);
+        border: 1px solid rgba(52, 211, 192, 0.3);
+        padding: 5px 11px;
+        border-radius: 8px;
+      }
+      .ie::before {
+        content: "⌬";
+        font-size: 13px;
+      }
+      .row {
+        display: flex;
+        gap: 18px;
+      }
+      .col {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .grow {
+        flex: 1;
+      }
+      small.note {
+        color: var(--faint);
+        font-family: var(--mono);
+        font-size: 11px;
+      }
+
+      /* nav */
+      #bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--amber), var(--cyan));
+        z-index: 50;
+        transition: width 0.4s;
+      }
+      #ui {
+        position: fixed;
+        bottom: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--muted);
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(8px);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 8px 16px;
+        box-shadow: 0 4px 16px rgba(28, 40, 72, 0.12);
+      }
+      #ui button {
+        background: none;
+        border: none;
+        color: var(--ink);
+        cursor: pointer;
+        font-size: 16px;
+        opacity: 0.8;
+      }
+      #ui button:hover {
+        opacity: 1;
+        color: var(--amber);
+      }
+      #count b {
+        color: var(--amber);
+      }
+      .zone {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        width: 14%;
+        z-index: 40;
+        cursor: pointer;
+      }
+      .zone.l {
+        left: 0;
+      }
+      .zone.r {
+        right: 0;
+      }
+
+      /* helpers for layouts */
+      .metric {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        box-shadow: 0 2px 6px rgba(28, 40, 72, 0.05);
+      }
+      .metric .v {
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 30px;
+        line-height: 1;
+      }
+      .metric .u {
+        font-family: var(--mono);
+        font-size: 13px;
+        color: var(--faint);
+      }
+      .metric .n {
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+      .pill {
+        display: inline-block;
+        font-family: var(--mono);
+        font-size: 11.5px;
+        padding: 4px 10px;
+        border-radius: 7px;
+        border: 1px solid var(--line2);
+      }
+      table.fx {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14.5px;
+      }
+      table.fx th,
+      table.fx td {
+        text-align: left;
+        padding: 9px 10px;
+        border-bottom: 1px solid var(--line);
+      }
+      table.fx th {
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--faint);
+        font-weight: 600;
+      }
+      table.fx td.m {
+        font-family: var(--mono);
+        color: var(--cyan);
+      }
+      .flowstep {
+        flex: 1;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 14px 12px;
+        text-align: center;
+        position: relative;
+        box-shadow: 0 2px 6px rgba(28, 40, 72, 0.05);
+      }
+      .flowstep .s {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--amber);
+      }
+      .flowstep .t {
+        font-weight: 700;
+        font-size: 15px;
+        margin: 6px 0 4px;
+      }
+      .flowstep .d {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.4;
+      }
+      .arr {
+        align-self: center;
+        color: var(--faint);
+        font-size: 20px;
+      }
+      ul.k {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+      }
+      ul.k li {
+        position: relative;
+        padding-left: 24px;
+        font-size: 15.5px;
+        line-height: 1.5;
+        color: #33405a;
+      }
+      ul.k li::before {
+        content: "▸";
+        position: absolute;
+        left: 0;
+        color: var(--amber);
+      }
+      ul.k.cy li::before {
+        color: var(--cyan);
+      }
+      .eyebrow {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--faint);
+        letter-spacing: 0.1em;
+      }
+      .titlebar {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 22px;
+      }
+      .titlebar h2 {
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+      }
+      .titlebar h2 span {
+        color: var(--amber);
+      }
+      .titlebar .idx {
+        font-family: var(--mono);
+        font-size: 46px;
+        font-weight: 700;
+        color: rgba(24, 34, 60, 0.1);
+        line-height: 0.8;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="bar"></div>
+    <div id="viewport"><div id="stage"></div></div>
+    <div class="zone l" onclick="go(-1)"></div>
+    <div class="zone r" onclick="go(1)"></div>
+    <div id="ui">
+      <button onclick="go(-1)">‹</button>
+      <span id="count"><b>01</b> / 21</span>
+      <button onclick="go(1)">›</button>
+      <button onclick="fs()" title="전체화면">⛶</button>
+    </div>
+
+    <script>
+      const S = [];
+
+      /* ---------- 01 TITLE ---------- */
+      S.push(`
+<div style="display:flex;flex-direction:column;height:100%;justify-content:center">
+  <div class="kicker">Graduate Lecture · Industrial &amp; Reliability Engineering</div>
+  <h1 class="title" style="font-size:56px;margin-top:22px">현장 운영데이터에서<br><b>의사결정</b>까지</h1>
+  <div style="font-size:23px;color:var(--cyan);font-family:var(--mono);margin-top:18px;letter-spacing:.02em">
+    품질경영 · 신뢰성공학 · 이력관리</div>
+  <div class="sub" style="font-size:19px;margin-top:22px">
+    인천교통공사 1·2호선 전동차 <b style="color:var(--ink)">검사업무시스템 고도화</b> 실사례로 보는,
+    철도 유지보수 데이터가 RAMS 지표를 거쳐 산업공학적 의사결정으로 전환되는 전 과정.</div>
+  <div class="row" style="margin-top:34px;gap:12px">
+    <span class="pill" style="border-color:rgba(255,176,46,.35);color:var(--amber)">품질경영 Quality</span>
+    <span class="pill" style="border-color:rgba(52,211,192,.35);color:var(--cyan)">신뢰성공학 RAMS</span>
+    <span class="pill" style="border-color:rgba(91,157,255,.35);color:var(--blue)">이력관리 Lifecycle</span>
+    <span class="pill" style="border-color:rgba(88,214,141,.35);color:var(--green)">예지정비 ML</span>
+  </div>
+  <div style="position:absolute;right:0;top:50%;transform:translateY(-50%);opacity:.5">
+    <svg width="320" height="320" viewBox="0 0 320 320" fill="none">
+      <circle cx="160" cy="160" r="150" stroke="var(--line2)" stroke-dasharray="3 7"/>
+      <circle cx="160" cy="160" r="110" stroke="rgba(255,176,46,.4)"/>
+      <path d="M160 50 A110 110 0 0 1 270 160" stroke="var(--amber)" stroke-width="3"/>
+      <circle cx="160" cy="160" r="70" stroke="rgba(52,211,192,.5)"/>
+      <text x="160" y="155" text-anchor="middle" font-family="var(--mono)" font-size="13" fill="var(--cyan)">As</text>
+      <text x="160" y="178" text-anchor="middle" font-family="var(--mono)" font-size="30" font-weight="700" fill="#1b2233">99.2%</text>
+    </svg>
+  </div>
+</div>
+<div class="foot"><span class="tag">스마트정보팀 · 차량검사시스템 고도화 (2025.10–2026.04)</span><span>01 / 21</span></div>
+`);
+
+      /* ---------- 02 AGENDA ---------- */
+      S.push(`
+<div class="titlebar"><h2>발표 <span>로드맵</span></h2><div class="idx">02</div></div>
+<div class="sub" style="margin-top:-8px;margin-bottom:26px">한 줄의 현장 기록이 어떻게 신뢰성 지표가 되고, 다시 유지보수·안전 의사결정으로 환원되는가 — 4부로 정리</div>
+<div class="row" style="gap:18px;flex:1">
+  ${[
+    [
+      "PART 1",
+      "왜 이력관리인가",
+      "엑셀 기반 관리의 한계 · 품질/신뢰성/이력의 결합 · 법·표준 근거",
+      "var(--amber)",
+      "03–05",
+    ],
+    [
+      "PART 2",
+      "데이터 기반 구조설계",
+      "자산 생애주기 · 부품분류체계 · 식별코드 · BOM 데이터모델 · 이벤트 표준화",
+      "var(--cyan)",
+      "06–10",
+    ],
+    [
+      "PART 3",
+      "신뢰성공학 지표화",
+      "현장 수집 → 추적 → 파이프라인 → RAMS · 신뢰도함수 · 가용도",
+      "var(--blue)",
+      "11–18",
+    ],
+    [
+      "PART 4",
+      "산업공학적 의사결정",
+      "지표→정책 · 성숙도 로드맵 · 예지정비 · 핵심 메시지",
+      "var(--green)",
+      "19–21",
+    ],
+  ]
+    .map(
+      (p, i) => `
+  <div class="card" style="flex:1;display:flex;flex-direction:column;border-top:3px solid ${p[3]}">
+    <div class="lab" style="color:${p[3]}">${p[0]}</div>
+    <div style="font-size:19px;font-weight:800;margin:10px 0 8px">${p[1]}</div>
+    <div style="font-size:13px;color:var(--muted);line-height:1.5;flex:1">${p[2]}</div>
+    <div class="lab" style="margin-top:14px">SLIDES ${p[4]}</div>
+  </div>`,
+    )
+    .join("")}
+</div>
+<div class="foot"><span class="tag">Lecture roadmap</span><span>02 / 21</span></div>
+`);
+
+      /* ---------- 03 PROBLEM ---------- */
+      S.push(`
+<div class="titlebar"><div><div class="kicker">Part 1 · The Problem</div><h2 style="margin-top:8px">왜 <span>이력관리</span>인가 — 엑셀의 한계</h2></div><div class="idx">03</div></div>
+<div class="row" style="flex:1;gap:22px">
+  <div class="col" style="flex:1.05">
+    <div class="card" style="border-color:rgba(255,93,108,.3)">
+      <div class="lab" style="color:var(--red)">BEFORE · 엑셀 기반 이력관리</div>
+      <ul class="k" style="margin-top:14px">
+        <li><b>이원화 운영</b> — 엑셀(RAMS·정비이력) ↔ MIS(정비계획·재고)로 입력 창구 분리</li>
+        <li><b>데이터 정확성 저하</b> — 수기 입력·중복·버전 충돌, 연속성 보장 불가</li>
+        <li><b>코드 표준화 미흡</b> — 부품분류·고장범주 비표준 → RAMS 기초자료 품질 저하</li>
+        <li><b>연계 불가</b> — 교통안전공단(TS) 이력관리정보망 입력구조·DB 미비</li>
+      </ul>
+    </div>
+  </div>
+  <div class="col" style="flex:.9">
+    <div class="card hl" style="flex:1;display:flex;flex-direction:column;justify-content:center">
+      <div class="lab">핵심 질문</div>
+      <div style="font-size:24px;font-weight:800;line-height:1.35;margin-top:12px">
+        “분석의 품질은<br><b style="color:var(--amber)">데이터의 품질</b>을<br>넘을 수 없다.”</div>
+      <div style="font-size:13.5px;color:var(--muted);margin-top:16px;line-height:1.55">
+        Garbage In, Garbage Out — 아무리 정교한 신뢰성 모델도, 표준화되지 않은 현장 데이터 위에서는 의미를 잃는다.</div>
+      <div class="ie" style="margin-top:18px">측정시스템(MSA)이 곧 분석의 출발점</div>
+    </div>
+  </div>
+</div>
+<div class="foot"><span class="tag">현황 및 문제점 · 완료보고서 Ⅱ</span><span>03 / 21</span></div>
+`);
+
+      /* ---------- 04 FRAMEWORK ---------- */
+      S.push(`
+<div class="titlebar"><div><div class="kicker">Part 1 · Conceptual Framework</div><h2 style="margin-top:8px">세 기둥과 <span>산업공학</span>의 결합</h2></div><div class="idx">04</div></div>
+<div class="sub" style="margin-top:-6px;margin-bottom:18px">세 영역은 독립적이지 않다 — <b>이력관리가 데이터를 낳고</b>, <b>신뢰성공학이 의미를 부여하며</b>, <b>품질경영이 표준과 순환을 만든다</b>. 산업공학은 이를 통합한다.</div>
+<div class="row" style="flex:1;gap:18px">
+  ${[
+    [
+      "이력관리",
+      "Lifecycle / Traceability",
+      "제작→운용→정비→폐기 전주기 기록. 모든 지표의 원천 데이터(raw)를 생성.",
+      "var(--blue)",
+      "형상관리·추적성",
+    ],
+    [
+      "신뢰성공학",
+      "Reliability Engineering",
+      "MTBF·λ·As 등 정량 지표로 자산의 상태를 수치화. 고장을 확률·통계로 모델링.",
+      "var(--cyan)",
+      "확률모델·RAMS",
+    ],
+    [
+      "품질경영",
+      "Quality Management",
+      "표준화 · 프로세스 · 지속개선(PDCA). 코드체계와 입력 프로세스를 표준화해 데이터 일관성을 확보.",
+      "var(--amber)",
+      "표준화·SPC·PDCA",
+    ],
+  ]
+    .map(
+      (p) => `
+  <div class="card" style="flex:1;display:flex;flex-direction:column;border-top:3px solid ${p[3]}">
+    <div style="font-size:20px;font-weight:800;color:${p[3]}">${p[0]}</div>
+    <div class="lab" style="margin-top:2px">${p[1]}</div>
+    <div style="font-size:14px;color:var(--muted);line-height:1.55;margin:14px 0;flex:1">${p[2]}</div>
+    <div class="ie">${p[4]}</div>
+  </div>`,
+    )
+    .join("")}
+</div>
+<div class="card hl" style="margin-top:18px;display:flex;align-items:center;gap:16px">
+  <div class="big" style="font-size:22px;color:var(--amber)">⌬ 산업공학</div>
+  <div style="font-size:14.5px;color:#33405a;line-height:1.5">데이터·프로세스·확률모델·최적화를 잇는 <b>통합 관점</b> — 흩어진 현장 기록을 ‘의사결정 가능한 정보’로 변환하는 학문적 접합부.</div>
+</div>
+<div class="foot"><span class="tag">Conceptual framework</span><span>04 / 21</span></div>
+`);
+
+      /* ---------- 05 STANDARDS ---------- */
+      S.push(`
+<div class="titlebar"><div><div class="kicker">Part 1 · Regulatory &amp; Standards</div><h2 style="margin-top:8px">법·표준이라는 <span>품질 인프라</span></h2></div><div class="idx">05</div></div>
+<div class="sub" style="margin-top:-6px;margin-bottom:18px">신뢰성 활동은 자율이 아니라 <b>법적 의무이자 국제 표준의 요구</b>다 — 표준은 품질을 강제하는 사회적 인프라.</div>
+<div class="row" style="flex:1;gap:20px">
+  <div class="col grow">
+    <table class="fx">
+      <tr><th>근거</th><th>핵심 요구</th></tr>
+      <tr><td><b>철도안전법 §38조의5</b></td><td>철도차량 제작·운용·정비·폐차 <b>전 주기 이력관리</b> 의무화</td></tr>
+      <tr><td><b>이력관리 기술기준 §5</b></td><td>정비 이력관리를 위한 <b>전산시스템 구축·운용</b> 의무</td></tr>
+      <tr><td><b>안전관리체계 기준 12.5.2</b></td><td><b>RAMS</b> 검토 및 유지관리 기본자료 활용 의무</td></tr>
+      <tr><td><b>EN 50126 / IEC 62278</b></td><td>철도 RAMS <b>전 생애주기(V-model)</b> 관리 국제표준</td></tr>
+    </table>
+  </div>
+  <div class="card" style="flex:.85">
+    <div class="lab" style="color:var(--cyan)">RAMS = 신뢰성 경영의 4요소</div>
+    <div class="col" style="gap:10px;margin-top:14px">
+      ${[
+        ["R", "Reliability", "신뢰성 — 고장 없이 기능 수행"],
+        ["A", "Availability", "가용성 — 필요할 때 사용 가능"],
+        ["M", "Maintainability", "정비성 — 빠른 복구"],
+        ["S", "Safety", "안전성 — 위험의 허용수준 관리"],
+      ]
+        .map(
+          (r) => `
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="big" style="font-size:24px;color:var(--amber);width:26px">${r[0]}</div>
+        <div><div style="font-weight:700;font-size:14.5px">${r[1]}</div><div style="font-size:12.5px;color:var(--muted)">${r[2]}</div></div>
+      </div>`,
+        )
+        .join("")}
+    </div>
+    <div class="ie" style="margin-top:16px">표준 = 호환성·재현성·품질 보증의 토대</div>
+  </div>
+</div>
+<div class="foot"><span class="tag">RCM · 신뢰성 중심 유지보수 부합</span><span>05 / 21</span></div>
+`);
+
+      /* ---------- 06 LIFECYCLE ---------- */
+      S.push(`
+<div class="titlebar"><div><div class="kicker cy">Part 2 · Asset Lifecycle</div><h2 style="margin-top:8px">자산 <span>생애주기</span>가 곧 데이터의 척추</h2></div><div class="idx">06</div></div>
+<div class="sub" style="margin-top:-6px;margin-bottom:22px">철도차량(전동차)은 수십 년을 운용한다 — 각 단계에서 어떤 데이터를 남기느냐가 향후 모든 분석을 결정한다.</div>
+<div class="row" style="gap:10px;flex:1;align-items:stretch">
+  ${[
+    ["01", "제작 · 도입", "S/N · 도면 · BOM · 취득정보", "var(--blue)"],
+    ["02", "운용 · 영업", "영업거리/시간 · 고장 이벤트 · 지연", "var(--amber)"],
+    ["03", "정비 · 검사", "이벤트조치 · 정비시간 · 취거/취부", "var(--cyan)"],
+    ["04", "폐기 · 교체", "폐기여부 · A/S교환 · 순환예비품 회수", "var(--red)"],
+  ]
+    .map(
+      (p, i, a) => `
+  <div class="flowstep" style="display:flex;flex-direction:column;border-top:3px solid ${p[3]}">
+    <div class="s" style="color:${p[3]}">PHASE ${p[0]}</div>
+    <div class="t">${p[1]}</div>
+    <div class="d" style="flex:1">${p[2]}</div>
+    <div class="lab" style="margin-top:8px;font-size:10px">DATA CAPTURED</div>
+  </div>
+  ${i < a.length - 1 ? '<div class="arr">→</div>' : ""}`,
+    )
+    .join("")}
+</div>
+<div class="card hl" style="margin-top:20px">
+  <div style="display:flex;align-items:center;gap:14px">
+    <div class="ie">형상관리 Configuration Mgmt</div>
+    <div style="font-size:14.5px;color:#33405a;line-height:1.5">
+      “지금 이 편성에는 <b>어떤 부품이, 언제부터, 어디에</b> 장착되어 있는가?” — 이 질문에 답할 수 있어야 신뢰성 분석이 성립한다. 생애주기 추적은 <b>as-maintained 형상</b>을 항상 최신으로 유지하는 일이다.</div>
+  </div>
+</div>
+<div class="foot"><span class="tag">부품 생애주기 전산 운용 기반 · 완료보고서 Ⅵ</span><span>06 / 21</span></div>
+`);
+
+      /* ---------- 07 TAXONOMY ---------- */
+      S.push(`
+<div class="titlebar"><div><div class="kicker cy">Part 2 · Classification</div><h2 style="margin-top:8px">부품분류체계 — <span>대 / 중 / 소</span> 3레벨</h2></div><div class="idx">07</div></div>
+<div class="row" style="flex:1;gap:24px">
+  <div class="col" style="flex:1.1">
+    <div class="sub" style="margin:0">계층 분류는 단순 정리가 아니다 — <b>집계(roll-up)와 추적(drill-down)</b>을 동시에 가능케 하는 분석 구조다. 주요부품에 <span class="pill" style="color:var(--cyan);border-color:rgba(52,211,192,.4)">PRTLVL</span> 칼럼을 추가해 3레벨화.</div>
+    <div class="card" style="margin-top:8px">
+      <svg width="100%" height="200" viewBox="0 0 520 200">
+        <defs><marker id="a7" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L7 4L0 8z" fill="var(--faint)"/></marker></defs>
+        <rect x="180" y="14" width="160" height="42" rx="9" fill="var(--amber-s)" stroke="var(--amber)"/>
+        <text x="260" y="33" text-anchor="middle" font-size="14" font-weight="700" fill="#1b2233">대분류</text>
+        <text x="260" y="49" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="var(--amber)">차상장치 · 제동장치 …</text>
+        <line x1="260" y1="56" x2="260" y2="78" stroke="var(--faint)" marker-end="url(#a7)"/>
+        <rect x="150" y="80" width="220" height="42" rx="9" fill="var(--cyan-s)" stroke="var(--cyan)"/>
+        <text x="260" y="99" text-anchor="middle" font-size="14" font-weight="700" fill="#1b2233">중분류</text>
+        <text x="260" y="115" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="var(--cyan)">ATP · ATO · MTS 장치 …</text>
+        <line x1="260" y1="122" x2="260" y2="144" stroke="var(--faint)" marker-end="url(#a7)"/>
+        <rect x="120" y="146" width="280" height="42" rx="9" fill="var(--blue-s)" stroke="var(--blue)"/>
+        <text x="260" y="165" text-anchor="middle" font-size="14" font-weight="700" fill="#1b2233">소분류</text>
+        <text x="260" y="181" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="var(--blue)">MMI ASS'Y · 냉각팬 · 안테나 …</text>
+      </svg>
+    </div>
+  </div>
+  <div class="col" style="flex:.85">
+    <div class="card" style="flex:1">
+      <div class="lab" style="color:var(--amber)">왜 계층이 중요한가</div>
+      <ul class="k" style="margin-top:14px">
+        <li><b>Roll-up</b> — 소분류 고장을 중·대분류로 자동 집계해 시스템 단위 신뢰도 산출</li>
+        <li><b>Drill-down</b> — 대분류 이상치를 소분류 부품까지 추적</li>
+        <li><b>동기화</b> — 중분류 코드 등록 시 소분류 자동 상속</li>
+      </ul>
+      <div class="ie" style="margin-top:16px">Group Technology · 코딩&amp;분류 · WBS</div>
+    </div>
+  </div>
+</div>
+<div class="foot"><span class="tag">w_nd111a 부품별이벤트유형관리</span><span>07 / 21</span></div>
+`);
+
+      /* ---------- 08 CODING ---------- */
+      S.push(`
+<div class="titlebar"><div><div class="kicker cy">Part 2 · Item Identification</div><h2 style="margin-top:8px">식별 코드 설계 — <span>설비ID</span>의 해부</h2></div><div class="idx">08</div></div>
+<div class="sub" style="margin-top:-6px;margin-bottom:14px">1·2호선 통합을 위해 시작코드 <b>‘A’</b>를 부여하고, 자릿수에 의미를 부여해 <b>위치·계층이 코드 자체에 인코딩</b>되도록 설계. (A1xx 1호선 / A2xx 2호선)</div>
+<div class="card" style="padding:24px">
+  <div style="display:flex;gap:6px;align-items:flex-end;justify-content:center;font-family:var(--mono)">
+    ${[
+      ["A", "prefix", "호선 구분", "var(--amber)"],
+      ["101", "편성(3)", "차량 편성", "var(--cyan)"],
+      ["01", "부품대(2)", "대분류", "var(--blue)"],
+      ["01", "부품중(2)", "중분류", "var(--green)"],
+      ["02", "부품소(2)", "소분류", "var(--red)"],
+    ]
+      .map(
+        (c) => `
+    <div style="text-align:center">
+      <div style="font-size:38px;font-weight:700;color:${c[3]};line-height:1">${c[0]}</div>
+      <div style="height:8px;border-bottom:2px solid ${c[3]};margin:6px 4px 8px"></div>
+      <div style="font-size:11px;color:var(--faint)">${c[1]}</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:2px">${c[2]}</div>
+    </div>`,
+      )
+      .join(
+        '<div style="font-size:30px;color:var(--faint);padding-bottom:36px">+</div>',
+      )}
+  </div>
+</div>
+<div class="row" style="margin-top:18px;gap:16px;flex:1">
+  <div class="metric" style="flex:1"><div class="lab">부품대</div><div class="v" style="color:var(--amber)">6자리</div><div class="n">A + 편성3 + 대2</div></div>
+  <div class="metric" style="flex:1"><div class="lab">부품중</div><div class="v" style="color:var(--cyan)">8자리</div><div class="n">+ 중2</div></div>
+  <div class="metric" style="flex:1"><div class="lab">부품소</div><div class="v" style="color:var(--blue)">10자리</div><div class="n">+ 소2 · 유니크</div></div>
+  <div class="card hl" style="flex:1.4;display:flex;flex-direction:column;justify-content:center">
+    <div class="ie">Configuration Management · Serialization</div>
+    <div style="font-size:13.5px;color:#33405a;line-height:1.5;margin-top:10px">코드에 의미를 담으면 <b>중복 없는 식별</b>과 <b>자동 정렬·집계</b>가 가능 — 바코드/시리얼 추적의 토대.</div>
+  </div>
+</div>
+<div class="foot"><span class="tag">w_nd101a 설비마스터관리</span><span>08 / 21</span></div>
+`);
+
+      /* ---------- 09 DATA MODEL ---------- */
+      S.push(`
+<div class="titlebar"><div><div class="kicker cy">Part 2 · Data Model</div><h2 style="margin-top:8px">관계 설계 — <span>BOM ↔ 설비ID 1:N</span></h2></div><div class="idx">09</div></div>
+<div class="sub" style="margin-top:-6px;margin-bottom:16px">기존 <b>1:1</b> 구조에서는 동일 물품코드가 여러 위치에 장착될 수 없었다. <b>1:N</b>으로 개편해 ‘물품(자재) — 설치위치(설비)’를 분리, 순환예비품 추적의 토대를 마련.</div>
+<div class="row" style="flex:1;gap:24px;align-items:center">
+  <div class="card" style="flex:1.2">
+    <svg width="100%" height="230" viewBox="0 0 540 230">
+      <defs><marker id="a9" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L8 4.5L0 9z" fill="var(--cyan)"/></marker></defs>
+      <rect x="20" y="92" width="160" height="48" rx="10" fill="var(--amber-s)" stroke="var(--amber)"/>
+      <text x="100" y="112" text-anchor="middle" font-size="14" font-weight="700" fill="#1b2233">물품코드 (BOM)</text>
+      <text x="100" y="129" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="var(--amber)">1-B-050-020-0002</text>
+      ${[
+        ["A101010102", "MMI 냉각팬", 30],
+        ["A102010102", "MMI 냉각팬(102편성)", 96],
+        ["A...", "기타 설치위치", 162],
+      ]
+        .map(
+          (r) => `
+      <rect x="360" y="${r[2]}" width="170" height="46" rx="10" fill="var(--cyan-s)" stroke="var(--cyan)"/>
+      <text x="445" y="${r[2] + 19}" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="var(--cyan)">${r[0]}</text>
+      <text x="445" y="${r[2] + 35}" text-anchor="middle" font-size="11" fill="var(--muted)">${r[1]}</text>
+      <path d="M180 116 C 270 116 270 ${r[2] + 23} 358 ${r[2] + 23}" stroke="var(--cyan)" fill="none" marker-end="url(#a9)" opacity=".8"/>`,
+        )
+        .join("")}
+      <text x="270" y="60" text-anchor="middle" font-family="var(--mono)" font-size="22" font-weight="700" fill="var(--cyan)">1 : N</text>
+      <text x="100" y="172" text-anchor="middle" font-size="11" fill="var(--faint)">자재 시스템 (1개 품목)</text>
+      <text x="445" y="${162 + 62}" text-anchor="middle" font-size="11" fill="var(--faint)">설비 마스터 (N개 위치)</text>
+    </svg>
+  </div>
+  <div class="col" style="flex:.85">
+    <div class="card">
+      <div class="lab" style="color:var(--amber)">설계가 푸는 문제</div>
+      <ul class="k" style="margin-top:12px">
+        <li>동일 부품의 <b>편성별 장착 이력</b> 개별 추적</li>
+        <li>자재 ↔ 설비 분리로 <b>재고-위치 동시 관리</b></li>
+        <li>순환예비품 재고관리 고도화의 <b>데이터 기반</b></li>
+      </ul>
+    </div>
+    <div class="ie">정규화 · as-designed vs as-maintained BOM</div>
+  </div>
+</div>
+<div class="foot"><span class="tag">w_nd112a 전동차BOM등록관리</span><span>09 / 21</span></div>
+`);
+
+      /* ---------- 10 EVENT CODING ---------- */
+      S.push(`
+<div class="titlebar"><div><div class="kicker cy">Part 2 · Standardized Vocabulary</div><h2 style="margin-top:8px">이벤트 표준화 — <span>현상 · 원인 · 조치</span></h2></div><div class="idx">10</div></div>
+<div class="sub" style="margin-top:-6px;margin-bottom:16px">자유서술(엑셀)을 버리고 부품별 <b>3축 코드(현상/원인/조치)</b>로 구조화. 자연어는 분석 불가, <b>코드는 집계·통계가 가능</b>하다.</div>
+<div class="row" style="gap:14px;margin-bottom:16px">
+  ${[
+    [
+      "이벤트 현상",
+      "SYMPTOM",
+      "단전·과열·진동·누수·균열·마모·이음 …",
+      "var(--cyan)",
+    ],
+    [
+      "이벤트 원인",
+      "CAUSE",
+      "원인불명·외부요인·체작불량·접촉불량·절연불량 …",
+      "var(--amber)",
+    ],
+    [
+      "이벤트 조치",
+      "ACTION",
+      "예비품교체·재취부·리셋·설정치조정·청소 …",
+      "var(--green)",
+    ],
+  ]
+    .map(
+      (c, i, a) => `
+  <div class="card" style="flex:1;border-top:3px solid ${c[3]}">
+    <div class="lab" style="color:${c[3]}">${c[1]}</div>
+    <div style="font-size:18px;font-weight:800;margin:6px 0 8px">${c[0]}</div>
+    <div style="font-size:12.5px;color:var(--muted);line-height:1.45">${c[2]}</div>
+  </div>${i < a.length - 1 ? '<div class="arr" style="align-self:center">+</div>' : ""}`,
+    )
+    .join("")}
+</div>
+<div class="row" style="flex:1;gap:18px">
+  <div class="card hl grow" style="display:flex;align-items:center;gap:16px">
+    <div class="ie">FMEA · 고장모드 분석</div>
+    <div style="font-size:14px;color:#33405a;line-height:1.5">
+      이 3축은 FMEA의 <b>고장원인–고장모드–영향/조치</b> 구조와 정확히 대응한다. 표준 어휘(controlled vocabulary)는 데이터 품질·교차분석·SPC의 전제조건.</div>
+  </div>
+  <div class="metric" style="flex:.5"><div class="lab">관리 일원화</div><div class="v" style="font-size:22px;color:var(--amber)">본사 RAMS</div><div class="n">코드 등록 권한 단일화</div></div>
+</div>
+<div class="foot"><span class="tag">이벤트 분석(조사항목) 7항목 · w_nd111a</span><span>10 / 21</span></div>
+`);
+
+      /* ---------- 11 FIELD CAPTURE ---------- */
+      S.push(`
+<div class="titlebar"><div><div class="kicker">Part 3 · Field Data Capture</div><h2 style="margin-top:8px">현장 수집 — <span>출처에서, 권한별로</span></h2></div><div class="idx">11</div></div>
+<div class="sub" style="margin-top:-6px;margin-bottom:18px">고장등록관리(w_nc135a)는 검사작업내역과 분리되어 <b>현장조치 상황의 실시간 고장</b>을 기록 — 데이터의 <b>출처(provenance)</b>를 명확히 한다.</div>
+<div class="row" style="flex:1;gap:20px">
+  <div class="col" style="flex:1.1">
+    <div class="row" style="gap:14px">
+      <div class="card" style="flex:1;border-left:3px solid var(--amber)">
+        <div class="lab" style="color:var(--amber)">기동검사 (차량)</div>
+        <div style="font-size:13.5px;color:var(--muted);margin-top:8px;line-height:1.5">파트원으로 등록된 <b>정비직원</b>에 한해 입력 — 검사 단계 고장 포착</div>
+      </div>
+      <div class="card" style="flex:1;border-left:3px solid var(--cyan)">
+        <div class="lab" style="color:var(--cyan)">기관사 (승무)</div>
+        <div style="font-size:13.5px;color:var(--muted);margin-top:8px;line-height:1.5">1·7호선 <b>기관사 권한</b>으로 영업 중 발생 고장 즉시 등록</div>
+      </div>
+    </div>
+    <div class="card" style="flex:1">
+      <div class="lab">3단계 상태 관리</div>
+      <div class="row" style="gap:8px;margin-top:14px;align-items:center">
+        <div class="flowstep" style="flex:1"><div class="s">[1]</div><div class="t" style="font-size:14px">검사계획</div></div><div class="arr">→</div>
+        <div class="flowstep" style="flex:1"><div class="s">[2]</div><div class="t" style="font-size:14px">고장등록</div></div><div class="arr">→</div>
+        <div class="flowstep" style="flex:1;border-color:var(--green)"><div class="s" style="color:var(--green)">[3]</div><div class="t" style="font-size:14px">조치완료</div></div>
+      </div>
+      <small class="note" style="display:block;margin-top:12px">현장조치 ↔ 입고조치 구분 명확화 · 사전/사후 통합 뷰</small>
+    </div>
+  </div>
+  <div class="card" style="flex:.8;display:flex;flex-direction:column;justify-content:center">
+    <div class="lab" style="color:var(--cyan)">왜 ‘출처’가 중요한가</div>
+    <div style="font-size:14.5px;color:#33405a;line-height:1.6;margin-top:12px">
+      누가·언제·어디서 기록했는지가 명확해야 <b>데이터를 신뢰</b>할 수 있다. 권한 분리는 곧 <b>측정시스템의 일관성</b> 확보.</div>
+    <div class="ie" style="margin-top:18px">Data Provenance · MSA</div>
+  </div>
+</div>
+<div class="foot"><span class="tag">w_nc135a 고장등록관리 (신규)</span><span>11 / 21</span></div>
+`);
+
+      /* ---------- 12 ROTABLE TRACKING ---------- */
+      S.push(`
+<div class="titlebar"><div><div class="kicker">Part 3 · Rotable Tracking</div><h2 style="margin-top:8px">부품 추적 — <span>취거 / 취부 이력</span></h2></div><div class="idx">12</div></div>
+<div class="sub" style="margin-top:-6px;margin-bottom:18px">주요부품교환(w_nc138a)에서 <b>취부취거 → 자재 불출 → 창고 재고</b>가 자동 연동. 이력관리번호 단위로 부품의 <b>위치 이동을 시계열로 추적</b>한다.</div>
+<div class="row" style="gap:9px;margin-bottom:18px;align-items:stretch">
+  ${[
+    ["취거 (제거)", "대상 설비의 이력번호 식별", "var(--red)"],
+    ["자재 불출", "순환예비품 풀에서 신품/중고 인출", "var(--amber)"],
+    ["취부 (장착)", "새 이력번호를 설비ID에 연결", "var(--cyan)"],
+    ["재고 반영", "창고 이력·물품이력 자동 동기화", "var(--green)"],
+  ]
+    .map(
+      (p, i, a) => `
+  <div class="flowstep" style="display:flex;flex-direction:column;border-top:3px solid ${p[2]}">
+    <div class="t" style="color:${p[2]}">${p[0]}</div>
+    <div class="d" style="flex:1">${p[1]}</div>
+  </div>${i < a.length - 1 ? '<div class="arr">→</div>' : ""}`,
+    )
+    .join("")}
+</div>
+<div class="row" style="flex:1;gap:18px">
+  <div class="card grow">
+    <div class="lab" style="color:var(--amber)">기록 항목</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+      ${["BOM 물품코드", "취거 이력번호", "취부 이력번호", "편성·차호", "부품상태(중고/신품)", "취거사유"].map((t) => `<span class="pill">${t}</span>`).join("")}
+    </div>
+  </div>
+  <div class="card hl" style="flex:.9;display:flex;flex-direction:column;justify-content:center">
+    <div class="ie">Repairable Item · 순환예비품 풀 · 로지스틱스</div>
+    <div style="font-size:13.5px;color:#33405a;line-height:1.55;margin-top:10px">설비ID : 이력번호 = <b>1:N</b> — 동일 위치를 거쳐 간 부품들의 수명·교체 주기를 모두 복원할 수 있다.</div>
+  </div>
+</div>
+<div class="foot"><span class="tag">w_nc138a 주요부품교환 · w_nc139a 취거취부이력 · w_nd113a 순환예비품</span><span>12 / 21</span></div>
+`);
+
+      /* ---------- 13 PIPELINE ---------- */
+      S.push(`
+<div class="titlebar"><div><div class="kicker">Part 3 · From Data to Metrics</div><h2 style="margin-top:8px">데이터 <span>파이프라인</span> — raw에서 지표로</h2></div><div class="idx">13</div></div>
+<div class="sub" style="margin-top:-6px;margin-bottom:26px">신뢰성 지표는 마법이 아니다 — 표준화된 현장 기록을 <b>집계(aggregation)</b>한 결과다. 이 변환 흐름이 분석의 핵심.</div>
+<div class="row" style="gap:8px;flex:1;align-items:stretch">
+  ${[
+    [
+      "RAW 이벤트",
+      "고장등록·이벤트조치 코드(원인/현상/조치)",
+      "var(--blue)",
+      "입력",
+    ],
+    [
+      "운영 기초값",
+      "영업거리/시간 · 고장건수 · 정비시간 · 지연",
+      "var(--amber)",
+      "집계",
+    ],
+    ["RAMS 지표", "MTBF·MKBF·λ·MTTR·As 자동 산출", "var(--cyan)", "계산"],
+    [
+      "의사결정",
+      "정비주기 최적화 · 목표대비 평가 · 예지정비",
+      "var(--green)",
+      "활용",
+    ],
+  ]
+    .map(
+      (p, i, a) => `
+  <div class="card" style="flex:1;display:flex;flex-direction:column;border-top:3px solid ${p[2]}">
+    <div class="lab" style="color:${p[2]}">${p[3]}</div>
+    <div style="font-size:16px;font-weight:800;margin:8px 0 8px">${p[0]}</div>
+    <div style="font-size:12.5px;color:var(--muted);line-height:1.5;flex:1">${p[1]}</div>
+  </div>${i < a.length - 1 ? '<div class="arr">→</div>' : ""}`,
+    )
+    .join("")}
+</div>
+<div class="card hl" style="margin-top:22px;display:flex;align-items:center;gap:16px">
+  <div class="ie">ETL · 데이터 집계 · 조건별운행실적 연계</div>
+  <div style="font-size:14px;color:#33405a;line-height:1.5">편성별 <b>영업거리/시간</b>은 열차DIA·조건별운행실적 화면에서 자동 참조 — 분모(운용량)와 분자(고장량)가 같은 시스템 안에서 만나야 지표가 정확하다.</div>
+</div>
+<div class="foot"><span class="tag">w_nc120a 검사작업내역 · 정비시간 → MTTR 기초값</span><span>13 / 21</span></div>
+`);
+
+      /* ---------- 14 RAMS OVERVIEW ---------- */
+      S.push(`
+<div class="titlebar"><div><div class="kicker">Part 3 · RAMS Framework</div><h2 style="margin-top:8px">RAMS 지표 <span>지도</span></h2></div><div class="idx">14</div></div>
+<div class="sub" style="margin-top:-6px;margin-bottom:18px">신뢰성·정비성·가용도는 서로 맞물린다 — <b>가용도(As)는 신뢰성(MTBF)과 정비성(MTTR)의 함수</b>다.</div>
+<div class="row" style="flex:1;gap:16px">
+  <div class="card" style="flex:1;border-top:3px solid var(--cyan)">
+    <div class="lab" style="color:var(--cyan)">RELIABILITY · 신뢰도</div>
+    <div style="margin-top:10px;font-size:13.5px;color:var(--muted);line-height:1.6">
+      고장 사이의 평균 운용량<br>
+      <span style="color:var(--ink);font-weight:700">MTBF · MKBF</span> (고장기준)<br>
+      <span style="color:var(--ink);font-weight:700">MTBSF · MKBSF</span> (지연기준)<br>
+      <span style="color:var(--ink);font-weight:700">고장률 λ</span> = 1/MTBF</div>
+  </div>
+  <div class="arr" style="align-self:center;color:var(--amber)">+</div>
+  <div class="card" style="flex:1;border-top:3px solid var(--amber)">
+    <div class="lab" style="color:var(--amber)">MAINTAINABILITY · 정비도</div>
+    <div style="margin-top:10px;font-size:13.5px;color:var(--muted);line-height:1.6">
+      고장 복구의 신속성<br>
+      <span style="color:var(--ink);font-weight:700">MTTR</span> = 총 수리시간 / 수리횟수<br><br>
+      검사작업내역의 <b>정비시간</b> 입력이 기초값.</div>
+  </div>
+  <div class="arr" style="align-self:center;color:var(--faint)">=</div>
+  <div class="card hl" style="flex:1.05;border-top:3px solid var(--green);display:flex;flex-direction:column;justify-content:center">
+    <div class="lab" style="color:var(--green)">AVAILABILITY · 가용도</div>
+    <div class="big" style="font-size:26px;margin:14px 0;color:var(--green)">As = MTBF / (MTBF+MTTR)</div>
+    <div style="font-size:13px;color:var(--muted);line-height:1.5">필요할 때 사용 가능한 시간 비율 — RAMS의 종합 성과지표.</div>
+  </div>
+</div>
+<div class="card" style="margin-top:18px;display:flex;align-items:center;gap:14px">
+  <div class="ie">Safety · 안전성</div>
+  <div style="font-size:13.5px;color:#33405a;line-height:1.5">네 번째 축 <b>S(안전성)</b>는 위 지표를 위험 허용수준(SIL)과 연결 — 신뢰성 저하가 곧 안전 리스크임을 정량화한다.</div>
+</div>
+<div class="foot"><span class="tag">w_nc140a RAMS지표산출현황</span><span>14 / 21</span></div>
+`);
+
+      /* ---------- 15 RELIABILITY METRICS ---------- */
+      S.push(`
+<div class="titlebar"><div><div class="kicker">Part 3 · Reliability Metrics</div><h2 style="margin-top:8px">신뢰도 지표 — <span>철도의 거리 기반</span></h2></div><div class="idx">15</div></div>
+<div class="sub" style="margin-top:-6px;margin-bottom:16px">철도차량은 시간뿐 아니라 <b>주행거리(km)</b>로도 마모·고장이 누적된다 — 그래서 시간기준(MTBF)과 거리기준(MKBF)을 <b>병행</b>한다.</div>
+<table class="fx" style="margin-top:4px">
+  <tr><th>구분</th><th>지표</th><th>산출 수식</th><th>의미</th></tr>
+  <tr><td>신뢰도</td><td class="m">MTBF</td><td class="m">총 운용시간 / 고장건수</td><td>고장간 평균시간 (Mean Time Between Failures)</td></tr>
+  <tr><td>신뢰도</td><td class="m">MKBF</td><td class="m">총 주행거리 / 고장건수</td><td>고장간 평균거리 — 철도 특화 지표</td></tr>
+  <tr><td>서비스</td><td class="m">MTBSF / MKBSF</td><td class="m">운용시간·거리 / 지연건수</td><td>‘지연’ 기준 — 안전결함과 서비스결함 분리</td></tr>
+  <tr><td>고장률</td><td class="m">λ (lambda)</td><td class="m">1 / MTBF</td><td>단위시간당 고장 확률 (failures/hour)</td></tr>
+</table>
+<div class="row" style="margin-top:18px;gap:16px;flex:1">
+  <div class="card hl grow" style="display:flex;align-items:center;gap:16px">
+    <div class="ie">서비스결함 vs 안전결함</div>
+    <div style="font-size:13.5px;color:#33405a;line-height:1.5"><b>고장기준(BF)</b>은 부품 신뢰성을, <b>지연기준(BSF)</b>은 승객이 체감하는 서비스 품질을 측정 — 같은 데이터에서 두 관점을 동시에 본다.</div>
+  </div>
+  <div class="metric" style="flex:.5"><div class="lab">λ → MTBF</div><div class="v" style="font-size:24px;color:var(--cyan)">MTBF=1/λ</div><div class="n">지수분포 가정의 핵심</div></div>
+</div>
+<div class="foot"><span class="tag">RAMS 산출 수식 · 완료보고서 Ⅴ</span><span>15 / 21</span></div>
+`);
+
+      /* ---------- 16 RELIABILITY THEORY ---------- */
+      S.push(`
+<div class="titlebar"><div><div class="kicker">Part 3 · Reliability Theory</div><h2 style="margin-top:8px">신뢰도 함수 <span>R(t)</span> 와 욕조곡선</h2></div><div class="idx">16</div></div>
+<div class="sub" style="margin-top:-6px;margin-bottom:14px">현장에서 산출한 λ는 이론과 직결된다 — 고장이 무작위(constant λ)면 <b>R(t)=e<sup>−λt</sup></b> (지수분포), 그리고 <b>MTBF=1/λ</b>.</div>
+<div class="row" style="flex:1;gap:18px">
+  <div class="card" style="flex:1">
+    <div class="lab" style="color:var(--cyan)">신뢰도 함수 R(t) = e<sup>−λt</sup></div>
+    <svg width="100%" height="190" viewBox="0 0 360 190" style="margin-top:8px">
+      <line x1="40" y1="20" x2="40" y2="160" stroke="var(--line2)"/>
+      <line x1="40" y1="160" x2="345" y2="160" stroke="var(--line2)"/>
+      <path d="M40 30 C 120 70 200 130 345 152" fill="none" stroke="var(--cyan)" stroke-width="2.5"/>
+      <line x1="40" y1="30" x2="345" y2="30" stroke="var(--line)" stroke-dasharray="3 4"/>
+      <line x1="178" y1="160" x2="178" y2="86" stroke="var(--amber)" stroke-dasharray="4 4"/>
+      <circle cx="178" cy="86" r="4" fill="var(--amber)"/>
+      <text x="184" y="80" font-family="var(--mono)" font-size="11" fill="var(--amber)">t=MTBF → R≈0.37</text>
+      <text x="20" y="34" font-family="var(--mono)" font-size="11" fill="var(--faint)">1.0</text>
+      <text x="20" y="164" font-family="var(--mono)" font-size="11" fill="var(--faint)">0</text>
+      <text x="330" y="178" font-family="var(--mono)" font-size="11" fill="var(--faint)">t</text>
+      <text x="44" y="16" font-family="var(--mono)" font-size="11" fill="var(--cyan)">R(t)</text>
+    </svg>
+  </div>
+  <div class="card" style="flex:1">
+    <div class="lab" style="color:var(--amber)">욕조곡선 (Bathtub Curve)</div>
+    <svg width="100%" height="190" viewBox="0 0 360 190" style="margin-top:8px">
+      <line x1="40" y1="20" x2="40" y2="160" stroke="var(--line2)"/>
+      <line x1="40" y1="160" x2="345" y2="160" stroke="var(--line2)"/>
+      <path d="M48 50 C 90 150 120 132 150 132 L 250 132 C 300 132 320 70 338 40" fill="none" stroke="var(--amber)" stroke-width="2.5"/>
+      <line x1="150" y1="20" x2="150" y2="160" stroke="var(--line)" stroke-dasharray="3 4"/>
+      <line x1="250" y1="20" x2="250" y2="160" stroke="var(--line)" stroke-dasharray="3 4"/>
+      <text x="95" y="50" text-anchor="middle" font-size="10.5" fill="var(--red)">초기고장</text>
+      <text x="200" y="118" text-anchor="middle" font-size="10.5" fill="var(--green)">우발고장 (λ 일정)</text>
+      <text x="300" y="50" text-anchor="middle" font-size="10.5" fill="var(--amber)">마모고장</text>
+      <text x="44" y="16" font-family="var(--mono)" font-size="11" fill="var(--amber)">λ(t)</text>
+    </svg>
+  </div>
+</div>
+<div class="card hl" style="margin-top:18px;display:flex;align-items:center;gap:16px">
+  <div class="ie">확률과정 · Poisson–Exponential · Weibull</div>
+  <div style="font-size:13.5px;color:#33405a;line-height:1.5">고장이 포아송 과정이면 고장간격은 지수분포 — 일정 λ 가정이 성립하는 <b>우발고장 구간</b>에서만 MTBF=1/λ가 유효. 마모구간은 Weibull로 확장한다.</div>
+</div>
+<div class="foot"><span class="tag">신뢰성공학 이론과 현장 λ의 연결</span><span>16 / 21</span></div>
+`);
+
+      /* ---------- 17 MAINTAINABILITY & AVAILABILITY ---------- */
+      S.push(`
+<div class="titlebar"><div><div class="kicker">Part 3 · Maintainability &amp; Availability</div><h2 style="margin-top:8px">정비도 · 가용도 — <span>실데이터 계산</span></h2></div><div class="idx">17</div></div>
+<div class="sub" style="margin-top:-6px;margin-bottom:16px">정비시간을 데이터로 남겼기에 <b>MTTR</b>이 산출되고, 신뢰성·정비성을 결합해 <b>가용도 As</b>가 완성된다. (101편성 실제값)</div>
+<div class="row" style="flex:1;gap:18px;align-items:center">
+  <div class="col" style="flex:1.15;gap:14px">
+    <div class="card">
+      <div class="lab" style="color:var(--amber)">① 정비도 MTTR</div>
+      <div class="big" style="font-size:22px;margin:10px 0;color:var(--ink)">MTTR = 8.3 h ÷ 2 건 = <b style="color:var(--amber)">4.2 h</b></div>
+      <small class="note">총 고장보수시간 / 사후정비건수</small>
+    </div>
+    <div class="card hl">
+      <div class="lab" style="color:var(--green)">② 가용도 As</div>
+      <div class="big" style="font-size:21px;margin:10px 0;color:var(--ink)">As = 506 / (506 + 4.2)</div>
+      <div class="big" style="font-size:30px;color:var(--green)">≈ 99.2 %</div>
+      <small class="note">MTBF / (MTBF + MTTR) · 시스템 표시값 99.22%</small>
+    </div>
+  </div>
+  <div class="card" style="flex:.85;display:flex;flex-direction:column;justify-content:center">
+    <div class="lab" style="color:var(--cyan)">가용도의 직관</div>
+    <div style="font-size:14px;color:#33405a;line-height:1.6;margin-top:12px">
+      MTBF가 길수록(고장 적음), MTTR이 짧을수록(빠른 복구) <b>As가 1에 수렴</b>한다. 즉 신뢰성과 정비성은 <b>둘 다</b> 가용도를 끌어올린다.</div>
+    <div class="ie" style="margin-top:18px">RAM 통합 성과지표</div>
+  </div>
+</div>
+<div class="foot"><span class="tag">101편성 · MTBF 506h · MTTR 4.2h</span><span>17 / 21</span></div>
+`);
+
+      /* ---------- 18 DASHBOARD ---------- */
+      S.push(`
+<div class="titlebar"><div><div class="kicker">Part 3 · Worked Example</div><h2 style="margin-top:8px">실데이터 <span>대시보드</span> — 101편성</h2></div><div class="idx">18</div></div>
+<div class="row" style="gap:12px;margin-bottom:14px">
+  ${[
+    ["영업거리", "30,631.3", "km", "운용량(분모)", "var(--blue)"],
+    ["영업시간", "1,012.6", "h", "운용량(분모)", "var(--blue)"],
+    ["고장건수", "2", "건", "고장량(분자)", "var(--red)"],
+    ["정비시간", "8.3", "h", "복구시간", "var(--amber)"],
+  ]
+    .map(
+      (m) => `
+  <div class="metric" style="flex:1;border-bottom:3px solid ${m[4]}">
+    <div class="n">${m[0]}</div><div style="display:flex;align-items:baseline;gap:5px"><span class="v">${m[1]}</span><span class="u">${m[2]}</span></div><div class="lab" style="font-size:9.5px">${m[3]}</div>
+  </div>`,
+    )
+    .join("")}
+</div>
+<div class="row" style="gap:12px;flex:1">
+  ${[
+    ["MTBF", "506", "h", "영업시간/고장", "var(--cyan)"],
+    ["MKBF", "15,316", "km", "영업거리/고장", "var(--cyan)"],
+    ["고장률 λ", "0.20", "%", "1/MTBF", "var(--amber)"],
+    ["MTTR", "4.2", "h", "수리/건", "var(--amber)"],
+    ["As", "99.22", "%", "MTBF/(MTBF+MTTR)", "var(--green)"],
+  ]
+    .map(
+      (m) => `
+  <div class="card" style="flex:1;display:flex;flex-direction:column;justify-content:center;border-top:3px solid ${m[4]}">
+    <div class="lab" style="color:${m[4]}">${m[0]}</div>
+    <div style="display:flex;align-items:baseline;gap:5px;margin-top:8px"><span class="big" style="font-size:30px">${m[1]}</span><span class="u">${m[2]}</span></div>
+    <small class="note" style="margin-top:8px">${m[3]}</small>
+  </div>`,
+    )
+    .join("")}
+</div>
+<div class="card hl" style="margin-top:14px;display:flex;align-items:center;gap:14px">
+  <div class="ie">대/중/소 레벨별 · 편성별 자동 집계</div>
+  <div style="font-size:13.5px;color:#33405a;line-height:1.5">한 편성의 한 줄짜리 운영기록이 <b>5개의 의사결정 지표</b>로 변환됐다. 동일 구조로 모든 부품·편성·기간을 집계한다.</div>
+</div>
+<div class="foot"><span class="tag">w_nc140a 산출 화면 실값</span><span>18 / 21</span></div>
+`);
+
+      /* ---------- 19 DECISIONS ---------- */
+      S.push(`
+<div class="titlebar"><div><div class="kicker">Part 4 · From Metrics to Decisions</div><h2 style="margin-top:8px">지표에서 <span>의사결정</span>으로</h2></div><div class="idx">19</div></div>
+<div class="sub" style="margin-top:-6px;margin-bottom:18px">지표는 목적이 아니라 수단이다 — RAMS 목표설정·평가를 통해 <b>유지보수 정책</b>으로 환원될 때 비로소 가치를 갖는다.</div>
+<div class="row" style="flex:1;gap:16px">
+  ${[
+    [
+      "목표 설정 · 평가",
+      "고장률(%) 감축 목표값 설정 → 연도별 목표 대비 달성 여부 자동 평가",
+      "var(--amber)",
+      "관리도·SPC",
+    ],
+    [
+      "정비주기 최적화",
+      "부품별 MTBF·λ 기반으로 점검·교체 주기를 데이터로 재산정",
+      "var(--cyan)",
+      "RCM·정비최적화",
+    ],
+    [
+      "재고·예비품 결정",
+      "순환예비품 소요량을 신뢰성 지표로 산정 (과·소 재고 방지)",
+      "var(--blue)",
+      "재고이론·로지스틱스",
+    ],
+  ]
+    .map(
+      (p) => `
+  <div class="card" style="flex:1;display:flex;flex-direction:column;border-top:3px solid ${p[2]}">
+    <div style="font-size:17px;font-weight:800;color:${p[2]}">${p[0]}</div>
+    <div style="font-size:13.5px;color:var(--muted);line-height:1.55;margin:12px 0;flex:1">${p[1]}</div>
+    <div class="ie">${p[3]}</div>
+  </div>`,
+    )
+    .join("")}
+</div>
+<div class="card hl" style="margin-top:18px;display:flex;align-items:center;gap:16px">
+  <div class="big" style="font-size:18px;color:var(--amber)">불확실성 하의 의사결정</div>
+  <div style="font-size:14px;color:#33405a;line-height:1.5">“이 부품을 <b>언제 교체</b>할 것인가?”는 비용(예방정비) vs 위험(고장 시 손실)의 트레이드오프 — 산업공학의 고전적 최적화 문제로 귀결된다.</div>
+</div>
+<div class="foot"><span class="tag">RAMS 목표설정 및 평가 (신규)</span><span>19 / 21</span></div>
+`);
+
+      /* ---------- 20 MATURITY ---------- */
+      S.push(`
+<div class="titlebar"><div><div class="kicker">Part 4 · Analytics Maturity</div><h2 style="margin-top:8px">성숙도 로드맵 — <span>예지정비</span>로</h2></div><div class="idx">20</div></div>
+<div class="sub" style="margin-top:-6px;margin-bottom:24px">통합 DB 구축은 끝이 아니라 시작 — 기술통계에서 처방적 분석으로 나아가는 사다리에서, 우리는 이제 ②~③ 단계에 진입했다.</div>
+<div class="row" style="gap:8px;flex:1;align-items:flex-end">
+  ${[
+    [
+      "①",
+      "기술적",
+      "무슨 일이 일어났나",
+      "고장 이력 조회·집계",
+      "var(--faint)",
+      "120",
+      "rgba(94,107,128,.10)",
+    ],
+    [
+      "②",
+      "진단적",
+      "왜 일어났나",
+      "RAMS 지표·근본원인(원인코드)",
+      "var(--blue)",
+      "165",
+      "rgba(91,157,255,.12)",
+    ],
+    [
+      "③",
+      "예측적",
+      "무엇이 일어날까",
+      "AI 기반 고장예측·예지정비",
+      "var(--cyan)",
+      "215",
+      "rgba(52,211,192,.13)",
+    ],
+    [
+      "④",
+      "처방적",
+      "무엇을 해야 하나",
+      "최적 정비정책 자동 추천",
+      "var(--green)",
+      "255",
+      "rgba(88,214,141,.14)",
+    ],
+  ]
+    .map(
+      (p) => `
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end">
+    <div class="card" style="height:${p[5]}px;display:flex;flex-direction:column;justify-content:flex-end;border-bottom:3px solid ${p[4]};background:linear-gradient(180deg,transparent,${p[6]})">
+      <div class="big" style="font-size:30px;color:${p[4]}">${p[0]}</div>
+      <div style="font-size:16px;font-weight:800;margin:6px 0 4px">${p[1]} 분석</div>
+      <div style="font-size:12px;color:var(--amber);margin-bottom:8px">${p[2]}</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.45">${p[3]}</div>
+    </div>
+  </div>`,
+    )
+    .join("")}
+</div>
+<div class="card hl" style="margin-top:18px;display:flex;align-items:center;gap:16px">
+  <div class="ie">OR + Machine Learning · Prognostics</div>
+  <div style="font-size:13.5px;color:#33405a;line-height:1.5">축적된 RAMS 데이터 = <b>AI 예지정비 모델의 학습 자원</b>. 표준화된 이력이 있어야 예측이 가능하다 — 외부 솔루션 대비 <b>약 3억원</b> 절감하며 이 기반을 자체 확보.</div>
+</div>
+<div class="foot"><span class="tag">향후 계획 · AI 예지정비 도입 검토</span><span>20 / 21</span></div>
+`);
+
+      /* ---------- 21 SYNTHESIS ---------- */
+      S.push(`
+<div class="titlebar"><div><div class="kicker">Synthesis</div><h2 style="margin-top:8px">핵심 메시지 — <span>한 줄에서 의사결정까지</span></h2></div><div class="idx">21</div></div>
+<div class="card" style="margin-bottom:18px;background:linear-gradient(90deg,var(--amber-s),var(--cyan-s));border-color:var(--line2)">
+  <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:15px;font-weight:600">
+    <span style="color:var(--blue)">현장 코드 1줄</span><span style="color:var(--faint)">→</span>
+    <span style="color:var(--amber)">표준화 데이터</span><span style="color:var(--faint)">→</span>
+    <span style="color:var(--cyan)">신뢰성 지표</span><span style="color:var(--faint)">→</span>
+    <span style="color:var(--green)">안전·비용 의사결정</span>
+  </div>
+</div>
+<div class="row" style="flex:1;gap:16px">
+  <ul class="k" style="flex:1;gap:14px">
+    <li><b>품질이 먼저다</b> — 표준화된 입력(코드체계) 없이는 어떤 신뢰성 모델도 무의미하다.</li>
+    <li><b>이력은 자산이다</b> — 생애주기 추적 데이터가 모든 정량분석의 원천(raw)이다.</li>
+    <li><b>지표는 결합한다</b> — As = f(MTBF, MTTR): 신뢰성과 정비성이 가용도로 통합된다.</li>
+  </ul>
+  <ul class="k cy" style="flex:1;gap:14px">
+    <li><b>이론과 현장은 만난다</b> — 현장 λ가 R(t)=e<sup>−λt</sup>·욕조곡선과 직결된다.</li>
+    <li><b>데이터는 의사결정으로</b> — 지표→정비주기·재고·목표평가로 환원될 때 가치를 갖는다.</li>
+    <li><b>산업공학이 잇는다</b> — 데이터·확률모델·최적화·ML을 하나의 의사결정 체계로.</li>
+  </ul>
+</div>
+<div class="card hl" style="margin-top:18px;display:flex;align-items:center;justify-content:space-between">
+  <div><div class="lab">사례 성과</div><div style="font-size:15px;font-weight:700;margin-top:4px">외부 솔루션 대비 <b style="color:var(--amber)">3억원+ 절감</b> · 비예산 자체개발 · 벤더 락인 Zero</div></div>
+  <div class="ie">Q &amp; A · 감사합니다</div>
+</div>
+<div class="foot"><span class="tag">인천교통공사 스마트정보팀 · 2026.04</span><span>21 / 21</span></div>
+`);
+
+      /* ====== render & nav ====== */
+      const stage = document.getElementById("stage");
+      S.forEach((html, i) => {
+        const d = document.createElement("div");
+        d.className = "slide" + (i === 0 ? " active" : "");
+        d.innerHTML = html;
+        stage.appendChild(d);
+      });
+      const slides = [...document.querySelectorAll(".slide")];
+      let cur = 0;
+      function show(n) {
+        slides[cur].classList.remove("active");
+        cur = (n + slides.length) % slides.length;
+        slides[cur].classList.add("active");
+        document.getElementById("count").innerHTML =
+          "<b>" + String(cur + 1).padStart(2, "0") + "</b> / " + slides.length;
+        document.getElementById("bar").style.width =
+          ((cur + 1) / slides.length) * 100 + "%";
+      }
+      function go(d) {
+        show(cur + d);
+      }
+      function fs() {
+        if (!document.fullscreenElement)
+          document.documentElement.requestFullscreen();
+        else document.exitFullscreen();
+      }
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ")
+          go(1);
+        else if (e.key === "ArrowLeft" || e.key === "PageUp") go(-1);
+        else if (e.key === "Home") show(0);
+        else if (e.key === "End") show(slides.length - 1);
+        else if (e.key === "f" || e.key === "F") fs();
+      });
+      function fit() {
+        const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+        document.getElementById("stage").style.transform = "scale(" + s + ")";
+      }
+      window.addEventListener("resize", fit);
+      fit();
+      show(0);
+    </script>
+  </body>
+</html>

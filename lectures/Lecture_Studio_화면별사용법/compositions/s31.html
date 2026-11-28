@@ -1,0 +1,40 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+  </style>
+  <div id="root" data-composition-id="s31" data-width="1920" data-height="1080" data-shape="axis" data-camera="focus" data-transition="wipe">
+    <div id="s31-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s31-chapter" class="scene-chapter" data-var-text="s31-chapter">장면</div>
+      <h1 id="s31-title" class="scene-title" data-var-text="s31-title">바뀐 행만 ↔ 전체 제작</h1>
+      <div id="s31-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s31-cam" class="shot" data-layout-allow-overflow>
+        <svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true" data-layout-allow-overlap>
+          <g id="s31-axis"><path d="M302 761L1618 761" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/><circle cx="603" cy="761" r="12" fill="#55c5a5" stroke="none" stroke-width="4"/><circle cx="1319" cy="761" r="12" fill="#ffb547" stroke="none" stroke-width="4"/></g>
+          <g id="s31-table" opacity="0"><rect x="305" y="388" width="592" height="314" rx="22" fill="#1b1e2d" stroke="#51596c" stroke-width="3" /><path d="M350 457L693 457" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/><circle cx="823" cy="457" r="9" fill="#8b93a6" stroke="none" stroke-width="4"/><path d="M350 545L693 545" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/><circle cx="823" cy="545" r="9" fill="#8b93a6" stroke="none" stroke-width="4"/><path d="M350 633L693 633" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/><circle cx="823" cy="633" r="9" fill="#8b93a6" stroke="none" stroke-width="4"/></g>
+          <g id="s31-row" opacity="0"><rect x="327" y="502" width="546" height="84" rx="11" fill="none" stroke="#55c5a5" stroke-width="4" /><rect x="799" y="521" width="50" height="50" rx="12" fill="#1b1e2d" stroke="#55c5a5" stroke-width="3" /><path d="M812 546 l8 9 l16 -19" fill="none" stroke="#55c5a5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+          <g id="s31-full" opacity="0"><rect x="1023" y="388" width="592" height="314" rx="22" fill="#1b1e2d" stroke="#51596c" stroke-width="3" /><rect x="1060" y="471" width="516" height="71" rx="10" fill="#392e34" stroke="#ffb547" stroke-width="3" /><circle cx="1100" cy="506" r="15" fill="#ffb547" stroke="none" stroke-width="4"/><rect x="1060" y="563" width="516" height="73" rx="10" fill="#312741" stroke="#f07976" stroke-width="3" /><path d="M1090 601L1116 601" fill="none" stroke="#f07976" stroke-width="6" stroke-linecap="round"/></g>
+          <g id="s31-delete" opacity="0"><path d="M1513 573 l29 53 h-58 z" fill="#1b1e2d" stroke="#f07976" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M1513 592L1513 607" fill="none" stroke="#f07976" stroke-width="5" stroke-linecap="round"/><circle cx="1513" cy="616" r="2.7" fill="#f07976" stroke="none" stroke-width="4"/></g>
+        </svg>
+        <div id="s31-style" class="label" data-var-text="s31-style" style="left:1140px;top:487px;color:#f4f1ea;font-size:38px;opacity:0">스타일</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s31-table", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 0.3);
+    tl.fromTo("#s31-row", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 1.9);
+    tl.fromTo("#s31-row", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 1.9);
+    tl.fromTo("#s31-full", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 4.2);
+    tl.fromTo("#s31-style", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 4.2);
+    tl.fromTo("#s31-delete", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 6.2);
+    tl.fromTo("#s31-delete", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 6.2);
+    tl.to("#s31-cam", {"scale": 1.036, "duration": 3.853, "ease": "sine.inOut"}, 0.55);
+    tl.fromTo("#s31-accent", {"scaleX": 0.21}, {"scaleX": 1, "duration": 0.41, "ease": "power3.out"}, 1.9);
+    tl.fromTo("#s31-cam", {"scale": 1.16, "transformOrigin": "1340px 345px"}, {"scale": 1, "duration": 0.34, "ease": "power3.out"}, 0);
+    tl.to("#s31-cam", {"clipPath": "inset(0% 0% 0% 32%)", "duration": 0.265, "ease": "power2.in"}, 8.68);
+    window.__timelines["s31"] = tl;
+  </script>
+</template>

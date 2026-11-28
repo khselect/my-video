@@ -1,0 +1,22 @@
+{
+  "section": "#s16",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "출입문 닫힘 시간과 모터 전류를 매일 기록",
+      "start": 0.3,
+      "end": 3.46
+    },
+    {
+      "text": "문마다 평소 패턴을 학습",
+      "start": 3.46,
+      "end": 8.22
+    }
+  ],
+  "motion": {
+    "file": "door-pattern.html",
+    "phase": 0,
+    "beat": 3.46
+  }
+}

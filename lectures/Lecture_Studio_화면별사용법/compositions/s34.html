@@ -1,0 +1,37 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+  </style>
+  <div id="root" data-composition-id="s34" data-width="1920" data-height="1080" data-shape="stack" data-camera="parallax" data-transition="zoom-through">
+    <div id="s34-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s34-chapter" class="scene-chapter" data-var-text="s34-chapter">렌더</div>
+      <h1 id="s34-title" class="scene-title" data-var-text="s34-title">음량 · 자동 검사</h1>
+      <div id="s34-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s34-cam" class="shot" data-layout-allow-overflow>
+        <svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true" data-layout-allow-overlap>
+          <g id="s34-monitor"><rect x="288" y="369" width="939" height="496" rx="22" fill="#171a28" stroke="#51596c" stroke-width="3" /><path d="M312 397L1203 397" fill="none" stroke="#51596c" stroke-width="2" stroke-linecap="round"/><path d="M312 836L1203 836" fill="none" stroke="#51596c" stroke-width="3" stroke-linecap="round"/><path d="M727.5 582 L774 612 L727.5 642 Z" fill="#8b93a6" stroke="#8b93a6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></g>
+          <g id="s34-meter" opacity="0"><rect x="1249" y="369" width="373" height="496" rx="20" fill="#1b1e2d" stroke="#51596c" stroke-width="3" /><rect x="1300" y="445" width="235" height="21" rx="10" fill="#ffb547" stroke="none" stroke-width="3" /><rect x="1300" y="491" width="220" height="21" rx="10" fill="#55c5a5" stroke="none" stroke-width="3" /><rect x="1300" y="537" width="205" height="21" rx="10" fill="#55c5a5" stroke="none" stroke-width="3" /><rect x="1300" y="583" width="190" height="21" rx="10" fill="#55c5a5" stroke="none" stroke-width="3" /><rect x="1300" y="629" width="175" height="21" rx="10" fill="#55c5a5" stroke="none" stroke-width="3" /><rect x="1300" y="675" width="160" height="21" rx="10" fill="#55c5a5" stroke="none" stroke-width="3" /><rect x="1300" y="721" width="145" height="21" rx="10" fill="#55c5a5" stroke="none" stroke-width="3" /></g>
+          <g id="s34-blank" opacity="0"><rect x="373" y="447" width="146" height="91" rx="8" fill="#0b1020" stroke="#f07976" stroke-width="3" /><path d="M445 462 l29 53 h-58 z" fill="#1b1e2d" stroke="#f07976" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M445 481L445 496" fill="none" stroke="#f07976" stroke-width="5" stroke-linecap="round"/><circle cx="445" cy="505" r="2.7" fill="#f07976" stroke="none" stroke-width="4"/></g>
+          <g id="s34-pause" opacity="0"><rect x="543" y="447" width="146" height="91" rx="8" fill="#202944" stroke="#8b93a6" stroke-width="3" /><path d="M604 478L604 514" fill="none" stroke="#f4f1ea" stroke-width="7" stroke-linecap="round"/><path d="M628 478L628 514" fill="none" stroke="#f4f1ea" stroke-width="7" stroke-linecap="round"/></g>
+          <g id="s34-readable" opacity="0"><rect x="508" y="711" width="502" height="70" rx="8" fill="#1a2d46" stroke="#55c5a5" stroke-width="3" /><path d="M555 745L951 745" fill="none" stroke="#55c5a5" stroke-width="5" stroke-linecap="round"/><path d="M509 801L1009 801" fill="none" stroke="#ffb547" stroke-width="6" stroke-linecap="round"/></g>
+        </svg>
+        
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s34-meter", {"opacity": 0, "scaleX": 0.65, "svgOrigin": "180 600"}, {"opacity": 1, "scaleX": 1, "duration": 0.5, "ease": "power3.out"}, 1.34);
+    tl.fromTo("#s34-blank", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 2.22);
+    tl.fromTo("#s34-blank", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 2.22);
+    tl.fromTo("#s34-pause", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 3.62);
+    tl.fromTo("#s34-readable", {"opacity": 0, "scaleX": 0.65, "svgOrigin": "180 600"}, {"opacity": 1, "scaleX": 1, "duration": 0.5, "ease": "power3.out"}, 4.68);
+    tl.to("#s34-cam", {"x": -44, "y": -12, "duration": 4.867, "ease": "sine.inOut"}, 0.55);
+    tl.fromTo("#s34-accent", {"scaleX": 0.21}, {"scaleX": 1, "duration": 0.41, "ease": "power3.out"}, 1.34);
+    tl.to("#s34-cam", {"scale": 1.3, "transformOrigin": "1437px 540px", "duration": 0.285, "ease": "power3.in"}, 9.06);
+    window.__timelines["s34"] = tl;
+  </script>
+</template>

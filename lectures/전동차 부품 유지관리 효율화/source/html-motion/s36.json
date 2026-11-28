@@ -1,0 +1,26 @@
+{
+  "section": "#s17",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "위험 순으로 점검하는 비율 10%",
+      "start": 0.3,
+      "end": 3.5
+    },
+    {
+      "text": "46%",
+      "start": 3.5,
+      "end": 7.26
+    }
+  ],
+  "motion": {
+    "file": "rail-explain.html",
+    "id": 36,
+    "draw": "ranking",
+    "topic": "점검 우선순위",
+    "title": "나이 순으로 상위 10%를 점검하면",
+    "source": "모의 실험",
+    "beat": 3.5
+  }
+}

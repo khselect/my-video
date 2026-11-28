@@ -1,0 +1,124 @@
+{
+  "slug": "클로드로_만드는_강의자료",
+  "title": "Lecture_Studio_사용법",
+  "source": "USAGE.md",
+  "brief": {
+    "one_idea": "프로그램을 활용해 동영상을 쉽게 제작하는 법을 배움",
+    "audience": "입문자, 프로그램 활용자",
+    "emphasis": "입문자가 프로그램을 활용해 자신의 강의자료를 쉽게 제작",
+    "target_seconds": "60"
+  },
+  "stages": {
+    "source": {
+      "status": "approved",
+      "approved_at": "2026-11-13T10:50:43",
+      "note": ""
+    },
+    "brief": {
+      "status": "approved",
+      "approved_at": "2026-11-13T10:52:52",
+      "note": ""
+    },
+    "script": {
+      "status": "approved",
+      "approved_at": "2026-11-13T10:58:27",
+      "note": ""
+    },
+    "narration": {
+      "status": "approved",
+      "approved_at": "2026-11-13T11:18:48",
+      "note": ""
+    },
+    "visuals": {
+      "status": "approved",
+      "approved_at": "2026-11-13T11:32:39",
+      "note": ""
+    }
+  },
+  "scene_speakers": {},
+  "narration_review": {
+    "s01": "ok",
+    "s02": "ok",
+    "s03": "ok",
+    "s04": "ok",
+    "s05": "ok",
+    "s06": "ok",
+    "s07": "ok"
+  },
+  "visual_style": {
+    "id": "edu-video",
+    "options": {
+      "theme": "light",
+      "accent": "#ffb547",
+      "captions": "on"
+    }
+  },
+  "visual_plan_built": {
+    "edu-video": {
+      "s01": {
+        "shape": "transform",
+        "camera": "push-in",
+        "transition": "match-cut",
+        "text": "문서 한 편 / → 강의 영상?",
+        "visual": "책상 위 문서 아이콘 한 장이 접히며 재생 버튼이 달린 영상 프레임으로 바뀐다",
+        "note": ""
+      },
+      "s02": {
+        "shape": "stack",
+        "camera": "key-zoom",
+        "transition": "zoom-through",
+        "text": "Lecture Studio / 원문 · 기획 · 대본 · 나레이션 · 장면 · 렌더 · 게시",
+        "visual": "단계 블록 일곱 개가 아래에서 위로 하나씩 쌓이며 각 블록에 단계 이름이 붙는다",
+        "note": ""
+      },
+      "s03": {
+        "shape": "axis",
+        "camera": "pan",
+        "transition": "wipe",
+        "text": "대기 → 수정됨 → 승인됨 / 이 단계 승인 →",
+        "visual": "가로 축 위에 회색·빨강·초록 점이 놓이고, '이 단계 승인' 버튼을 누르면 점이 초록으로 바뀌며 다음 칸으로 이동한다",
+        "note": ""
+      },
+      "s04": {
+        "shape": "source-figure",
+        "camera": "parallax",
+        "transition": "mask-reveal",
+        "text": "끌어다 놓기 → 텍스트 추출",
+        "visual": "원문 화면 캡처(images/studio/1-source.png)를 띄우고 파일 놓는 영역과 추출 결과 미리보기에 차례로 동그라미",
+        "note": ""
+      },
+      "s05": {
+        "shape": "checklist-terminal",
+        "camera": "tilt",
+        "transition": "match-cut",
+        "text": "✓ 핵심 아이디어 한 문장 / ✓ 대본 초안 (Claude) / ✓ 나레이션 + 다시 듣기 검사",
+        "visual": "터미널 창에 기획 → 대본 → 나레이션 줄이 차례로 찍히고 각 줄 끝에 체크 표시가 켜진다",
+        "note": ""
+      },
+      "s06": {
+        "shape": "cycle",
+        "camera": "focus",
+        "transition": "zoom-through",
+        "text": "장면 → 렌더 → 자동 검사 → 수정",
+        "visual": "장면 제작 → 렌더 → 자동 검사(빈 화면·음량·읽기 시간) → 수정, 원이 한 칸씩 그려지고 검사 칸에 초록·주황·빨강 배지가 붙는다",
+        "note": ""
+      },
+      "s07": {
+        "shape": "converge",
+        "camera": "pull-out",
+        "transition": "end",
+        "text": "내 문서 + 단계별 승인 = 나만의 강의 영상",
+        "visual": "문서·승인 체크·영상 칩 세 개가 가운데로 모여 한 줄 결론 문장이 된다",
+        "note": ""
+      }
+    }
+  },
+  "thumbnail": {
+    "style": "",
+    "text": "",
+    "frames_from": "v001",
+    "made_at": "2026-11-15T12:17:01",
+    "chosen": "a",
+    "chosen_at": "2026-11-15T14:14:33"
+  }
+}

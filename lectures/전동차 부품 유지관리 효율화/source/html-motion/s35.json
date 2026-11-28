@@ -1,0 +1,26 @@
+{
+  "section": "#s17",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "경과 개월 + 사용 강도 + 최근 고장 횟수",
+      "start": 0.3,
+      "end": 4.28
+    },
+    {
+      "text": "닫힘 시간 추세 + 계절",
+      "start": 4.28,
+      "end": 8.78
+    }
+  ],
+  "motion": {
+    "file": "rail-explain.html",
+    "id": 35,
+    "draw": "ranking",
+    "topic": "점검 우선순위",
+    "title": "여러 단서를 모아 점검 순위를 정합니다",
+    "source": "설명용 모식도",
+    "beat": 4.28
+  }
+}

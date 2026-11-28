@@ -69,6 +69,8 @@ def main() -> None:
     ap.add_argument("--audio-args-json", default="[]")
     ap.add_argument("--narration", type=Path)
     ap.add_argument("--music", type=Path)
+    ap.add_argument("--catalog-selection")
+    ap.add_argument("--catalog-music", action="store_true")
     ap.add_argument("--cwd", type=Path)
     ap.add_argument("--existing", type=Path, help="no render command: register this file (made in 5 visuals)")
     ap.add_argument("--note", default="")
@@ -99,7 +101,8 @@ def main() -> None:
             mux(a.out, audio)
 
     sh([sys.executable, str(TOOLS / "render_version.py"), "add", str(a.out), str(lecture),
-        "--kind", a.kind, "--move", "--note", a.note])
+        "--kind", a.kind, "--move", "--note", a.note, *(["--catalog-music"] if a.catalog_music else []),
+        *(["--catalog-selection", a.catalog_selection] if a.catalog_selection is not None else [])])
 
 
 if __name__ == "__main__":

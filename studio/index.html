@@ -6,13 +6,13 @@
 <title>Lecture Studio</title>
 <style>
   :root {
-    --bg: #f6f5f1; --panel: #ffffff; --ink: #1d2030; --muted: #6b7083; --line: #e3e1da;
-    --accent: #c77700; --ok: #1f8a70; --warn: #b4442f; --chip: #efede6; --code: #f0efe9;
+    --bg: #ededee; --panel: #fafafa; --ink: #252629; --muted: #595d63; --line: #cfd0d2;
+    --accent: #b8c1c2; --ok: #4c6460; --warn: #914d42; --chip: #e0e2e3; --code: #e8e9ea;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #0f1220; --panel: #171b2e; --ink: #ecebe6; --muted: #9298b0; --line: #2a3150;
-      --accent: #ffb547; --ok: #4fd1a5; --warn: #ff7b6b; --chip: #222843; --code: #11152a;
+      --bg: #202123; --panel: #292a2c; --ink: #eeeeef; --muted: #b4b6bb; --line: #484a4e;
+      --accent: #b1c0c2; --ok: #48655d; --warn: #dda79f; --chip: #383a3d; --code: #232427;
     }
   }
   * { box-sizing: border-box; }
@@ -20,9 +20,9 @@
   header { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
   header h1 { font-size: 18px; margin: 0; }
   header .sub { color: var(--muted); font-size: 13px; }
-  .layout { display: grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 56px); }
+  .layout { display: block; min-height: calc(100vh - 56px); }
   aside { border-right: 1px solid var(--line); padding: 16px; }
-  main { padding: 20px 24px 80px; max-width: 1100px; }
+  main { padding: 20px 24px 80px; width:100%; }
   h2 { font-size: 20px; margin: 0 0 4px; }
   h3 { font-size: 15px; margin: 18px 0 8px; }
   .muted { color: var(--muted); font-size: 13px; }
@@ -52,7 +52,7 @@
   td, th { border-bottom: 1px solid var(--line); padding: 6px 4px; vertical-align: top; text-align: left; font-size: 14px; }
   .scene { border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin: 8px 0; }
   .review-target { outline: 2px solid var(--warn); outline-offset: 2px; }
-  .qa-times li { margin: 7px 0; }
+
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .gate { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px dashed var(--line); margin-top: 16px; padding-top: 12px; }
   .badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--chip); }
@@ -60,6 +60,7 @@
   .badge.stale, .badge.editing { background: var(--warn); color: #fff; }
   .badge.qawarn { background: var(--accent); color: #111; }
   #job { position: fixed; right: 16px; bottom: 16px; width: min(560px, calc(100vw - 32px)); display: none; }
+  #jobReopen { display: none; }
   #job pre { max-height: 260px; margin-top: 6px; }
   .pbar { height: 10px; border-radius: 999px; background: var(--chip); overflow: hidden; margin: 8px 0 4px; position: relative; }
   .pbar > div { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width .6s ease; }
@@ -73,6 +74,9 @@
   video { width: 100%; border-radius: 8px; background: #000; }
   .styles { display: grid; gap: 8px; }
   .style { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 10px 12px; }
+  .style-card { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:stretch; gap:4px }
+  .style-card .rules { font-size:12px; padding:6px; }
+  .style-card .delete { font-size:12px; padding:6px; color:var(--warn); }
   .style.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
   .warnbox { background: var(--chip); border-left: 3px solid var(--warn); border-radius: 8px; padding: 8px 12px; font-size: 13px; margin: 8px 0; }
   .warnbox summary { cursor: pointer; font-weight: 700; }
@@ -107,6 +111,9 @@
   b.legend.userset { color: var(--accent); }
   .legend.changed { border-left: 3px solid var(--accent); padding-left: 4px; }
   button.mini { padding: 3px 8px; font-size: 13px; }
+  .keyword-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+  .keyword-list button { border-radius: 999px; }
+  .keyword-list button:hover, .keyword-list button:focus-visible { border-color: var(--ok); background: var(--chip); }
   .promptbox { margin: 12px 0; }
   .promptbox summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   .promptbox pre { max-height: 260px; margin-top: 6px; }
@@ -120,19 +127,69 @@
     main { padding: 16px; }
     .grid2 { grid-template-columns: 1fr; }
   }
+main {min-width:0}
+  aside {display:none}
+  .settings-window aside {display:block;max-width:680px;margin:auto;border:0}
+  .settings-window main,.settings-window #manageProjects {display:none}
+  #manageProjects {margin-left:auto;flex:none;padding:5px 10px;border-radius:7px;border:1px solid var(--line);color:var(--ink);background:var(--panel);text-decoration:none;font-size:13px}
+  #manageProjects:hover {background:var(--chip)}
+  #renderVideo {max-height:58vh;object-fit:contain}
+  .userset,.step.active {color:var(--ink)}
+  .settings-window header h1::after {content:" / 프로젝트 · 설정";font-size:14px;font-weight:500;color:var(--muted)}
+  header .sub {flex:1}
+  @media(max-width:650px){ header .sub {display:none} }
+  .settings-window header .sub {display:none}
+  .timeline {margin:12px 0 22px}
+  .timeline h3 {margin:0 auto 0 0}
+  .timeline output,.clipScale {font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+  .clipScroll {overflow-x:auto;margin-top:8px;border:1px solid var(--line);border-radius:8px}
+  .clipTrack {position:relative;background:var(--bg)}
+  .clipScale {display:flex;justify-content:space-between;padding:2px 3px}
+  #clipFilm {display:block;width:100%;height:46px;background:var(--chip)}
+  #clipSeek {position:absolute;top:20px;height:48px;left:0;width:100%;opacity:0;cursor:crosshair;margin:0}
+  .clipTrack:has(#clipSeek:focus-visible) {outline:2px solid var(--accent);outline-offset:-2px}
+  .clipLane {position:relative;height:32px}
+  .clipLane button {position:absolute;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;height:32px;padding:2px;border-radius:3px;font-size:13px}
+  .clipLane .playing {background:var(--accent);color:#111}
+  #clipHead {position:absolute;top:19px;bottom:0;width:2px;background:var(--accent);box-shadow:0 0 0 1px rgba(0,0,0,.4);pointer-events:none}
+  .reviewLayout {display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+  .reviewMedia {min-width:0}
+  #sceneInspector {border:1px solid var(--line);border-radius:8px;padding:14px;background:var(--bg)}
+  #sceneInspector h3 {margin:0 auto 0 0}
+  .reviewFields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:4px 14px;margin:8px 0 12px}
+  .reviewFields label {min-width:0;margin:3px 0}
+  .reviewFields textarea,.reviewFields select {display:block;background:var(--panel)}
+  .clipLane button.flagged {border-bottom:3px solid var(--warn)}
+
+  .seriesFrames,.compareOn {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .seriesGuides {display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-top:12px}
+  .seriesGuideCard {border:1px solid var(--border,#53565a);border-radius:10px;padding:12px;background:var(--panel,#fff)}
+  .seriesGuideCard.selected {border-color:var(--ok,#287d4d);box-shadow:0 0 0 1px var(--ok,#287d4d) inset}
+  .seriesGuideHead {display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .seriesFrames figure,.seriesCompare {margin:0;border:1px solid var(--border,#53565a);border-radius:8px;overflow:hidden}
+  .seriesFrames img,.seriesCompare img {display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+  .seriesFrames figcaption,.seriesCompare figcaption {padding:10px 12px}
+  .seriesFrames time {float:right;font-variant-numeric:tabular-nums}
+  .seriesFrames p,.seriesCompare p {margin:5px 0}
+  .compareOn {grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .seriesPlayer video {width:100%;display:block}
+  .seriesCompare select {width:auto;max-width:100%}
+  [hidden].seriesCompare {display:none}
+  @media(max-width:720px){.seriesFrames,.compareOn {grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header><h1>Lecture Studio</h1><span class="sub">문서 → 진행자 없는 애니메이션 영상 · 단계마다 사람이 승인</span></header>
+<header><h1>Lecture Studio</h1><span class="sub">문서 → 진행자 없는 애니메이션 영상 · 단계마다 사람이 승인</span><button id="jobReopen" class="mini" onclick="showJob()">진행 중인 작업 보기</button><a class="mini" id="manageProjects" href="?settings=1" target="studioSettings" onclick="return openSettings(event)">프로젝트 · 설정 ↗</a></header>
 <div class="layout">
   <aside>
     <h3 style="margin-top:0">프로젝트</h3>
     <div id="lectures"></div>
     <div class="card">
-      <label>새 프로젝트 이름 (영문/한글, 공백 없이)</label>
-      <input id="newSlug" placeholder="my-first-project" />
+      <label for="newSlug">새 프로젝트 이름</label>
+      <input id="newSlug" maxlength="80" placeholder="예: 영상 편집 기초 1강" />
       <label>제목</label>
       <input id="newTitle" placeholder="예: 3분 만에 이해하는 핵심 개념" />
+      <label for="newSeries">시리즈 스타일 가이드</label><select id="newSeries"><option value="">사용 안 함</option><option value="studio-lecture">Lecture Studio 사용법</option></select>
       <div class="row" style="margin-top:8px"><button class="primary" onclick="createLecture()">만들기</button></div>
     </div>
     <details class="card"><summary>이 PC 설정</summary>
@@ -146,9 +203,6 @@
       <button onclick="checkProviders()">로그인 상태 확인</button><div class="muted" id="providerStatus"></div>
       <label>Claude Code 명령</label><input id="cfg_claude_cmd" />
       <label>이미지 생성 Python (스토리 캐릭터, 로컬 FLUX)</label><input id="cfg_image_python" />
-      <label>다시 듣기 검사 Python (faster-whisper 가 설치된 것, 예: qwen-tts venv)</label><input id="cfg_stt_python" />
-      <label>다시 듣기 엔진 · 모델</label><div class="row"><select id="cfg_stt_engine" style="flex:1"><option value="auto">auto — faster-whisper, 없으면 whisper.cpp(npx)</option><option value="faster-whisper">faster-whisper</option><option value="hyperframes">whisper.cpp (npx hyperframes transcribe)</option></select>
-        <select id="cfg_stt_model" style="width:140px"><option>small</option><option>medium</option><option>large-v3</option><option>base</option></select></div>
       <div class="row" style="margin-top:8px"><button onclick="saveConfig()">저장</button></div>
       <p class="muted">studio/config.local.json 에 저장 (git 제외, 맥북에서는 따로 설정)</p>
     </details>
@@ -176,11 +230,14 @@ const speakerOptions = (sel) => SPEAKERS.map(([v, d]) => `<option value="${v}" $
 let CONFIG = {};
 let nextProvider = "";
 let cur = null, view = null, stage = "source", pollTimer = null, review = {};
+const timelinePositions = new Map();
+const inspectorScenes = new Map();
 let renderVersion = null, reviewScene = null;
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.style.display = "block"; setTimeout(() => (t.style.display = "none"), 2600); }
+function pickFile(id) { const input = $(id); input.value = ""; input.click(); }
 
 async function api(path, body) {
   const r = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -189,10 +246,41 @@ async function api(path, body) {
   return j;
 }
 
+const settingsWindow = new URLSearchParams(location.search).has("settings");
+document.body.classList.toggle("settings-window", settingsWindow);
+if (settingsWindow) document.title = "프로젝트 · 설정 — Lecture Studio";
+function openSettings(event) {
+  const popup = window.open(event.currentTarget.href, "studioSettings", "popup,width=610,height=780,resizable=yes,scrollbars=yes");
+  if (!popup) return true;
+  popup.focus();
+  return false;
+}
+function notifyWorkspace(message) {
+  if (settingsWindow && window.opener && !window.opener.closed) {
+    window.opener.postMessage(message, location.origin);
+    return true;
+  }
+  return false;
+}
+window.addEventListener("message", async ({origin, data}) => {
+  if (origin !== location.origin || settingsWindow || !data) return;
+  if (data.type === "studio-open" && data.slug !== cur) await openLecture(data.slug);
+  if (data.type === "studio-deleted" && data.slug === cur) { cur = null; view = null; await boot(); }
+  if (data.type === "studio-config") {
+    await loadList();
+    if (view) view.config = CONFIG;
+    if ($("jobProvider")) $("jobProvider").options[0].textContent = defaultProviderLabel();
+  }
+});
+function chooseProject(slug) {
+  if (notifyWorkspace({type:"studio-open", slug})) { window.opener.focus(); window.close(); return; }
+  if (settingsWindow) location.assign("/?project=" + encodeURIComponent(slug));
+  else openLecture(slug);
+}
 async function loadList() {
   const j = await api("/api/lectures");
   $("lectures").innerHTML = j.lectures.map((l) =>
-    `<div class="lecrow"><button class="lec ${l.slug === cur ? "active" : ""}" onclick="openLecture('${esc(l.slug)}')">${esc(l.title)}<br><span class="muted">${l.approved}/7 승인</span></button>` +
+    `<div class="lecrow"><button class="lec ${l.slug === cur ? "active" : ""}" onclick="chooseProject('${esc(l.slug)}')">${esc(l.title)}<br><span class="muted">${l.approved}/7 승인</span></button>` +
     `<button class="lecdel" title="프로젝트 삭제 (휴지통으로 이동)" onclick="deleteLecture('${esc(l.slug)}')">✕</button></div>`).join("") || '<p class="muted">아직 없음</p>';
   CONFIG = j.config;
   $("cfg_speaker").innerHTML = speakerOptions(j.config.speaker);
@@ -203,22 +291,32 @@ async function loadList() {
 async function boot() {
   const list = await loadList();
   let last = null; try { last = localStorage.getItem("studio_last_lecture"); } catch (e) {}
+  if (settingsWindow) return;
+  last = new URLSearchParams(location.search).get("project") || last;
   const pick = list.find((l) => l.slug === last) || list[0];
-  if (pick) return openLecture(pick.slug);
+  if (pick) {
+    await openLecture(pick.slug);
+    if (location.hash === "#music") {stage="narration";render();$("catalogPanel").scrollIntoView();}
+    if (location.hash === "#html-motion") { stage="visuals"; render(); document.querySelector('[data-style="edu-html"]')?.scrollIntoView({block:"center"}); }
+    if (location.hash === "#series") { stage="visuals"; render(); $("seriesPanel").scrollIntoView(); }
+    return;
+  }
   $("main").innerHTML = `<h2>Lecture Studio 시작하기</h2><div class="card">
     <p>문서 한 편을 진행자 없는 애니메이션 영상(강의·스토리·홍보)으로 만듭니다. 단계마다 사람이 확인하고 승인합니다.</p>
-    <ol><li>왼쪽에서 <b>새 프로젝트</b>를 만듭니다.</li><li>원문 파일(PDF·HTML·Markdown)을 고릅니다.</li>
+    <ol><li>상단 <b>프로젝트 · 설정</b>에서 <b>새 프로젝트</b>를 만듭니다.</li><li>원문 파일(PDF·HTML·Markdown)을 고릅니다.</li>
     <li>기획 → 대본 → 나레이션 → 장면 → 렌더 → 게시 순서로 검토·승인합니다.</li></ol></div>`;
 }
 async function setDefault(body) {
   CONFIG = await api("/api/config", body);
   toast(body.speaker ? `기본 화자: ${body.speaker} (모든 프로젝트에 적용)` : `나레이션 방식: ${body.narrate_backend}`);
+  notifyWorkspace({type:"studio-config"});
   if (cur) await refresh();
 }
 async function saveConfig() {
-  const body = {}; for (const k of ["qwen_python", "narrate_backend", "speaker", "voice", "provider", "codex_cmd", "claude_cmd", "image_python", "stt_python", "stt_engine", "stt_model"]) body[k] = $("cfg_" + k).value;
+  const body = {}; for (const k of ["qwen_python", "narrate_backend", "speaker", "voice", "provider", "codex_cmd", "claude_cmd", "image_python"]) body[k] = $("cfg_" + k).value;
   CONFIG = await api("/api/config", body);
   if ($("jobProvider")) $("jobProvider").options[0].textContent = defaultProviderLabel();
+  notifyWorkspace({type:"studio-config"});
   toast("설정 저장됨");
 }
 function defaultProviderLabel() {
@@ -232,12 +330,13 @@ async function checkProviders() {
 async function createLecture() {
   const slug = $("newSlug").value.trim(); if (!slug) return toast("이름을 입력하세요");
   toast("프로젝트 만드는 중… (npm에서 폰트·GSAP 받는 데 수십 초)");
-  await api("/api/lectures", { slug, title: $("newTitle").value.trim() || slug });
-  await loadList(); openLecture(slug);
+  await api("/api/lectures", { slug, series_guide:$('newSeries').value, title: $("newTitle").value.trim() || slug });
+  await loadList(); chooseProject(slug);
 }
 async function deleteLecture(slug) {
   if (!confirm(`프로젝트 "${slug}"를 삭제할까요?\n\n폴더 전체(원문·대본·나레이션·장면·렌더)가 휴지통으로 이동합니다.\nFinder 휴지통에서 되살릴 수 있습니다.`)) return;
   const r = await api(`/api/lectures/${encodeURIComponent(slug)}/delete`, {});
+  notifyWorkspace({type:"studio-deleted",slug});
   toast("휴지통으로 이동했습니다");
   if (slug === cur) {
     cur = null; view = null;
@@ -276,7 +375,9 @@ function render() {
       <option value="claude">Claude</option><option value="codex">Codex</option></select></div>`;
   }
   h += { source: pSource, brief: pBrief, script: pScript, narration: pNarration, visuals: pVisuals, render: pRender, publish: pPublish }[stage]();
+  $("catalogPreview")?.pause(); $("catalogVoice")?.pause();
   $("main").innerHTML = h;
+  if (stage === "render") connectTimeline();
   if ($("jobProvider")) $("jobProvider").value = nextProvider;
   if (stage === "script") updateCounts();
 }
@@ -286,7 +387,7 @@ function pSource() {
   const curName = (view.state.source || "").split("/").pop();
   return `<div class="card"><h3 style="margin-top:0">원문 고르기</h3>
     <p class="muted">컴퓨터의 아무 폴더에서 PDF·HTML·Markdown·텍스트 파일을 고르세요. 고르면 바로 텍스트를 추출합니다.</p>
-    <div id="dropzone" class="drop" onclick="$('srcPick').click()" ondragover="event.preventDefault();this.classList.add('over')"
+    <div id="dropzone" class="drop" onclick="pickFile('srcPick')" ondragover="event.preventDefault();this.classList.add('over')"
       ondragleave="this.classList.remove('over')" ondrop="event.preventDefault();this.classList.remove('over');uploadSource(event.dataTransfer.files[0])">
       <b>파일 선택</b> 또는 여기로 끌어다 놓기<br><span class="muted">현재 원문: ${curName ? esc(curName) : "없음"}</span></div>
     <input type="file" id="srcPick" accept=".pdf,.html,.htm,.md,.markdown,.txt" style="display:none" onchange="uploadSource(this.files[0])">
@@ -298,6 +399,7 @@ function pSource() {
 async function uploadSource(file) {
   if (!file) return;
   toast(`${file.name} 올리는 중…`);
+  $("srcPick").value = "";
   const r = await fetch(`/api/lectures/${encodeURIComponent(cur)}/upload_source`, {
     method: "POST", headers: { "Content-Type": "application/octet-stream", "X-Filename": encodeURIComponent(file.name) }, body: file });
   const j = await r.json();
@@ -389,16 +491,6 @@ function moveScene(i, d) { view.scenes = readScenes(); const a = view.scenes.sce
 async function saveScenes() { await act("save_scenes", { scenes: readScenes() }); toast("대본 저장됨 — 이후 단계는 다시 승인 필요"); }
 
 /* 4 narration */
-const STT_LABEL = { pass: ["일치", "approved"], warn: ["확인", "qawarn"], fail: ["다름", "stale"], accepted: ["맞게 들림", "approved"] };
-function sttCell(id) {
-  const r = view.stt, x = r && r.scenes.find((y) => y.id === id);
-  if (!x) return '<span class="muted">—</span>';
-  const [lab, cls] = STT_LABEL[x.status] || [x.status, ""];
-  const diffs = (x.diffs || []).slice(0, 4).map((d) => `<div class="sttdiff"><s>${esc(d.script || "∅")}</s> → <b>${esc(d.heard || "(안 들림)")}</b></div>`).join("");
-  const keys = (x.key_terms_missed || []).length ? `<div class="muted">핵심어: ${x.key_terms_missed.map(esc).join(", ")}</div>` : "";
-  return `<span class="badge ${cls}">${lab} ${Math.round(x.match * 100)}%</span>${x.stale ? ' <span class="muted">(음성이 바뀜 — 다시 검사)</span>' : ""}
-    ${x.status === "warn" || x.status === "fail" ? `${diffs}${keys}<button class="mini" onclick="act('stt_accept',{scene:'${esc(id)}'})">맞게 들림</button>` : ""}`;
-}
 const BACKENDS = [["customvoice", "Qwen 기본 화자 (로컬·무료)"], ["clone", "Qwen 내 목소리 (로컬·무료)"],
   ["fish", "Fish Audio 내 목소리 (유료 크레딧)"], ["silent", "길이만 — 시험용"]];
 const backendOptions = (sel) => BACKENDS.map(([v, d]) => `<option value="${v}" ${v === sel ? "selected" : ""}>${v} — ${d}</option>`).join("");
@@ -419,13 +511,81 @@ function narrateLabel(p) {
   p.pending.forEach((x) => x.reasons.forEach((r) => (cnt[r] = (cnt[r] || 0) + 1)));
   return { text: `생성 — ${n}개 장면 (${Object.entries(cnt).map(([r, k]) => `${REASON[r] || r} ${k}`).join(" · ")})`, off: false };
 }
+function creditLine(m) {
+  return m ? [m.title, m.creator, m.license, m.license_url, m.page].join(" · ") : "";
+}
+const CATALOG_KEYWORDS = [
+  "piano",
+  "lofi",
+  "acoustic",
+  "study",
+  "electronic",
+  "corporate",
+];
+function chooseCatalogKeyword(keyword) {
+  $("catalogQuery").value = keyword;
+  searchCatalog();
+}
+function catalogPanel(){
+  const m=view.state.catalog_music, keys=view.music_providers, voice=view.audio?.scenes?.find(s=>s.file);
+  return `<section class="card" id="catalogPanel"><h3>강의 배경음악 찾기</h3>
+    <div class="row"><select id="catalogService" aria-label="음원 서비스">
+    <option value="openverse">Openverse · ${keys.openverse?"등록 키":"공개 검색"}</option>
+    <option value="freesound" ${keys.freesound?"selected":"disabled"}>Freesound · ${keys.freesound?"등록 키":"키 필요"}</option></select>
+    <input id="catalogQuery" aria-label="음악 검색어" value="piano" maxlength="120" onkeydown="if(event.key==='Enter') searchCatalog()">
+    <button onclick="searchCatalog()">음악 검색</button></div>
+    <div class="keyword-list" aria-label="추천 음악 검색어">${CATALOG_KEYWORDS.map((keyword) => `<button class="mini" type="button" onclick="chooseCatalogKeyword('${keyword}')">${keyword}</button>`).join("")}</div>
+    <small>CC0·CC BY 음원 · Freesound API의 무료 이용은 비상업용입니다.</small>
+    <div id="catalogHits" aria-live="polite"></div>
+    <label>나레이션 뒤 음악 음량 <output id="catalogGain">${m?.level||30}%</output>
+    <input type="range" id="catalogLevel" min="1" max="30" value="${m?.level||30}" oninput="catalogVolume()"></label>
+    <audio id="catalogPreview" controls preload="none" onpause="$('catalogVoice')?.pause()" onplay="catalogVolume();if($('withVoice')?.checked){$('catalogVoice').currentTime=0;$('catalogVoice').play().catch(()=>{})}" ${m?`src="/media/${encodeURIComponent(cur)}/assets/catalog-music/${encodeURIComponent(m.file)}"`:""}></audio>
+    ${voice?`<label><input style="width:auto" type="checkbox" id="withVoice" checked> 첫 장면 나레이션과 함께 듣기</label><audio id="catalogVoice" preload="none" src="/media/${encodeURIComponent(cur)}/build/audio/${encodeURIComponent(voice.file)}"></audio>`:""}
+    ${m?`<p>적용 중 · ${esc(m.title)} · ${esc(m.creator)} · 저장 음량 ${m.level}%</p>
+    <button onclick="act('catalog_music',{level:Number($('catalogLevel').value)})">음량 저장</button>
+    <button onclick="act('catalog_music',{remove:true})">음악 해제</button>`:""}</section>`;
+}
+function catalogVolume(){
+  $("catalogPreview").volume=Number($("catalogLevel").value)/100;
+  $("catalogGain").textContent=$("catalogLevel").value+"%";
+}
+async function searchCatalog(){
+  const hits=$("catalogHits"), service=$("catalogService").value;
+  const request=String(Number(hits.dataset.request||0)+1);hits.dataset.request=request;
+  hits.textContent="검색 중…";
+  let rows;
+  try{
+    rows=(await api("/api/lectures/"+encodeURIComponent(cur)+"/search_music",{service,q:$("catalogQuery").value})).tracks;
+  }catch(e){if(hits.dataset.request===request)hits.textContent=e.message;return;}
+  if(!hits.isConnected || hits.dataset.request!==request)return;
+  hits.replaceChildren();
+  if(!rows.length)hits.textContent="검색 결과가 없습니다. piano, ambient처럼 다른 검색어를 입력하세요.";
+  for(const track of rows){
+    const row=document.createElement("div");row.className="row";
+    const source=document.createElement("a");source.href=track.page;source.target="_blank";source.rel="noopener";
+    source.textContent=track.title+" · "+track.creator+" · "+track.license;
+    const preview=document.createElement("button");preview.textContent="미리 듣기";
+    preview.onclick=()=>{const player=$("catalogPreview");player.src=track.preview;player.play().catch(()=>toast("미리듣기를 열 수 없습니다"));};
+    const use=document.createElement("button");use.textContent="이 곡 적용";
+    use.onclick=async()=>{
+      const slug=cur, buttons=[...hits.querySelectorAll("button")];
+      buttons.forEach(b=>b.disabled=true);
+      use.textContent="음원 저장 중…";
+      try{
+        await api("/api/lectures/"+encodeURIComponent(slug)+"/catalog_music",{service,track:track.id,level:Number($("catalogLevel").value)});
+        if(cur===slug){await refresh();toast(track.title+" · 다음 렌더에 사용할 곡으로 저장했습니다");}
+      }catch(e){use.textContent="다시 적용";source.title=e.message;const error=document.createElement("small");error.textContent=e.message;row.append(error);}
+      finally{buttons.forEach(b=>b.disabled=false);}
+    };
+    row.append(source,preview,use);hits.append(row);
+  }
+}
 function pNarration() {
   const m = view.audio, t = Date.now(), cfg = view.config || CONFIG;
   const backend = cfg.narrate_backend, cv = backend === "customvoice";
   const made = Object.fromEntries((m?.scenes || []).map((x) => [x.id, x]));
   const scenes = (view.scenes || {}).scenes || [];
   const plan = narrPlan(), lab = narrateLabel(plan);
-  const flagged = narrFlagged();
   const rows = scenes.map((sc) => {
     const a = made[sc.id], own = view.scene_speakers[sc.id] || "";
     const want = own || cfg.speaker;
@@ -439,36 +599,26 @@ function pNarration() {
       <td>${a?.file ? `<audio controls preload="none" src="/media/${encodeURIComponent(cur)}/build/audio/${esc(a.file)}?t=${t}" style="width:100%"></audio>` : '<span class="muted">아직 생성 전</span>'}
         <div class="muted">${esc(sc.narration || sc.text || "")}</div>${a?.warn && !stale ? `<span class="badge editing" title="TTS가 말을 늘이거나 끊을 때 생깁니다">⚠ ${esc(a.warn)}</span>` : ""}</td>
       <td>${pick}${a?.file ? `<div class="muted">만든 화자: ${esc(madeWith || "")}</div>` : ""}${stale ? `<span class="badge editing">${esc(staleText)}</span>` : ""}</td>
-      <td>${a?.file ? sttCell(sc.id) : '<span class="muted">—</span>'}</td>
       <td style="white-space:nowrap">${a?.file ? `<button class="mini" title="이 장면만 새로 녹음 (같은 문장·화자라도 다시 만듦)" onclick="redoScenes(['${esc(sc.id)}'])">다시 생성</button>` : ""}</td></tr>`;
   }).join("");
   const vs = styleById(view.style.id);
   const note = vs?.narration === "none" ? `<p class="warnbox">5단계에서 고른 스타일 '${esc(vs.name)}'은(는) 나레이션을 쓰지 않습니다. 생성하지 않고 바로 승인할 수 있습니다.</p>` : "";
   const who = { clone: `Qwen 내 목소리 프로필 <b>${esc(cfg.voice)}</b>`, fish: `Fish Audio 화자 <b>${esc(view.voice?.fish?.title || "없음 — 아래에서 만드세요")}</b>`,
     silent: "소리 없이 길이만" }[backend];
-  return `<div class="card"><h3 style="margin-top:0">나레이션</h3>${note}
+  return `${catalogPanel()}<div class="card"><h3 style="margin-top:0">나레이션</h3>${note}
     <div class="grid2">
       <div><label>나레이션 방식</label><select onchange="setVoice({narrate_backend:this.value})">${backendOptions(backend)}</select></div>
       <div><label>기본 화자 ${cv ? "" : '<span class="muted">(customvoice 에서만)</span>'}</label>
         ${cv ? `<select onchange="setVoice({speaker:this.value})">${speakerOptions(cfg.speaker)}</select>` : `<div style="padding:8px 0">${who}</div>`}</div></div>
     <p class="muted">방식·기본 화자는 왼쪽 '이 PC 설정'과 같은 값입니다 (모든 프로젝트에 적용). 장면마다 다른 화자는 아래 표의 '화자'에서 고르세요 (이 프로젝트만, customvoice).</p>
-    <div class="row"><button class="primary" onclick="narrate()" ${lab.off ? "disabled" : ""}>${esc(lab.text)}</button>
-    ${flagged.length ? `<button onclick="redoScenes(${esc(JSON.stringify(flagged))})" title="음성 인식 검사에서 다르게 들렸거나, 글자 수에 비해 길이가 이상한 장면">걸린 장면 다시 생성 (${flagged.length}: ${flagged.map(esc).join(", ")})</button>` : ""}</div>
+    <div class="row"><button class="primary" onclick="narrate()" ${lab.off ? "disabled" : ""}>${esc(lab.text)}</button></div>
     <p class="muted">장면당 수십 초 걸립니다. 화자를 여러 장면에서 바꾼 뒤 한 번에 누르세요 — 화자·방식이나 문장(3단계)·말투 지시가 바뀐 장면만 다시 만들고, 나머지는 그대로 씁니다.</p>
     ${m ? `<p>총 ${m.total_duration}초 · ${esc(m.backend)}</p>
-      <audio controls preload="none" src="/media/${encodeURIComponent(cur)}/build/audio/narration.wav?t=${t}" style="width:100%"></audio>
-      ${sttBar()}` : ""}
-    ${scenes.length ? `<table><tr><th style="width:90px">장면</th><th>듣기</th><th style="width:190px">화자</th><th style="width:210px">다시 듣기 (음성 인식)</th><th style="width:90px"></th></tr>${rows}</table>`
+      <audio controls preload="none" src="/media/${encodeURIComponent(cur)}/build/audio/narration.wav?t=${t}" style="width:100%"></audio>` : ""}
+    ${scenes.length ? `<table><tr><th style="width:90px">장면</th><th>듣기</th><th style="width:190px">화자</th><th style="width:90px"></th></tr>${rows}</table>`
       : '<p class="muted">3단계 대본이 있어야 장면이 보입니다.</p>'}
-    <p class="muted">확인할 것: 발음(영어·숫자), 문장 끝 억양, 장면 간 톤 차이. 마음에 안 드는 장면은 '다시 생성'. 바뀐 장면을 모두 생성하면 승인할 수 있습니다.</p>${gate("narration")}</div>
+    <p class="muted">장면 오디오를 직접 들어 보고, 필요한 장면만 '다시 생성'하세요. 확인이 끝나면 아래 승인 버튼으로 다음 단계로 넘어갑니다.</p>${gate("narration")}</div>
     ${voiceCard()}`;
-}
-function sttBar() {
-  const r = view.stt;
-  const state = !r ? '<span class="muted">아직 검사 안 함</span>'
-    : `<span class="muted">${esc(r.checked.replace("T", " "))} · ${esc(r.engine)} ${esc(r.model)} · ${r.flagged.length ? `확인할 장면 ${r.flagged.length}개 (${r.flagged.map(esc).join(", ")}) — 들어 보고 '다시 생성' 또는 '맞게 들림'` : "모든 장면 일치"}${r.stale ? " · <b>나레이션이 바뀌어 다시 검사 필요</b>" : ""}</span>`;
-  return `<div class="row" style="margin:8px 0"><button onclick="act('stt_check',{})">다시 듣기 검사</button> ${state}</div>
-    <p class="muted" style="margin-top:0">음성 인식으로 나레이션을 되읽어 대본과 대조합니다 — 이름·숫자·영어 오독, 빠진 말, 잘린 문장. 인식기도 틀릴 수 있으니 직접 들어 보고 맞으면 '맞게 들림'.</p>`;
 }
 async function setVoice(body) {
   const j = await api(`/api/lectures/${encodeURIComponent(cur)}/set_voice`, body);
@@ -495,7 +645,7 @@ function voiceCard() {
   return `<div class="card"><h3 style="margin-top:0">내 목소리 화자</h3>
     <p>Fish Audio: ${f.voice_id ? `<span class="badge approved">${esc(f.title || "내 목소리")}</span> <code>${esc(f.voice_id)}</code>` : '<span class="muted">없음</span>'}
       · 로컬 Qwen 프로필: ${(v.qwen || []).length ? v.qwen.map((q) => `<span class="badge approved">${esc(q)}</span>`).join(" ") : '<span class="muted">없음</span>'}</p>
-    <div class="drop" onclick="$('voicePick').click()"><b>녹음 파일 올리기</b> — 조용한 곳에서 평소 말투로 15~60초 (wav·m4a·mp3)<br>
+    <div class="drop" onclick="pickFile('voicePick')"><b>녹음 파일 올리기</b> — 조용한 곳에서 평소 말투로 15~60초 (wav·m4a·mp3)<br>
       <span class="muted">${voiceSample ? "선택됨: " + esc(voiceSample) : "아직 없음"}</span></div>
     <input type="file" id="voicePick" accept="audio/*,.m4a,.wav,.mp3" style="display:none" onchange="uploadVoice(this.files[0])">
     ${samples.length > 1 ? `<label>사용할 녹음</label><select onchange="voiceSample=this.value">${samples.map((x) => `<option ${x === voiceSample ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>` : ""}
@@ -512,6 +662,7 @@ function voiceCard() {
 }
 async function uploadVoice(file) {
   if (!file) return;
+  $("voicePick").value = "";
   const r = await fetch("/api/voice/upload", { method: "POST", headers: { "X-Filename": encodeURIComponent(file.name) }, body: file });
   const j = await r.json(); if (!r.ok) return toast(j.error || "업로드 실패");
   voiceSample = j.name; toast("녹음 올림"); await refresh();
@@ -540,13 +691,6 @@ function narrate() {
   if (p && !p.pending.length) return toast("모두 최신 — 다시 만들 장면이 없습니다 ('다시' 표시 후 재생성은 가능)");
   if (!fishOk(backend, p ? p.pending.map((x) => x.id) : undefined)) return;
   act("narrate", { backend, paid_ok: true });
-}
-/* scenes worth another take: the listen-back check heard something else, or the take's length doesn't fit its text */
-function narrFlagged() {
-  const stt = view.stt && !view.stt.stale ? view.stt.flagged : [];
-  const pending = narrPlan()?.byId || {};
-  const warn = (view.audio?.scenes || []).filter((x) => x.file && x.warn && !pending[x.id]).map((x) => x.id);
-  return [...new Set([...stt, ...warn])];
 }
 function redoScenes(ids) {
   if (!ids || !ids.length) return;
@@ -589,8 +733,32 @@ function styleCard(s, active) {
   const [nl, nc] = NARR[s.narration] || ["", ""];
   const flags = [s.error && `<span class="badge stale">${esc(s.error)}</span>`, s.engine === "skill" && !s.installed && '<span class="badge stale">스킬 파일 없음</span>',
     s.draft && '<span class="badge editing">기본 설정 — 분석 필요</span>', `<span class="badge ${nc === "ok" ? "approved" : ""}">${nl}</span>`].filter(Boolean).join(" ");
-  return `<button class="style ${active ? "active" : ""}" onclick="pickStyle('${esc(s.id)}')" ${s.error ? "disabled" : ""}>
-    <b>${esc(s.name)}</b><span class="muted">${esc(s.kind || "")}</span><span>${flags}</span></button>`;
+  return `<div class="style-card"><button data-style="${esc(s.id)}" class="style ${active ? "active" : ""}" onclick="pickStyle('${esc(s.id)}')" ${s.error ? "disabled" : ""}>
+    <b>${esc(s.name)}</b><span class="muted">${esc(s.kind || "")}</span><span>${flags}</span></button>
+    <button class="rules" aria-label="${esc(s.name)} 생성 규칙 다운로드" data-rules="${esc(s.id)}" onclick="downloadRules(this.dataset.rules)" ${s.error ? "disabled" : ""}>규칙 다운로드</button>
+    ${s.deletable ? `<button class="delete" aria-label="${esc(s.name)} 삭제" data-style-delete="${esc(s.id)}" onclick="deleteStyle(this.dataset.styleDelete)">카드 삭제</button>` : ""}</div>`;
+}
+async function downloadRules(id) {
+  const selected = [selStyle(), view.style].find(s => s.id === id);
+  try {
+    const result = await api(`/api/lectures/${encodeURIComponent(cur)}/style_rules`, {id, options:selected?.options || {}});
+    const url = URL.createObjectURL(new Blob([result.markdown], {type:"text/markdown;charset=utf-8"}));
+    const link = document.createElement("a");
+    link.href = url; link.download = result.filename;
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  } catch (err) { toast(err.message); }
+}
+async function deleteStyle(id) {
+  const s = styleById(id);
+  if (!s || !s.deletable) return toast("기본 제공 스타일 카드는 삭제할 수 없습니다");
+  if (!confirm(`스타일 카드 "${s.name}"와 가져온 스킬 파일을 삭제할까요?\n\n사용 중인 강의가 있으면 삭제할 수 없습니다.`)) return;
+  try {
+    await api(`/api/styles/${encodeURIComponent(id)}/delete`, {});
+    styleDraft = null; planDraft = null;
+    await refresh();
+    toast("스타일 카드와 스킬 파일을 삭제했습니다");
+  } catch (err) { /* api()가 오류 토스트를 표시합니다. */ }
 }
 let importOpen = false;  // "+ 스타일 추가" panel inside the style card
 let planDraft = null;    // {rowId: {colKey: value}} — user-set cells only, before "구성 저장"
@@ -610,38 +778,51 @@ function rowChanged(r) {   // differs from what the last build used
   const now = { ...r.defaults, ...(planVals()[r.id] || {}) };
   return Object.keys(now).some((k) => (now[k] ?? "") !== (b[k] ?? ""));
 }
+function contentChanged(r) {
+  const v = planVals()[r.id] || {};
+  return String(v.note || "").trim().length > 0;
+}
 const planDirty = () => planDraft && JSON.stringify(planDraft) !== JSON.stringify(Object.fromEntries(view.plan.rows.map((r) => [r.id, r.values])));
 function markRow(rid) {   // live update of ★ / changed marks without re-rendering (keeps input focus)
-  const tr = document.querySelector(`tr[data-row="${CSS.escape(rid)}"]`); if (!tr) return;
+  const tr = document.querySelector(`[data-row="${CSS.escape(rid)}"]`); if (!tr) return;
   const r = view.plan.rows.find((x) => x.id === rid), v = planVals()[rid] || {};
   tr.querySelectorAll("[data-k]").forEach((el) => el.classList.toggle("userset", el.dataset.k in v));
   tr.classList.toggle("changed", rowChanged(r));
+  if (stage === "render") {
+    $("saveReviewPlan").disabled = !planDirty();
+    return;
+  }
   const n = view.plan.rows.filter(rowChanged).length;
+  const nc = view.plan.rows.filter(contentChanged).length;
   $("planChanged").textContent = view.plan.built ? `바뀐 행만 반영 (${n})` : "바뀐 행만 반영";
   $("planChanged").disabled = !view.plan.built || !n || !!styleDirty() || !!view.plan.full_reason;
+  $("planContent").textContent = view.plan.built ? `내용 수정만 반영 (${nc})` : "내용 수정만 반영";
+  $("planContent").disabled = !view.plan.built || !nc || !!styleDirty() || !!view.plan.full_reason;
   $("planSaveHint").textContent = planDirty() ? "구성표에 저장하지 않은 수정이 있습니다 (제작 버튼을 누르면 함께 저장)" : "";
 }
 const styleDirty = () => JSON.stringify(selStyle()) !== JSON.stringify(view.style);
+
+function planInput(r,c,v) {
+      const val = cellVal(r, c.key), cls = c.key in v ? "userset" : "";
+      if (c.type === "select") {
+        const opts = (c.choices || []).map(([cv, cl]) => `<option value="${esc(cv)}" ${cv === val ? "selected" : ""}>${esc(cl)}</option>`).join("");
+        const unknown = val && !(c.choices || []).some(([cv]) => cv === val) ? `<option selected>${esc(val)}</option>` : "";
+        return `<select class="${cls}" aria-label="${esc(c.label)}" data-k="${esc(c.key)}" onchange="setCell('${esc(r.id)}','${esc(c.key)}',this.value)">${unknown}${opts}</select>`;
+      }
+      const ph = c.placeholder || "(자동)";
+      if (r.limit) return `<input class="${cls}" aria-label="${esc(c.label)}" data-k="${esc(c.key)}" value="${esc(val)}" placeholder="${esc(ph)}" maxlength="${r.limit}"
+        oninput="setCell('${esc(r.id)}','${esc(c.key)}',this.value)">`;
+      const lines = Math.min(4, Math.max(2, Math.ceil(String(val).length / 20)));   // show the whole default where possible
+      return `<textarea class="${cls}" aria-label="${esc(c.label)}" data-k="${esc(c.key)}" rows="${lines}" placeholder="${esc(ph)}"
+        oninput="setCell('${esc(r.id)}','${esc(c.key)}',this.value)">${esc(val)}</textarea>`;
+}
 
 function planTable(p) {
   if (!p.rows.length) return `<p class="muted">${p.rows_from === "scenes" ? "3단계 대본이 있어야 장면별 구성표가 채워집니다." : "구성표 없음"}</p>`;
   const head = p.columns.map((c) => `<th>${esc(c.label)}</th>`).join("");
   const body = p.rows.map((r) => {
     const v = planVals()[r.id] || {};
-    const cells = p.columns.map((c) => {
-      const val = cellVal(r, c.key), cls = c.key in v ? "userset" : "";
-      if (c.type === "select") {
-        const opts = (c.choices || []).map(([cv, cl]) => `<option value="${esc(cv)}" ${cv === val ? "selected" : ""}>${esc(cl)}</option>`).join("");
-        const unknown = val && !(c.choices || []).some(([cv]) => cv === val) ? `<option selected>${esc(val)}</option>` : "";
-        return `<td><select class="${cls}" data-k="${esc(c.key)}" onchange="setCell('${esc(r.id)}','${esc(c.key)}',this.value)">${unknown}${opts}</select></td>`;
-      }
-      const ph = c.placeholder || "(자동)";
-      if (r.limit) return `<td><input class="${cls}" data-k="${esc(c.key)}" value="${esc(val)}" placeholder="${esc(ph)}" maxlength="${r.limit}"
-        oninput="setCell('${esc(r.id)}','${esc(c.key)}',this.value)"></td>`;
-      const lines = Math.min(4, Math.max(2, Math.ceil(String(val).length / 20)));   // show the whole default where possible
-      return `<td><textarea class="${cls}" data-k="${esc(c.key)}" rows="${lines}" placeholder="${esc(ph)}"
-        oninput="setCell('${esc(r.id)}','${esc(c.key)}',this.value)">${esc(val)}</textarea></td>`;
-    }).join("");
+    const cells = p.columns.map(c => `<td>${planInput(r,c,v)}</td>`).join("");
     return `<tr data-row="${esc(r.id)}" class="${rowChanged(r) ? "changed" : ""} ${r.id === reviewScene ? "review-target" : ""}">
       <th class="rowhead"><b>${esc(r.label)}</b>${r.time ? `<span class="muted"> ${esc(r.time)}</span>` : ""}
         ${r.reasons?.length ? `<div class="muted">${esc(r.reasons.join(" · "))}</div>` : ""}
@@ -651,12 +832,81 @@ function planTable(p) {
   return `<div class="tablewrap"><table class="plan"><tr><th>장면</th>${head}<th></th></tr>${body}</table></div>`;
 }
 
+const openMeasurements = new Set();
+function showRefMeasure(open) {
+  if (open) openMeasurements.add(cur); else openMeasurements.delete(cur);
+  $("seriesMeasurement").hidden = !open;
+  $("seriesMeasureButton").setAttribute("aria-expanded", String(open));
+}
+function referenceMeasurement() {
+  const r = view.ref, ms = r.measure;
+  return `<div class="refvideo"><h4 style="margin:10px 0 4px">참고 영상 측정 <span class="muted">— 숫자로 재서 효과 사양표·합격 조건의 근거로</span></h4>
+    <p class="muted">영상 파일(mp4·mov·webm, 200MB 이하)을 올리면 전환 시점·방식, 실효 fps(스톱모션 여부), 움직임 양, 그레인, 팔레트를 잽니다.
+      YouTube 링크는 아래 ‘참고 스타일’에서 저장·분석할 수 있지만, 정확한 수치 측정은 파일이 필요합니다. 측정이 끝나면 이 결과가 새 스타일 가이드 카드로 자동 보관됩니다.</p>
+    <div class="row">${r.video ? `<span>🎞 ${esc(r.video)} <span class="muted">(${r.video_mb}MB)</span> <button class="mini" onclick="delRef('${esc(r.video)}')">✕</button></span>`
+      : `<button onclick="$('refVidPick').click()">영상 파일 올리기</button>`}
+      <input type="file" id="refVidPick" accept=".mp4,.mov,.webm,.mkv,.m4v" style="display:none" onchange="uploadRef(this.files)">
+      <input id="refRange" value="${esc(r.range || "")}" placeholder="구간 (예: 0:00-5:00, 비우면 전체)" style="width:220px">
+      <button class="primary" onclick="measureRef()" ${r.video ? "" : "disabled"}>${ms ? "다시 측정" : "측정하기"}</button>
+      ${ms && ms.at ? `<span class="muted">${esc(ms.at.replace("T", " "))} 측정</span>` : ""}</div>
+    ${ms ? `<div class="gallery">${ms.sheets.map((x) => `<figure><a href="/media/${encodeURIComponent(cur)}/${x}" target="_blank"><img src="/media/${encodeURIComponent(cur)}/${x}?t=${Date.now()}" alt=""></a><figcaption>${esc(x.split("/").pop())}</figcaption></figure>`).join("")}</div>
+      <details><summary>측정 스펙 시트 (spec.md)</summary><pre>${esc(ms.spec)}</pre></details>` : ""}</div>`;
+}
+function seriesPanel() {
+  const guides=view.series_library?.length ? view.series_library : [view.series];
+  const applied=view.state.series_guide || "";
+  const frameUrl=(g,f) => g.id === "studio-lecture"
+    ? `/series-frame/${encodeURIComponent(f.id)}.jpg`
+    : `/series-library/${encodeURIComponent(g.id)}/${encodeURIComponent((f.image || "").split("/").pop())}`;
+  const cards=guides.map(g => {
+    const selected=g.id === applied;
+    return `<article class="seriesGuideCard ${selected ? "selected" : ""}">
+      <div class="seriesGuideHead"><b>${esc(g.name)}</b>${selected ? '<span class="badge approved">적용 중</span>' : ""}</div>
+      <small>기준 영상 · ${esc(g.source || "측정된 참고 영상")}</small>
+      <div class="seriesFrames">${(g.frames || []).map(f=>`<figure><img src="${frameUrl(g,f)}" alt="${esc(f.title)} 기준 화면"><figcaption><time>${esc(f.time || "")}</time><b>${esc(f.title)}</b><p>${esc(f.rule)}</p></figcaption></figure>`).join("")}</div>
+      <p class="muted">${esc(g.direction || "")}</p>
+      <button class="${selected ? "" : "primary"}" onclick="act('save_series',{series_guide:'${esc(g.id)}'})">${selected ? "적용 중" : "이 가이드 적용"}</button>
+    </article>`;
+  }).join("");
+  return `<section class="card" id="seriesPanel"><div class="row"><h3 style="margin:0">시리즈 스타일 가이드</h3>
+    <button id="seriesMeasureButton" aria-controls="seriesMeasurement" aria-expanded="${openMeasurements.has(cur)}" onclick="showRefMeasure($('seriesMeasurement').hidden)">참고 영상 측정</button></div>
+    <div id="seriesMeasurement" ${openMeasurements.has(cur) ? "" : "hidden"}>${referenceMeasurement()}</div>
+    <p class="muted">측정 완료된 참고 영상은 기존 가이드를 덮어쓰지 않고 아래 카드로 누적됩니다. 원하는 카드만 프로젝트에 적용하세요.</p>
+    <div class="seriesGuides">${cards}</div>
+    <div class="row" style="margin-top:12px"><button onclick="act('save_series',{series_guide:''})">가이드 해제</button></div></section>`;
+}
+function comparePanel() {
+  return `<figure class="seriesCompare" id="seriesCompare" hidden><img id="compareImg" alt="선택한 시리즈 기준 프레임"><figcaption>
+    <label for="compareFrame">시리즈 기준 화면</label>
+    <select id="compareFrame" onchange="updateCompare()">${view.series.frames.map(f=>`<option value="${f.id}">${esc(f.title)} · ${f.time}</option>`).join("")}</select>
+    <p id="compareRule"></p></figcaption></figure>`;
+}
+function updateCompare(){
+  const f=view.series.frames.find(f=>f.id===$("compareFrame").value);
+  const g=(view.series_library || []).find(x=>x.id === (view.state.series_guide || view.series.id)) || view.series;
+  $("compareImg").src = g.id === "studio-lecture"
+    ? "/series-frame/" + encodeURIComponent(f.id) + ".jpg"
+    : "/series-library/" + encodeURIComponent(g.id) + "/" + encodeURIComponent((f.image || "").split("/").pop());
+  $("compareRule").textContent=f.rule;
+}
+function toggleCompare(button){
+  const panel=$("seriesCompare");
+  panel.hidden=!panel.hidden;
+  panel.parentElement.classList.toggle("compareOn",!panel.hidden);
+  button.setAttribute("aria-expanded",String(!panel.hidden));
+  if(!panel.hidden) updateCompare();
+}
 function pVisuals() {
   const sel = selStyle(), s = styleById(sel.id) || view.styles[0];
   const edu = s.engine === "edu-video", sDirty = styleDirty(), p = view.plan;
   const nChanged = p.rows.filter(rowChanged).length;
+  const nContentChanged = p.rows.filter(contentChanged).length;
   const cats = Object.entries(view.categories).map(([c, label]) => {
     const list = view.styles.filter((x) => x.category === c);
+    if(c==="lecture"){
+      const rank=id=>id==="edu-video"?0:id==="edu-html"?1:2;
+      list.sort((a,b)=>rank(a.id)-rank(b.id));
+    }
     return `<div><h3>${label}</h3><div class="styles">${list.map((x) => styleCard(x, x.id === sel.id)).join("") || '<p class="muted">없음</p>'}</div></div>`;
   }).join("");
   const warn = [...(s.cautions || []),
@@ -672,14 +922,22 @@ function pVisuals() {
     <div class="row" style="justify-content:space-between"><h3 style="margin:0">① 영상 형태와 스타일</h3>
       <button onclick="importOpen=!importOpen;render()">${importOpen ? "닫기" : "+ 스타일 추가"}</button></div>
     ${importOpen ? `<div class="importbox">
-      <div class="drop" onclick="$('skillPick').click()"><b>스킬 폴더 선택</b> (SKILL.md 가 든 폴더)<br><span class="muted">예: ~/Downloads/bs-paper-cutout-story-video</span></div>
-      <input type="file" id="skillPick" webkitdirectory multiple style="display:none" onchange="importSkill(this.files)">
-      <p class="muted">video-skills/ 에 복사(git 제외)하고 기본 설정을 만듭니다. 이어서 '스타일 옵션 분석'을 누르면 SKILL.md 의 기본 기능이 옵션·장면 구성표로 정리됩니다.
-        <span style="color:var(--warn)">스킬의 스크립트는 이 PC에서 실행되니 믿을 수 있는 출처만 가져오세요.</span></p></div>` : ""}
+      <div class="drop" onclick="$('skillFilePick').click()"><b>스킬 Markdown 파일 선택</b> (.md, SKILL.md 또는 참고 스타일 분석 파일)<br><span class="muted">참고 스타일에서 ‘분석 Markdown 다운로드’로 만든 파일을 바로 등록할 수 있습니다.</span></div>
+      <input type="file" id="skillFilePick" accept=".md,text/markdown,text/plain" style="display:none" onchange="importSkillFile(this.files[0])">
+      <label for="importCategory">등록 카테고리</label>
+      <select id="importCategory"><option value="lecture" selected>강의 동영상</option><option value="story">스토리 애니메이션</option><option value="promo">홍보·짧은 클립</option></select>
+      <label for="importTitle">등록 제목</label>
+      <input id="importTitle" placeholder="비워두면 Markdown 제목을 사용합니다">
+      <p><b>무료 SKILL.md 탐색</b> · <a href="https://github.com/search?q=SKILL.md+motion+video&type=code" target="_blank" rel="noreferrer">GitHub motion video 검색</a> · <a href="https://github.com/search?q=SKILL.md+remotion&type=code" target="_blank" rel="noreferrer">Remotion 검색</a> · <a href="https://github.com/search?q=SKILL.md+animation&type=code" target="_blank" rel="noreferrer">Animation 검색</a></p>
+      <p class="muted">선택한 Markdown은 video-skills/ 아래에 보관되고 카드로 등록됩니다. 이어서 '스타일 옵션 분석'을 누르면 문서의 기본 기능이 옵션·장면 구성표로 정리됩니다.
+        <span style="color:var(--warn)">스킬의 스크립트는 이 PC에서 실행되니 믿을 수 있는 출처만 가져오세요.</span><br>
+        YouTube 링크는 아래 ‘참고 스타일’에 저장한 뒤 ‘스타일 메모 만들기’로 분석할 수 있습니다. 링크만으로는 실행 가능한 SKILL.md가 되지 않으며, 분석 메모·참고 카드로 등록됩니다.</p></div>` : ""}
     <div class="cats">${cats}</div>
+    ${refBox()}
     <p class="muted" style="margin:10px 0 0">유튜브 썸네일은 7단계 게시에서 이 스타일(색·글꼴·참고 스타일 메모)을 이어받아 만듭니다.</p>
   </div>
-  <div class="card">
+  ${seriesPanel()}
+  <div class="card" id="visualOptions">
     <div class="row" style="justify-content:space-between"><h3 style="margin:0">② ${esc(s.name)} — 옵션</h3>
       <span class="muted">${esc(view.categories[s.category])} · ${esc(s.kind || "")}</span></div>
     <p style="margin:8px 0">${esc(s.summary || "")}${s.fit?.length ? `<br><span class="muted">잘 맞는 용도: ${s.fit.map(esc).join(" · ")}</span>` : ""}</p>
@@ -688,19 +946,19 @@ function pVisuals() {
     <div class="row" style="margin-top:12px"><button class="primary" onclick="saveStyle()" ${sDirty ? "" : "disabled"}>스타일·옵션 저장</button>
       ${sDirty ? '<span class="muted" style="color:var(--warn)">저장하지 않은 변경 — 저장하면 아래 구성표가 이 스타일 기준으로 바뀝니다</span>' : '<span class="muted">저장됨</span>'}
       ${s.engine === "skill" ? `<button onclick="analyzeStyle('${esc(s.id)}')" style="margin-left:auto">${s.draft ? "스타일 옵션 분석" : "옵션 다시 분석"}</button>` : ""}</div>
-    ${refBox()}
     ${musicBox(s)}
   </div>
   <div class="card">
     <h3 style="margin-top:0">③ 장면 구성표 — 렌더될 화면 미리 정하기</h3>
-    ${sDirty ? '<p class="warnbox">②에서 고른 스타일을 먼저 저장하세요. 지금 표는 저장된 스타일 기준입니다.</p>' : ""}
+    ${sDirty ? (s.id==="edu-html" ? '<p>장면별 입력 없이 아래 제작 버튼을 누르세요.</p>' : '<p class="warnbox">②에서 고른 스타일을 먼저 저장하세요. 지금 표는 저장된 스타일 기준입니다.</p>') : ""}
     <p class="muted">${esc(p.note || "")} <b class="legend userset">★ 굵은 칸</b> = 직접 고친 값(그대로 반영) · 나머지 = 스타일 기본안 · <span class="legend changed">왼쪽 선</span> = 마지막 제작 이후 바뀐 행</p>
-    ${planTable(p)}
+    ${s.id === "edu-html" && sDirty ? "" : s.id === "edu-html" ? `<details><summary>장면별 수정 요청 (선택)</summary>${planTable(p)}</details>` : planTable(p)}
     ${p.full_reason ? `<p class="muted">${esc(p.full_reason)}</p>` : ""}
     ${storyboardBox(s)}
     <div class="row" style="margin-top:10px">
-      <button class="primary" onclick="buildPlan('full')" ${sDirty ? "disabled" : ""}>이 구성으로 장면 제작</button>
+      <button class="primary" onclick="buildPlan('full')" ${sDirty && s.id !== "edu-html" ? "disabled" : ""}>이 구성으로 장면 제작</button>
       <button id="planChanged" onclick="buildPlan('changed')" ${!p.built || !nChanged || sDirty || p.full_reason ? "disabled" : ""}>바뀐 행만 반영${p.built ? ` (${nChanged})` : ""}</button>
+      <button id="planContent" onclick="buildPlan('content')" ${!p.built || !nContentChanged || sDirty || p.full_reason ? "disabled" : ""}>내용 수정만 반영${p.built ? ` (${nContentChanged})` : ""}</button>
       <button onclick="savePlan()">구성표만 저장</button>
       <span id="planSaveHint" class="muted" style="color:var(--warn)">${planDirty() ? "구성표에 저장하지 않은 수정이 있습니다 (제작 버튼을 누르면 함께 저장)" : ""}</span></div>
     <details class="promptbox"><summary>제작 도구에 보낼 제작 지시 보기</summary>
@@ -765,17 +1023,6 @@ function refBox() {
   const shots = r.images.map((n) => `<figure><img src="/media/${encodeURIComponent(cur)}/style-ref/${encodeURIComponent(n)}?t=${Date.now()}" alt="">
     <figcaption>${esc(n)} <button class="mini" onclick="delRef('${esc(n)}')">✕</button></figcaption></figure>`).join("");
   const ms = r.measure;
-  const measureBox = `<div class="refvideo"><h4 style="margin:10px 0 4px">참고 영상 측정 <span class="muted">— 숫자로 재서 효과 사양표·합격 조건의 근거로</span></h4>
-    <p class="muted">영상 파일(mp4·mov·webm, 200MB 이하)을 올리면 전환 시점·방식, 실효 fps(스톱모션 여부), 움직임 양, 그레인, 팔레트를 잽니다.
-      YouTube 는 먼저 파일로 받아 두세요. 영상과 캡처는 git 에 올라가지 않고 수치만 남습니다.</p>
-    <div class="row">${r.video ? `<span>🎞 ${esc(r.video)} <span class="muted">(${r.video_mb}MB)</span> <button class="mini" onclick="delRef('${esc(r.video)}')">✕</button></span>`
-      : `<button onclick="$('refVidPick').click()">영상 파일 올리기</button>`}
-      <input type="file" id="refVidPick" accept=".mp4,.mov,.webm,.mkv,.m4v" style="display:none" onchange="uploadRef(this.files)">
-      <input id="refRange" value="${esc(r.range || "")}" placeholder="구간 (예: 0:00-5:00, 비우면 전체)" style="width:220px">
-      <button class="primary" onclick="measureRef()" ${r.video ? "" : "disabled"}>${ms ? "다시 측정" : "측정하기"}</button>
-      ${ms && ms.at ? `<span class="muted">${esc(ms.at.replace("T", " "))} 측정</span>` : ""}</div>
-    ${ms ? `<div class="gallery">${ms.sheets.map((x) => `<figure><a href="/media/${encodeURIComponent(cur)}/${x}" target="_blank"><img src="/media/${encodeURIComponent(cur)}/${x}?t=${Date.now()}" alt=""></a><figcaption>${esc(x.split("/").pop())}</figcaption></figure>`).join("")}</div>
-      <details><summary>측정 스펙 시트 (spec.md)</summary><pre>${esc(ms.spec)}</pre></details>` : ""}</div>`;
   return `<details class="refbox" ${r.url || r.images.length || r.brief || r.video ? "open" : ""}><summary><b>참고 스타일</b> <span class="muted">— 비슷한 느낌으로 만들 영상의 링크·스크린샷·영상 파일</span></summary>
     <p class="muted">예: TED-Ed 애니메이션. 링크만으로는 화면이 거의 읽히지 않는 사이트가 많아 <b>스크린샷 2~3장</b>을 함께 넣으세요.
       Claude가 색·도형·인물 비율·움직임을 <b>스타일 메모</b>로 정리해 장면 제작과 이미지 생성에 반영합니다.
@@ -787,10 +1034,18 @@ function refBox() {
       <b>스크린샷 추가</b> (png·jpg·webp, 여러 장) — 클릭 또는 끌어다 놓기</div>
     <input type="file" id="refPick" accept=".png,.jpg,.jpeg,.webp" multiple style="display:none" onchange="uploadRef(this.files)">
     ${shots ? `<div class="gallery">${shots}</div>` : ""}
-    ${measureBox}
+    <button class="mini" onclick="showRefMeasure(true);$('seriesPanel').scrollIntoView({block:'start'});$('seriesMeasureButton').focus({preventScroll:true})">참고 영상 측정 열기</button>
     <div class="row" style="margin-top:8px"><button class="primary" onclick="makeBrief()" ${r.url || r.images.length || ms ? "" : "disabled"}>${r.brief ? "스타일 메모 다시 만들기" : "스타일 메모 만들기"}</button>
+      <button onclick="downloadBrief()" ${r.brief ? "" : "disabled"}>분석 Markdown 다운로드</button>
       ${r.made_at ? `<span class="muted">${esc(r.made_at.replace("T", " "))} 작성 · 장면 제작 지시에 자동 포함</span>` : ""}</div>
     ${r.brief ? `<pre style="margin-top:8px">${esc(r.brief)}</pre>` : ""}</details>`;
+}
+function openReferenceStyle() {
+  const box = document.querySelector(".refbox");
+  if (!box) return;
+  box.open = true;
+  box.scrollIntoView({block:"center", behavior:"smooth"});
+  setTimeout(() => $("refUrl")?.focus(), 250);
 }
 async function saveRef() { await act("save_ref", { url: $("refUrl").value.trim() }); toast("링크 저장됨"); }
 async function uploadRef(files) {
@@ -812,12 +1067,20 @@ async function makeBrief() {
   if ($("refUrl").value.trim() !== view.ref.url) await api(`/api/lectures/${encodeURIComponent(cur)}/save_ref`, { url: $("refUrl").value.trim() });
   await act("make_brief", {});
 }
+function downloadBrief() {
+  if (!view.ref?.brief) return toast("먼저 스타일 메모를 만드세요");
+  const title = (view.state?.title || cur || "reference-style").replace(/[^\w가-힣-]+/g, "-").replace(/^-+|-+$/g, "") || "reference-style";
+  const url = URL.createObjectURL(new Blob([view.ref.brief], {type:"text/markdown;charset=utf-8"}));
+  const link = document.createElement("a"); link.href = url; link.download = `${title}-style.md`;
+  document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
 async function savePlan(quiet) {
   if (!planDirty()) { if (!quiet) toast("바뀐 내용이 없습니다"); return; }
   await api(`/api/lectures/${encodeURIComponent(cur)}/save_plan`, { values: planDraft });
   planDraft = null; if (!quiet) { toast("구성표 저장됨"); await refresh(); }
 }
 async function buildPlan(mode) {
+  if (mode==="full" && styleDirty() && selStyle().id==="edu-html") await saveStyle();
   if (view.paid?.length && !confirm("이번 장면 제작은 유료 크레딧을 씁니다:\n\n- " + view.paid.join("\n- ") +
     "\n\n제작 전에 잔액을 확인하고, 모자라면 가능한 만큼만 만들고 나머지는 무료 방식으로 대신합니다. 진행할까요?")) return;
   await savePlan(true);
@@ -855,9 +1118,24 @@ async function importSkill(fileList) {
   };
   await Promise.all([worker(), worker(), worker(), worker()]);
   if (failed) { bar.className = "pbar fail"; $("jobLabel").textContent = "실패: " + failed; return; }
-  const j = await api("/api/styles/register", { folder: root });
+  const j = await api("/api/styles/register", { folder: root, category: $("importCategory")?.value || "lecture", title: $("importTitle")?.value.trim() || "" });
   bar.className = "pbar done"; $("jobTitle").textContent = `스킬 가져오기 완료: ${root}`;
   $("jobLabel").textContent = j.existing ? "이미 등록된 스타일 — 파일만 갱신했습니다" : "기본 manifest 생성 — '스타일 옵션 분석'을 실행하세요";
+  await refresh(); pickStyle(j.id);
+}
+async function importSkillFile(file) {
+  if (!file) return;
+  if (!/\.md$/i.test(file.name)) return toast("Markdown(.md) 파일을 선택하세요");
+  $("job").style.display = "block"; $("jobTitle").textContent = `스킬 파일 등록: ${file.name}`; $("jobStage").textContent = "";
+  const bar = $("jobBar").parentElement; bar.className = "pbar"; $("jobBar").style.width = "35%"; $("jobPct").textContent = "35%"; $("jobLabel").textContent = "파일 업로드 중";
+  const r = await fetch("/api/styles/register_file", { method: "POST", headers: {
+    "Content-Type": "text/markdown; charset=utf-8", "X-Filename": encodeURIComponent(file.name), "X-Category": $("importCategory")?.value || "lecture", "X-Title": encodeURIComponent($("importTitle")?.value.trim() || "")
+  }, body: file });
+  const j = await r.json();
+  if (!r.ok) { bar.className = "pbar fail"; $("jobLabel").textContent = j.error || "등록 실패"; return toast(j.error || "등록 실패"); }
+  bar.className = "pbar done"; $("jobBar").style.width = "100%"; $("jobPct").textContent = "100%";
+  $("jobTitle").textContent = `스킬 카드 등록 완료: ${file.name}`;
+  $("jobLabel").textContent = j.existing ? "이미 등록된 스타일 — 파일을 갱신했습니다" : "기본 manifest 생성 — '스타일 옵션 분석'을 실행하세요";
   await refresh(); pickStyle(j.id);
 }
 
@@ -884,11 +1162,16 @@ function beatLine(v) {
   return `<p class="muted" style="${color}">박 맞춤 (${b.bpm} BPM): ${esc(b.message)}${strict ? "" : " — 나레이션 영상은 장면 경계가 나레이션을 따르므로 참고값"} · 상세 renders/${esc(v.file)}.beats.json</p>`;
 }
 function qaBox(v) {
-  return qaBoxInner(v) + refCompareLine(v) + beatLine(v);
+  return renderNotices(v) + refCompareLine(v) + beatLine(v);
 }
-function seekReview(time) {
+function seekReview(time, scene) {
   const video = $("renderVideo");
-  const seek = () => { video.currentTime = time; };
+  const seek = () => {
+    video.pause();
+    video.currentTime = time;
+    const clip = [...document.querySelectorAll(".clipLane button")].filter(b => +b.dataset.start <= time && time < +b.dataset.end).at(-1);
+    inspectScene(scene || clip?.dataset.id || "");
+  };
   if (video.readyState) seek();
   else video.addEventListener("loadedmetadata", seek, { once: true });
   video.scrollIntoView({ block: "nearest" });
@@ -906,37 +1189,142 @@ function openReviewScene(target) {
   row?.scrollIntoView({ block: "center" });
   row?.querySelector(target === "script" ? ".s_on" : "textarea,input,select")?.focus({ preventScroll: true });
 }
-function qaTimeline(v) {
-  if (!v.review?.length) return "";
-  const scenes = new Set((view.scenes?.scenes || []).map((s) => s.id));
-  const planRows = new Set(view.plan.rows_from === "scenes" ? view.plan.rows.map((r) => r.id) : []);
-  return `<ul class="qa-times">${v.review.map((r) => {
-    const label = r.kind === "readtime" ? `${r.chars}자 · ${r.seconds}초 / 권장 ${r.need}초` : `${r.seconds}초 구간`;
-    return `<li><div class="row">${Number.isFinite(r.time) ?
-      `<button class="mini" onclick="seekReview(${r.time})">${r.time.toFixed(2)}초로 이동</button>` : ""}
-      <span>${QA_NAME[r.kind]} · ${esc(label)}</span>${r.kind === "blank" ? `
-        <button class="mini" onclick="seekReview(${Math.max(0, r.time - 0.25)})">직전</button>
-        <button class="mini" onclick="seekReview(${Math.min(v.seconds || Infinity, r.time + r.seconds + 0.25)})">직후</button>` : ""}${r.scenes.map((id) => {
-        const action = r.kind === "readtime" && scenes.has(id) ? "script" : planRows.has(id) ? "visuals" : null;
-        return action ? `<button class="mini" data-scene="${esc(id)}" onclick="editReview(this,'${action}')">${esc(id)} ${action === "script" ? "문구 편집" : "장면 편집"}</button>`
-          : `<span class="muted">${esc(id)}</span>`;
-      }).join("")}</div></li>`;
-  }).join("")}</ul>`;
+function warningControls(w, id = "") {
+  const scene = id ? `data-scene="${esc(id)}"` : "";
+  const jump = (t, label) => `<button class="mini" ${scene} onclick="seekReview(${t},this.dataset.scene)">${label}</button>`;
+  const title = QA_NAME[w.kind] || w.kind;
+  const detail = w.kind === "readtime" ? `${w.chars}자 · ${w.seconds}초 / 권장 ${w.need}초` : `${w.seconds}초 구간`;
+  return `<div class="row"><span>${esc(title)} · ${esc(detail)}</span>
+    ${Number.isFinite(w.time) ? jump(w.time,renderClock(w.time)) : ""}
+    ${w.kind === "blank" && Number.isFinite(w.time) ? jump(Math.max(0,w.time-0.25),"직전") + jump(w.time+w.seconds+0.25,"직후") : ""}
+    ${w.kind === "readtime" && id ? `<button class="mini" ${scene} onclick="editReview(this,'script')">대본 문구 편집</button>` : ""}</div>`;
 }
-function qaBoxInner(v) {
-  const q = v && v.qa;
-  if (!q) return v ? '<p class="muted">자동 검사 기록 없음 (이 기능 전에 만든 버전)</p>' : "";
-  const items = Object.keys(QA_NAME).filter((k) => q[k]).map((k) => `${QA_NAME[k]} ${QA_LABEL[q[k]] || q[k]}`).join(" · ");
-  if (q.overall === "pass") return `<p class="muted">자동 검사 통과 — ${items} · 음량 −14 LUFS 로 맞춤</p>`;
-  return `<details class="warnbox" open><summary>자동 검사: ${QA_LABEL[q.overall]} — 승인 전에 확인하세요</summary><ul>${
-    (q.messages || []).map((m) => `<li>${esc(m)}</li>`).join("")}</ul>${qaTimeline(v)}<p class="muted">${items} · 상세: renders/${esc(v.file)}.qa.json</p></details>`;
+function renderNotices(v) {
+  const rows = new Set(view.plan.rows_from === "scenes" ? view.plan.rows.map(r=>r.id) : []);
+  const timelineIds = new Set((v.timeline || []).map(c=>c.id));
+  const reviewed = new Set();
+  const remaining = (v.review || []).filter(w => {
+    reviewed.add(QA_NAME[w.kind]);
+    return !w.scenes.some(id => rows.has(id) && timelineIds.has(id));
+  });
+  const messages = (v.qa?.messages || []).filter(m => !reviewed.has(m.split(":")[0]));
+  return messages.map(m => `<p class="muted">${esc(m)}</p>`).join("") + remaining.map(w=>warningControls(w)).join("");
 }
+function renderClock(seconds) {
+  const tenths = Math.round(seconds * 10);
+  return Math.floor(tenths / 600) + ":" + ((tenths % 600) / 10).toFixed(1).padStart(4, "0");
+}
+
+function inspectScene(id) {
+  const panel = $("sceneInspector");
+  if (!panel || panel.dataset.scene === id) return;
+  const row = view.plan.rows_from === "scenes" && view.plan.rows.find(r => r.id === id);
+  if (!row) {
+    panel.dataset.scene = "";
+    panel.innerHTML = '<h3>장면 구성표</h3><p class="muted">현재 구성표에 연결된 장면을 선택하세요.</p>';
+    return;
+  }
+  panel.dataset.scene = id;
+  inspectorScenes.set($("renderVideo").getAttribute("src"),id);
+  const version = view.renders.find(v => v.version === renderVersion) || view.renders.at(-1);
+  const warnings = (version.review || []).filter(r => r.scenes.includes(id));
+  const values = planVals()[id] || {};
+  panel.innerHTML = `<div class="row"><h3>${esc(id)} · 장면 구성표</h3>
+    <button class="mini" data-scene="${esc(id)}" onclick="editReview(this,'visuals')">5단계 열기</button></div>
+    ${warnings.map(w => warningControls(w,id)).join("")}
+    <div class="reviewFields" data-row="${esc(id)}">${view.plan.columns.map(c =>
+      `<label>${esc(c.label)}${planInput(row,c,values)}</label>`).join("")}</div>
+    <button id="saveReviewPlan" class="primary" onclick="savePlan(false)" ${planDirty() ? "" : "disabled"}>구성표 변경 저장</button>
+    <p class="muted">영상에 반영하려면 5단계에서 장면을 제작한 뒤 새 버전으로 렌더하세요.</p>`;
+}
+function timelinePanel(v) {
+  if (!(v.seconds > 0)) return "";
+  const clips = (v.timeline || []).filter(c => c.start >= 0 && c.start < v.seconds && c.duration > 0);
+  const warned = new Set((v.review || []).flatMap(r => r.scenes));
+  const span = Math.max(680, clips.length * 74);
+  return `<section class="timeline" aria-label="렌더 타임라인"><div class="row">
+    <h3>장면 타임라인</h3><output id="clipTime"></output>
+    <button class="mini" id="editClip" disabled>5단계에서 편집</button></div>
+    <div class="clipScroll"><div class="clipTrack" style="min-width:${span}px">
+    <div class="clipScale">${Array.from({length: 9}, (_,i) => `<span>${renderClock(v.seconds*i/8)}</span>`).join("")}</div>
+    <canvas id="clipFilm" width="${Math.min(span*2,4096)}" height="92"></canvas>
+    <input id="clipSeek" type="range" min="0" max="${v.seconds}" step="0.01" value="0" aria-label="영상 재생 시각">
+    <div class="clipLane">${clips.map(c => `<button class="${warned.has(c.id) ? "flagged" : ""}" data-start="${c.start}" data-end="${c.start+c.duration}" data-id="${esc(c.id)}"
+      title="${esc(c.id)} · ${renderClock(c.start)}–${renderClock(c.start+c.duration)}" style="left:${100*c.start/v.seconds}%;width:${100*Math.min(c.duration,v.seconds-c.start)/v.seconds}%">${esc(c.id)}</button>`).join("")}</div>
+    <i id="clipHead"></i></div></div>${clips.length ? "" : '<small>이 버전에는 장면 구간 기록이 없습니다.</small>'}</section>`;
+}
+
+function connectTimeline() {
+  const video = $("renderVideo"), slider = $("clipSeek");
+  if (!slider) return;
+  const track = slider.parentElement, viewport = track.parentElement, edit = $("editClip");
+  const positions = timelinePositions;
+  const key = video.getAttribute("src"), end = Number(slider.max);
+  const buttons = [...track.querySelectorAll(".clipLane button")];
+  const editable = new Set(view.plan.rows_from === "scenes" ? view.plan.rows.map(r => r.id) : []);
+  function sync(event) {
+    if (!video.isConnected) return;
+    const t = video.currentTime;
+    positions.set(key,t);
+    slider.value = t;
+    const pos = Math.min(1,t/end);
+    $("clipHead").style.left = (pos*100)+"%";
+    const active = buttons.filter(b => Number(b.dataset.start) <= t && t < Number(b.dataset.end)).at(-1);
+    buttons.forEach(b => b.classList.toggle("playing",b === active));
+    $("clipTime").textContent = [renderClock(t)+" / "+renderClock(end),active?.dataset.id].filter(Boolean).join(" · ");
+    edit.disabled = !active || !editable.has(active.dataset.id);
+    edit.dataset.scene = active?.dataset.id || "";
+    const x = pos*track.offsetWidth;
+    if ((!video.paused || event?.type === "seeked") && (x < viewport.scrollLeft || x > viewport.scrollLeft+viewport.clientWidth))
+      viewport.scrollLeft = x - viewport.clientWidth/3;
+  }
+  let initial = positions.get(key) || 0;
+  function seek(t) {
+    if (!video.readyState) { initial = t; return; }
+    video.currentTime = t;
+    sync();
+  }
+  edit.onclick = () => editReview(edit,"visuals");
+  slider.oninput = () => { video.pause(); seek(Number(slider.value)); inspectScene(edit.dataset.scene || ""); };
+  buttons.forEach(b => b.onclick = () => { video.pause(); seek(Number(b.dataset.start)); inspectScene(b.dataset.id); });
+  video.addEventListener("loadedmetadata", () => seek(Math.min(initial,video.duration)), {once:true});
+  video.ontimeupdate = video.onseeked = sync;
+  sync();
+  inspectScene(inspectorScenes.get(key) || buttons.filter(b => +b.dataset.start <= initial && initial < +b.dataset.end).at(-1)?.dataset.id || "");
+  drawFilmstrip(video.src, $("clipFilm"), end);
+}
+
+async function drawFilmstrip(src, canvas, duration) {
+  const decoder = document.createElement("video");
+  decoder.muted = true;
+  const ctx = canvas.getContext("2d");
+  const count = Math.min(36,Math.max(6,Math.round(canvas.clientWidth/96)));
+  const width = canvas.width/count;
+  const wait = event => new Promise((resolve,reject) => {
+    decoder["on"+event] = resolve;
+    decoder.onerror = reject;
+    decoder.onabort = reject;
+  });
+  try {
+    const ready = wait("loadedmetadata");
+    decoder.src = src;
+    await ready;
+    for (let i=0; i<count && canvas.isConnected; i++) {
+      const frame = wait("seeked");
+      decoder.currentTime = Math.min(duration,decoder.duration)*(i+0.5)/count;
+      await frame;
+      ctx.drawImage(decoder, i*width, 0, width, canvas.height);
+    }
+  } catch { /* The timeline controls also work without representative frames. */ }
+  finally { decoder.onabort = decoder.onerror = null; decoder.removeAttribute("src"); decoder.load(); }
+}
+
 function pRender() {
   const vs = view.renders;
   const last = vs.find((v) => v.version === renderVersion) || vs[vs.length - 1];
   return `<div class="card"><h3 style="margin-top:0">렌더 (버전 관리)</h3>
-    <div class="row"><input id="rnote" placeholder="이번 버전에서 바뀐 점" style="flex:1"><button class="primary" onclick="act('render',{note:$('rnote').value})">새 버전 렌더</button></div>
-    ${last ? `<h3>${esc(last.version)}${last.note ? ` · ${esc(last.note)}` : ""}</h3><video id="renderVideo" controls preload="metadata" src="/media/${encodeURIComponent(cur)}/renders/${encodeURIComponent(last.file)}"></video>${qaBox(last)}` : '<p class="muted">아직 렌더 없음</p>'}
+    <p class="muted">다음 렌더 배경음악 · ${esc(view.state.catalog_music?.title || "API 음원 미선택")}${view.state.catalog_music ? " · "+Number(view.state.catalog_music.level)+"%" : ""} <button class="mini" onclick="stage='narration';render();$('catalogPanel').scrollIntoView()">음악 찾기</button></p><div class="row"><input id="rnote" placeholder="이번 버전에서 바뀐 점" style="flex:1"><button class="primary" onclick="act('render',{note:$('rnote').value})">새 버전 렌더</button></div>
+    ${last ? `<h3>${esc(last.version)}${last.note ? ` · ${esc(last.note)}` : ""}</h3><small>이 버전의 API 음원 · ${esc(last.catalog_music?.title || "선택 기록 없음")}</small><div class="reviewLayout"><div class="reviewMedia"><button class="mini" style="margin-bottom:8px" onclick="toggleCompare(this)" aria-expanded="false" aria-controls="seriesCompare">시리즈 기준 화면 비교</button><div class="seriesPlayer"><video id="renderVideo" controls preload="metadata" src="/media/${encodeURIComponent(cur)}/renders/${encodeURIComponent(last.file)}"></video>${comparePanel()}</div>${timelinePanel(last)}</div><section id="sceneInspector"><h3>장면 구성표</h3><p>장면 구간 기록이 없습니다.</p></section></div>${qaBox(last)}` : '<p class="muted">아직 렌더 없음</p>'}
     <table><tr><th>버전</th><th>날짜</th><th>커밋</th><th>길이</th><th>검사</th><th>메모</th></tr>${vs.slice().reverse().map((v) =>
       `<tr><td><button class="mini" data-version="${esc(v.version)}" onclick="renderVersion=this.dataset.version;render()">${esc(v.version)}</button></td><td>${esc(v.created.slice(0, 10))}</td><td>${esc(v.source.commit)}${v.source.dirty ? "*" : ""}</td><td>${v.seconds ?? ""}s</td><td>${qaBadge(v.qa)}</td><td>${esc(v.note)}</td></tr>`).join("")}</table>
     <p class="muted">* = 커밋 안 된 수정으로 렌더. 다시 만들 수 있게 하려면 먼저 git 커밋.</p>${gate("render")}</div>`;
@@ -1003,7 +1391,8 @@ function pPublish() {
   const verified = status("publish") === "approved" && selected === p.version;
   return `${thumbBox()}<div class="card"><h3 style="margin-top:0">게시 전 체크리스트</h3>
     ${view.publish_checks.map((c) => `<label style="display:flex;gap:8px;color:var(--ink)"><input type="checkbox" class="pc" style="width:auto" ${verified ? "checked" : ""}> ${esc(c)}</label>`).join("")}
-    <label>게시할 버전</label><select id="pver" onchange="document.querySelectorAll('.pc').forEach((el)=>el.checked=false)">${vs.slice().reverse().map((v) => `<option ${selected === v.version ? "selected" : ""}>${esc(v.version)}</option>`).join("")}</select>
+    <label>게시할 버전</label><select id="pver" onchange="$('publishMusic').textContent=creditLine(view.renders.find(v=>v.version===this.value)?.catalog_music);document.querySelectorAll('.pc').forEach((el)=>el.checked=false)">${vs.slice().reverse().map((v) => `<option ${selected === v.version ? "selected" : ""}>${esc(v.version)}</option>`).join("")}</select>
+    <p id="publishMusic">${esc(creditLine(vs.find(v=>v.version===selected)?.catalog_music))}</p>
     <label>게시 URL (게시 후 기록)</label><input id="purl" value="${esc(p.url)}" placeholder="https://youtu.be/...">
     ${gate("publish")}</div>`;
 }
@@ -1012,13 +1401,7 @@ async function approve(s) {
   const body = { stage: s };
   if (s === "render") body.version = view.renders.find((v) => v.version === renderVersion)?.version || view.renders.at(-1)?.version;
   if (s === "narration" && !view.audio && styleById(view.style.id)?.narration === "none") {
-    body.review = {}; body.note = "선택한 스타일이 나레이션을 쓰지 않음";   // e.g. fixed-choreography story styles
-  } else if (s === "narration") {
-    const ids = (view.audio?.scenes || []).filter((x) => x.file).map((x) => x.id);
-    if (!view.audio) return toast("나레이션을 먼저 생성하세요");
-    const pending = narrPlan()?.pending || [];
-    if (pending.length) return toast(`바뀐 장면 ${pending.length}개(${pending.map((x) => x.id).join(", ")})를 먼저 생성해야 승인됩니다`);
-    body.review = Object.fromEntries(ids.map((id) => [id, "ok"]));   // kept for the record (lecture.json narration_review)
+    body.note = "선택한 스타일이 나레이션을 쓰지 않음";   // e.g. fixed-choreography story styles
   }
   if (s === "publish") {
     body.checks = [...document.querySelectorAll(".pc")].map((c) => c.checked);
@@ -1068,7 +1451,8 @@ function jobLabel(kind) {
   return /^(claude|codex)-/.test(kind) ? label + (kind.startsWith("codex-") ? " (Codex)" : " (Claude)") : label;
 }
 function watchJob(id, kind) {
-  $("job").style.display = "block"; $("jobTitle").textContent = (JOB_NAME[kind] || kind) + " 실행 중…";
+  $("job").style.display = "block"; $("jobReopen").style.display = "inline-block";
+  $("jobTitle").textContent = (JOB_NAME[kind] || kind) + " 실행 중…";
   showProgress({ kind, status: "running", progress: {} });
   clearInterval(pollTimer);
   const tick = async () => {
@@ -1078,6 +1462,7 @@ function watchJob(id, kind) {
     showProgress(j);
     if (j.status !== "running") {
       clearInterval(pollTimer);
+      $("jobReopen").style.display = "none";
       $("jobTitle").textContent = `${jobLabel(j.kind)} ${j.status === "done" ? "완료" : "실패"}`;
       if (j.status === "failed") $("jobLog").parentElement.open = true;
       await refresh();
@@ -1085,6 +1470,7 @@ function watchJob(id, kind) {
   };
   pollTimer = setInterval(tick, 1500); tick();
 }
+function showJob() { $("job").style.display = "block"; }
 function hideJob() { $("job").style.display = "none"; }
 async function copyPrompt(k) { await navigator.clipboard.writeText(view.prompts[k]); toast("복사됨 — 이 폴더에서 연 Claude Code에 붙여넣기"); }
 

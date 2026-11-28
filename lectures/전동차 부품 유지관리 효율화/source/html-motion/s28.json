@@ -1,0 +1,22 @@
+{
+  "section": "#s16",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "이 문의 평소 흔들림",
+      "start": 0.3,
+      "end": 3.8
+    },
+    {
+      "text": "평소와 얼마나 다른가",
+      "start": 3.8,
+      "end": 7.74
+    }
+  ],
+  "motion": {
+    "file": "door-pattern.html",
+    "phase": 3,
+    "beat": 3.8
+  }
+}

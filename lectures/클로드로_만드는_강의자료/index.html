@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      :root {
+        --paper: #f6f5f1;
+        --ink: #1d2030;
+        --accent: #ffb547;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); }
+      #bg { position: absolute; inset: 0; background: var(--paper); z-index: 0; }
+      .scene-host { position: absolute; inset: 0; }
+      /* 관통 요소: 앰버 점. 장면 위 레이어에서 전 구간 이어진다 */
+      #thru-layer { position: absolute; inset: 0; z-index: 50; pointer-events: none; }
+      #thru-pan { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+      #thru {
+        position: absolute; left: 0; top: 0; width: 36px; height: 36px; margin: -18px 0 0 -18px;
+        border-radius: 50%; background: var(--accent);
+        box-shadow: 0 0 0 5px rgba(255, 181, 71, 0.22), 0 6px 14px rgba(29, 32, 48, 0.18);
+      }
+      #thru-play {
+        position: absolute; left: 14px; top: 10.5px; width: 0; height: 0; opacity: 0;
+        border-top: 7.5px solid transparent; border-bottom: 7.5px solid transparent; border-left: 12px solid #ffffff;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="48.72" data-width="1920" data-height="1080">
+      <div id="bg" class="clip" data-start="0" data-duration="48.72" data-track-index="0"></div>
+
+      <div id="s01" class="scene-host" style="z-index: 1" data-composition-id="s01" data-composition-src="compositions/s01.html" data-start="0" data-duration="6.56" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s02" class="scene-host" style="z-index: 2" data-composition-id="s02" data-composition-src="compositions/s02.html" data-start="6.56" data-duration="6.8" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s03" class="scene-host" style="z-index: 3" data-composition-id="s03" data-composition-src="compositions/s03.html" data-start="13.36" data-duration="6.88" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <!-- s04 는 다음 장면의 마스크 리빌 아래에 깔리도록 0.75초 더 남는다 -->
+      <div id="s04" class="scene-host" style="z-index: 4" data-composition-id="s04" data-composition-src="compositions/s04.html" data-start="20.24" data-duration="7.23" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s05" class="scene-host" style="z-index: 5" data-composition-id="s05" data-composition-src="compositions/s05.html" data-start="26.72" data-duration="7.28" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s06" class="scene-host" style="z-index: 6" data-composition-id="s06" data-composition-src="compositions/s06.html" data-start="34" data-duration="7.44" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s07" class="scene-host" style="z-index: 7" data-composition-id="s07" data-composition-src="compositions/s07.html" data-start="41.44" data-duration="7.28" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+
+      <div id="thru-layer" class="clip" data-start="0" data-duration="48.72" data-track-index="3" data-layout-allow-overflow>
+        <div id="thru-pan"><div id="thru"><div id="thru-play"></div></div></div>
+      </div>
+
+      <audio id="vo" src="assets/voice/narration.wav" data-start="0" data-volume="1"></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const D = "#thru", P = "#thru-pan";
+      tl.set(P, { x: 0, y: 0, rotation: 0, transformOrigin: "1210px 560px" }, 0);
+      tl.set(D, { x: 1370, y: 320, scale: 1 }, 0);
+
+      // s01 (0) — 문서 모서리의 점이 재생 버튼이 된다
+      tl.to(D, { x: 1250, y: 480, scale: 3, duration: 0.7, ease: "power2.inOut" }, 2.7);
+      tl.to("#thru-play", { opacity: 1, duration: 0.3, ease: "power3.out" }, 3.15);
+
+      // s02 (6.56) — 매치 컷: 재생 버튼 자리에서 줄어들어 맨 아래 블록 자리로, 쌓일 때마다 한 칸씩
+      tl.to("#thru-play", { opacity: 0, duration: 0.2, ease: "power2.in" }, 6.66);
+      tl.to(D, { x: 1040, y: 922, scale: 1, duration: 0.7, ease: "power2.inOut" }, 6.76);
+      for (let k = 2; k <= 7; k++) {
+        tl.to(D, { y: 922 - (k - 1) * 86, duration: 0.3, ease: "power2.out" }, 6.56 + 0.9 + 0.3 * (k - 1) + 0.1);
+      }
+      // 줌 스루: 점이 화면을 덮는다
+      tl.to(D, { scale: 70, duration: 0.55, ease: "power2.in" }, 12.81);
+
+      // s03 (13.36) — 덮은 점이 줄어들며 승인 버튼 옆 커서로
+      tl.to(D, { x: 1790, y: 965, scale: 1, duration: 0.55, ease: "power2.out" }, 13.36);
+      [1.0, 2.7, 4.3].forEach((p) => {
+        const t = 13.36 + p;
+        tl.to(D, { x: 1712, y: 905, duration: 0.25, ease: "power2.inOut" }, t);
+        tl.to(D, { scale: 0.75, duration: 0.08, ease: "power2.in" }, t + 0.25);
+        tl.to(D, { scale: 1, duration: 0.18, ease: "back.out(2)" }, t + 0.33);
+        tl.to(D, { x: 1790, y: 965, duration: 0.3, ease: "power2.inOut" }, t + 0.55);
+      });
+      // 와이프 중 다음 장면의 첫 동그라미 자리로
+      tl.to(D, { x: 1535, y: 473, duration: 1.0, ease: "power2.inOut" }, 19.86);
+
+      // s04 (20.24) — 패럴랙스 전경과 같은 속도로 흐른다
+      tl.to(P, { x: -50, duration: 6.48, ease: "sine.inOut" }, 20.24);
+      tl.to(D, { x: 1545, y: 743, duration: 0.4, ease: "power2.inOut" }, 20.24 + 3.9);
+
+      // s05 (26.72) — 마스크 리빌의 중심이 점. 이후 각 줄의 체크로
+      tl.to(P, { x: 0, duration: 0.7, ease: "power2.inOut" }, 26.82);
+      tl.to(D, { x: 1510, y: 360, duration: 0.7, ease: "power2.inOut" }, 26.82);
+      tl.to(P, { y: -60, duration: 6.5, ease: "sine.inOut" }, 26.72 + 0.5);
+      tl.to(D, { y: 490, duration: 0.35, ease: "power2.inOut" }, 26.72 + 2.4);
+      tl.to(D, { y: 620, duration: 0.35, ease: "power2.inOut" }, 26.72 + 5.1);
+
+      // s06 (34.0) — 매치 컷: 같은 화면 위치(1510,560)에서 원 둘레를 따라 돈다
+      tl.set(P, { y: 0 }, 34.0);
+      tl.set(D, { x: 1510, y: 560 }, 34.0);
+      tl.to(P, { rotation: 90, duration: 0.5, ease: "power2.inOut" }, 34.0 + 1.1);
+      tl.to(P, { rotation: 180, duration: 0.5, ease: "power2.inOut" }, 34.0 + 2.0);
+      tl.to(P, { rotation: 270, duration: 0.5, ease: "power2.inOut" }, 34.0 + 4.7);
+      tl.to(P, { rotation: 360, duration: 0.5, ease: "power2.inOut" }, 34.0 + 5.7);
+      tl.to(D, { scale: 95, duration: 0.54, ease: "power2.in" }, 34.0 + 6.9);
+
+      // s07 (41.44) — 줌 스루에서 줄어들어 결론 문장 아래에 머문다
+      tl.set(P, { rotation: 0 }, 41.44);
+      tl.to(D, { x: 960, y: 700, scale: 1, duration: 0.6, ease: "power2.out" }, 41.44);
+      tl.to(D, { scale: 1.5, duration: 0.25, ease: "power2.out" }, 41.44 + 4.9);
+      tl.to(D, { scale: 1, duration: 0.4, ease: "back.out(2)" }, 41.44 + 5.15);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

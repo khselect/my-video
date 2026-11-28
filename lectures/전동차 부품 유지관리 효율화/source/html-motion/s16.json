@@ -1,0 +1,26 @@
+{
+  "section": "#s7",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "15개월",
+      "start": 0.3,
+      "end": 3.58
+    },
+    {
+      "text": "가장 싼 교체 시점",
+      "start": 3.58,
+      "end": 7.66
+    }
+  ],
+  "motion": {
+    "file": "rail-explain.html",
+    "id": 16,
+    "draw": "costs",
+    "topic": "교체 시점",
+    "title": "월평균 비용이 가장 낮은 지점",
+    "source": "교육용 가정",
+    "beat": 3.58
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "section": "#s22",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "ML: 순위·경보",
+      "start": 0.3,
+      "end": 4.4
+    },
+    {
+      "text": "사람은 최종 판단과 검수를 맡는다",
+      "start": 4.4,
+      "end": 7.98
+    }
+  ],
+  "motion": {
+    "file": "rail-explain.html",
+    "id": 44,
+    "draw": "workflow",
+    "topic": "현장 적용",
+    "title": "경보를 받은 뒤 누가 조치를 결정할까",
+    "source": "적용 절차",
+    "beat": 4.4
+  }
+}

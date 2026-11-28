@@ -1,0 +1,39 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+  </style>
+  <div id="root" data-composition-id="s36" data-width="1920" data-height="1080" data-shape="source-figure" data-camera="focus" data-transition="mask-reveal">
+    <div id="s36-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s36-chapter" class="scene-chapter" data-var-text="s36-chapter">렌더</div>
+      <h1 id="s36-title" class="scene-title" data-var-text="s36-title">경고 → 초로 이동</h1>
+      <div id="s36-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s36-cam" class="shot" data-layout-allow-overflow>
+        <svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true" data-layout-allow-overlap>
+          <g id="s36-qa-mat"><rect x="207" y="414" width="731" height="207" rx="19" fill="#1b1e2d" stroke="#51596c" stroke-width="3" /><path d="M280 332 l29 53 h-58 z" fill="#1b1e2d" stroke="#f07976" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M280 351L280 366" fill="none" stroke="#f07976" stroke-width="5" stroke-linecap="round"/><circle cx="280" cy="375" r="2.7" fill="#f07976" stroke="none" stroke-width="4"/></g>
+          <g id="s36-monitor"><rect x="1050" y="349" width="650" height="430" rx="22" fill="#171a28" stroke="#51596c" stroke-width="3" /><path d="M1074 377L1676 377" fill="none" stroke="#51596c" stroke-width="2" stroke-linecap="round"/><path d="M1074 750L1676 750" fill="none" stroke="#51596c" stroke-width="3" stroke-linecap="round"/></g>
+          <g id="s36-leader"><path d="M340 442H971Q993 442 993 475V707Q993 745 1038 745H1202" fill="none" stroke="#ffb547" stroke-width="6" stroke-linecap="butt" stroke-linejoin="round" pathLength="950" stroke-dasharray="950" stroke-dashoffset="950"/></g>
+          <g id="s36-seek" opacity="0"><path d="M1080 744L1667 744" fill="none" stroke="#8b93a6" stroke-width="4" stroke-linecap="round"/><circle cx="1207" cy="744" r="12" fill="#ffb547" stroke="none" stroke-width="4"/></g>
+        </svg>
+        <img id="s36-warnings" class="plate" data-var-src="s36-warnings" data-layout-allow-overlap src="assets/studio/s36-warnings.png" alt="" style="left:221px;top:429px;width:703px;height:166px" />
+        <img id="s36-video" class="plate" data-var-src="s36-video" data-layout-allow-overlap src="assets/studio/s36-warning-frame.png" alt="" style="left:1069px;top:376px;width:612px;height:346px;opacity:0" />
+        <div id="s36-jump-out" class="spot" data-layout-allow-overlap style="left:245px;top:429px;width:90px;height:25px;opacity:0"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s36-video", {"opacity": 0, "scale": 0.97}, {"opacity": 1, "scale": 1, "duration": 0.48, "ease": "power3.out"}, 1.78);
+    tl.fromTo("#s36-jump-out", {"opacity": 0}, {"opacity": 1, "duration": 0.42, "ease": "power3.out"}, 3.9);
+    tl.fromTo("#s36-leader path", {"strokeDashoffset": 950}, {"strokeDashoffset": 0, "duration": 0.62, "ease": "power2.inOut"}, 3.9);
+    tl.fromTo("#s36-seek", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 6.46);
+    tl.fromTo("#s36-seek", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 6.46);
+    tl.to("#s36-cam", {"scale": 1.036, "duration": 3.612, "ease": "sine.inOut"}, 0.55);
+    tl.fromTo("#s36-accent", {"scaleX": 0.21}, {"scaleX": 1, "duration": 0.41, "ease": "power3.out"}, 3.9);
+    tl.fromTo("#s36-cam", {"clipPath": "inset(0% 36% 0% 0%)"}, {"clipPath": "inset(0% 0% 0% 0%)", "duration": 0.34, "ease": "power2.out"}, 0);
+    tl.to("#s36-cam", {"clipPath": "inset(29% 8% 30% 8% round 38px)", "duration": 0.275, "ease": "power2.in"}, 8.11);
+    window.__timelines["s36"] = tl;
+  </script>
+</template>

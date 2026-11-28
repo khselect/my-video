@@ -1,0 +1,45 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+  </style>
+  <div id="root" data-composition-id="s48" data-width="1920" data-height="1080" data-shape="checklist-terminal" data-camera="pan" data-transition="mask-reveal">
+    <div id="s48-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s48-chapter" class="scene-chapter" data-var-text="s48-chapter">게시</div>
+      <h1 id="s48-title" class="scene-title" data-var-text="s48-title">실패하면 로그 보기</h1>
+      <div id="s48-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s48-cam" class="shot" data-layout-allow-overflow>
+        <svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true" data-layout-allow-overlap>
+          <g id="s48-panel"><rect x="283" y="350" width="1354" height="484" rx="24" fill="#1b1e2d" stroke="#51596c" stroke-width="3" /><path d="M283 506L1637 506" fill="none" stroke="#51596c" stroke-width="3" stroke-linecap="round"/></g>
+          <g id="s48-interrupted" opacity="0"><rect x="340" y="419" width="792" height="35" rx="10" fill="#37496d" stroke="none" stroke-width="3" /><rect x="340" y="419" width="510" height="35" rx="10" fill="#55c5a5" stroke="none" stroke-width="3" /><path d="M1194 410 l29 53 h-58 z" fill="#1b1e2d" stroke="#f07976" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M1194 429L1194 444" fill="none" stroke="#f07976" stroke-width="5" stroke-linecap="round"/><circle cx="1194" cy="453" r="2.7" fill="#f07976" stroke="none" stroke-width="4"/></g>
+          <g id="s48-button" opacity="0"><rect x="1264" y="394" width="299" height="85" rx="16" fill="#41331f" stroke="#ffb547" stroke-width="3" /></g>
+          <g id="s48-log-0" opacity="0"><path d="M366 573L1086 573" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/></g>
+          <g id="s48-log-1" opacity="0"><path d="M366 630L1141 630" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/></g>
+          <g id="s48-log-2" opacity="0"><path d="M366 687L1196 687" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/></g>
+          <g id="s48-log-3" opacity="0"><path d="M366 744L1251 744" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/></g>
+          <g id="s48-last-line"><path d="M366 777H1252" fill="none" stroke="#ffb547" stroke-width="6" stroke-linecap="butt" stroke-linejoin="round" pathLength="888" stroke-dasharray="888" stroke-dashoffset="888"/></g>
+        </svg>
+        <div id="s48-log-label" class="label" data-var-text="s48-log-label" style="left:1414px;top:414px;color:#f4f1ea;font-size:36px;translate:-50% 0;opacity:0">로그 보기</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s48-interrupted", {"opacity": 0, "scaleX": 0.65, "svgOrigin": "180 600"}, {"opacity": 1, "scaleX": 1, "duration": 0.5, "ease": "power3.out"}, 1.92);
+    tl.fromTo("#s48-button", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 3.66);
+    tl.fromTo("#s48-button", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 3.66);
+    tl.fromTo("#s48-log-label", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 3.66);
+    tl.fromTo("#s48-log-0", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 4.44);
+    tl.fromTo("#s48-log-1", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 4.53);
+    tl.fromTo("#s48-log-2", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 4.62);
+    tl.fromTo("#s48-log-3", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 4.71);
+    tl.fromTo("#s48-last-line path", {"strokeDashoffset": 888}, {"strokeDashoffset": 0, "duration": 0.62, "ease": "power2.inOut"}, 4.92);
+    tl.to("#s48-cam", {"x": -63, "duration": 3.754, "ease": "sine.inOut"}, 0.55);
+    tl.fromTo("#s48-accent", {"scaleX": 0.21}, {"scaleX": 1, "duration": 0.41, "ease": "power3.out"}, 3.66);
+    tl.fromTo("#s48-cam", {"clipPath": "inset(0% 36% 0% 0%)"}, {"clipPath": "inset(0% 0% 0% 0%)", "duration": 0.34, "ease": "power2.out"}, 0);
+    tl.to("#s48-cam", {"clipPath": "inset(29% 8% 30% 8% round 38px)", "duration": 0.275, "ease": "power2.in"}, 7.87);
+    window.__timelines["s48"] = tl;
+  </script>
+</template>

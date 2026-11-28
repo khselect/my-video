@@ -1,0 +1,52 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+  </style>
+  <div id="root" data-composition-id="s40" data-width="1920" data-height="1080" data-shape="source-figure" data-camera="tilt" data-transition="mask-reveal">
+    <div id="s40-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s40-chapter" class="scene-chapter" data-var-text="s40-chapter">렌더</div>
+      <h1 id="s40-title" class="scene-title" data-var-text="s40-title">수정 → 제작 → 미리보기</h1>
+      <div id="s40-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s40-cam" class="shot" data-layout-allow-overflow>
+        <svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true" data-layout-allow-overlap>
+          <g id="s40-mat"><rect x="192" y="408" width="1073" height="255" rx="24" fill="#292d3d" stroke="#51596c" stroke-width="3" /></g>
+          <g id="s40-pointer-1" opacity="0"><path d="M1270 410L1305 410" fill="none" stroke="#ffb547" stroke-width="4" stroke-linecap="round"/><circle cx="1268" cy="410" r="6" fill="#ffb547" stroke="none" stroke-width="4"/></g>
+          <g id="s40-approval-link"><path d="M270 532 V702 H1155 Q1220 702 1220 642" fill="none" stroke="#55c5a5" stroke-width="6" stroke-linecap="butt" stroke-linejoin="round" pathLength="1180" stroke-dasharray="1180" stroke-dashoffset="1180"/></g>
+        </svg>
+        <img id="s40-screen" class="plate" data-var-src="s40-screen" data-layout-allow-overlap src="assets/studio/s40-screen.png" alt="" style="left:205px;top:421px;width:1047px;height:229px" />
+        <div id="s40-focus-1" class="spot" data-layout-allow-overlap style="left:209px;top:490px;width:1029px;height:47px;opacity:0"></div>
+        <div id="s40-caption-1" class="label" data-var-text="s40-caption-1" style="left:1325px;top:390px;color:#1b1e2d;font-size:36px;opacity:0">게시할 버전</div>
+        <div id="s40-approve-label" class="label" data-var-text="s40-approve-label" style="left:1325px;top:552px;color:#1b1e2d;font-size:36px;opacity:0">이 단계 승인</div>
+        <div id="s40-focus-2" class="spot" data-layout-allow-overlap style="left:207px;top:495px;width:130px;height:38px;opacity:0"></div>
+        <div id="s40-focus-3" class="spot" data-layout-allow-overlap style="left:1113px;top:583px;width:131px;height:63px;opacity:0"></div>
+        <div id="s40-approved" class="confirm-badge" aria-hidden="true" data-layout-allow-overlap style="left:258px;top:513px;opacity:0"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s40-focus-1", {"opacity": 0, "scale": 1.08}, {"opacity": 1, "scale": 1, "duration": 0.44, "ease": "power3.out"}, 2.5);
+    tl.fromTo("#s40-pointer-1", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 2.5);
+    tl.fromTo("#s40-pointer-1", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 2.5);
+    tl.fromTo("#s40-caption-1", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 2.5);
+    tl.to("#s40-focus-1", {"opacity": 0, "duration": 0.26, "ease": "power2.in"}, 3.04);
+    tl.fromTo("#s40-focus-2", {"opacity": 0, "scale": 1.08}, {"opacity": 1, "scale": 1, "duration": 0.44, "ease": "power3.out"}, 3.04);
+    tl.to("#s40-focus-2", {"opacity": 0, "duration": 0.26, "ease": "power2.in"}, 3.58);
+    tl.fromTo("#s40-focus-3", {"opacity": 0, "scale": 1.08}, {"opacity": 1, "scale": 1, "duration": 0.44, "ease": "power3.out"}, 3.58);
+    tl.fromTo("#s40-approval-link path", {"strokeDashoffset": 1180}, {"strokeDashoffset": 0, "duration": 0.62, "ease": "power2.inOut"}, 3.58);
+    tl.fromTo("#s40-approved", {"opacity": 0, "scale": 0.8}, {"opacity": 1, "scale": 1, "duration": 0.32, "ease": "power3.out"}, 3.58);
+    tl.to("#s40-approved", {"opacity": 0.25, "scale": 0.92, "duration": 0.28, "ease": "power2.in"}, 6.64);
+    tl.to("#s40-approved", {"opacity": 1, "scale": 1, "duration": 0.39, "ease": "power3.out"}, 7.54);
+    tl.to("#s40-focus-3", {"scale": 0.965, "duration": 0.14, "ease": "power2.in"}, 7.18);
+    tl.to("#s40-focus-3", {"scale": 1, "duration": 0.26, "ease": "power3.out"}, 7.32);
+    tl.to("#s40-cam", {"y": -48, "duration": 3.996, "ease": "sine.inOut"}, 0.55);
+    tl.fromTo("#s40-accent", {"scaleX": 0.21}, {"scaleX": 1, "duration": 0.41, "ease": "power3.out"}, 3.58);
+    tl.fromTo("#s40-cam", {"clipPath": "inset(0% 36% 0% 0%)"}, {"clipPath": "inset(0% 0% 0% 0%)", "duration": 0.34, "ease": "power2.out"}, 0);
+    tl.to("#s40-cam", {"clipPath": "inset(29% 8% 30% 8% round 38px)", "duration": 0.275, "ease": "power2.in"}, 8.59);
+    tl.fromTo("#s40-approve-label", { opacity:0, y:12 }, { opacity:1, y:0, duration:0.36, ease:"power3.out" }, 4.18);
+    window.__timelines["s40"] = tl;
+  </script>
+</template>

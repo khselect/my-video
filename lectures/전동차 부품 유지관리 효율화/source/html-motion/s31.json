@@ -1,0 +1,26 @@
+{
+  "section": "#s16",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "고장의 70%",
+      "start": 0.3,
+      "end": 5.24
+    },
+    {
+      "text": "평균 22일 전에 경보",
+      "start": 5.24,
+      "end": 7.66
+    }
+  ],
+  "motion": {
+    "file": "rail-explain.html",
+    "id": 31,
+    "draw": "alarms",
+    "topic": "이상 징후 조기 경보",
+    "title": "같은 헛경보 조건에서 얼마나 찾아냈을까",
+    "source": "모의 실험",
+    "beat": 5.24
+  }
+}

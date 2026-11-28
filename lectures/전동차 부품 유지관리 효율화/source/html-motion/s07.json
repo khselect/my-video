@@ -1,0 +1,17 @@
+{
+  "section": "#s4",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "편성 간 고장이 서로 독립",
+      "start": 0.3,
+      "end": 3.92
+    },
+    {
+      "text": "30편성 이상이 준비될 확률",
+      "start": 3.92,
+      "end": 7.9
+    }
+  ]
+}

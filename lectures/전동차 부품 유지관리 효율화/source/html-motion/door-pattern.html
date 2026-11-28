@@ -1,0 +1,65 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>출입문별 정상 패턴과 이상 징후</title>
+<style>*{margin:0}canvas{display:block;width:100vw;height:100vh}</style>
+<canvas width="1280" height="720"></canvas>
+<script>
+const ctx=document.querySelector('canvas').getContext('2d');
+const stages=['출입문마다 평소 움직임을 기록합니다','같은 기준선 아래에선 변화가 가려집니다','오늘 값을 각 문의 평소 범위와 비교합니다','같은 변화도 평소 흔들림에 따라 다릅니다'];
+const doors=[
+  {name:'출입문 A',detail:'평소 빠른 문',base:410,spread:8,history:[-2,1,-1,2,-2,0,1,-1],ink:'#0c7770',wash:'#d9eeea'},
+  {name:'출입문 B',detail:'평소 느린 문',base:346,spread:36,history:[-13,9,-6,13,-11,5,12,-9],ink:'#3f648e',wash:'#e1ebf5'}
+];
+function ease(v){v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)}
+function rect(x,y,w,h,color,r=0){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function line(x,y,xx,yy,color,width=2,dashed=false){
+  ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dashed?[8,5]:[]);
+  ctx.moveTo(x,y);ctx.lineTo(xx,yy);ctx.stroke();ctx.setLineDash([]);
+}
+function label(x,y,text,size,color='#192f39',bold=false){
+  ctx.fillStyle=color;ctx.font=(bold?'700 ':'400 ')+size+'px system-ui,sans-serif';ctx.fillText(text,x,y);
+}
+function dot(x,y,r,color){ctx.beginPath();ctx.fillStyle=color;ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+function renderMotion(t,duration,{phase,beat}){
+  rect(0,0,1280,720,'#f4f6f4');
+  label(60,56,'전동차 유지관리   /   출입문 이상 징후',22,'#326860',true);
+  label(1090,56,'설명용 모식도',18);
+  label(59,138,stages[phase],47,'#192f39',true);
+  doors.forEach(({name,detail,base,spread,history,ink,wash},k)=>{
+    const left=50+602*k,x=left+64,last=x+438;
+    rect(left,174,577,427,'#cbd9d6',16);rect(left+1,175,575,425,'white',16);
+    const gap=phase===0 ? 6*(1-ease(t/1.8)) : 0;
+    rect(left+24,196,64,66,ink,7);rect(left+27,199,58,60,'white',5);
+    for(const dx of [0,1]){
+      const xx=left+30+dx*(26+gap);
+      rect(xx,202,24-gap,54,ink,3);rect(xx+3,206,18-gap,22,'white',2);
+    }
+    label(left+103,227,name,30,ink,true);label(left+103,252,detail,21);
+    label(x,294,'닫힘 시간  ↑ 길어짐',18);
+    [327,368,409,450].forEach(y=>line(x,y,last+20,y,'#e6edeb',1));
+    const band=phase===2?ease((t-.3)/1):Number(phase>2);
+    if(band){rect(x,base-spread,458*band,2*spread,wash);line(x,base,x+458*band,base,ink,2,true)}
+    const common=phase===1?ease((t-.3)/.8):phase===2?1-ease((t-.3)/.8):0;
+    if(common){line(x,305,x+458*common,305,'#963f1c',2,true);if(common>.9)label(last-128,291,'공통 경보 기준',17,'#963f1c',true)}
+    const count=phase===0?Math.min(8,Math.max(0,1+Math.floor((t-.6)*1.65))):8;
+    const px=j=>x+14+43*j,py=j=>base-2*history[j];
+    for(let j=0;j<count;j++){
+      if(j)line(px(j-1),py(j-1),px(j),py(j),ink,3);
+      dot(px(j),py(j),5,ink);
+    }
+    const today=k===0?(phase===1?ease((t-beat)/.8):Number(phase>=2)):(phase===3?ease((t-.3)/.9):0);
+    if(today){
+      const y=base-29*today;
+      line(px(7),py(7),last,y,ink,3);dot(last,y,9,'#b85728');dot(last,y,4,'white');
+      label(last-13,y-17,'오늘',18,'#93411c',true);
+      if(band>.9){line(last+18,base,last+18,y,'#93411c',3);for(const v of [base,y])line(last+14,v,last+22,v,'#93411c')}
+    }
+    line(x,457,last+20,457,'#a3b5b2',1);label(x,482,'이전 기록',18);label(last-12,482,'오늘',18);
+    if(phase===0){
+      label(x,546,'모터 전류',22,ink,true);
+      for(let j=0;j<count;j++){const h=[12,18,15,20,16,18,14,17][(j+k)%8];rect(x+117+j*38,549-h,19,h,ink,3)}
+    }else{
+      const notes=[['공통 기준 아래','공통 기준 아래'],['평소 범위 밖','문별 평소 범위'],['같은 변화 · 평소 범위 밖','같은 변화 · 평소 범위 안']];
+      label(x,550,notes[phase-1][k],24,ink,true);
+    }
+  });
+}
+</script></html>

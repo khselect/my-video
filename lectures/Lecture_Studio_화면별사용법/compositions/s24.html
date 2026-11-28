@@ -1,0 +1,58 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+  </style>
+  <div id="root" data-composition-id="s24" data-width="1920" data-height="1080" data-shape="source-figure" data-camera="parallax" data-transition="mask-reveal">
+    <div id="s24-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s24-chapter" class="scene-chapter" data-var-text="s24-chapter">장면</div>
+      <h1 id="s24-title" class="scene-title" data-var-text="s24-title">화면 톤 · 강조색 · 자막</h1>
+      <div id="s24-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s24-cam" class="shot" data-layout-allow-overflow>
+        <svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true" data-layout-allow-overlap>
+          <g id="s24-mat"><rect x="192" y="367" width="1026" height="331" rx="24" fill="#292d3d" stroke="#51596c" stroke-width="3" /></g>
+          <g id="s24-pointer-1" opacity="0"><path d="M1223 410L1258 410" fill="none" stroke="#ffb547" stroke-width="4" stroke-linecap="round"/><circle cx="1221" cy="410" r="6" fill="#ffb547" stroke="none" stroke-width="4"/></g>
+          <g id="s24-pointer-2" opacity="0"><path d="M1223 515L1258 515" fill="none" stroke="#ffb547" stroke-width="4" stroke-linecap="round"/><circle cx="1221" cy="515" r="6" fill="#ffb547" stroke="none" stroke-width="4"/></g>
+          <g id="s24-pointer-3" opacity="0"><path d="M1223 620L1258 620" fill="none" stroke="#ffb547" stroke-width="4" stroke-linecap="round"/><circle cx="1221" cy="620" r="6" fill="#ffb547" stroke="none" stroke-width="4"/></g>
+          <g id="s24-gold-underline"><path d="M283 824H542" fill="none" stroke="#ffb547" stroke-width="6" stroke-linecap="butt" stroke-linejoin="round" pathLength="259" stroke-dasharray="259" stroke-dashoffset="259"/></g>
+        </svg>
+        <img id="s24-screen" class="plate" data-var-src="s24-screen" data-layout-allow-overlap src="assets/studio/s24-screen.png" alt="" style="left:205px;top:380px;width:1000px;height:305px" />
+        <div id="s24-focus-1" class="spot" data-layout-allow-overlap style="left:209px;top:463px;width:497px;height:60px;opacity:0"></div>
+        <div id="s24-caption-1" class="label" data-var-text="s24-caption-1" style="left:1278px;top:390px;color:#1b1e2d;font-size:36px;opacity:0">화면 톤</div>
+        <div id="s24-focus-2" class="spot" data-layout-allow-overlap style="left:709px;top:463px;width:157px;height:62px;opacity:0"></div>
+        <div id="s24-caption-2" class="label" data-var-text="s24-caption-2" style="left:1278px;top:495px;color:#1b1e2d;font-size:36px;opacity:0">강조색</div>
+        <div id="s24-focus-3" class="spot" data-layout-allow-overlap style="left:209px;top:560px;width:499px;height:67px;opacity:0"></div>
+        <div id="s24-caption-3" class="label" data-var-text="s24-caption-3" style="left:1278px;top:600px;color:#1b1e2d;font-size:36px;opacity:0">자막</div>
+        <div id="s24-focus-4" class="spot" data-layout-allow-overlap style="left:212px;top:624px;width:139px;height:54px;opacity:0"></div>
+        <div id="s24-sample-key" class="label" data-var-text="s24-sample-key" style="left:282px;top:744px;color:#1b1e2d;font-size:60px">부품 수명</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s24-focus-1", {"opacity": 0, "scale": 1.08}, {"opacity": 1, "scale": 1, "duration": 0.44, "ease": "power3.out"}, 0.3);
+    tl.fromTo("#s24-pointer-1", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 0.3);
+    tl.fromTo("#s24-pointer-1", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 0.3);
+    tl.fromTo("#s24-caption-1", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 0.3);
+    tl.to("#s24-focus-1", {"opacity": 0, "duration": 0.26, "ease": "power2.in"}, 1.4);
+    tl.fromTo("#s24-focus-2", {"opacity": 0, "scale": 1.08}, {"opacity": 1, "scale": 1, "duration": 0.44, "ease": "power3.out"}, 1.4);
+    tl.fromTo("#s24-pointer-2", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 1.4);
+    tl.fromTo("#s24-pointer-2", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 1.4);
+    tl.fromTo("#s24-caption-2", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 1.4);
+    tl.to("#s24-focus-2", {"opacity": 0, "duration": 0.26, "ease": "power2.in"}, 2.08);
+    tl.fromTo("#s24-focus-3", {"opacity": 0, "scale": 1.08}, {"opacity": 1, "scale": 1, "duration": 0.44, "ease": "power3.out"}, 2.08);
+    tl.fromTo("#s24-pointer-3", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 2.08);
+    tl.fromTo("#s24-pointer-3", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 2.08);
+    tl.fromTo("#s24-caption-3", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 2.08);
+    tl.to("#s24-focus-3", {"opacity": 0, "duration": 0.26, "ease": "power2.in"}, 5.04);
+    tl.fromTo("#s24-focus-4", {"opacity": 0, "scale": 1.08}, {"opacity": 1, "scale": 1, "duration": 0.44, "ease": "power3.out"}, 5.04);
+    tl.fromTo("#s24-gold-underline path", {"strokeDashoffset": 259}, {"strokeDashoffset": 0, "duration": 0.62, "ease": "power2.inOut"}, 7.06);
+    tl.to("#s24-cam", {"x": -44, "y": -12, "duration": 4.867, "ease": "sine.inOut"}, 0.55);
+    tl.fromTo("#s24-accent", {"scaleX": 0.21}, {"scaleX": 1, "duration": 0.41, "ease": "power3.out"}, 1.4);
+    tl.fromTo("#s24-cam", {"clipPath": "inset(0% 36% 0% 0%)"}, {"clipPath": "inset(0% 0% 0% 0%)", "duration": 0.34, "ease": "power2.out"}, 0);
+    tl.to("#s24-cam", {"clipPath": "inset(29% 8% 30% 8% round 38px)", "duration": 0.275, "ease": "power2.in"}, 9.07);
+    window.__timelines["s24"] = tl;
+  </script>
+</template>

@@ -57,6 +57,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("slug")
     ap.add_argument("--source", help="document in sources/ to attach")
+    ap.add_argument("--series-guide", choices=["", "studio-lecture"], default="")
     ap.add_argument("--title", default="")
     ap.add_argument("--with-example", action="store_true", help="start from the 45 s reference lecture")
     ap.add_argument("--restore-assets", action="store_true", help="only re-fetch vendored GSAP and fonts")
@@ -90,6 +91,7 @@ def main() -> None:
                                 "assets/vendor/gsap.min.js", text), encoding="utf-8")
 
     state = {"slug": a.slug, "title": a.title or a.slug, "source": a.source, "brief": {}, "stages": {}}
+    state["series_guide"] = a.series_guide
     (project / "lecture.json").write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"lecture ready: {project}")
 

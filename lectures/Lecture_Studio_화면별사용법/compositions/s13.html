@@ -1,0 +1,47 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+  </style>
+  <div id="root" data-composition-id="s13" data-width="1920" data-height="1080" data-shape="checklist-terminal" data-camera="pan" data-transition="match-cut">
+    <div id="s13-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s13-chapter" class="scene-chapter" data-var-text="s13-chapter">대본</div>
+      <h1 id="s13-title" class="scene-title" data-var-text="s13-title">원문 위치 → 근거 보기</h1>
+      <div id="s13-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s13-cam" class="shot" data-layout-allow-overflow>
+        <svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true" data-layout-allow-overlap>
+          <g id="s13-select"><rect x="270" y="350" width="1358" height="86" rx="13" fill="#222635" stroke="#51596c" stroke-width="3" /><path d="M291 420L1607 420" fill="none" stroke="#51596c" stroke-width="2" stroke-linecap="round"/><path d="M1530 386l21 17l21 -17" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+          <g id="s13-selected" opacity="0"><rect x="270" y="449" width="1044" height="79" rx="13" fill="#222635" stroke="#51596c" stroke-width="3" /><path d="M291 512L1293 512" fill="none" stroke="#51596c" stroke-width="2" stroke-linecap="round"/></g>
+          <g id="s13-lookup" opacity="0"><rect x="1360" y="448" width="268" height="80" rx="13" fill="#513919" stroke="#ffb547" stroke-width="3" /></g>
+          <g id="s13-excerpt" opacity="0"><rect x="270" y="570" width="1358" height="250" rx="17" fill="#1b1e2d" stroke="#51596c" stroke-width="3" /></g>
+          <g id="s13-verification" opacity="0"><rect x="1512" y="660" width="50" height="50" rx="12" fill="#1b1e2d" stroke="#55c5a5" stroke-width="3" /><path d="M1525 685 l8 9 l16 -19" fill="none" stroke="#55c5a5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+        </svg>
+        <div id="s13-loc" class="label" data-var-text="s13-loc" style="left:304px;top:367px;color:#aeb8d8;font-size:37px;opacity:0">원문 위치</div>
+        <div id="s13-doc-name" class="label" data-var-text="s13-doc-name" style="left:308px;top:468px;color:#f4f1ea;font-size:38px;opacity:0">Lecture Studio 사용법</div>
+        <div id="s13-lookup-text" class="label" data-var-text="s13-lookup-text" style="left:1494px;top:466px;color:#f4f1ea;font-size:36px;translate:-50% 0;opacity:0">근거 보기</div>
+        <img id="s13-source-excerpt" class="plate" data-var-src="s13-source-excerpt" data-layout-allow-overlap src="assets/studio/s13-excerpt.png" alt="" style="left:304px;top:588px;width:1186px;height:217px;opacity:0" />
+        <div id="s13-line" class="spot" data-layout-allow-overlap style="left:322px;top:666px;width:926px;height:39px;opacity:0"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s13-loc", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 1.22);
+    tl.fromTo("#s13-selected", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 2.22);
+    tl.fromTo("#s13-doc-name", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 2.22);
+    tl.fromTo("#s13-lookup", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 4.1);
+    tl.fromTo("#s13-lookup", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 4.1);
+    tl.fromTo("#s13-lookup-text", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 4.1);
+    tl.fromTo("#s13-excerpt", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 4.1);
+    tl.fromTo("#s13-source-excerpt", {"opacity": 0, "scale": 0.97}, {"opacity": 1, "scale": 1, "duration": 0.48, "ease": "power3.out"}, 6.54);
+    tl.fromTo("#s13-line", {"opacity": 0}, {"opacity": 1, "duration": 0.37, "ease": "power3.out"}, 7.4);
+    tl.fromTo("#s13-verification", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 7.4);
+    tl.fromTo("#s13-verification", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 7.4);
+    tl.to("#s13-cam", {"x": 63, "duration": 4.011, "ease": "sine.inOut"}, 0.55);
+    tl.fromTo("#s13-accent", {"scaleX": 0.21}, {"scaleX": 1, "duration": 0.41, "ease": "power3.out"}, 4.1);
+    tl.fromTo("#s13-cam", {"clipPath": "inset(29% 8% 41% 8% round 38px)"}, {"clipPath": "inset(0% 0% 0% 0% round 0px)", "duration": 0.32, "ease": "power3.out"}, 0);
+    window.__timelines["s13"] = tl;
+  </script>
+</template>

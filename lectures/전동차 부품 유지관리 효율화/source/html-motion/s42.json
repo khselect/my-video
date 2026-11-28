@@ -1,0 +1,26 @@
+{
+  "section": "#s10",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "수리 30일로 단축",
+      "start": 0.3,
+      "end": 6.04
+    },
+    {
+      "text": "예비품 3대로 충분",
+      "start": 6.04,
+      "end": 8.86
+    }
+  ],
+  "focus": "[data-w=\"spare\"]",
+  "slider": {
+    "selector": "input[data-k=\"R\"]",
+    "from": 60,
+    "to": 30
+  },
+  "start": 0.3,
+  "end": 6.04,
+  "release": 8.86
+}

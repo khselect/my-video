@@ -1,0 +1,38 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+  </style>
+  <div id="root" data-composition-id="s02" data-width="1920" data-height="1080" data-shape="stack" data-camera="key-zoom" data-transition="zoom-through">
+    <div id="s02-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s02-chapter" class="scene-chapter" data-var-text="s02-chapter">둘러보기</div>
+      <h1 id="s02-title" class="scene-title" data-var-text="s02-title">부품 수명 읽기</h1>
+      <div id="s02-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s02-cam" class="shot" data-layout-allow-overflow>
+        <svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true" data-layout-allow-overlap>
+          <g id="s02-back"><rect x="578" y="411" width="764" height="430" rx="22" fill="#171a28" stroke="#51596c" stroke-width="3" /><path d="M602 439L1318 439" fill="none" stroke="#51596c" stroke-width="2" stroke-linecap="round"/><path d="M602 812L1318 812" fill="none" stroke="#51596c" stroke-width="3" stroke-linecap="round"/><path d="M945.7 600.0 L986.0 626.0 L945.7 652.0 Z" fill="#ffb547" stroke="#ffb547" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></g>
+          <g id="s02-stack-label" opacity="0"><rect x="578" y="313" width="764" height="79" rx="16" fill="#192449" stroke="#8b93a6" stroke-width="3" /></g>
+        </svg>
+        <div id="s02-example" class="label" data-var-text="s02-example" style="left:230px;top:342px;color:#17684e;font-size:35px;opacity:0">weibull-test</div>
+        <div id="s02-course" class="label" data-var-text="s02-course" style="left:618px;top:331px;color:#f4f1ea;font-size:48px;opacity:0">와이블 분포로 부품 수명 읽기</div>
+        <img id="s02-video" class="plate" data-var-src="s02-video" data-layout-allow-overlap src="assets/studio/example-frame.png" alt="" style="left:594px;top:421px;width:732px;height:412px;opacity:0" />
+        <div id="s02-play" class="player-play" aria-hidden="true" style="left:930px;top:594px;opacity:0"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s02-stack-label", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 1.22);
+    tl.fromTo("#s02-example", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 0.3);
+    tl.fromTo("#s02-course", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 1.22);
+    tl.fromTo("#s02-video", {"opacity": 0, "scale": 0.97}, {"opacity": 1, "scale": 1, "duration": 0.48, "ease": "power3.out"}, 4.88);
+    tl.fromTo("#s02-play", {"opacity": 0, "scale": 0.84}, {"opacity": 1, "scale": 1, "duration": 0.45, "ease": "power3.out"}, 5.78);
+    tl.to("#s02-cam", {"scale": 1.071, "duration": 0.82, "ease": "power2.inOut"}, 2.98);
+    tl.to("#s02-cam", {"scale": 1, "duration": 0.77, "ease": "power2.inOut"}, 4.2);
+    tl.fromTo("#s02-accent", {"scaleX": 0.21}, {"scaleX": 1, "duration": 0.41, "ease": "power3.out"}, 2.98);
+    tl.to("#s02-cam", {"scale": 1.3, "transformOrigin": "960px 540px", "duration": 0.285, "ease": "power3.in"}, 8.18);
+    window.__timelines["s02"] = tl;
+  </script>
+</template>

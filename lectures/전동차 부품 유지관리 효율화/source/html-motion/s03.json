@@ -1,0 +1,26 @@
+{
+  "section": "#s3",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "34편성 272량",
+      "start": 0.3,
+      "end": 4.02
+    },
+    {
+      "text": "피크 투입 30편성",
+      "start": 4.02,
+      "end": 6.78
+    }
+  ],
+  "motion": {
+    "file": "rail-explain.html",
+    "id": 3,
+    "draw": "intro",
+    "topic": "피크 수송",
+    "title": "혼잡 시간에 투입할 편성",
+    "source": "원문 자료",
+    "beat": 4.02
+  }
+}

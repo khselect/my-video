@@ -1,0 +1,17 @@
+{
+  "section": "#s3",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "신규 차량 도입이 수년 늦어질 전망",
+      "start": 0.3,
+      "end": 4.0
+    },
+    {
+      "text": "당분간 34편성으로 운영",
+      "start": 4.0,
+      "end": 6.86
+    }
+  ]
+}

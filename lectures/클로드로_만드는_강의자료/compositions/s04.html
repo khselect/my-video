@@ -1,0 +1,51 @@
+<template>
+  <style>
+    @font-face { font-family: "Pretendard"; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: "Pretendard"; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position: absolute; inset: 0; font-family: "Pretendard"; color: #1d2030; }
+    /* 패럴랙스 뒤층: 화면보다 넓은 종이 격자 (0.5배 속도) */
+    #s04-back { position: absolute; left: -100px; top: -60px; width: 2200px; height: 1200px;
+      background-image: radial-gradient(circle, rgba(29, 32, 48, 0.12) 2px, transparent 2.5px); background-size: 48px 48px; }
+    /* 패럴랙스 앞층: 캡처 + 동그라미 (1배 속도) */
+    #s04-front { position: absolute; inset: 0; }
+    #s04-shot { position: absolute; left: 410px; top: 200px; width: 1100px; height: 796px; border-radius: 18px; overflow: hidden;
+      box-shadow: 0 24px 60px rgba(29, 32, 48, 0.18), 0 0 0 2px #dedad0; }
+    #s04-shot img { width: 1100px; height: 796px; display: block; }
+    #s04-marks { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+    #s04-title { position: absolute; left: 200px; top: 72px; font-size: 64px; font-weight: 900; letter-spacing: -0.02em; }
+    #s04-title span { background-image: linear-gradient(#ffb547, #ffb547); background-repeat: no-repeat; background-position: 0 88%; background-size: 0% 28%; padding: 0 4px; }
+    #s04-wipe { position: absolute; inset: 0; background: #1d2030; transform-origin: right center; z-index: 20; }
+  </style>
+  <div id="root" data-composition-id="s04" data-width="1920" data-height="1080" data-layout-allow-overflow>
+    <div id="s04-back"></div>
+    <div id="s04-front">
+      <div id="s04-shot"><img id="s04-img" src="assets/images/1-source.png" alt="Lecture Studio 1 원문 화면" /></div>
+      <svg id="s04-marks" viewBox="0 0 1920 1080">
+        <ellipse id="s04-o1" cx="1085" cy="473" rx="450" ry="66" fill="none" stroke="#ffb547" stroke-width="9" stroke-linecap="round" />
+        <ellipse id="s04-o2" cx="1085" cy="743" rx="460" ry="176" fill="none" stroke="#ffb547" stroke-width="9" stroke-linecap="round" />
+      </svg>
+    </div>
+    <div id="s04-title"><span id="s04-k1">끌어다 놓기</span> → <span id="s04-k2">텍스트 추출</span></div>
+    <div id="s04-wipe"></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // 와이프: 앞 장면이 덮은 남색 막을 오른쪽으로 걷어낸다
+    tl.fromTo("#s04-wipe", { scaleX: 1 }, { scaleX: 0, duration: 0.42, ease: "power2.out" }, 0);
+    tl.fromTo("#s04-shot", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.15);
+    tl.fromTo("#s04-title", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.3);
+    // 카메라: parallax — 뒤층 0.5배, 앞층 1배
+    tl.fromTo("#s04-back", { x: 0 }, { x: -25, duration: 6.48, ease: "sine.inOut" }, 0);
+    tl.fromTo("#s04-front", { x: 0 }, { x: -50, duration: 6.48, ease: "sine.inOut" }, 0);
+    // "끌어다 놓기" — 놓는 영역에 동그라미, 제목 단어에 밑줄
+    const L1 = 2 * Math.PI * Math.sqrt((450 * 450 + 66 * 66) / 2);
+    const L2 = 2 * Math.PI * Math.sqrt((460 * 460 + 176 * 176) / 2);
+    tl.fromTo("#s04-o1", { strokeDasharray: L1, strokeDashoffset: L1 }, { strokeDashoffset: 0, duration: 0.7, ease: "power2.inOut" }, 2.6);
+    tl.fromTo("#s04-k1", { backgroundSize: "0% 28%" }, { backgroundSize: "100% 28%", duration: 0.45, ease: "power3.out" }, 2.7);
+    // "추출됩니다" — 추출 결과 미리보기에 동그라미
+    tl.to("#s04-o1", { opacity: 0.35, duration: 0.3, ease: "power2.out" }, 4.2);
+    tl.fromTo("#s04-o2", { strokeDasharray: L2, strokeDashoffset: L2 }, { strokeDashoffset: 0, duration: 0.7, ease: "power2.inOut" }, 4.3);
+    tl.fromTo("#s04-k2", { backgroundSize: "0% 28%" }, { backgroundSize: "100% 28%", duration: 0.45, ease: "power3.out" }, 4.4);
+    window.__timelines["s04"] = tl;
+  </script>
+</template>

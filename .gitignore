@@ -58,6 +58,7 @@ lectures/*/style-ref/*.webp
 lectures/*/style-ref/reference.*
 lectures/*/style-ref/measure/*.jpg
 # project music: the audio file is not committed (licence, size); the analysis (beats.json, music.json) is
+lectures/*/assets/catalog-music/
 lectures/*/assets/music/*
 !lectures/*/assets/music/beats.json
 !lectures/*/assets/music/music.json

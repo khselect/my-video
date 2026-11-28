@@ -1,0 +1,125 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>전동차 유지관리 설명 장면</title>
+<style>*{margin:0} canvas{width:100vw;height:100vh;display:block}</style><canvas width="1280" height="720"></canvas>
+<script>
+const g=document.querySelector('canvas').getContext('2d');
+const ink='#193540',sea='#087876',orange='#af5028',blue='#376791',gray='#60757a',grid='#dce7e5',light='#e3f2ee';
+function text(x,y,s,size=25,color=ink,bold=false){
+  g.fillStyle=color;g.font=(bold?'700 ':'450 ')+size+'px system-ui,sans-serif';g.fillText(s,x,y);
+}
+function rect(x,y,w,h,c,r=0){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+function dot(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
+function line(x,y,xx,yy,c=gray,w=3){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(xx,yy);g.stroke()}
+function ease(t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)}
+function reveal(t,start,span=1){return ease((t-start)/span)}
+function person(x,y,c){dot(x,y,9,c);line(x,y+12,x,y+37,c,6);line(x,y+37,x-8,y+52,c,5);line(x,y+37,x+8,y+52,c,5)}
+function train(x,y,door){
+ rect(x,y,450,132,ink,19);rect(x+5,y+5,440,115,'#cbdedc',16);rect(x+6,y+89,438,17,sea);
+ for(const a of [26,98,285,357])rect(x+a,y+20,55,47,blue,6);
+ rect(x+174,y+13,95,100,ink,3);
+ for(const s of [-1,1]){const a=x+220+(s<0?-43:2)+s*door;rect(a,y+16,41,96,'#d9ebe7',4);rect(a+5,y+21,31,41,blue,3)}
+ for(const a of [65,375])dot(x+a,y+133,13,ink);
+}
+function intro(t,m){
+ if(m.id===3){
+  text(92,221,'보유 34편성',32,ink,true);
+  for(let j=0;j<34;j++){const x=100+(j%17)*62,y=276+Math.floor(j/17)*85;
+   const active=j<30 && t>m.beat+(j/30)*1.6;
+   rect(x,y,49,32,active?sea:'#bdcece',7);rect(x+8,y+6,13,10,'white',2);rect(x+29,y+6,13,10,'white',2);
+   dot(x+11,y+33,4,ink);dot(x+38,y+33,4,ink)}
+  if(t>=m.beat){text(100,511,'피크 투입  30편성',36,sea,true);text(739,511,'예비  4편성',31,gray,true)}return;
+ }
+ const move=m.id===2?reveal(t,m.beat+1.1,2.3):0;
+ train(125+move*440,274,8+11*(1-reveal(t,.3,1.7)));
+ line(84,425,1160,425,gray,5);
+ if(m.id===1){line(349,276,350,230,orange);text(270,212,'닫힘 불량',31,orange,true);
+  if(t>=m.beat){line(618,355,815,355,gray);dot(850,355,23,orange);text(900,367,'운행 가능?',35,ink,true)}
+ }else{
+  text(135,495,'신연수역',26);text(907,495,'차량기지',26);
+  const step=reveal(t,1,2);for(let j=0;j<3;j++)person(325+j*39-step*90,416+step*48,blue);
+  if(t>=m.beat)text(670,238,'승객 하차 후 회송',30,orange,true);
+ }
+}
+function hazard(t,m){
+ const names=['초기형','우발형','마모형'],colors=[blue,gray,sea];
+ if(m.id===12){
+  for(let j=0;j<3;j++){const x=111+j*390,y=488;
+   line(x,y,x+272,y,gray);line(x,y,x,y-186,gray);text(x,247,names[j],34,colors[j],true);
+   const u=reveal(t,[.3,3.2,5.42][j],1.4);
+   for(let k=1;k<=Math.round(u*90);k++){const h=v=>[145/(1+v*5),77,15+145*v*v][j];line(x+(k-1)*3,y-h((k-1)/90),x+k*3,y-h(k/90),colors[j],5)}
+  }text(98,551,'세로  고장률     /     가로  사용 기간',24,gray);return;
+ }
+ const beta=1+1.5*reveal(t,.3,4.04),x=194,y=510;
+ text(120,218,'모양 값 β  '+beta.toFixed(1),36,sea,true);
+ line(x,y,x+850,y,gray);line(x,y,x,265,gray);text(102,271,'고장률',21);
+ for(let k=1;k<=150;k++){const h=v=>beta*Math.pow(v, beta-1)*76;line(x+(k-1)*5.4,y-h((k-1)/150),x+k*5.4,y-h(k/150),sea,5)}
+ text(895,553,'사용 기간 →',23);if(t>m.beat)text(708,227,'쓸수록 고장률 증가',30,sea,true);
+}
+function costs(t,m){
+ if(m.id===15){
+  [0,1].forEach(j=>{const y=304+j*163;const start=j?m.beat:.3;const progress=reveal(t,start,1.8);
+   text(107,y-38,j?'늦은 교체':'이른 교체',31,j?orange:sea,true);line(109,y+11,1120,y+11,grid,5);
+   if(j){if(progress){dot(290+530*progress,y+11,13,orange);if(progress>.85)text(785,y-22,'고장 · 회송 비용',26,orange,true)}}
+   else for(let k=0;k<5*progress;k++){rect(200+k*150,y-5,19,32,sea,4);text(190+k*150,y+56,'교체',20,sea)}
+  });return;
+ }
+ const pts=[];let total=0;const R=t=>Math.exp(-Math.pow(t/36,2.5));
+ for(let j=1;j<=120;j++){const a=j/2;total+=(R(a-.5)+4*R(a-.25)+R(a))/12;pts.push([a,1000*(.8*R(a)+6*(1-R(a)))/total])}
+ const best=pts.reduce((a,b)=>a[1]<b[1]?a:b);const px=a=>142+a*16,py=c=>510-c*.92;
+ text(105,224,'월평균 비용  ·  천원',25,gray);line(142,510,1120,510,gray);line(142,510,142,248,gray);
+ const u=reveal(t,.15,3);for(let k=1;k<pts.length*u;k++){const [a,c]=pts[k-1],[b,d]=pts[k];if(py(c)>=248)line(px(a),py(c),px(b),py(d),sea,5)}
+ for(const a of [0,15,30,45,60])text(px(a)-10,548,String(a),21);
+ text(930,583,'교체 시점 (개월)',20,gray);
+ if(t>=m.beat){dot(px(best[0]),py(best[1]),10,orange);line(px(best[0]),py(best[1])-12,px(best[0]),303,orange);text(px(best[0])-62,285,'약 15개월 · 최저 비용',29,orange,true)}
+}
+function alarms(t,m){
+ text(94,216,'모의 실험   ·   월 헛경보 1건으로 고정',24,gray);
+ if(m.id===31){
+  const rows=[['일괄 기준',33,gray],['문별 패턴 학습',70,sea]];
+  rows.forEach(([label,n,c],j)=>{const y=275+j*93;text(99,y+32,label,28,c,true);
+   rect(342,y,740,42,grid,8);const u=j?reveal(t,.3,2.3):1;
+   rect(342,y,7.4*n*u,42,c,8);if(u>.8)text(355+7.4*n*u,y+32,n+'%',34,c,true)});
+  if(t>=m.beat){const u=reveal(t,m.beat,1.2);line(326,516,326+606*u,516,sea,5);dot(326,516,8,sea);text(182,493,'평균 22일 전 경보',30,sea,true);text(948,525,'고장',27)}
+ }else{
+  const end=1050;for(const [j,days,name,color] of [[0,22,'문별 패턴 학습',sea],[1,6,'일괄 기준',orange]]){
+   const y=316+j*107,x=end-days*30;text(98,y+9,name,27,color,true);line(342,y,end,y,grid,5);
+   const u=j?reveal(t,.3,1.4):1;line(end-(end-x)*u,y,end,y,color,8);
+   if(u>.75){dot(x,y,10,color);text(x-40,y-24,'평균 '+days+'일 전',26,color,true)}
+  }line(end,255,end,455,ink);text(end+15,352,'고장',24);
+  if(t>=m.beat){line(end-660,503,end-180,503,sea,4);text(485,551,'점검 여유  16일 차이',31,sea,true)}
+ }
+}
+function ranking(t,m){
+ if(m.id===35){
+  const labels=['사용 기간','사용 강도','최근 고장','닫힘 시간 추세','계절'];
+  labels.forEach((v,j)=>{const u=reveal(t,[.25,1.05,2.1,m.beat,m.beat+1][j],1);
+   if(!u)return;const y=221+j*71;rect(110,y,258,50,light,8);text(129,y+34,v,26,sea,true);line(369,y+25,369+275*u,y+25+(365-y-25)*u,sea,3)});
+  rect(644,309,208,112,ink,12);text(673,378,'위험 순위',32,'white',true);
+  const u=reveal(t,m.beat+1.6,1.1);for(let j=0;j<3*u;j++){rect(900,270+j*62,218-j*38,40,j===0?orange:blue,5);text(915,299+j*62,(j+1)+'순위',21,'white',true)}
+ }else{
+  text(105,247,'점검 대상 · 나이 순',30,ink,true);
+  for(let j=0;j<10;j++){rect(108+j*102,286,84,80,j===0 && t>.4?sea:grid,8);text(136+j*102,337,String(j+1),22,j===0?'white':gray,true)}
+  text(108,409,'상위 10% 점검',30,sea,true);
+  if(t>=m.beat){text(105,473,'찾은 고장의 비율',26);rect(368,444,703,37,grid,5);rect(368,444,703*.46*reveal(t,m.beat,1.6),37,blue,5);text(729,475,'46%',34,blue,true)}
+ }
+}
+function workflow(t,m){
+ const field=m.id===44,labels=field?['모델 경보 · 순위','실제 차량 확인','담당자 최종 조치']:['정비 이력','고장 코드 표준화','출입문 시범 적용'];
+ labels.forEach((v,j)=>{const x=110+j*382;const u=reveal(t,[0,.8,m.beat][j],1.3);
+  if(j)line(x-75,360,x-14,360,u?sea:grid,4);
+  rect(x,235,300,244,u?light:'#eef2f1',13);
+  if(!u)return;
+  if(j===0){for(let k=0;k<3;k++){rect(x+52,278+k*35,192-k*17,20,k===0?orange:blue,4)}}
+  else if(j===1 && field){trainMini(x+48,290);dot(x+206,320,29,sea);text(x+190,331,'✓',30,'white',true)}
+  else if(j===1){for(let k=0;k<3;k++){text(x+34,290+k*36,'기록',20);line(x+89,283+k*36,x+162,318,sea)}rect(x+162,298,99,38,sea,4);text(x+174,324,'공통 코드',18,'white')}
+  else if(field){person(x+85,283,blue);line(x+130,324,x+210,324,sea,3);text(x+193,342,'✓',46,sea,true)}
+  else{text(x+34,306,'교체 주기',25,sea,true);line(x+34,324,x+259,324,grid);text(x+34,364,'닫힘 시간 이상 경보',24,blue,true)}
+  text(x+19,446,v,24,ink,true);
+ });
+}
+function trainMini(x,y){rect(x,y,141,60,ink,9);for(let i=0;i<4;i++)rect(x+12+i*31,y+9,22,20,light,4);dot(x+30,y+60,8,ink);dot(x+111,y+60,8,ink)}
+function renderMotion(t,duration,m){
+ rect(0,0,1280,720,'#f3f7f6');text(65,64,'인천 도시철도   /   '+m.topic,22,sea,true);text(1070,64,m.source,19,gray);
+ text(65,139,m.title,44,ink,true);rect(63,173,1154,430,'white',18);
+ const draw={intro,hazard,costs,alarms,ranking,workflow};draw[m.draw](t,m);
+}
+</script></html>

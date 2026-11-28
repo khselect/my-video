@@ -3,6 +3,8 @@
 문서 한 편을 진행자 없는 영상(강의·스토리 애니메이션·홍보 클립)으로 만드는 작업 공간.
 절차는 [WORKFLOW.md](WORKFLOW.md), 작업 기록은 [docs/DEVLOG.md](docs/DEVLOG.md), 화면별 사용법은 [docs/USAGE.md](docs/USAGE.md), 스타일 형식은 [studio/styles/SCHEMA.md](studio/styles/SCHEMA.md).
 
+프로젝트 생성 시 지정한 `lecture.json`의 `background_mood`를 스토리보드·장면 배경·썸네일 제작에 적용한다. 비어 있으면 선택한 스타일의 기본 배경을 따른다.
+
 ## 작업 원칙 (기존)
 
 1. **나레이션 먼저, 영상은 그 길이에 맞춘다.** 장면 길이는 `build/audio/manifest.json` 이 정한다.

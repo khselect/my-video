@@ -1,0 +1,22 @@
+{
+  "section": "#s16",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "오늘 값 − 이 문의 평소 값",
+      "start": 0.3,
+      "end": 4.2
+    },
+    {
+      "text": "이상 징후 조기 경보",
+      "start": 4.2,
+      "end": 6.94
+    }
+  ],
+  "motion": {
+    "file": "door-pattern.html",
+    "phase": 2,
+    "beat": 4.2
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "section": "#s24",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "통계로 기준",
+      "start": 0.3,
+      "end": 3.92
+    },
+    {
+      "text": "대상·시점은 머신러닝으로",
+      "start": 3.92,
+      "end": 7.74
+    }
+  ]
+}

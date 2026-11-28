@@ -1,0 +1,37 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+  </style>
+  <div id="root" data-composition-id="s25" data-width="1920" data-height="1080" data-shape="converge" data-camera="tilt" data-transition="match-cut">
+    <div id="s25-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s25-chapter" class="scene-chapter" data-var-text="s25-chapter">장면</div>
+      <h1 id="s25-title" class="scene-title" data-var-text="s25-title">참고 링크 + 캡처 → 스타일 메모</h1>
+      <div id="s25-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s25-cam" class="shot" data-layout-allow-overflow>
+        <svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true" data-layout-allow-overlap>
+          <g id="s25-link-card" opacity="0"><rect x="293" y="388" width="437" height="124" rx="13" fill="#222635" stroke="#51596c" stroke-width="3" /><path d="M314 496L709 496" fill="none" stroke="#51596c" stroke-width="2" stroke-linecap="round"/><path d="M347 455l-8 8a12 12 0 0 0 17 17l17 -17a12 12 0 0 0 0 -17M373 437l8 -8a12 12 0 0 0 -17 -17l-17 17a12 12 0 0 0 0 17" fill="none" stroke="#ffb547" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M414 447L631 447" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/></g>
+          <g id="s25-capture" opacity="0"><rect x="1190" y="357" width="437" height="246" rx="22" fill="#171a28" stroke="#51596c" stroke-width="3" /><path d="M1214 385L1603 385" fill="none" stroke="#51596c" stroke-width="2" stroke-linecap="round"/><path d="M1214 574L1603 574" fill="none" stroke="#51596c" stroke-width="3" stroke-linecap="round"/><path d="M1268.66 519.36v-103.32m0 103.32h284.05" fill="none" stroke="#8b93a6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><path d="M1277.4 430.8C1391.02 433.26 1408.5 502.14 1543.97 507.06" fill="none" stroke="#55c5a5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M1290.51 546.4200000000001L1478.42 546.4200000000001" fill="none" stroke="#55c5a5" stroke-width="3" stroke-linecap="round"/></g>
+          <g id="s25-merge" opacity="0"><path d="M733 619v40h454v-40M960 659V721" fill="none" stroke="#55c5a5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+          <g id="s25-memo" opacity="0"><rect x="684" y="720" width="552" height="121" rx="20" fill="#182547" stroke="#ffb547" stroke-width="3" /><circle cx="739" cy="781" r="16" fill="#ffb547" stroke="none" stroke-width="4"/><circle cx="790" cy="781" r="16" fill="#55c5a5" stroke="none" stroke-width="4"/><rect x="847" y="763" width="43" height="37" rx="6" fill="none" stroke="#8b93a6" stroke-width="3" /><path d="M932 782L1040 782" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/><path d="M1024.7 791.4L1040 782L1024.7 772.6" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M1075 766L1183 766" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/><path d="M1075 795L1156 795" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/></g>
+        </svg>
+        
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s25-link-card", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 1.7);
+    tl.fromTo("#s25-capture", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 2.22);
+    tl.to("#s25-link-card", {"x": 218, "y": 114, "scale": 0.74, "transformOrigin": "50% 50%", "duration": 0.68, "ease": "power2.inOut"}, 4.48);
+    tl.to("#s25-capture", {"x": -221, "y": 114, "scale": 0.74, "transformOrigin": "50% 50%", "duration": 0.68, "ease": "power2.inOut"}, 4.48);
+    tl.fromTo("#s25-merge", {"opacity": 0, "scaleX": 0.65, "svgOrigin": "180 600"}, {"opacity": 1, "scaleX": 1, "duration": 0.5, "ease": "power3.out"}, 4.48);
+    tl.fromTo("#s25-memo", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 5.62);
+    tl.to("#s25-cam", {"y": -48, "duration": 3.6, "ease": "sine.inOut"}, 0.55);
+    tl.fromTo("#s25-accent", {"scaleX": 0.21}, {"scaleX": 1, "duration": 0.41, "ease": "power3.out"}, 5.62);
+    tl.fromTo("#s25-cam", {"clipPath": "inset(29% 8% 41% 8% round 38px)"}, {"clipPath": "inset(0% 0% 0% 0% round 0px)", "duration": 0.32, "ease": "power3.out"}, 0);
+    window.__timelines["s25"] = tl;
+  </script>
+</template>

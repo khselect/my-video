@@ -1,0 +1,55 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+  </style>
+  <div id="root" data-composition-id="s08" data-width="1920" data-height="1080" data-shape="source-figure" data-camera="pan" data-transition="mask-reveal">
+    <div id="s08-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s08-chapter" class="scene-chapter" data-var-text="s08-chapter">기획</div>
+      <h1 id="s08-title" class="scene-title" data-var-text="s08-title">기획 입력란</h1>
+      <div id="s08-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s08-cam" class="shot" data-layout-allow-overflow>
+        <svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true" data-layout-allow-overlap>
+          <g id="s08-mat"><rect x="192" y="312" width="1036" height="512" rx="24" fill="#292d3d" stroke="#51596c" stroke-width="3" /></g>
+          <g id="s08-pointer-1" opacity="0"><path d="M1233 410L1268 410" fill="none" stroke="#ffb547" stroke-width="4" stroke-linecap="round"/><circle cx="1231" cy="410" r="6" fill="#ffb547" stroke="none" stroke-width="4"/></g>
+          <g id="s08-pointer-2" opacity="0"><path d="M1233 515L1268 515" fill="none" stroke="#ffb547" stroke-width="4" stroke-linecap="round"/><circle cx="1231" cy="515" r="6" fill="#ffb547" stroke="none" stroke-width="4"/></g>
+          <g id="s08-pointer-3" opacity="0"><path d="M1233 620L1268 620" fill="none" stroke="#ffb547" stroke-width="4" stroke-linecap="round"/><circle cx="1231" cy="620" r="6" fill="#ffb547" stroke="none" stroke-width="4"/></g>
+        </svg>
+        <img id="s08-screen" class="plate" data-var-src="s08-screen" data-layout-allow-overlap src="assets/studio/s08-screen.png" alt="" style="left:205px;top:325px;width:1010px;height:486px" />
+        <div id="s08-focus-1" class="spot" data-layout-allow-overlap style="left:212px;top:376px;width:987px;height:59px;opacity:0"></div>
+        <div id="s08-caption-1" class="label" data-var-text="s08-caption-1" style="left:1288px;top:390px;color:#1b1e2d;font-size:36px;opacity:0">영상 제목</div>
+        <div id="s08-focus-2" class="spot" data-layout-allow-overlap style="left:212px;top:435px;width:987px;height:101px;opacity:0"></div>
+        <div id="s08-caption-2" class="label" data-var-text="s08-caption-2" style="left:1288px;top:495px;color:#1b1e2d;font-size:36px;opacity:0">핵심 아이디어</div>
+        <div id="s08-focus-3" class="spot" data-layout-allow-overlap style="left:214px;top:536px;width:985px;height:74px;opacity:0"></div>
+        <div id="s08-caption-3" class="label" data-var-text="s08-caption-3" style="left:1288px;top:600px;color:#1b1e2d;font-size:36px;opacity:0">대상 · 길이</div>
+        <div id="s08-focus-4" class="spot" data-layout-allow-overlap style="left:214px;top:608px;width:985px;height:93px;opacity:0"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s08-focus-1", {"opacity": 0, "scale": 1.08}, {"opacity": 1, "scale": 1, "duration": 0.44, "ease": "power3.out"}, 2.22);
+    tl.fromTo("#s08-pointer-1", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 2.22);
+    tl.fromTo("#s08-pointer-1", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 2.22);
+    tl.fromTo("#s08-caption-1", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 2.22);
+    tl.to("#s08-focus-1", {"opacity": 0, "duration": 0.26, "ease": "power2.in"}, 2.86);
+    tl.fromTo("#s08-focus-2", {"opacity": 0, "scale": 1.08}, {"opacity": 1, "scale": 1, "duration": 0.44, "ease": "power3.out"}, 2.86);
+    tl.fromTo("#s08-pointer-2", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 2.86);
+    tl.fromTo("#s08-pointer-2", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 2.86);
+    tl.fromTo("#s08-caption-2", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 2.86);
+    tl.to("#s08-focus-2", {"opacity": 0, "duration": 0.26, "ease": "power2.in"}, 4.04);
+    tl.fromTo("#s08-focus-3", {"opacity": 0, "scale": 1.08}, {"opacity": 1, "scale": 1, "duration": 0.44, "ease": "power3.out"}, 4.04);
+    tl.fromTo("#s08-pointer-3", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 4.04);
+    tl.fromTo("#s08-pointer-3", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 4.04);
+    tl.fromTo("#s08-caption-3", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 4.04);
+    tl.to("#s08-focus-3", {"opacity": 0, "duration": 0.26, "ease": "power2.in"}, 6.0);
+    tl.fromTo("#s08-focus-4", {"opacity": 0, "scale": 1.08}, {"opacity": 1, "scale": 1, "duration": 0.44, "ease": "power3.out"}, 6.0);
+    tl.to("#s08-cam", {"x": -63, "duration": 3.901, "ease": "sine.inOut"}, 0.55);
+    tl.fromTo("#s08-accent", {"scaleX": 0.21}, {"scaleX": 1, "duration": 0.41, "ease": "power3.out"}, 0.3);
+    tl.fromTo("#s08-cam", {"clipPath": "inset(0% 36% 0% 0%)"}, {"clipPath": "inset(0% 0% 0% 0%)", "duration": 0.34, "ease": "power2.out"}, 0);
+    tl.to("#s08-cam", {"clipPath": "inset(29% 8% 30% 8% round 38px)", "duration": 0.275, "ease": "power2.in"}, 8.19);
+    window.__timelines["s08"] = tl;
+  </script>
+</template>

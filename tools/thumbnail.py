@@ -5,8 +5,7 @@
     thumbnail.py capture <html> [<html> ...]          # each page -> <name>.png (1280x720) next to it
     thumbnail.py final <png> <out.jpg>                # YouTube upload file: 1280x720 JPG under 2 MB
 
-capture uses a local Chrome/Chromium in headless mode with a throwaway profile (never the user's running
-browser). Set $CHROME to pick a binary. ffmpeg/ffprobe do the rest. Nothing leaves this machine except
+On macOS, capture uses Chrome Headless Shell. Set THUMBNAIL_HEADLESS_SHELL to its executable path. ffmpeg/ffprobe do the rest. Nothing leaves this machine except
 web fonts the page itself asks for.
 """
 import argparse
@@ -14,7 +13,7 @@ import glob
 import json
 import os
 import shutil
-import struct
+import re
 import subprocess
 import sys
 import tempfile
@@ -38,36 +37,35 @@ def find_chrome() -> str:
     sys.exit("Chrome/Chromium 을 찾지 못했습니다 — Google Chrome 을 설치하거나 CHROME 환경변수로 경로를 지정하세요")
 
 
-def png_size(p: Path) -> tuple[int, int]:
-    with p.open("rb") as f:
-        head = f.read(24)
-    return struct.unpack(">II", head[16:24])
+def thumbnail_browser() -> str:
+    if sys.platform != "darwin":
+        return find_chrome()
+    override = os.environ.get("THUMBNAIL_HEADLESS_SHELL")
+    if override:
+        candidates = [Path(override).expanduser()]
+    else:
+        root = Path.home()
+        candidates = list((root / ".cache/hyperframes/chrome/chrome-headless-shell").glob("*/*/chrome-headless-shell"))
+        candidates.extend((root / "Library/Caches/ms-playwright").glob("chromium_headless_shell-*/*/*headless*shell"))
+        candidates.sort(key=lambda p: tuple(map(int, re.findall(r"\d+", p.parent.parent.name))), reverse=True)
+    for binary in candidates:
+        if binary.resolve().name in ("chrome-headless-shell", "headless_shell") and binary.is_file() and os.access(binary, os.X_OK):
+            return str(binary.resolve())
+    sys.exit("썸네일 전용 Chrome Headless Shell을 찾지 못했습니다. THUMBNAIL_HEADLESS_SHELL에 실행 파일 경로를 지정하세요.")
 
 
 def capture(pages: list[Path]) -> None:
-    chrome = find_chrome()
+    browser = thumbnail_browser()
     for page in pages:
-        out = page.with_suffix(".png")
-        prof = tempfile.mkdtemp(prefix="thumb-chrome-")
-        try:
-            # a bit taller window: some Chrome builds subtract browser chrome from the window height
-            cmd = [chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
-                   "--no-default-browser-check", f"--user-data-dir={prof}", "--force-device-scale-factor=1",
-                   f"--window-size={W},{H}", "--virtual-time-budget=5000", "--run-all-compositor-stages-before-draw",
-                   f"--screenshot={out}", page.resolve().as_uri()]
-            r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=90)
-        finally:
-            shutil.rmtree(prof, ignore_errors=True)
-        if not out.exists():
-            print(r.stdout[-2000:])
-            sys.exit(f"캡처 실패: {page.name}")
-        w, h = png_size(out)
-        if (w, h) != (W, H):   # normalise whatever the browser produced to exactly 1280x720
-            tmp = out.with_suffix(".tmp.png")
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(out), "-vf",
-                            f"crop=min(iw\\,{W}):min(ih\\,{H}):0:0,scale={W}:{H}", str(tmp)], check=True)
-            tmp.replace(out)
-        print(f"captured {out.name} ({out.stat().st_size // 1024} KB)")
+        if not page.is_file():
+            sys.exit(f"시안 HTML이 없습니다: {page}")
+    with tempfile.TemporaryDirectory(prefix="thumbnail-") as temp:
+        subprocess.run(["node", str(Path(__file__).with_name("thumbnail_capture.mjs")), browser, temp,
+                        *[str(page.resolve()) for page in pages]], check=True, timeout=90 * len(pages))
+        for index, page in enumerate(pages):
+            out = page.with_suffix(".png")
+            shutil.move(str(Path(temp) / f"{index}.png"), out)
+            print(f"captured {out.name} ({out.stat().st_size // 1024} KB)")
 
 
 def frames(video: Path, out_dir: Path, n: int) -> None:

@@ -1,0 +1,38 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+  </style>
+  <div id="root" data-composition-id="s45" data-width="1920" data-height="1080" data-shape="checklist-terminal" data-camera="tilt" data-transition="match-cut">
+    <div id="s45-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s45-chapter" class="scene-chapter" data-var-text="s45-chapter">게시</div>
+      <h1 id="s45-title" class="scene-title" data-var-text="s45-title">합성 표시 · 원문 대조</h1>
+      <div id="s45-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s45-cam" class="shot" data-layout-allow-overflow>
+        <svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true" data-layout-allow-overlap>
+          <g id="s45-board"><rect x="321" y="351" width="1278" height="486" rx="25" fill="#1b1e2d" stroke="#51596c" stroke-width="3" /><path d="M321 587L1599 587" fill="none" stroke="#51596c" stroke-width="3" stroke-linecap="round"/></g>
+          <g id="s45-toggle" opacity="0"><rect x="1285" y="426" width="204" height="74" rx="37" fill="#263356" stroke="#51596c" stroke-width="3" /><circle cx="1326" cy="463" r="26" fill="#8b93a6" stroke="none" stroke-width="4"/></g>
+          <g id="s45-switched" opacity="0"><rect x="1285" y="426" width="204" height="74" rx="37" fill="#204747" stroke="#55c5a5" stroke-width="3" /><circle cx="1448" cy="463" r="26" fill="#55c5a5" stroke="none" stroke-width="4"/></g>
+          <g id="s45-fact" opacity="0"><path d="M399 655h65l18 18v92h-83Z" fill="#1b1e2d" stroke="#ffb547" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M464 655v18h18" fill="none" stroke="#ffb547" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M414 703L461 703" fill="none" stroke="#ffb547" stroke-width="5" stroke-linecap="round"/><path d="M414 716L464 716" fill="none" stroke="#ffb547" stroke-width="5" stroke-linecap="round"/><path d="M414 729L449 729" fill="none" stroke="#ffb547" stroke-width="5" stroke-linecap="round"/><path d="M540 692L943 692" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/><path d="M540 730L878 730" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/></g>
+          <g id="s45-checked" opacity="0"><rect x="1362" y="683" width="50" height="50" rx="12" fill="#1b1e2d" stroke="#55c5a5" stroke-width="3" /><path d="M1375 708 l8 9 l16 -19" fill="none" stroke="#55c5a5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+        </svg>
+        <div id="s45-disclosure" class="label" data-var-text="s45-disclosure" style="left:390px;top:419px;color:#f4f1ea;font-size:47px;opacity:0">합성 표시</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s45-disclosure", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 1.44);
+    tl.fromTo("#s45-toggle", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 1.44);
+    tl.fromTo("#s45-switched", {"opacity": 0, "x": -26}, {"opacity": 1, "x": 0, "duration": 0.48, "ease": "expo.out"}, 3.48);
+    tl.fromTo("#s45-fact", {"opacity": 0, "scaleX": 0.65, "svgOrigin": "180 600"}, {"opacity": 1, "scaleX": 1, "duration": 0.5, "ease": "power3.out"}, 4.56);
+    tl.fromTo("#s45-checked", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 7.78);
+    tl.fromTo("#s45-checked", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 7.78);
+    tl.to("#s45-cam", {"y": -48, "duration": 4.356, "ease": "sine.inOut"}, 0.55);
+    tl.fromTo("#s45-accent", {"scaleX": 0.21}, {"scaleX": 1, "duration": 0.41, "ease": "power3.out"}, 1.44);
+    tl.fromTo("#s45-cam", {"clipPath": "inset(29% 8% 41% 8% round 38px)"}, {"clipPath": "inset(0% 0% 0% 0% round 0px)", "duration": 0.32, "ease": "power3.out"}, 0);
+    window.__timelines["s45"] = tl;
+  </script>
+</template>

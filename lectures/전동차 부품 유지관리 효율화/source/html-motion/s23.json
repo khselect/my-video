@@ -1,0 +1,17 @@
+{
+  "section": "#s14",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "정비 작업 기록",
+      "start": 0.3,
+      "end": 4.1
+    },
+    {
+      "text": "출입문 개폐 시간, 모터 전류",
+      "start": 4.1,
+      "end": 6.78
+    }
+  ]
+}

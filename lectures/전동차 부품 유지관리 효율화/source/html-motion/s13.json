@@ -1,0 +1,35 @@
+{
+  "section": "#s6",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "모양 값 β",
+      "start": 0.3,
+      "end": 3.54
+    },
+    {
+      "text": "나이별 고장률",
+      "start": 3.54,
+      "end": 6.54
+    }
+  ],
+  "focus": "[data-w=\"haz\"]",
+  "slider": {
+    "selector": "input[data-k=\"b\"]",
+    "from": 1,
+    "to": 2.5
+  },
+  "start": 0.3,
+  "end": 4.34,
+  "release": 6.54,
+  "motion": {
+    "file": "rail-explain.html",
+    "id": 13,
+    "draw": "hazard",
+    "topic": "부품의 고장률",
+    "title": "모양 값이 바뀌면 고장률 곡선도 달라집니다",
+    "source": "와이블 모형",
+    "beat": 3.54
+  }
+}

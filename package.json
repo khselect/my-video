@@ -11,6 +11,7 @@
   "dependencies": {
     "@remotion/cli": "4.0.540",
     "@remotion/zod-types": "4.0.540",
+    "puppeteer-core": "24.43.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "remotion": "4.0.540",

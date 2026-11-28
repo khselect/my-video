@@ -1,0 +1,46 @@
+<template>
+  <style>
+    @font-face { font-family: "Pretendard"; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: "Pretendard"; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position: absolute; inset: 0; font-family: "Pretendard"; color: #1d2030; }
+    #s02-cam { position: absolute; inset: 0; transform-origin: 1040px 406px; }
+    #s02-title { position: absolute; left: 200px; top: 400px; font-size: 92px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.05; }
+    #s02-sub { position: absolute; left: 204px; top: 520px; font-size: 40px; font-weight: 700; color: #5d6378; opacity: 0; }
+    #s02-sub b { color: #1d2030; background: linear-gradient(transparent 60%, #ffb547 60%); padding: 0 4px; }
+    #s02-floor { position: absolute; left: 980px; top: 966px; width: 640px; height: 6px; border-radius: 3px; background: #dedad0; }
+    .s02-blk { position: absolute; left: 1000px; width: 600px; height: 76px; border-radius: 14px; background: #ffffff; border: 2px solid #dedad0; box-shadow: 0 6px 16px rgba(29, 32, 48, 0.06); opacity: 0; }
+    .s02-blk .n { position: absolute; left: 80px; top: 16px; font-size: 34px; font-weight: 900; color: #5d6378; }
+    .s02-blk .l { position: absolute; left: 130px; top: 14px; font-size: 38px; font-weight: 700; }
+    #s02-b1 { top: 884px; } #s02-b2 { top: 798px; } #s02-b3 { top: 712px; } #s02-b4 { top: 626px; }
+    #s02-b5 { top: 540px; } #s02-b6 { top: 454px; } #s02-b7 { top: 368px; border-color: #1d2030; }
+  </style>
+  <div id="root" data-composition-id="s02" data-width="1920" data-height="1080">
+    <div id="s02-cam">
+      <div id="s02-title">Lecture Studio</div>
+      <div id="s02-sub"><b>일곱 단계</b>를 차례로</div>
+      <div id="s02-floor"></div>
+      <div id="s02-b1" class="s02-blk"><span class="n">1</span><span class="l">원문</span></div>
+      <div id="s02-b2" class="s02-blk"><span class="n">2</span><span class="l">기획</span></div>
+      <div id="s02-b3" class="s02-blk"><span class="n">3</span><span class="l">대본</span></div>
+      <div id="s02-b4" class="s02-blk"><span class="n">4</span><span class="l">나레이션</span></div>
+      <div id="s02-b5" class="s02-blk"><span class="n">5</span><span class="l">장면</span></div>
+      <div id="s02-b6" class="s02-blk"><span class="n">6</span><span class="l">렌더</span></div>
+      <div id="s02-b7" class="s02-blk"><span class="n">7</span><span class="l">게시</span></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // 매치 컷 직후 제목이 들어온다
+    tl.fromTo("#s02-title", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.15);
+    // 블록이 아래에서 위로 하나씩 떨어져 쌓인다 (관통 점이 먼저 자리를 표시)
+    for (let k = 1; k <= 7; k++) {
+      const t = 0.9 + 0.3 * (k - 1);
+      tl.fromTo("#s02-b" + k, { opacity: 0, y: -110 }, { opacity: 1, y: 0, duration: 0.55, ease: "bounce.out" }, t);
+    }
+    // 카메라: key-zoom — "일곱 단계"를 말할 때 맨 위 블록으로 들어갔다 나온다
+    tl.fromTo("#s02-sub", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 2.8);
+    tl.fromTo("#s02-cam", { scale: 1 }, { scale: 1.12, duration: 0.8, ease: "power2.inOut" }, 3.3);
+    tl.to("#s02-cam", { scale: 1, duration: 0.7, ease: "power2.inOut" }, 5.0);
+    window.__timelines["s02"] = tl;
+  </script>
+</template>

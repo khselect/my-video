@@ -1,0 +1,45 @@
+<template>
+  <style>
+    @font-face { font-family: "Pretendard"; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: "Pretendard"; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position: absolute; inset: 0; font-family: "Pretendard"; color: #1d2030; }
+    #s07-cam { position: absolute; inset: 0; transform-origin: 960px 540px; }
+    .s07-chip { position: absolute; top: 492px; height: 96px; border-radius: 22px; background: #ffffff; border: 3px solid #1d2030;
+      display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 40px; font-weight: 900; white-space: nowrap; opacity: 0;
+      box-shadow: 0 10px 24px rgba(29, 32, 48, 0.08); }
+    #s07-c1 { left: 342px; width: 260px; }
+    #s07-c2 { left: 710px; width: 330px; }
+    #s07-c3 { left: 1148px; width: 430px; background: #ffb547; }
+    .s07-op { position: absolute; top: 492px; width: 60px; height: 96px; text-align: center; font-size: 60px; font-weight: 900; line-height: 92px; opacity: 0; }
+    #s07-plus { left: 626px; }
+    #s07-eq { left: 1064px; }
+    /* 칩 아이콘 (그림으로, 이모지 대신) */
+    .s07-doc { position: relative; width: 30px; height: 38px; border: 3px solid #1d2030; border-radius: 5px; background: #f6f5f1; }
+    .s07-doc::after { content: ""; position: absolute; left: 5px; top: 9px; width: 14px; height: 3px; background: #1d2030; box-shadow: 0 8px 0 #1d2030, 0 16px 0 #1d2030; }
+    .s07-ok { width: 40px; height: 40px; border-radius: 50%; background: #17795e; color: #ffffff; font-size: 26px; line-height: 40px; text-align: center; }
+    .s07-play { width: 0; height: 0; border-top: 14px solid transparent; border-bottom: 14px solid transparent; border-left: 22px solid #1d2030; }
+  </style>
+  <div id="root" data-composition-id="s07" data-width="1920" data-height="1080">
+    <div id="s07-cam">
+      <div id="s07-c1" class="s07-chip"><span class="s07-doc"></span>내 문서</div>
+      <div id="s07-plus" class="s07-op">+</div>
+      <div id="s07-c2" class="s07-chip"><span class="s07-ok">✓</span>단계별 승인</div>
+      <div id="s07-eq" class="s07-op">=</div>
+      <div id="s07-c3" class="s07-chip"><span class="s07-play"></span>나만의 강의 영상</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // 카메라: pull-out — 흩어진 칩에서 한 줄 결론 전체로 물러난다
+    tl.fromTo("#s07-cam", { scale: 1.12 }, { scale: 1, duration: 7.0, ease: "sine.inOut" }, 0);
+    // 칩 세 개가 흩어진 자리에서 말하는 순서대로 등장
+    const chips = [["#s07-c1", -42, -180, 0.55], ["#s07-c2", 85, -290, 1.9], ["#s07-c3", 117, -160, 3.3]];
+    chips.forEach(([c, dx, dy, at]) => {
+      tl.fromTo(c, { opacity: 0, x: dx, y: dy + 30, scale: 0.85 }, { opacity: 1, y: dy, scale: 1, duration: 0.45, ease: "back.out(1.9)" }, at);
+    });
+    // 가운데로 모여 한 줄 결론이 된다
+    tl.to(["#s07-c1", "#s07-c2", "#s07-c3"], { x: 0, y: 0, duration: 0.8, ease: "expo.inOut", stagger: 0.08 }, 4.0);
+    tl.fromTo(["#s07-plus", "#s07-eq"], { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2.4)", stagger: 0.1 }, 4.75);
+    window.__timelines["s07"] = tl;
+  </script>
+</template>

@@ -1,0 +1,40 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+  </style>
+  <div id="root" data-composition-id="s27" data-width="1920" data-height="1080" data-shape="axis" data-camera="key-zoom" data-transition="wipe">
+    <div id="s27-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s27-chapter" class="scene-chapter" data-var-text="s27-chapter">장면</div>
+      <h1 id="s27-title" class="scene-title" data-var-text="s27-title">장면 경계 · 박자</h1>
+      <div id="s27-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s27-cam" class="shot" data-layout-allow-overflow>
+        <svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true" data-layout-allow-overlap>
+          <g id="s27-axis"><path d="M291 595L1629 595" fill="none" stroke="#8b93a6" stroke-width="4" stroke-linecap="round"/><path d="M291 739L1629 739" fill="none" stroke="#51596c" stroke-width="4" stroke-linecap="round"/></g>
+          <g id="s27-beats" opacity="0"><path d="M310 709L310 754" fill="none" stroke="#55c5a5" stroke-width="3" stroke-linecap="round"/><circle cx="310" cy="738" r="6" fill="#55c5a5" stroke="none" stroke-width="4"/><path d="M418 709L418 754" fill="none" stroke="#55c5a5" stroke-width="3" stroke-linecap="round"/><circle cx="418" cy="738" r="6" fill="#55c5a5" stroke="none" stroke-width="4"/><path d="M526 709L526 754" fill="none" stroke="#55c5a5" stroke-width="3" stroke-linecap="round"/><circle cx="526" cy="738" r="6" fill="#55c5a5" stroke="none" stroke-width="4"/><path d="M634 709L634 754" fill="none" stroke="#55c5a5" stroke-width="3" stroke-linecap="round"/><circle cx="634" cy="738" r="6" fill="#55c5a5" stroke="none" stroke-width="4"/><path d="M742 709L742 754" fill="none" stroke="#55c5a5" stroke-width="3" stroke-linecap="round"/><circle cx="742" cy="738" r="6" fill="#55c5a5" stroke="none" stroke-width="4"/><path d="M850 709L850 754" fill="none" stroke="#55c5a5" stroke-width="3" stroke-linecap="round"/><circle cx="850" cy="738" r="6" fill="#55c5a5" stroke="none" stroke-width="4"/><path d="M958 709L958 754" fill="none" stroke="#55c5a5" stroke-width="3" stroke-linecap="round"/><circle cx="958" cy="738" r="6" fill="#55c5a5" stroke="none" stroke-width="4"/><path d="M1066 709L1066 754" fill="none" stroke="#55c5a5" stroke-width="3" stroke-linecap="round"/><circle cx="1066" cy="738" r="6" fill="#55c5a5" stroke="none" stroke-width="4"/><path d="M1174 709L1174 754" fill="none" stroke="#55c5a5" stroke-width="3" stroke-linecap="round"/><circle cx="1174" cy="738" r="6" fill="#55c5a5" stroke="none" stroke-width="4"/><path d="M1282 709L1282 754" fill="none" stroke="#55c5a5" stroke-width="3" stroke-linecap="round"/><circle cx="1282" cy="738" r="6" fill="#55c5a5" stroke="none" stroke-width="4"/><path d="M1390 709L1390 754" fill="none" stroke="#55c5a5" stroke-width="3" stroke-linecap="round"/><circle cx="1390" cy="738" r="6" fill="#55c5a5" stroke="none" stroke-width="4"/><path d="M1498 709L1498 754" fill="none" stroke="#55c5a5" stroke-width="3" stroke-linecap="round"/><circle cx="1498" cy="738" r="6" fill="#55c5a5" stroke="none" stroke-width="4"/><path d="M1606 709L1606 754" fill="none" stroke="#55c5a5" stroke-width="3" stroke-linecap="round"/><circle cx="1606" cy="738" r="6" fill="#55c5a5" stroke="none" stroke-width="4"/></g>
+          <g id="s27-cuts" opacity="0"><path d="M302 467L302 648" fill="none" stroke="#ffb547" stroke-width="5" stroke-linecap="round"/><circle cx="302" cy="596" r="8" fill="#ffb547" stroke="none" stroke-width="4"/><path d="M783 467L783 648" fill="none" stroke="#ffb547" stroke-width="5" stroke-linecap="round"/><circle cx="783" cy="596" r="8" fill="#ffb547" stroke="none" stroke-width="4"/><path d="M1170 467L1170 648" fill="none" stroke="#ffb547" stroke-width="5" stroke-linecap="round"/><circle cx="1170" cy="596" r="8" fill="#ffb547" stroke="none" stroke-width="4"/><path d="M1618 467L1618 648" fill="none" stroke="#ffb547" stroke-width="5" stroke-linecap="round"/><circle cx="1618" cy="596" r="8" fill="#ffb547" stroke="none" stroke-width="4"/></g>
+          <g id="s27-emphasis" opacity="0"><path d="M1001 522l19 19l-19 19l-19 -19z" fill="#ffb547" stroke="#ffb547" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M1001 559L1001 593" fill="none" stroke="#ffb547" stroke-width="4" stroke-linecap="round"/></g>
+          <g id="s27-snap" opacity="0"><path d="M1066 603L1066 733" fill="none" stroke="#55c5a5" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 10"/></g>
+        </svg>
+        
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s27-beats", {"opacity": 0, "scaleX": 0.65, "svgOrigin": "180 600"}, {"opacity": 1, "scaleX": 1, "duration": 0.5, "ease": "power3.out"}, 1.48);
+    tl.fromTo("#s27-cuts", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 4.16);
+    tl.fromTo("#s27-emphasis", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 6.8);
+    tl.fromTo("#s27-emphasis", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 6.8);
+    tl.to("#s27-emphasis", {"x": 65, "duration": 0.64, "ease": "power2.inOut"}, 7.28);
+    tl.fromTo("#s27-snap", {"opacity": 0, "scaleX": 0.65, "svgOrigin": "180 600"}, {"opacity": 1, "scaleX": 1, "duration": 0.5, "ease": "power3.out"}, 7.78);
+    tl.to("#s27-cam", {"scale": 1.071, "duration": 0.82, "ease": "power2.inOut"}, 1.48);
+    tl.to("#s27-cam", {"scale": 1, "duration": 0.77, "ease": "power2.inOut"}, 2.7);
+    tl.fromTo("#s27-accent", {"scaleX": 0.21}, {"scaleX": 1, "duration": 0.41, "ease": "power3.out"}, 1.48);
+    tl.fromTo("#s27-cam", {"scale": 1.16, "transformOrigin": "1066px 345px"}, {"scale": 1, "duration": 0.34, "ease": "power3.out"}, 0);
+    tl.to("#s27-cam", {"clipPath": "inset(0% 0% 0% 32%)", "duration": 0.265, "ease": "power2.in"}, 8.6);
+    window.__timelines["s27"] = tl;
+  </script>
+</template>

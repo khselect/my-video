@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>썸네일 c — 도형</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+  @font-face { font-family: "Pretendard"; font-weight: 700; src: url("../assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+  @font-face { font-family: "Pretendard"; font-weight: 900; src: url("../assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+  :root { --paper: #f6f5f1; --ink: #1d2030; --accent: #ffb547; --line: #dedad0; --rule: #c9c5ba; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1280px; height: 720px; margin: 0; overflow: hidden; }
+  body { position: relative; font-family: "Pretendard", "Apple SD Gothic Neo", sans-serif; color: var(--ink);
+         background: radial-gradient(circle at 300px 360px, #ffffff 0%, var(--paper) 60%); }
+  /* 1장면 문서 카드(흰 종이·잉크 외곽선·접힌 모서리) + 앰버 재생 버튼 */
+  #desk { position: absolute; left: 120px; top: 600px; width: 400px; height: 6px; border-radius: 3px; background: var(--line); }
+  #shadow { position: absolute; left: 190px; top: 572px; width: 260px; height: 30px; border-radius: 50%; background: rgba(29,32,48,0.08); }
+  #doc { position: absolute; left: 175px; top: 140px; width: 290px; height: 400px; border-radius: 22px; background: #fff; border: 5px solid var(--ink); transform: rotate(-4deg); }
+  #fold { position: absolute; right: -5px; top: -5px; width: 80px; height: 80px; background: linear-gradient(225deg, var(--paper) 50%, #e7e3d8 50%);
+          border-left: 5px solid var(--ink); border-bottom: 5px solid var(--ink); border-bottom-left-radius: 14px; }
+  .ln { position: absolute; left: 40px; height: 16px; border-radius: 8px; background: var(--rule); }
+  #play { position: absolute; left: 345px; top: 395px; width: 170px; height: 170px; border-radius: 50%; background: var(--accent);
+          box-shadow: 0 0 0 14px rgba(255,181,71,0.25), 0 16px 30px rgba(29,32,48,0.2); }
+  #play::after { content: ""; position: absolute; left: 66px; top: 50px; border-top: 35px solid transparent; border-bottom: 35px solid transparent; border-left: 52px solid #fff; }
+  #title { position: absolute; left: 640px; top: 216px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.12; font-size: 120px; }
+  #title .hl { background: linear-gradient(transparent 58%, var(--accent) 58%); padding: 0 6px; }
+</style>
+</head>
+<body>
+  <div id="desk"></div>
+  <div id="shadow"></div>
+  <div id="doc">
+    <div id="fold"></div>
+    <div class="ln" style="top:110px;width:140px;background:#1d2030"></div>
+    <div class="ln" style="top:165px;width:200px"></div>
+    <div class="ln" style="top:210px;width:180px"></div>
+    <div class="ln" style="top:255px;width:205px"></div>
+    <div class="ln" style="top:300px;width:120px"></div>
+  </div>
+  <div id="play"></div>
+  <div id="title">문서 넣고<br><span class="hl">승인</span>하면 끝</div>
+</body>
+</html>

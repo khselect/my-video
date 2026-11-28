@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1280, height=720">
+  <title>고장 전 징후 포착</title>
+  <style>
+    @font-face {
+      font-family: Pretendard;
+      src: url("../assets/fonts/Pretendard-Black.woff2") format("woff2");
+      font-weight: 900;
+      font-display: block;
+    }
+
+    html, body { width: 1280px; height: 720px; margin: 0; overflow: hidden; }
+    body {
+      background: radial-gradient(ellipse at 42% 14%, #fffaf0, #efede4 80%);
+      color: #14213d;
+      font-family: Pretendard, "Apple SD Gothic Neo", sans-serif;
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      padding: 86px 64px 0;
+    }
+
+    .train {
+      display: block;
+      width: 770px;
+      height: auto;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 125px;
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -.048em;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    h1 span { color: #087876; }
+  </style>
+</head>
+<body>
+  <main>
+    <svg class="train" viewBox="0 0 500 186" role="img" aria-label="가운데 출입문이 덜 닫힌 전동차">
+      <rect x="25" y="20" width="450" height="132" rx="19" fill="#193540"/>
+      <rect x="30" y="25" width="440" height="115" rx="16" fill="#cbdedc"/>
+      <path d="M31 109h438v17H31z" fill="#087876"/>
+      <g fill="#376791">
+        <rect x="51" y="40" width="55" height="47" rx="6"/>
+        <rect x="123" y="40" width="55" height="47" rx="6"/>
+        <rect x="310" y="40" width="55" height="47" rx="6"/>
+        <rect x="382" y="40" width="55" height="47" rx="6"/>
+      </g>
+      <rect x="192" y="33" width="111" height="100" rx="3" fill="#193540"/>
+      <g fill="#d9ebe7">
+        <rect x="194" y="36" width="41" height="96" rx="4"/>
+        <rect x="257" y="36" width="44" height="96" rx="4"/>
+      </g>
+      <g fill="#376791">
+        <rect x="199" y="41" width="31" height="41" rx="3"/>
+        <rect x="263" y="41" width="32" height="41" rx="3"/>
+      </g>
+      <g fill="#193540">
+        <circle cx="90" cy="153" r="13"/>
+        <circle cx="400" cy="153" r="13"/>
+      </g>
+      <path d="M8 171h484" fill="none" stroke="#60757a" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <h1>고장 전 <span>징후</span> 포착</h1>
+  </main>
+</body>
+</html>

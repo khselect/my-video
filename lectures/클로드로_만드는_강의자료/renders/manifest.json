@@ -1,0 +1,39 @@
+{
+  "versions": [
+    {
+      "version": "v001",
+      "file": "v001_2026-11-13_8f35cdf-dirty.mp4",
+      "kind": "render",
+      "engine": "hyperframes",
+      "composition": null,
+      "created": "2026-11-13T11:32:45",
+      "render_seconds": 18.6,
+      "source": {
+        "commit": "8f35cdf",
+        "dirty": true,
+        "branch": "claude/my-video-git-pull-49kwdy",
+        "changed": [
+          "\"lectures/\\355\\201\\264\\353\\241\\234\\353\\223\\234\\353\\241\\234_\\353\\247\\214\\353\\223\\234\\353\\212\\224_\\352\\260\\225\\354\\235\\230\\354\\236\\220\\353\\243\\214/\""
+        ]
+      },
+      "command": "npx hyperframes render -o renders/v001_2026-11-13_8f35cdf-dirty.mp4",
+      "note": "",
+      "bytes": 9171384,
+      "sha256": "06706b7b6659d1d6b699e224687372a3deb1338ddcc2f00db0240b28f96d9351",
+      "seconds": 48.73,
+      "resolution": "1920x1080",
+      "has_audio": true,
+      "qa": {
+        "overall": "warn",
+        "blank": "warn",
+        "freeze": "pass",
+        "loudness": "pass",
+        "readtime": "warn",
+        "messages": [
+          "빈 화면: 빈 화면 5구간, 가장 긴 것 0.3초",
+          "읽기 시간: 글자에 비해 짧은 장면 2개 (기준: 글자 수÷5+1.5초, 장면 단위 근사)"
+        ]
+      }
+    }
+  ]
+}

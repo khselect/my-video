@@ -1,0 +1,45 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+  </style>
+  <div id="root" data-composition-id="s21" data-width="1920" data-height="1080" data-shape="checklist-terminal" data-camera="focus" data-transition="match-cut">
+    <div id="s21-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s21-chapter" class="scene-chapter" data-var-text="s21-chapter">나레이션</div>
+      <h1 id="s21-title" class="scene-title" data-var-text="s21-title">현재 대본 · 현재 화자</h1>
+      <div id="s21-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s21-cam" class="shot" data-layout-allow-overflow>
+        <svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true" data-layout-allow-overlap>
+          <g id="s21-list"><rect x="297" y="352" width="1326" height="405" rx="24" fill="#1b1e2d" stroke="#51596c" stroke-width="3" /><path d="M297 480L1623 480" fill="none" stroke="#51596c" stroke-width="2" stroke-linecap="round"/><path d="M297 589L1623 589" fill="none" stroke="#51596c" stroke-width="2" stroke-linecap="round"/><path d="M297 698L1623 698" fill="none" stroke="#51596c" stroke-width="2" stroke-linecap="round"/></g>
+          <g class="s21-row-warning" opacity="0"><path d="M1470 402 l29 53 h-58 z" fill="#1b1e2d" stroke="#f07976" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M1470 421L1470 436" fill="none" stroke="#f07976" stroke-width="5" stroke-linecap="round"/><circle cx="1470" cy="445" r="2.7" fill="#f07976" stroke="none" stroke-width="4"/></g>
+          <g class="s21-row-warning" opacity="0"><path d="M1470 511 l29 53 h-58 z" fill="#1b1e2d" stroke="#f07976" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M1470 530L1470 545" fill="none" stroke="#f07976" stroke-width="5" stroke-linecap="round"/><circle cx="1470" cy="554" r="2.7" fill="#f07976" stroke="none" stroke-width="4"/></g>
+          <g class="s21-row-warning" opacity="0"><path d="M1470 620 l29 53 h-58 z" fill="#1b1e2d" stroke="#f07976" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M1470 639L1470 654" fill="none" stroke="#f07976" stroke-width="5" stroke-linecap="round"/><circle cx="1470" cy="663" r="2.7" fill="#f07976" stroke="none" stroke-width="4"/></g>
+          <g class="s21-row-ready" opacity="0"><rect x="1445" y="405" width="50" height="50" rx="12" fill="#1b1e2d" stroke="#55c5a5" stroke-width="3" /><path d="M1458 430 l8 9 l16 -19" fill="none" stroke="#55c5a5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+          <g class="s21-row-ready" opacity="0"><rect x="1445" y="514" width="50" height="50" rx="12" fill="#1b1e2d" stroke="#55c5a5" stroke-width="3" /><path d="M1458 539 l8 9 l16 -19" fill="none" stroke="#55c5a5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+          <g class="s21-row-ready" opacity="0"><rect x="1445" y="623" width="50" height="50" rx="12" fill="#1b1e2d" stroke="#55c5a5" stroke-width="3" /><path d="M1458 648 l8 9 l16 -19" fill="none" stroke="#55c5a5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+          <g id="s21-approval-base" opacity="0"><rect x="1197" y="790" width="424" height="63" rx="13" fill="#153b3d" stroke="#55c5a5" stroke-width="3" /></g><g id="s21-approval" opacity="0"><rect x="1521" y="797" width="50" height="50" rx="12" fill="#1b1e2d" stroke="#55c5a5" stroke-width="3" /><path d="M1534 822 l8 9 l16 -19" fill="none" stroke="#55c5a5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+        </svg>
+        <div class="label" style="left:362px;top:405px;color:#f4f1ea;font-size:42px">현재 대본</div>
+        <div class="label" style="left:362px;top:514px;color:#f4f1ea;font-size:42px">현재 화자</div>
+        <div class="label" style="left:362px;top:623px;color:#f4f1ea;font-size:42px">최신 음성</div>
+        <div id="s21-approve-label" class="label" style="left:1252px;top:803px;color:#f4f1ea;font-size:32px;opacity:0" data-var-text="s21-approve-label">나레이션 승인</div>
+        
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(".s21-row-warning", { opacity:0 }, { opacity:1, duration:0.31, stagger:0.09, ease:"power3.out" }, 0.3);
+    tl.to(".s21-row-warning", { opacity:0, duration:0.22, stagger:0.55, ease:"power2.in" }, 3.06);
+    tl.fromTo(".s21-row-ready", { opacity:0, scale:0.84, transformOrigin:"50% 50%" }, { opacity:1, scale:1, duration:0.34, stagger:0.55, ease:"power3.out" }, 3.18);
+    tl.fromTo("#s21-approval-base, #s21-approve-label", { opacity:0 }, { opacity:1, duration:0.35, ease:"power3.out" }, 3.85);
+    tl.fromTo("#s21-approval", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 6.14);
+    tl.fromTo("#s21-approval", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 6.14);
+    tl.to("#s21-cam", {"scale": 1.036, "duration": 3.165, "ease": "sine.inOut"}, 0.55);
+    tl.fromTo("#s21-accent", {"scaleX": 0.21}, {"scaleX": 1, "duration": 0.41, "ease": "power3.out"}, 2.46);
+    tl.fromTo("#s21-cam", {"clipPath": "inset(29% 8% 41% 8% round 38px)"}, {"clipPath": "inset(0% 0% 0% 0% round 0px)", "duration": 0.32, "ease": "power3.out"}, 0);
+    window.__timelines["s21"] = tl;
+  </script>
+</template>

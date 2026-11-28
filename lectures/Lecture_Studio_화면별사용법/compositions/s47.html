@@ -1,0 +1,41 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+  </style>
+  <div id="root" data-composition-id="s47" data-width="1920" data-height="1080" data-shape="converge" data-camera="key-zoom" data-transition="wipe">
+    <div id="s47-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s47-chapter" class="scene-chapter" data-var-text="s47-chapter">게시</div>
+      <h1 id="s47-title" class="scene-title" data-var-text="s47-title">게시할 버전 · 게시 주소</h1>
+      <div id="s47-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s47-cam" class="shot" data-layout-allow-overflow>
+        <svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true" data-layout-allow-overlap>
+          <g id="s47-publish"><rect x="728" y="374" width="607" height="407" rx="25" fill="#1b1e2d" stroke="#51596c" stroke-width="3" /><path d="M728 441L1335 441" fill="none" stroke="#51596c" stroke-width="3" stroke-linecap="round"/><rect x="788" y="692" width="487" height="55" rx="10" fill="#1e4249" stroke="#55c5a5" stroke-width="3" /><path d="M819 725l-8 8a12 12 0 0 0 17 17l17 -17a12 12 0 0 0 0 -17M845 707l8 -8a12 12 0 0 0 -17 -17l-17 17a12 12 0 0 0 0 17" fill="none" stroke="#ffb547" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+          <g id="s47-approved-video" opacity="0"><rect x="256" y="383" width="355" height="211" rx="22" fill="#171a28" stroke="#51596c" stroke-width="3" /><path d="M280 411L587 411" fill="none" stroke="#51596c" stroke-width="2" stroke-linecap="round"/><path d="M280 565L587 565" fill="none" stroke="#51596c" stroke-width="3" stroke-linecap="round"/><path d="M419.2 462.5 L459.5 488.5 L419.2 514.5 Z" fill="#ffb547" stroke="#ffb547" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><rect x="556" y="383" width="50" height="50" rx="12" fill="#1b1e2d" stroke="#55c5a5" stroke-width="3" /><path d="M569 408 l8 9 l16 -19" fill="none" stroke="#55c5a5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+          <g id="s47-approved-thumb" opacity="0"><rect x="1409" y="383" width="255" height="155" rx="22" fill="#171a28" stroke="#51596c" stroke-width="3" /><path d="M1433 411L1640 411" fill="none" stroke="#51596c" stroke-width="2" stroke-linecap="round"/><path d="M1433 509L1640 509" fill="none" stroke="#51596c" stroke-width="3" stroke-linecap="round"/><path d="M1454.9 485.3v-65.1m0 65.1h165.75" fill="none" stroke="#8b93a6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><path d="M1460.0 429.5C1526.3 431.05 1536.5 474.45 1615.55 477.55" fill="none" stroke="#55c5a5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M1467.65 502.35L1577.3 502.35" fill="none" stroke="#55c5a5" stroke-width="3" stroke-linecap="round"/></g>
+          <g id="s47-url" opacity="0"><path d="M874 719L1218 719" fill="none" stroke="#ffb547" stroke-width="5" stroke-linecap="round"/><path d="M1278 719H1412V809H1586" fill="none" stroke="#55c5a5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+          <g id="s47-record" opacity="0"><rect x="1565" y="784" width="50" height="50" rx="12" fill="#1b1e2d" stroke="#55c5a5" stroke-width="3" /><path d="M1578 809 l8 9 l16 -19" fill="none" stroke="#55c5a5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+        </svg>
+        
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s47-approved-video", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 1.18);
+    tl.fromTo("#s47-approved-thumb", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 1.74);
+    tl.to("#s47-approved-video", {"x": 534, "y": 89, "scale": 0.83, "transformOrigin": "0% 0%", "duration": 0.77, "ease": "power2.inOut"}, 2.22);
+    tl.to("#s47-approved-thumb", {"x": -290, "y": 132, "scale": 0.67, "transformOrigin": "0% 0%", "duration": 0.77, "ease": "power2.inOut"}, 2.3);
+    tl.fromTo("#s47-url", {"opacity": 0, "scaleX": 0.65, "svgOrigin": "180 600"}, {"opacity": 1, "scaleX": 1, "duration": 0.5, "ease": "power3.out"}, 3.5);
+    tl.fromTo("#s47-record", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 3.9);
+    tl.fromTo("#s47-record", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 3.9);
+    tl.to("#s47-cam", {"scale": 1.071, "duration": 0.82, "ease": "power2.inOut"}, 3.5);
+    tl.to("#s47-cam", {"scale": 1, "duration": 0.77, "ease": "power2.inOut"}, 4.72);
+    tl.fromTo("#s47-accent", {"scaleX": 0.21}, {"scaleX": 1, "duration": 0.41, "ease": "power3.out"}, 3.5);
+    tl.fromTo("#s47-cam", {"scale": 1.16, "transformOrigin": "1245px 345px"}, {"scale": 1, "duration": 0.34, "ease": "power3.out"}, 0);
+    tl.to("#s47-cam", {"clipPath": "inset(0% 0% 0% 32%)", "duration": 0.265, "ease": "power2.in"}, 8.28);
+    window.__timelines["s47"] = tl;
+  </script>
+</template>

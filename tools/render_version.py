@@ -165,10 +165,38 @@ def file_name(version: str, commit: str, dirty: bool, ext: str = ".mp4") -> str:
     return f"{version}_{dt.date.today().isoformat()}_{commit}{'-dirty' if dirty else ''}{ext}"
 
 
+def catalog_selection(project, snapshot):
+    if snapshot is not None:
+        return json.loads(snapshot)
+    state = project / "lecture.json"
+    return json.loads(state.read_text(encoding="utf-8")).get("catalog_music") if state.exists() else None
+
+
+def add_catalog_music(project, out, item):
+    if item:
+        import music_catalog
+        music_catalog.mix(out, project, item)
+        return {"catalog_music": item}
+    return {}
+
+
 def cmd_render(a) -> None:
     project = Path(a.project).resolve()
     m = Manifest(project)
+    selection = catalog_selection(project, a.catalog_selection)
     engine = detect_engine(project) if a.engine == "auto" else a.engine
+    state = project / "lecture.json"
+    if engine == "hyperframes" and state.is_file():
+        settings = json.loads(state.read_text(encoding="utf-8"))
+        style = settings.get("visual_style") or {}
+        if style.get("id") == "edu-html" or (style.get("id") == "edu-video" and style.get("options", {}).get("scene_source") == "html"):
+            import html_scene_capture
+            ext = Path(settings.get("source") or "").suffix.lower()
+            source = project / "source" / ("original" + ext)
+            if ext not in (".html", ".htm") or not source.is_file():
+                sys.exit("HTML 화면 연출에 필요한 원본 HTML을 확인하세요")
+            print("원본 HTML 장면의 녹화 캐시를 확인합니다.", flush=True)
+            html_scene_capture.capture(project, source)
     git = git_state(project)
     if git["dirty"] and a.require_clean:
         sys.exit("uncommitted changes (commit first, or drop --require-clean):\n  " + "\n  ".join(git["changed"]))
@@ -192,13 +220,14 @@ def cmd_render(a) -> None:
     if proc.returncode or not out.exists():
         sys.exit(f"render failed (exit {proc.returncode}); nothing recorded")
     render_seconds = round((dt.datetime.now() - started).total_seconds(), 1)
+    credit = add_catalog_music(project, out, selection)
     checked = finalize(project, out, a, native=engine == "hyperframes")
 
     entry = {
         "version": version, "file": out.name, "kind": "render", "engine": engine, "composition": composition,
         "created": started.isoformat(timespec="seconds"),
         "render_seconds": render_seconds,
-        "source": git, "command": " ".join(cmd), "note": a.note or "", **media_info(out), **checked,
+        "source": git, "command": " ".join(cmd), "note": a.note or "", **media_info(out), **credit, **checked,
     }
     m.save(entry)
     ensure_gitignore(project)
@@ -220,10 +249,11 @@ def cmd_add(a) -> None:
     out = m.dir / file_name(version, git["commit"], git["dirty"], src.suffix or ".mp4")
     m.dir.mkdir(parents=True, exist_ok=True)
     shutil.move(str(src), out) if a.move else shutil.copy2(src, out)
+    credit = add_catalog_music(project, out, catalog_selection(project, a.catalog_selection)) if a.catalog_music else {}
     checked = finalize(project, out, a)
     entry = {"version": version, "file": out.name, "kind": a.kind, "derived_from": a.from_version,
              "created": dt.datetime.now().isoformat(timespec="seconds"), "source": git,
-             "original_path": str(src), "note": a.note or "", **media_info(out), **checked}
+             "original_path": str(src), "note": a.note or "", **media_info(out), **credit, **checked}
     m.save(entry)
     ensure_gitignore(project)
     print(f"{version} -> renders/{out.name}")
@@ -258,6 +288,7 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p = sub.add_parser("render", help="render a new version")
+    p.add_argument("--catalog-selection", help="music selection captured when the render was requested")
     p.add_argument("project", nargs="?", default=".")
     p.add_argument("--engine", default="auto", choices=["auto", "remotion", "hyperframes"])
     p.add_argument("--composition", help="Remotion composition id (remembered from the last version)")
@@ -268,10 +299,12 @@ def main() -> None:
     p.set_defaults(fn=cmd_render)
 
     p = sub.add_parser("add", help="register an existing video as a new version")
+    p.add_argument("--catalog-selection", help="music selection captured when the render was requested")
     p.add_argument("file")
     p.add_argument("project", nargs="?", default=".")
     p.add_argument("--note")
     p.add_argument("--from", dest="from_version", help="the version this one was made from")
+    p.add_argument("--catalog-music", action="store_true", help="mix the selected licensed music into this version")
     p.add_argument("--kind", default="derived", help="e.g. voiced, music, final")
     p.add_argument("--move", action="store_true", help="move instead of copy")
     p.add_argument("--no-loudnorm", action="store_true", help="keep the audio level as it is")

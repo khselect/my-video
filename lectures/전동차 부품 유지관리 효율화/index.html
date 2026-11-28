@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1920, height=1080">
+  <title>고장 나기 전에, 데이터로 먼저</title>
+  <script src="assets/vendor/gsap.min.js"></script>
+  <style>
+    @font-face {
+      font-family: Pretendard;
+      font-weight: 700;
+      src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2");
+      font-display: block;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; overflow: hidden; }
+    #main { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #14213d; }
+    .html-slide-scene, .html-slide-scene #root { position: absolute; inset: 0; }
+    .html-slide-capture {
+      position: absolute;
+      top: 0;
+      left: 96px;
+      width: 1728px;
+      height: 972px;
+      object-fit: contain;
+    }
+    #rail-captions { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+    .rail-caption { position: absolute; left: 192px; right: 192px; top: 990px; text-align: center; }
+    .rail-caption span {
+      display: inline-block;
+      color: #fff;
+      font: 700 40px/1.3 Pretendard, sans-serif;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+  </style>
+<style id="studio-lecture-background">
+body > [data-composition-id]:not([data-composition-src]):not(:has(#bg)) { isolation:isolate }
+body > [data-composition-id]:not([data-composition-src]):not(:has(#bg))::before, body > [data-composition-id]:not([data-composition-src]) #bg::after {
+ content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIwIDEwODAiIHByZXNlcnZlQXNwZWN0UmF0aW89Im5vbmUiPgo8ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSI3NyUiIGN5PSIyOCUiIHI9Ijk1JSI+PHN0b3Agc3RvcC1jb2xvcj0iIzUzNTk2NCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyMjI1MmMiLz48L3JhZGlhbEdyYWRpZW50PjxwYXR0ZXJuIGlkPSJwIiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB3aWR0aD0iOTYiIGhlaWdodD0iOTYiPgo8ZyBzdHJva2U9IiM0MzNjMzUiIG9wYWNpdHk9Ii4xNCIgc3Ryb2tlLXdpZHRoPSIuOCI+PHBhdGggZD0iTTIwIDEybDIgLTEiLz48cGF0aCBkPSJNNTcgODJsMSAtMSIvPjxwYXRoIGQ9Ik04MyA2MmwxIC0xIi8+PHBhdGggZD0iTTMyIDU1bDMgLTEiLz48cGF0aCBkPSJNMzIgMTdsMyAtMSIvPjxwYXRoIGQ9Ik03OSA3N2wxIC0xIi8+PHBhdGggZD0iTTU1IDU2bDIgLTEiLz48cGF0aCBkPSJNMjggOGw0IC0xIi8+PHBhdGggZD0iTTYgNDVsMSAtMSIvPjxwYXRoIGQ9Ik05MyA1MmwzIC0xIi8+PHBhdGggZD0iTTE5IDQ4bDQgLTEiLz48cGF0aCBkPSJNNDkgNjhsNCAtMSIvPjxwYXRoIGQ9Ik03NCAzbDIgLTEiLz48cGF0aCBkPSJNMzQgNTZsNCAtMSIvPjxwYXRoIGQ9Ik03OCA1NGw0IC0xIi8+PHBhdGggZD0iTTM4IDZsMyAtMSIvPjxwYXRoIGQ9Ik0xIDMzbDQgLTEiLz48cGF0aCBkPSJNNzMgNjdsNCAtMSIvPjxwYXRoIGQ9Ik03MiA1M2wzIC0xIi8+PHBhdGggZD0iTTgwIDkybDIgLTEiLz48cGF0aCBkPSJNMCA1MWwyIC0xIi8+PHBhdGggZD0iTTk1IDU1bDIgLTEiLz48cGF0aCBkPSJNMzggOTRsNCAtMSIvPjxwYXRoIGQ9Ik03MyAyMWwxIC0xIi8+PHBhdGggZD0iTTEgOTFsMyAtMSIvPjxwYXRoIGQ9Ik0zNiAzOGw0IC0xIi8+PHBhdGggZD0iTTY4IDgwbDEgLTEiLz48cGF0aCBkPSJNNjYgMzlsMyAtMSIvPjxwYXRoIGQ9Ik02NCAxOGwyIC0xIi8+PHBhdGggZD0iTTg5IDExbDMgLTEiLz48cGF0aCBkPSJNNDUgMjlsNCAtMSIvPjxwYXRoIGQ9Ik00NCA4OGwyIC0xIi8+PHBhdGggZD0iTTE5IDZsMSAtMSIvPjxwYXRoIGQ9Ik03MSAxMWw0IC0xIi8+PHBhdGggZD0iTTc2IDRsNCAtMSIvPjxwYXRoIGQ9Ik0xOCA1NGwyIC0xIi8+PHBhdGggZD0iTTcxIDZsNCAtMSIvPjxwYXRoIGQ9Ik00NCA1MWwxIC0xIi8+PHBhdGggZD0iTTQ5IDY0bDEgLTEiLz48cGF0aCBkPSJNMTYgNzVsMiAtMSIvPjxwYXRoIGQ9Ik04MiA1bDQgLTEiLz48cGF0aCBkPSJNNDIgNzNsMyAtMSIvPjxwYXRoIGQ9Ik0zMSAzNGwzIC0xIi8+PHBhdGggZD0iTTYzIDYxbDEgLTEiLz48cGF0aCBkPSJNNTggODBsMyAtMSIvPjxwYXRoIGQ9Ik02OSA3M2wyIC0xIi8+PHBhdGggZD0iTTMyIDE4bDEgLTEiLz48cGF0aCBkPSJNNCA4OWwyIC0xIi8+PHBhdGggZD0iTTM2IDc0bDQgLTEiLz48cGF0aCBkPSJNMTYgOTVsMSAtMSIvPjxwYXRoIGQ9Ik03OSA0Nmw0IC0xIi8+PHBhdGggZD0iTTEwIDE3bDQgLTEiLz48cGF0aCBkPSJNNjYgNjVsMyAtMSIvPjxwYXRoIGQ9Ik0xMiA3N2wzIC0xIi8+PHBhdGggZD0iTTM4IDM3bDQgLTEiLz48cGF0aCBkPSJNMTQgNDNsMSAtMSIvPjxwYXRoIGQ9Ik0yNiA1OGwxIC0xIi8+PHBhdGggZD0iTTM5IDg1bDIgLTEiLz48cGF0aCBkPSJNNDMgNzdsNCAtMSIvPjxwYXRoIGQ9Ik01NCA5MWwzIC0xIi8+PHBhdGggZD0iTTI2IDQ0bDMgLTEiLz48cGF0aCBkPSJNNDcgNTBsMSAtMSIvPjxwYXRoIGQ9Ik01MyA5NGwxIC0xIi8+PHBhdGggZD0iTTE0IDQ4bDMgLTEiLz48cGF0aCBkPSJNMzAgNTRsNCAtMSIvPjxwYXRoIGQ9Ik04MSAxMmw0IC0xIi8+PHBhdGggZD0iTTYwIDExbDQgLTEiLz48cGF0aCBkPSJNNjcgNDhsNCAtMSIvPjxwYXRoIGQ9Ik0zNCA1MGw0IC0xIi8+PHBhdGggZD0iTTM5IDI1bDMgLTEiLz48cGF0aCBkPSJNNDggODBsNCAtMSIvPjxwYXRoIGQ9Ik01MSA0N2wzIC0xIi8+PHBhdGggZD0iTTQ5IDI0bDMgLTEiLz48cGF0aCBkPSJNMTEgNjBsMiAtMSIvPjxwYXRoIGQ9Ik01MSA2M2wxIC0xIi8+PHBhdGggZD0iTTggNjNsMiAtMSIvPjxwYXRoIGQ9Ik0zIDQ1bDIgLTEiLz48cGF0aCBkPSJNNTcgNDVsNCAtMSIvPjxwYXRoIGQ9Ik05NCA1OWwzIC0xIi8+PHBhdGggZD0iTTUgNjNsNCAtMSIvPjxwYXRoIGQ9Ik04NSA0MWwyIC0xIi8+PHBhdGggZD0iTTQ4IDJsMSAtMSIvPjxwYXRoIGQ9Ik0zNCA5MmwzIC0xIi8+PHBhdGggZD0iTTU5IDk1bDEgLTEiLz48cGF0aCBkPSJNNDYgMWwzIC0xIi8+PHBhdGggZD0iTTc5IDk1bDIgLTEiLz48cGF0aCBkPSJNNjggM2wzIC0xIi8+PHBhdGggZD0iTTQ5IDE2bDIgLTEiLz48cGF0aCBkPSJNNiAxMmw0IC0xIi8+PHBhdGggZD0iTTggMjlsMiAtMSIvPjxwYXRoIGQ9Ik04MyAyMmwyIC0xIi8+PHBhdGggZD0iTTE3IDIwbDIgLTEiLz48cGF0aCBkPSJNOCA2MGwzIC0xIi8+PHBhdGggZD0iTTc2IDcxbDIgLTEiLz48cGF0aCBkPSJNMzEgNjRsNCAtMSIvPjxwYXRoIGQ9Ik04MiA3MWwzIC0xIi8+PHBhdGggZD0iTTU3IDEybDEgLTEiLz48cGF0aCBkPSJNODAgNjRsMyAtMSIvPjxwYXRoIGQ9Ik02OCA2MmwzIC0xIi8+PHBhdGggZD0iTTU4IDg1bDIgLTEiLz48cGF0aCBkPSJNNTAgNjNsMSAtMSIvPjxwYXRoIGQ9Ik02MyAxN2w0IC0xIi8+PHBhdGggZD0iTTg1IDQ1bDIgLTEiLz48cGF0aCBkPSJNODcgNjNsMyAtMSIvPjxwYXRoIGQ9Ik0xOCA3NGwyIC0xIi8+PHBhdGggZD0iTTMzIDFsMyAtMSIvPjxwYXRoIGQ9Ik0yNiA4NWwyIC0xIi8+PHBhdGggZD0iTTcwIDczbDQgLTEiLz48cGF0aCBkPSJNNjQgNTNsMyAtMSIvPjxwYXRoIGQ9Ik03NiA3bDEgLTEiLz48cGF0aCBkPSJNMTMgN2wxIC0xIi8+PHBhdGggZD0iTTc5IDI3bDMgLTEiLz48cGF0aCBkPSJNMzYgMTRsMSAtMSIvPjxwYXRoIGQ9Ik00MyA1MGwxIC0xIi8+PHBhdGggZD0iTTQyIDVsNCAtMSIvPjxwYXRoIGQ9Ik0zIDNsMiAtMSIvPjxwYXRoIGQ9Ik03MCA0MmwzIC0xIi8+PHBhdGggZD0iTTEzIDQwbDMgLTEiLz48cGF0aCBkPSJNNTYgODFsMyAtMSIvPjxwYXRoIGQ9Ik04OSA0NWw0IC0xIi8+PC9nPjwvcGF0dGVybj48L2RlZnM+CjxyZWN0IHdpZHRoPSIxOTIwIiBoZWlnaHQ9IjEwODAiIGZpbGw9InVybCgjZykiLz48cmVjdCB3aWR0aD0iMTkyMCIgaGVpZ2h0PSIxMDgwIiBmaWxsPSJ1cmwoI3ApIi8+PC9zdmc+") center/cover;
+ opacity:0.76;
+}
+body > [data-composition-id]:not([data-composition-src]):not(:has(#bg))::before { z-index:-1 }
+body > [data-composition-id]:not([data-composition-src]) #bg::after { z-index:1 }
+</style>
+</head>
+<body>
+  <div id="main" data-composition-id="main" data-start="0" data-duration="402.2" data-width="1920" data-height="1080" data-fps="30">
+    <div id="s01" class="clip html-slide-scene" data-composition-id="s01"
+      data-composition-src="compositions/s01.html" data-start="0" data-duration="7.52"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s02" class="clip html-slide-scene" data-composition-id="s02"
+      data-composition-src="compositions/s02.html" data-start="7.52" data-duration="7.6"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s03" class="clip html-slide-scene" data-composition-id="s03"
+      data-composition-src="compositions/s03.html" data-start="15.12" data-duration="7.28"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s04" class="clip html-slide-scene" data-composition-id="s04"
+      data-composition-src="compositions/s04.html" data-start="22.4" data-duration="8.72"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s05" class="clip html-slide-scene" data-composition-id="s05"
+      data-composition-src="compositions/s05.html" data-start="31.12" data-duration="7.36"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s06" class="clip html-slide-scene" data-composition-id="s06"
+      data-composition-src="compositions/s06.html" data-start="38.48" data-duration="8.8"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s07" class="clip html-slide-scene" data-composition-id="s07"
+      data-composition-src="compositions/s07.html" data-start="47.28" data-duration="8.4"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s08" class="clip html-slide-scene" data-composition-id="s08"
+      data-composition-src="compositions/s08.html" data-start="55.68" data-duration="8.72"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s09" class="clip html-slide-scene" data-composition-id="s09"
+      data-composition-src="compositions/s09.html" data-start="64.4" data-duration="8.64"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s10" class="clip html-slide-scene" data-composition-id="s10"
+      data-composition-src="compositions/s10.html" data-start="73.04" data-duration="8.24"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s11" class="clip html-slide-scene" data-composition-id="s11"
+      data-composition-src="compositions/s11.html" data-start="81.28" data-duration="8.56"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s12" class="clip html-slide-scene" data-composition-id="s12"
+      data-composition-src="compositions/s12.html" data-start="89.84" data-duration="8.8"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s13" class="clip html-slide-scene" data-composition-id="s13"
+      data-composition-src="compositions/s13.html" data-start="98.64" data-duration="7.04"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s14" class="clip html-slide-scene" data-composition-id="s14"
+      data-composition-src="compositions/s14.html" data-start="105.68" data-duration="8.4"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s15" class="clip html-slide-scene" data-composition-id="s15"
+      data-composition-src="compositions/s15.html" data-start="114.08" data-duration="8.24"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s16" class="clip html-slide-scene" data-composition-id="s16"
+      data-composition-src="compositions/s16.html" data-start="122.32" data-duration="8.16"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s17" class="clip html-slide-scene" data-composition-id="s17"
+      data-composition-src="compositions/s17.html" data-start="130.48" data-duration="9.52"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s18" class="clip html-slide-scene" data-composition-id="s18"
+      data-composition-src="compositions/s18.html" data-start="140" data-duration="8.8"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s19" class="clip html-slide-scene" data-composition-id="s19"
+      data-composition-src="compositions/s19.html" data-start="148.8" data-duration="9.12"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s20" class="clip html-slide-scene" data-composition-id="s20"
+      data-composition-src="compositions/s20.html" data-start="157.92" data-duration="8.72"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s21" class="clip html-slide-scene" data-composition-id="s21"
+      data-composition-src="compositions/s21.html" data-start="166.64" data-duration="8.16"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s22" class="clip html-slide-scene" data-composition-id="s22"
+      data-composition-src="compositions/s22.html" data-start="174.8" data-duration="8.64"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s23" class="clip html-slide-scene" data-composition-id="s23"
+      data-composition-src="compositions/s23.html" data-start="183.44" data-duration="7.28"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s24" class="clip html-slide-scene" data-composition-id="s24"
+      data-composition-src="compositions/s24.html" data-start="190.72" data-duration="9.6"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s25" class="clip html-slide-scene" data-composition-id="s25"
+      data-composition-src="compositions/s25.html" data-start="200.32" data-duration="8.72"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s26" class="clip html-slide-scene" data-composition-id="s26"
+      data-composition-src="compositions/s26.html" data-start="209.04" data-duration="7.92"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s27" class="clip html-slide-scene" data-composition-id="s27"
+      data-composition-src="compositions/s27.html" data-start="216.96" data-duration="7.44"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s28" class="clip html-slide-scene" data-composition-id="s28"
+      data-composition-src="compositions/s28.html" data-start="224.4" data-duration="8.24"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s29" class="clip html-slide-scene" data-composition-id="s29"
+      data-composition-src="compositions/s29.html" data-start="232.64" data-duration="8.32"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s30" class="clip html-slide-scene" data-composition-id="s30"
+      data-composition-src="compositions/s30.html" data-start="240.96" data-duration="7.68"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s31" class="clip html-slide-scene" data-composition-id="s31"
+      data-composition-src="compositions/s31.html" data-start="248.64" data-duration="8.16"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s32" class="clip html-slide-scene" data-composition-id="s32"
+      data-composition-src="compositions/s32.html" data-start="256.8" data-duration="9.6"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s33" class="clip html-slide-scene" data-composition-id="s33"
+      data-composition-src="compositions/s33.html" data-start="266.4" data-duration="7.2"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s34" class="clip html-slide-scene" data-composition-id="s34"
+      data-composition-src="compositions/s34.html" data-start="273.6" data-duration="7.44"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s35" class="clip html-slide-scene" data-composition-id="s35"
+      data-composition-src="compositions/s35.html" data-start="281.04" data-duration="9.28"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s36" class="clip html-slide-scene" data-composition-id="s36"
+      data-composition-src="compositions/s36.html" data-start="290.32" data-duration="7.76"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s37" class="clip html-slide-scene" data-composition-id="s37"
+      data-composition-src="compositions/s37.html" data-start="298.08" data-duration="8.8"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s38" class="clip html-slide-scene" data-composition-id="s38"
+      data-composition-src="compositions/s38.html" data-start="306.88" data-duration="9.52"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s39" class="clip html-slide-scene" data-composition-id="s39"
+      data-composition-src="compositions/s39.html" data-start="316.4" data-duration="7.28"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s40" class="clip html-slide-scene" data-composition-id="s40"
+      data-composition-src="compositions/s40.html" data-start="323.68" data-duration="8.88"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s41" class="clip html-slide-scene" data-composition-id="s41"
+      data-composition-src="compositions/s41.html" data-start="332.56" data-duration="8.64"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s42" class="clip html-slide-scene" data-composition-id="s42"
+      data-composition-src="compositions/s42.html" data-start="341.2" data-duration="9.36"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s43" class="clip html-slide-scene" data-composition-id="s43"
+      data-composition-src="compositions/s43.html" data-start="350.56" data-duration="8.4"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s44" class="clip html-slide-scene" data-composition-id="s44"
+      data-composition-src="compositions/s44.html" data-start="358.96" data-duration="8.48"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s45" class="clip html-slide-scene" data-composition-id="s45"
+      data-composition-src="compositions/s45.html" data-start="367.44" data-duration="8.64"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s46" class="clip html-slide-scene" data-composition-id="s46"
+      data-composition-src="compositions/s46.html" data-start="376.08" data-duration="8.4"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s47" class="clip html-slide-scene" data-composition-id="s47"
+      data-composition-src="compositions/s47.html" data-start="384.48" data-duration="8.48"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="s48" class="clip html-slide-scene" data-composition-id="s48"
+      data-composition-src="compositions/s48.html" data-start="392.96" data-duration="9.24"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="rail-captions" class="clip" data-composition-id="rail-captions" data-composition-src="compositions/rail-captions.html"
+      data-start="0" data-duration="402.2" data-track-index="4" data-track-kind="captions" data-width="1920" data-height="1080"></div>
+    <audio id="vo" class="clip" src="assets/voice/narration.wav" data-start="0" data-duration="402.2" data-volume="1" data-track-index="5" data-track-kind="audio"></audio>
+  </div>
+  <script>
+    window.__timelines = window.__timelines || {};
+    window.__timelines.main = gsap.timeline({ paused: true });
+  </script>
+</body>
+</html>

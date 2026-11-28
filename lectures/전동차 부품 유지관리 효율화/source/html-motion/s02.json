@@ -1,0 +1,26 @@
+{
+  "section": "#s3",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "신연수역에서 출입문 1개가 닫히지 않아",
+      "start": 0.3,
+      "end": 3.64
+    },
+    {
+      "text": "승객 하차 후 차량기지로 회송",
+      "start": 3.64,
+      "end": 7.1
+    }
+  ],
+  "motion": {
+    "file": "rail-explain.html",
+    "id": 2,
+    "draw": "intro",
+    "topic": "출근길 운행",
+    "title": "신연수역에서 차량기지까지",
+    "source": "사건 모식도",
+    "beat": 3.64
+  }
+}

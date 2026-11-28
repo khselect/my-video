@@ -1,0 +1,40 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+  </style>
+  <div id="root" data-composition-id="s39" data-width="1920" data-height="1080" data-shape="transform" data-camera="parallax" data-transition="wipe">
+    <div id="s39-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s39-chapter" class="scene-chapter" data-var-text="s39-chapter">렌더</div>
+      <h1 id="s39-title" class="scene-title" data-var-text="s39-title">수정 → 미리보기 → 새 렌더</h1>
+      <div id="s39-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s39-cam" class="shot" data-layout-allow-overflow>
+        <svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true" data-layout-allow-overlap>
+          <g id="s39-warning-row"><rect x="288" y="344" width="1339" height="102" rx="17" fill="#1b1e2d" stroke="#51596c" stroke-width="3" /><path d="M344 368 l29 53 h-58 z" fill="#1b1e2d" stroke="#f07976" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M344 387L344 402" fill="none" stroke="#f07976" stroke-width="5" stroke-linecap="round"/><circle cx="344" cy="411" r="2.7" fill="#f07976" stroke="none" stroke-width="4"/><path d="M404 395L872 395" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/></g>
+          <g id="s39-click" opacity="0"><rect x="1221" y="357" width="214" height="82" rx="15" fill="none" stroke="#ffb547" stroke-width="3" /></g>
+          <g id="s39-edit" opacity="0"><rect x="288" y="526" width="620" height="299" rx="20" fill="#1b1e2d" stroke="#51596c" stroke-width="3" /><path d="M330 608L865 608" fill="none" stroke="#55c5a5" stroke-width="3" stroke-linecap="round"/><path d="M330 658L686 658" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/><path d="M330 700L788 700" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/><path d="M330 742L627 742" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/></g>
+          <g id="s39-pointer" opacity="0"><path d="M1388 436v48H611v40" fill="none" stroke="#ffb547" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M611 499L611 524" fill="none" stroke="#ffb547" stroke-width="5" stroke-linecap="round"/><path d="M601.6 508.7L611 524L620.4 508.7" fill="none" stroke="#ffb547" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+          <g id="s39-preview" opacity="0"><rect x="1017" y="526" width="610" height="308" rx="22" fill="#171a28" stroke="#51596c" stroke-width="3" /><path d="M1041 554L1603 554" fill="none" stroke="#51596c" stroke-width="2" stroke-linecap="round"/><path d="M1041 805L1603 805" fill="none" stroke="#51596c" stroke-width="3" stroke-linecap="round"/><path d="M1126.8 729.28v-129.35999999999999m0 129.35999999999999h396.5" fill="none" stroke="#8b93a6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><path d="M1139.0 618.4C1297.6 621.48 1322.0 707.72 1511.1 713.88" fill="none" stroke="#ffb547" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M1157.3 763.16L1419.6 763.16" fill="none" stroke="#ffb547" stroke-width="3" stroke-linecap="round"/><path d="M1309.35 647 L1345 670 L1309.35 693 Z" fill="#ffb547" stroke="#ffb547" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></g>
+          <g id="s39-handoff" opacity="0"><path d="M916 673L1003 673" fill="none" stroke="#55c5a5" stroke-width="5" stroke-linecap="round"/><path d="M987.7 682.4L1003 673L987.7 663.6" fill="none" stroke="#55c5a5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+        </svg>
+        <img id="s39-edit-button" class="plate" data-var-src="s39-edit-button" data-layout-allow-overlap src="assets/studio/s39-edit-button.png" alt="" style="left:1230px;top:362px;width:196px;height:70px" />
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s39-click", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 2.76);
+    tl.fromTo("#s39-click", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 2.76);
+    tl.fromTo("#s39-edit", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 2.76);
+    tl.fromTo("#s39-pointer", {"opacity": 0, "scaleX": 0.65, "svgOrigin": "180 600"}, {"opacity": 1, "scaleX": 1, "duration": 0.5, "ease": "power3.out"}, 2.76);
+    tl.fromTo("#s39-preview", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 4.86);
+    tl.fromTo("#s39-handoff", {"opacity": 0, "scaleX": 0.65, "svgOrigin": "180 600"}, {"opacity": 1, "scaleX": 1, "duration": 0.5, "ease": "power3.out"}, 5.54);
+    tl.to("#s39-cam", {"x": 44, "y": -12, "duration": 4.202, "ease": "sine.inOut"}, 0.55);
+    tl.fromTo("#s39-accent", {"scaleX": 0.21}, {"scaleX": 1, "duration": 0.41, "ease": "power3.out"}, 4.86);
+    tl.fromTo("#s39-cam", {"scale": 1.16, "transformOrigin": "1320px 345px"}, {"scale": 1, "duration": 0.34, "ease": "power3.out"}, 0);
+    tl.to("#s39-cam", {"clipPath": "inset(0% 0% 0% 32%)", "duration": 0.265, "ease": "power2.in"}, 7.8);
+    window.__timelines["s39"] = tl;
+  </script>
+</template>

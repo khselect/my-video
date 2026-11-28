@@ -1,0 +1,42 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+  </style>
+  <div id="root" data-composition-id="s09" data-width="1920" data-height="1080" data-shape="converge" data-camera="parallax" data-transition="match-cut">
+    <div id="s09-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s09-chapter" class="scene-chapter" data-var-text="s09-chapter">기획</div>
+      <h1 id="s09-title" class="scene-title" data-var-text="s09-title">와이블 분포로 부품 수명 읽기</h1>
+      <div id="s09-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s09-cam" class="shot" data-layout-allow-overflow>
+        <svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true" data-layout-allow-overlap>
+          <g id="s09-core" opacity="0"><rect x="305" y="376" width="1310" height="206" rx="28" fill="#192447" stroke="#ffb547" stroke-width="4" /></g>
+          <g id="s09-material" opacity="0"><path d="M385 417h63l18 18v95h-81Z" fill="#1b1e2d" stroke="#ffb547" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M448 417v18h18" fill="none" stroke="#ffb547" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M400 467L446 467" fill="none" stroke="#ffb547" stroke-width="5" stroke-linecap="round"/><path d="M400 481L449 481" fill="none" stroke="#ffb547" stroke-width="5" stroke-linecap="round"/><path d="M400 495L434 495" fill="none" stroke="#ffb547" stroke-width="5" stroke-linecap="round"/></g>
+          <g id="s09-audience" opacity="0"><rect x="388" y="644" width="390" height="75" rx="13" fill="#222635" stroke="#51596c" stroke-width="3" /><path d="M409 703L757 703" fill="none" stroke="#51596c" stroke-width="2" stroke-linecap="round"/></g>
+          <g id="s09-duration" opacity="0"><rect x="1142" y="644" width="390" height="75" rx="13" fill="#222635" stroke="#51596c" stroke-width="3" /><path d="M1163 703L1511 703" fill="none" stroke="#51596c" stroke-width="2" stroke-linecap="round"/></g>
+          <g id="s09-converging" opacity="0"><path d="M583 729 V772 Q583 800 611 800 H835 M1337 729 V772 Q1337 800 1309 800 H1085" fill="none" stroke="#55c5a5" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /></g>
+          <g id="s09-save" opacity="0"><rect x="841" y="757" width="238" height="84" rx="16" fill="#49361f" stroke="#ffb547" stroke-width="4" /><rect x="935" y="775" width="50" height="50" rx="12" fill="#1b1e2d" stroke="#ffb547" stroke-width="3" /><path d="M948 800 l8 9 l16 -19" fill="none" stroke="#ffb547" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+        </svg>
+        <div id="s09-main-idea" class="label" data-var-text="s09-main-idea" style="left:537px;top:449px;color:#f4f1ea;font-size:56px;opacity:0">부품 수명을 읽는 강의</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s09-core", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 1.24);
+    tl.fromTo("#s09-material", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 1.24);
+    tl.fromTo("#s09-material", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 1.24);
+    tl.fromTo("#s09-main-idea", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 3.82);
+    tl.fromTo("#s09-audience", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 6.32);
+    tl.fromTo("#s09-duration", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 7.22);
+    tl.fromTo("#s09-converging", {"opacity": 0, "scaleX": 0.65, "svgOrigin": "180 600"}, {"opacity": 1, "scaleX": 1, "duration": 0.5, "ease": "power3.out"}, 7.68);
+    tl.fromTo("#s09-save", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 8.18);
+    tl.fromTo("#s09-save", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 8.18);
+    tl.to("#s09-cam", {"x": 44, "y": -12, "duration": 4.95, "ease": "sine.inOut"}, 0.55);
+    tl.fromTo("#s09-accent", {"scaleX": 0.21}, {"scaleX": 1, "duration": 0.41, "ease": "power3.out"}, 1.24);
+    tl.fromTo("#s09-cam", {"clipPath": "inset(29% 8% 41% 8% round 38px)"}, {"clipPath": "inset(0% 0% 0% 0% round 0px)", "duration": 0.32, "ease": "power3.out"}, 0);
+    window.__timelines["s09"] = tl;
+  </script>
+</template>

@@ -1,0 +1,26 @@
+{
+  "section": "#s23",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "고장 코드 표준화",
+      "start": 0.3,
+      "end": 3.3
+    },
+    {
+      "text": "출입문: 교체 주기 + 닫힘 시간 이상 경보",
+      "start": 3.3,
+      "end": 7.9
+    }
+  ],
+  "motion": {
+    "file": "rail-explain.html",
+    "id": 43,
+    "draw": "workflow",
+    "topic": "현장 적용",
+    "title": "고장 코드를 맞추고 출입문에서 시험합니다",
+    "source": "적용 절차",
+    "beat": 3.3
+  }
+}

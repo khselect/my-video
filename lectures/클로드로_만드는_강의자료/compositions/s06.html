@@ -1,0 +1,71 @@
+<template>
+  <style>
+    @font-face { font-family: "Pretendard"; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: "Pretendard"; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position: absolute; inset: 0; font-family: "Pretendard"; color: #1d2030; }
+    #s06-cam { position: absolute; inset: 0; transform-origin: 910px 560px; }
+    /* 초점 이동의 뒤층 (글자 없음): 원 궤도 + 종이 격자 */
+    #s06-back { position: absolute; left: -96px; top: -54px; width: 2112px; height: 1188px; }
+    #s06-grid { position: absolute; inset: 0; background-image: radial-gradient(circle, rgba(29, 32, 48, 0.1) 2px, transparent 2.5px); background-size: 48px 48px; }
+    #s06-svg { position: absolute; left: 96px; top: 54px; width: 1920px; height: 1080px; overflow: visible; }
+    .s06-pill { position: absolute; height: 84px; padding: 0 34px; border-radius: 999px; background: #ffffff; border: 3px solid #1d2030; font-size: 42px; font-weight: 900; line-height: 78px; white-space: nowrap; opacity: 0; }
+    #s06-n1 { left: 1556px; top: 518px; }
+    #s06-n2 { left: 1210px; top: 884px; }
+    #s06-n3 { left: 870px; top: 518px; }
+    #s06-n4 { left: 1210px; top: 152px; }
+    .s06-badge { position: absolute; right: 1310px; height: 64px; padding: 0 26px; border-radius: 14px; color: #ffffff; font-size: 34px; font-weight: 700; line-height: 64px; white-space: nowrap; opacity: 0; }
+    #s06-g1 { top: 438px; background: #17795e; }
+    #s06-g2 { top: 528px; background: #c26a00; }
+    #s06-g3 { top: 618px; background: #d9443f; }
+  </style>
+  <div id="root" data-composition-id="s06" data-width="1920" data-height="1080" data-layout-allow-overflow>
+    <div id="s06-cam">
+      <div id="s06-back">
+        <div id="s06-grid"></div>
+        <svg id="s06-svg" viewBox="0 0 1920 1080">
+          <circle id="s06-track" cx="1210" cy="560" r="300" fill="none" stroke="#dedad0" stroke-width="10" />
+          <circle id="s06-arc" cx="1210" cy="560" r="300" fill="none" stroke="#1d2030" stroke-width="10" stroke-linecap="round" />
+        </svg>
+      </div>
+      <div id="s06-n1" class="s06-pill">장면</div>
+      <div id="s06-n2" class="s06-pill">렌더</div>
+      <div id="s06-n3" class="s06-pill">자동 검사</div>
+      <div id="s06-n4" class="s06-pill">수정</div>
+      <div id="s06-g1" class="s06-badge">빈 화면 ✓</div>
+      <div id="s06-g2" class="s06-badge">음량 확인</div>
+      <div id="s06-g3" class="s06-badge">읽기 시간 !</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const C = 2 * Math.PI * 300;
+    // 가운데 정렬이 필요한 알약은 xPercent 로 (CSS transform 대신)
+    tl.set("#s06-n3", { xPercent: -100 }, 0);
+    tl.set(["#s06-n2", "#s06-n4"], { xPercent: -50 }, 0);
+    tl.fromTo("#s06-track", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power3.out" }, 0);
+    tl.set("#s06-arc", { strokeDasharray: C, strokeDashoffset: C }, 0);
+    const pop = (sel, at) => tl.fromTo(sel, { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)" }, at);
+    // 장면 → 렌더 → 자동 검사 → 수정, 원이 한 칸씩 (관통 점이 그리는 끝을 따라 돈다)
+    pop("#s06-n1", 0.3);
+    tl.to("#s06-arc", { strokeDashoffset: C * 0.75, duration: 0.5, ease: "power2.inOut" }, 1.1);
+    pop("#s06-n2", 1.5);
+    tl.to("#s06-arc", { strokeDashoffset: C * 0.5, duration: 0.5, ease: "power2.inOut" }, 2.0);
+    pop("#s06-n3", 2.4);
+    // 검사 배지: 빈 화면(초록) · 음량(주황) · 읽기 시간(빨강)
+    [["#s06-g1", 2.7], ["#s06-g2", 3.2], ["#s06-g3", 3.8]].forEach(([g, at]) => {
+      tl.fromTo(g, { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, at);
+    });
+    // 카메라: focus — 검사 칸으로 초점, 뒤층 흐림·다른 칸 흐리게
+    tl.fromTo("#s06-cam", { scale: 1 }, { scale: 1.06, duration: 0.7, ease: "power2.inOut" }, 2.4);
+    tl.fromTo("#s06-back", { filter: "blur(0px)" }, { filter: "blur(4px)", duration: 0.7, ease: "power2.inOut" }, 2.4);
+    tl.to(["#s06-n1", "#s06-n2"], { opacity: 0.35, duration: 0.5, ease: "power2.out" }, 2.5);
+    tl.to("#s06-cam", { scale: 1, duration: 0.6, ease: "power2.inOut" }, 4.1);
+    tl.to("#s06-back", { filter: "blur(0px)", duration: 0.6, ease: "power2.inOut" }, 4.1);
+    tl.to(["#s06-n1", "#s06-n2"], { opacity: 1, duration: 0.5, ease: "power2.out" }, 4.2);
+    tl.to("#s06-arc", { strokeDashoffset: C * 0.25, duration: 0.5, ease: "power2.inOut" }, 4.7);
+    pop("#s06-n4", 5.1);
+    tl.to("#s06-arc", { strokeDashoffset: 0, duration: 0.5, ease: "power2.inOut" }, 5.7);
+    tl.fromTo("#s06-n1", { scale: 1 }, { scale: 1.08, duration: 0.18, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, 6.2);
+    window.__timelines["s06"] = tl;
+  </script>
+</template>

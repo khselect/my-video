@@ -1,0 +1,39 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+  </style>
+  <div id="root" data-composition-id="s42" data-width="1920" data-height="1080" data-shape="axis" data-camera="key-zoom" data-transition="zoom-through">
+    <div id="s42-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s42-chapter" class="scene-chapter" data-var-text="s42-chapter">게시</div>
+      <h1 id="s42-title" class="scene-title" data-var-text="s42-title">목록 크기에서 확인</h1>
+      <div id="s42-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s42-cam" class="shot" data-layout-allow-overflow>
+        <svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true" data-layout-allow-overlap>
+          <g id="s42-scale-axis"><path d="M263 809L1648 809" fill="none" stroke="#8b93a6" stroke-width="4" stroke-linecap="round"/><circle cx="721" cy="809" r="11" fill="#55c5a5" stroke="none" stroke-width="4"/><circle cx="1498" cy="809" r="11" fill="#ffb547" stroke="none" stroke-width="4"/></g>
+          <g id="s42-big" opacity="0"><rect x="270" y="353" width="902" height="423" rx="22" fill="#171a28" stroke="#51596c" stroke-width="3" /><path d="M294 381L1148 381" fill="none" stroke="#51596c" stroke-width="2" stroke-linecap="round"/><path d="M294 747L1148 747" fill="none" stroke="#51596c" stroke-width="3" stroke-linecap="round"/><path d="M432.36 632.1800000000001v-177.66m0 177.66h586.3000000000001" fill="none" stroke="#8b93a6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><path d="M450.4 479.9C684.9200000000001 484.13 721.0 602.5699999999999 1000.62 611.03" fill="none" stroke="#55c5a5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M477.46000000000004 678.71L865.32 678.71" fill="none" stroke="#55c5a5" stroke-width="3" stroke-linecap="round"/></g>
+          <g id="s42-small" opacity="0"><rect x="1305" y="377" width="360" height="402" rx="30" fill="#141e3c" stroke="#51596c" stroke-width="3" /><rect x="1333" y="482" width="304" height="171" rx="22" fill="#171a28" stroke="#51596c" stroke-width="3" /><path d="M1357 510L1613 510" fill="none" stroke="#51596c" stroke-width="2" stroke-linecap="round"/><path d="M1357 624L1613 624" fill="none" stroke="#51596c" stroke-width="3" stroke-linecap="round"/><path d="M1387.72 594.86v-71.82m0 71.82h197.6" fill="none" stroke="#8b93a6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><path d="M1393.8 533.3C1472.84 535.01 1485.0 582.89 1579.24 586.31" fill="none" stroke="#55c5a5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M1402.92 613.6700000000001L1533.64 613.6700000000001" fill="none" stroke="#55c5a5" stroke-width="3" stroke-linecap="round"/><path d="M1339 711L1586 711" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/><path d="M1339 739L1531 739" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/></g>
+          <g id="s42-review" opacity="0"><rect x="1464" y="688" width="50" height="50" rx="12" fill="#1b1e2d" stroke="#55c5a5" stroke-width="3" /><path d="M1477 713 l8 9 l16 -19" fill="none" stroke="#55c5a5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+        </svg>
+        <div id="s42-large-title" class="label" data-var-text="s42-large-title" style="left:414px;top:614px;color:#f4f1ea;font-size:60px;opacity:0">부품 수명 읽기</div>
+        <div id="s42-small-title" class="label" data-var-text="s42-small-title" style="left:1352px;top:598px;color:#f4f1ea;font-size:34px;opacity:0">부품 수명 읽기</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s42-big", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 0.3);
+    tl.fromTo("#s42-large-title", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 0.3);
+    tl.fromTo("#s42-small", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 1.86);
+    tl.fromTo("#s42-small-title", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 2.48);
+    tl.fromTo("#s42-review", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 4.02);
+    tl.fromTo("#s42-review", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 4.02);
+    tl.to("#s42-cam", {"scale": 1.071, "duration": 0.82, "ease": "power2.inOut"}, 1.86);
+    tl.to("#s42-cam", {"scale": 1, "duration": 0.77, "ease": "power2.inOut"}, 3.08);
+    tl.fromTo("#s42-accent", {"scaleX": 0.21}, {"scaleX": 1, "duration": 0.41, "ease": "power3.out"}, 1.86);
+    tl.to("#s42-cam", {"scale": 1.3, "transformOrigin": "1497px 540px", "duration": 0.285, "ease": "power3.in"}, 7.54);
+    window.__timelines["s42"] = tl;
+  </script>
+</template>

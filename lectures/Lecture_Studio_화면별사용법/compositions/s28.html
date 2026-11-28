@@ -1,0 +1,45 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+  </style>
+  <div id="root" data-composition-id="s28" data-width="1920" data-height="1080" data-shape="source-figure" data-camera="pan" data-transition="mask-reveal">
+    <div id="s28-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s28-chapter" class="scene-chapter" data-var-text="s28-chapter">장면</div>
+      <h1 id="s28-title" class="scene-title" data-var-text="s28-title">장면 구성표</h1>
+      <div id="s28-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s28-cam" class="shot" data-layout-allow-overflow>
+        <img id="s28-screen" class="plate" data-var-src="s28-screen" data-layout-allow-overlap src="assets/studio/s28-row.png" alt="와이블 분포 예제의 장면 구성표 첫 행" style="left:230px;top:479px;width:1430px;height:164px" />
+        <div id="s28-focus-1" class="spot" data-layout-allow-overlap style="left:468px;top:489px;width:133px;height:146px;opacity:0"></div>
+        <div id="s28-focus-2" class="spot" data-layout-allow-overlap style="left:607px;top:489px;width:112px;height:146px;opacity:0"></div>
+        <div id="s28-focus-3" class="spot" data-layout-allow-overlap style="left:720px;top:489px;width:166px;height:146px;opacity:0"></div>
+        <div id="s28-focus-4" class="spot" data-layout-allow-overlap style="left:1359px;top:489px;width:215px;height:146px;opacity:0"></div>
+        <div id="s28-caption-1" class="label" data-var-text="s28-caption-1" style="left:410px;top:370px;color:#1b1e2d;font-size:37px;opacity:0">화면 구성</div>
+        <div id="s28-caption-2" class="label" data-var-text="s28-caption-2" style="left:650px;top:370px;color:#1b1e2d;font-size:37px;opacity:0">카메라</div>
+        <div id="s28-caption-3" class="label" data-var-text="s28-caption-3" style="left:840px;top:370px;color:#1b1e2d;font-size:37px;opacity:0">전환</div>
+        <div id="s28-caption-4" class="label" data-var-text="s28-caption-4" style="left:1357px;top:370px;color:#1b1e2d;font-size:37px;opacity:0">수정 요청</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s28-focus-1", {"opacity": 0, "scale": 1.08}, {"opacity": 1, "scale": 1, "duration": 0.44, "ease": "power3.out"}, 2.62);
+    tl.fromTo("#s28-caption-1", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 2.62);
+    tl.to("#s28-focus-1", {"opacity": 0, "duration": 0.26, "ease": "power2.in"}, 3.14);
+    tl.fromTo("#s28-focus-2", {"opacity": 0, "scale": 1.08}, {"opacity": 1, "scale": 1, "duration": 0.44, "ease": "power3.out"}, 3.14);
+    tl.fromTo("#s28-caption-2", {"opacity": 0, "y": 15}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "power3.out"}, 3.14);
+    tl.to("#s28-focus-2", {"opacity": 0, "duration": 0.26, "ease": "power2.in"}, 3.72);
+    tl.fromTo("#s28-focus-3", {"opacity": 0, "scale": 1.08}, {"opacity": 1, "scale": 1, "duration": 0.44, "ease": "power3.out"}, 3.72);
+    tl.to("#s28-focus-3", {"opacity": 0, "duration": 0.26, "ease": "power2.in"}, 6.34);
+    tl.fromTo("#s28-focus-4", {"opacity": 0, "scale": 1.08}, {"opacity": 1, "scale": 1, "duration": 0.44, "ease": "power3.out"}, 6.34);
+    tl.fromTo("#s28-caption-3", { opacity:0, y:15 }, { opacity:1, y:0, duration:0.4, ease:"power3.out" }, 3.72);
+    tl.fromTo("#s28-caption-4", { opacity:0, y:15 }, { opacity:1, y:0, duration:0.32, ease:"power3.out" }, 5.56);
+    tl.fromTo("#s28-cam", { x:46 }, { x:0, duration:0.76, ease:"sine.inOut" }, 5.62);
+    tl.fromTo("#s28-accent", {"scaleX": 0.21}, {"scaleX": 1, "duration": 0.41, "ease": "power3.out"}, 3.14);
+    tl.fromTo("#s28-cam", {"clipPath": "inset(0% 36% 0% 0%)"}, {"clipPath": "inset(0% 0% 0% 0%)", "duration": 0.34, "ease": "power2.out"}, 0);
+    tl.to("#s28-cam", {"clipPath": "inset(29% 8% 30% 8% round 38px)", "duration": 0.275, "ease": "power2.in"}, 8.27);
+    window.__timelines["s28"] = tl;
+  </script>
+</template>

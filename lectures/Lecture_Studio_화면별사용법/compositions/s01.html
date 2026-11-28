@@ -1,0 +1,36 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+  </style>
+  <div id="root" data-composition-id="s01" data-width="1920" data-height="1080" data-shape="transform" data-camera="push-in" data-transition="match-cut">
+    <div id="s01-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s01-chapter" class="scene-chapter" data-var-text="s01-chapter">둘러보기</div>
+      <h1 id="s01-title" class="scene-title" data-var-text="s01-title">강의 문서에서 영상까지</h1>
+      <div id="s01-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s01-cam" class="shot" data-layout-allow-overflow>
+        <svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true" data-layout-allow-overlap>
+          <g id="s01-outline"><path d="M701 356h265l75 75v357h-340Z" fill="#1b1e2d" stroke="#55c5a5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M966 356v75h75" fill="none" stroke="#55c5a5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M762 546L956 546" fill="none" stroke="#55c5a5" stroke-width="5" stroke-linecap="round"/><path d="M762 598L966 598" fill="none" stroke="#55c5a5" stroke-width="5" stroke-linecap="round"/><path d="M762 650L905 650" fill="none" stroke="#55c5a5" stroke-width="5" stroke-linecap="round"/></g>
+          <g id="s01-brief" opacity="0"><rect x="611" y="408" width="698" height="328" rx="27" fill="#1b1e2d" stroke="#51596c" stroke-width="3" /><path d="M660 486L1060 486" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/><path d="M660 535L1180 535" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/><path d="M660 584L1045 584" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/><path d="M660 633L1116 633" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/></g>
+          <g id="s01-video" opacity="0"><rect x="609" y="414" width="702" height="313" rx="22" fill="#171a28" stroke="#51596c" stroke-width="3" /><path d="M633 442L1287 442" fill="none" stroke="#51596c" stroke-width="2" stroke-linecap="round"/><path d="M633 698L1287 698" fill="none" stroke="#51596c" stroke-width="3" stroke-linecap="round"/><path d="M945.7 544.5 L986.0 570.5 L945.7 596.5 Z" fill="#ffb547" stroke="#ffb547" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></g>
+        </svg>
+        
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.to("#s01-outline", {"x": -242, "duration": 0.77, "ease": "power2.inOut"}, 1.04);
+    tl.fromTo("#s01-brief", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 2.14);
+    tl.to("#s01-outline", {"scaleX": 0.22, "opacity": 0, "svgOrigin": "460 570", "duration": 0.53, "ease": "power2.in"}, 2.14);
+    tl.to("#s01-brief", {"scaleY": 0.84, "svgOrigin": "960 570", "duration": 0.56, "ease": "power2.inOut"}, 5.62);
+    tl.fromTo("#s01-video", {"opacity": 0, "x": -26}, {"opacity": 1, "x": 0, "duration": 0.48, "ease": "expo.out"}, 5.62);
+    tl.to("#s01-video", {"scaleX": 1.015, "scaleY": 1.283, "svgOrigin": "960 414", "duration": 0.775, "ease": "power2.inOut"}, 6.73);
+    tl.to("#s01-brief", {"opacity": 0, "duration": 0.32, "ease": "power2.in"}, 5.62);
+    tl.to("#s01-cam", {"scale": 1.072, "duration": 4.437, "ease": "sine.inOut"}, 0.55);
+    tl.fromTo("#s01-accent", {"scaleX": 0.21}, {"scaleX": 1, "duration": 0.41, "ease": "power3.out"}, 1.46);
+    window.__timelines["s01"] = tl;
+  </script>
+</template>

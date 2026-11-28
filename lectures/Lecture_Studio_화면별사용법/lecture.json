@@ -1,0 +1,917 @@
+{
+  "slug": "Lecture_Studio_화면별사용법",
+  "title": "[Project] Lecture Studio",
+  "source": "전동차_유지관리_효율화_발표_비전공자용.html",
+  "brief": {
+    "one_idea": "기획에서 영상제작까지 한번에",
+    "audience": "입문자",
+    "emphasis": "화면 단계별 기술 습득",
+    "target_seconds": "300"
+  },
+  "stages": {
+    "source": {
+      "status": "editing",
+      "approved_at": "2026-11-19T20:56:42",
+      "note": "",
+      "artifact": "8024f7995b624bead80b3838ddf83ab80efb9788385c414bcfc7932ee64008ac",
+      "stale_since": "2026-11-20T17:46:38"
+    },
+    "brief": {
+      "status": "stale",
+      "approved_at": "2026-11-19T20:58:01",
+      "note": "",
+      "artifact": "6f49f8acd570f657d2fee91e951ef99dff812bc8499c0f05013cf528ddb861d9",
+      "stale_since": "2026-11-20T17:46:38"
+    },
+    "script": {
+      "status": "stale",
+      "approved_at": "2026-11-19T21:29:42",
+      "note": "",
+      "artifact": "6df7cea8ea95b4630fa008cd203c83d56cc3d624c156e63ec78262fce1161121",
+      "stale_since": "2026-11-20T17:46:38"
+    },
+    "narration": {
+      "status": "stale",
+      "approved_at": "2026-11-19T21:59:13",
+      "note": "",
+      "artifact": "301d4441464dbf4b017f5fb4efffda2f1ffddde92fe7865c56cbdbeebc8fc598",
+      "stale_since": "2026-11-20T17:46:38"
+    },
+    "visuals": {
+      "status": "stale",
+      "approved_at": "2026-11-20T13:50:01",
+      "note": "",
+      "artifact": "6dabcaac03a0420aed778a7daca6fdb0d99f7c09eb2664dc363bb67b6c81271b",
+      "stale_since": "2026-11-20T17:46:38"
+    }
+  },
+  "narration_review": {
+    "s01": "ok",
+    "s02": "ok",
+    "s03": "ok",
+    "s04": "ok",
+    "s05": "ok",
+    "s06": "ok",
+    "s07": "ok",
+    "s08": "ok",
+    "s09": "ok",
+    "s10": "ok",
+    "s11": "ok",
+    "s12": "ok",
+    "s13": "ok",
+    "s14": "ok",
+    "s15": "ok",
+    "s16": "ok",
+    "s17": "ok",
+    "s18": "ok",
+    "s19": "ok",
+    "s20": "ok",
+    "s21": "ok",
+    "s22": "ok",
+    "s23": "ok",
+    "s24": "ok",
+    "s25": "ok",
+    "s26": "ok",
+    "s27": "ok",
+    "s28": "ok",
+    "s29": "ok",
+    "s30": "ok",
+    "s31": "ok",
+    "s32": "ok",
+    "s33": "ok",
+    "s34": "ok",
+    "s35": "ok",
+    "s36": "ok",
+    "s37": "ok",
+    "s38": "ok",
+    "s39": "ok",
+    "s40": "ok",
+    "s41": "ok",
+    "s42": "ok",
+    "s43": "ok",
+    "s44": "ok",
+    "s45": "ok",
+    "s46": "ok",
+    "s47": "ok",
+    "s48": "ok",
+    "s49": "ok"
+  },
+  "visual_plan_built": {
+    "edu-video": {
+      "s01": {
+        "series_frame": "",
+        "shape": "transform",
+        "camera": "push-in",
+        "transition": "match-cut",
+        "text": "강의 문서에서 영상까지",
+        "visual": "문서 윤곽이 펼쳐져 기획 카드가 되고, 카드가 재생 버튼이 있는 영상 프레임으로 접힌다.",
+        "note": ""
+      },
+      "s02": {
+        "series_frame": "",
+        "shape": "stack",
+        "camera": "key-zoom",
+        "transition": "zoom-through",
+        "text": "부품 수명 읽기",
+        "visual": "원문의 예제 이름과 제목을 차례로 쌓고 아래에 재생 화면을 받친다.",
+        "note": ""
+      },
+      "s03": {
+        "series_frame": "",
+        "shape": "checklist-terminal",
+        "camera": "pan",
+        "transition": "wipe",
+        "text": "스튜디오 실행",
+        "visual": "터미널에 python3 studio/app.py를 입력하면 확인 표시가 붙고, 주소창에 http://127.0.0.1:8765가 나타난다.",
+        "note": ""
+      },
+      "s04": {
+        "series_frame": "",
+        "shape": "source-figure",
+        "camera": "parallax",
+        "transition": "mask-reveal",
+        "text": "새 프로젝트",
+        "visual": "docs/images/studio/0-pc-settings.png에서 ‘새 프로젝트’ 영역을 확대하고 이름, 제목, 만들기 순으로 짚는다.",
+        "note": ""
+      },
+      "s05": {
+        "series_frame": "",
+        "shape": "transform",
+        "camera": "tilt",
+        "transition": "match-cut",
+        "text": "파일 놓기 → 텍스트 추출",
+        "visual": "문서 아이콘을 놓기 영역으로 끌면 미리보기 칸에 본문 줄이 펼쳐진다.",
+        "note": ""
+      },
+      "s06": {
+        "series_frame": "",
+        "shape": "source-figure",
+        "camera": "focus",
+        "transition": "zoom-through",
+        "text": "표 · 목록 · 페이지",
+        "visual": "docs/images/studio/1-source.png의 미리보기와 하단 승인 버튼을 차례로 확대한다.",
+        "note": ""
+      },
+      "s07": {
+        "series_frame": "",
+        "shape": "cycle",
+        "camera": "key-zoom",
+        "transition": "wipe",
+        "text": "수정 후 다시 승인",
+        "visual": "승인한 단계들이 초록색으로 이어지다가 앞쪽 수정 지점 이후가 빨간색으로 바뀌고 재확인 화살표가 연결된다.",
+        "note": ""
+      },
+      "s08": {
+        "series_frame": "",
+        "shape": "source-figure",
+        "camera": "pan",
+        "transition": "mask-reveal",
+        "text": "기획 입력란",
+        "visual": "docs/images/studio/2-brief.png에서 각 입력란의 라벨을 위에서 아래로 짚는다.",
+        "note": ""
+      },
+      "s09": {
+        "series_frame": "",
+        "shape": "converge",
+        "camera": "parallax",
+        "transition": "match-cut",
+        "text": "와이블 분포로 부품 수명 읽기",
+        "visual": "예제의 핵심 문장을 중앙에 놓고 대상과 길이의 입력 표시가 저장 버튼에 모인다.",
+        "note": ""
+      },
+      "s10": {
+        "series_frame": "",
+        "shape": "source-figure",
+        "camera": "tilt",
+        "transition": "zoom-through",
+        "text": "초안 생성 · 프롬프트 복사",
+        "visual": "docs/images/studio/3-script.png에서 ‘Claude로 초안 생성’을 강조한 뒤 생성 결과가 표시되는 표를 짚는다.",
+        "note": ""
+      },
+      "s11": {
+        "series_frame": "",
+        "shape": "stack",
+        "camera": "focus",
+        "transition": "wipe",
+        "text": "도형 · 그림 설명",
+        "visual": "도형 윤곽 위에 이동 경로를 얹고 그림 설명 칸에 대응하는 요소를 연결한다.",
+        "note": ""
+      },
+      "s12": {
+        "series_frame": "",
+        "shape": "axis",
+        "camera": "key-zoom",
+        "transition": "mask-reveal",
+        "text": "듣는 문장 ↔ 보는 문구",
+        "visual": "가로축의 한쪽에 파형과 문장을, 반대쪽에 짧은 키워드를 배치한다.",
+        "note": ""
+      },
+      "s13": {
+        "series_frame": "",
+        "shape": "checklist-terminal",
+        "camera": "pan",
+        "transition": "match-cut",
+        "text": "원문 위치 → 근거 보기",
+        "visual": "선택 목록 아래 원문 발췌가 열리고 장면의 문구와 연결된 줄 옆에 확인 표시가 뜬다.",
+        "note": ""
+      },
+      "s14": {
+        "series_frame": "",
+        "shape": "transform",
+        "camera": "parallax",
+        "transition": "zoom-through",
+        "text": "장면 순서 → 대본 저장",
+        "visual": "장면 행이 화살표를 따라 자리를 바꾸고 저장 후 세로 흐름에 연결된다.",
+        "note": ""
+      },
+      "s15": {
+        "series_frame": "",
+        "shape": "source-figure",
+        "camera": "tilt",
+        "transition": "wipe",
+        "text": "나레이션 방식 · 기본 화자",
+        "visual": "docs/images/studio/4-narration.png의 나레이션 방식과 기본 화자 선택 칸을 순서대로 확대한다.",
+        "note": ""
+      },
+      "s16": {
+        "series_frame": "",
+        "shape": "axis",
+        "camera": "focus",
+        "transition": "mask-reveal",
+        "text": "기본 목소리 ↔ 내 목소리",
+        "visual": "축의 왼쪽에는 기본 화자 선택란을, 오른쪽에는 내 목소리 프로필을 놓아 선택에 따른 입력 차이를 보여 준다.",
+        "note": ""
+      },
+      "s17": {
+        "series_frame": "",
+        "shape": "stack",
+        "camera": "key-zoom",
+        "transition": "match-cut",
+        "text": "장면별 화자",
+        "visual": "전체에 적용된 화자 표시 위로 선택한 행에만 다른 화자 표시가 얹힌다.",
+        "note": ""
+      },
+      "s18": {
+        "series_frame": "",
+        "shape": "transform",
+        "camera": "pan",
+        "transition": "zoom-through",
+        "text": "전체 생성 → 변경 장면 생성",
+        "visual": "전체 생성 버튼이 변경 장면 수와 이유를 보여 주는 버튼으로 바뀌고 해당 행에만 표시가 붙는다.",
+        "note": ""
+      },
+      "s19": {
+        "series_frame": "",
+        "shape": "cycle",
+        "camera": "parallax",
+        "transition": "wipe",
+        "text": "생성 → 다시 듣기 검사",
+        "visual": "대본에서 파형으로, 파형에서 인식 문장으로 선이 이어지고 차이가 있는 부분에서 멈춘다.",
+        "note": ""
+      },
+      "s20": {
+        "series_frame": "",
+        "shape": "axis",
+        "camera": "tilt",
+        "transition": "mask-reveal",
+        "text": "걸린 장면 ↔ 맞게 들림",
+        "visual": "같은 경고 표시에서 실제 재생을 거쳐 ‘맞게 들림’과 ‘다시 생성’으로 가는 판단 축을 보여 준다.",
+        "note": ""
+      },
+      "s21": {
+        "series_frame": "",
+        "shape": "checklist-terminal",
+        "camera": "focus",
+        "transition": "match-cut",
+        "text": "현재 대본 · 현재 화자",
+        "visual": "변경 이유가 붙은 행들이 최신 상태로 바뀌며 승인 버튼 옆에 확인 표시가 나타난다.",
+        "note": ""
+      },
+      "s22": {
+        "series_frame": "",
+        "shape": "source-figure",
+        "camera": "key-zoom",
+        "transition": "zoom-through",
+        "text": "강의 동영상 · 스타일 카드",
+        "visual": "docs/images/studio/5a-visuals-style.png에서 영상 형태 선택과 스타일 카드로 초점을 차례로 옮긴다.",
+        "note": ""
+      },
+      "s23": {
+        "series_frame": "",
+        "shape": "transform",
+        "camera": "pan",
+        "transition": "wipe",
+        "text": "음성 길이 → 화면 길이",
+        "visual": "길이가 서로 다른 파형 아래에 대응하는 영상 막대가 맞춰지고 이웃 장면과 연결된다.",
+        "note": ""
+      },
+      "s24": {
+        "series_frame": "",
+        "shape": "source-figure",
+        "camera": "parallax",
+        "transition": "mask-reveal",
+        "text": "화면 톤 · 강조색 · 자막",
+        "visual": "docs/images/studio/5b-visuals-reference.png에서 스타일 옵션을 짚고 예제의 핵심어 밑줄에 선택한 강조색을 입힌다.",
+        "note": ""
+      },
+      "s25": {
+        "series_frame": "",
+        "shape": "converge",
+        "camera": "tilt",
+        "transition": "match-cut",
+        "text": "참고 링크 + 캡처 → 스타일 메모",
+        "visual": "링크 표식과 캡처 썸네일이 모이며 색, 도형, 움직임이 적힌 스타일 메모가 열린다.",
+        "note": ""
+      },
+      "s26": {
+        "series_frame": "",
+        "shape": "stack",
+        "camera": "focus",
+        "transition": "zoom-through",
+        "text": "영상 파일 → 참고 영상 측정",
+        "visual": "참고 영상의 선택 구간 위에 전환 시점과 팔레트 측정 결과가 차례로 겹쳐진다.",
+        "note": ""
+      },
+      "s27": {
+        "series_frame": "",
+        "shape": "axis",
+        "camera": "key-zoom",
+        "transition": "wipe",
+        "text": "장면 경계 · 박자",
+        "visual": "고정한 장면 경계 아래 박을 표시하고 장면 안의 강조 표식만 가까운 박으로 이동시킨다.",
+        "note": ""
+      },
+      "s28": {
+        "series_frame": "",
+        "shape": "source-figure",
+        "camera": "pan",
+        "transition": "mask-reveal",
+        "text": "장면 구성표",
+        "visual": "docs/images/studio/5c-visuals-scenes.png에서 예시 행을 남기고 구성, 카메라, 전환, 수정 요청 칸을 훑는다.",
+        "note": ""
+      },
+      "s29": {
+        "series_frame": "",
+        "shape": "stack",
+        "camera": "parallax",
+        "transition": "match-cut",
+        "text": "스토리보드 먼저",
+        "visual": "장면 카드 위로 공통 연결 표시와 소재 목록이 차례로 얹혀 스토리보드가 완성된다.",
+        "note": ""
+      },
+      "s30": {
+        "series_frame": "",
+        "shape": "cycle",
+        "camera": "tilt",
+        "transition": "zoom-through",
+        "text": "계획 검토 → 승인 → 제작",
+        "visual": "계획서에서 검토와 승인 표시를 지난 경로가 장면 제작 버튼으로 이어지고 승인 전에는 그 지점에서 멈춘다.",
+        "note": ""
+      },
+      "s31": {
+        "series_frame": "",
+        "shape": "axis",
+        "camera": "focus",
+        "transition": "wipe",
+        "text": "바뀐 행만 ↔ 전체 제작",
+        "visual": "선택 축 한쪽엔 수정 표시가 붙은 행을, 다른 쪽엔 스타일 변경과 장면 삭제 표식을 놓는다.",
+        "note": ""
+      },
+      "s32": {
+        "series_frame": "",
+        "shape": "checklist-terminal",
+        "camera": "key-zoom",
+        "transition": "mask-reveal",
+        "text": "스냅샷 · 규칙 검사",
+        "visual": "시간대별 프레임 옆에 규칙 검사 결과가 한 줄씩 나타나며 확인한 프레임에 표시를 남긴다.",
+        "note": ""
+      },
+      "s33": {
+        "series_frame": "",
+        "shape": "transform",
+        "camera": "pan",
+        "transition": "match-cut",
+        "text": "변경 메모 → 새 렌더 버전",
+        "visual": "변경 메모가 영상 파일 표식으로 바뀌고 버전 표의 새 행에 자리 잡는다.",
+        "note": ""
+      },
+      "s34": {
+        "series_frame": "",
+        "shape": "stack",
+        "camera": "parallax",
+        "transition": "zoom-through",
+        "text": "음량 · 자동 검사",
+        "visual": "영상 프레임 위에 음량계, 빈 화면과 멈춤 표시, 글자 유지 구간을 차례로 올린다.",
+        "note": ""
+      },
+      "s35": {
+        "series_frame": "",
+        "shape": "axis",
+        "camera": "tilt",
+        "transition": "wipe",
+        "text": "참고 영상 대조 · 박자 검사",
+        "visual": "시간축 위에 참고 영상과 렌더의 전환 지점을 펼치고, 아래에는 음악의 박과 강조 시점을 맞대어 보여 준다.",
+        "note": ""
+      },
+      "s36": {
+        "series_frame": "",
+        "shape": "source-figure",
+        "camera": "focus",
+        "transition": "mask-reveal",
+        "text": "경고 → 초로 이동",
+        "visual": "docs/images/studio/6-qa-review.png에서 경고의 ‘초로 이동’과 영상 위치를 화살표로 연결한다.",
+        "note": ""
+      },
+      "s37": {
+        "series_frame": "",
+        "shape": "axis",
+        "camera": "key-zoom",
+        "transition": "match-cut",
+        "text": "직전 ↔ 직후",
+        "visual": "시간축의 경고를 가운데 두고 직전과 직후 프레임을 양쪽에 고정해 비교한다.",
+        "note": ""
+      },
+      "s38": {
+        "series_frame": "",
+        "shape": "converge",
+        "camera": "pan",
+        "transition": "zoom-through",
+        "text": "문구 편집 · 장면 편집",
+        "visual": "경고 지점에서 원인을 짚은 뒤 적합한 편집 화면으로 이동하는 경로만 강조한다.",
+        "note": ""
+      },
+      "s39": {
+        "series_frame": "",
+        "shape": "transform",
+        "camera": "parallax",
+        "transition": "wipe",
+        "text": "수정 → 미리보기 → 새 렌더",
+        "visual": "렌더 경고의 편집 버튼을 누르는 순간 해당 대본 문구 칸이나 장면 구성표 행으로 화면이 바뀐다.",
+        "note": ""
+      },
+      "s40": {
+        "series_frame": "",
+        "shape": "source-figure",
+        "camera": "tilt",
+        "transition": "mask-reveal",
+        "text": "수정 → 제작 → 미리보기",
+        "visual": "docs/images/studio/6-render.png의 선택 행과 하단 승인 버튼을 잇고, 승인 표시를 선택 행에 붙인다.",
+        "note": ""
+      },
+      "s41": {
+        "series_frame": "",
+        "shape": "stack",
+        "camera": "focus",
+        "transition": "match-cut",
+        "text": "썸네일 문구 · 배경 프레임",
+        "visual": "승인한 영상의 예제 프레임 위에 ‘부품 수명 읽기’ 문구가 올라가 썸네일 배치를 이룬다.",
+        "note": ""
+      },
+      "s42": {
+        "series_frame": "",
+        "shape": "axis",
+        "camera": "key-zoom",
+        "transition": "zoom-through",
+        "text": "목록 크기에서 확인",
+        "visual": "썸네일 시안의 큰 화면과 휴대폰 목록 크기를 같은 축 위에 배치해 제목 가독성을 비교한다.",
+        "note": ""
+      },
+      "s43": {
+        "series_frame": "",
+        "shape": "transform",
+        "camera": "pan",
+        "transition": "wipe",
+        "text": "시안 선택 → 썸네일 저장",
+        "visual": "선택 테두리가 붙은 예제 시안이 thumbnail.jpg로 바뀌고 업로드할 이미지 자리 옆에 놓인다.",
+        "note": ""
+      },
+      "s44": {
+        "series_frame": "",
+        "shape": "stack",
+        "camera": "parallax",
+        "transition": "mask-reveal",
+        "text": "세부정보 → 썸네일",
+        "visual": "저장된 이미지가 영상 세부정보의 썸네일 자리에 올라가고, 앞서 선택한 시안의 윤곽과 맞물린다.",
+        "note": ""
+      },
+      "s45": {
+        "series_frame": "",
+        "shape": "checklist-terminal",
+        "camera": "tilt",
+        "transition": "match-cut",
+        "text": "합성 표시 · 원문 대조",
+        "visual": "게시 점검표에서 합성 표시 항목이 먼저 켜지고, 원문과 대조한 문구 옆에 확인 표시가 붙는다.",
+        "note": ""
+      },
+      "s46": {
+        "series_frame": "",
+        "shape": "stack",
+        "camera": "focus",
+        "transition": "zoom-through",
+        "text": "라이선스 · 목소리 · 게시 정보",
+        "visual": "이용 조건, 본인 목소리, 제목·설명·썸네일을 보여 주는 세로 점검표에 날짜나 수치 없이 표시를 채운다.",
+        "note": ""
+      },
+      "s47": {
+        "series_frame": "",
+        "shape": "converge",
+        "camera": "key-zoom",
+        "transition": "wipe",
+        "text": "게시할 버전 · 게시 주소",
+        "visual": "승인한 영상과 썸네일이 게시 화면에 모이고 결과 주소가 스튜디오의 게시 기록으로 이어진다.",
+        "note": ""
+      },
+      "s48": {
+        "series_frame": "",
+        "shape": "checklist-terminal",
+        "camera": "pan",
+        "transition": "mask-reveal",
+        "text": "실패하면 로그 보기",
+        "visual": "진행률 창의 ‘로그 보기’를 누르면 로그가 아래로 펼쳐지고 마지막 줄에 밑줄이 생긴다.",
+        "note": ""
+      },
+      "s49": {
+        "series_frame": "",
+        "shape": "converge",
+        "camera": "pull-out",
+        "transition": "end",
+        "text": "기획에서 영상 제작까지 한 번에",
+        "visual": "앞에서 사용한 문서와 기획 카드, 음성 파형과 게시 프레임이 한 줄로 이어진다.",
+        "note": ""
+      }
+    }
+  },
+  "visual_inputs_built": {
+    "edu-video": {
+      "options": {
+        "theme": "dark",
+        "accent": "#ffb547",
+        "captions": "on"
+      },
+      "series_guide": "studio-lecture",
+      "rows": {
+        "s01": {
+          "say": "강의 자료를 영상으로 바꾸려면 어디서 시작할까요? 렉처 스튜디오에서 차례대로 해 봅시다.",
+          "timing": {
+            "start": 0.0,
+            "duration": 7.52
+          }
+        },
+        "s02": {
+          "say": "예제로는 와이블 분포로 부품 수명을 읽는 강의를 골라, 완성한 영상을 게시할 준비까지 해 볼게요.",
+          "timing": {
+            "start": 7.52,
+            "duration": 8.48
+          }
+        },
+        "s03": {
+          "say": "터미널에 실행 명령을 입력하고, 브라우저에서 이 컴퓨터의 스튜디오 화면을 열어 주세요.",
+          "timing": {
+            "start": 16.0,
+            "duration": 7.6
+          }
+        },
+        "s04": {
+          "say": "왼쪽의 새 프로젝트에 공백 없는 이름과 화면에 표시할 제목을 넣고 만들기를 눌러 주세요.",
+          "timing": {
+            "start": 23.6,
+            "duration": 7.76
+          }
+        },
+        "s05": {
+          "say": "원문 탭에 강의 자료 파일을 끌어다 놓으면 본문이 추출됩니다. 파일 선택 버튼으로 넣어도 돼요.",
+          "timing": {
+            "start": 31.36,
+            "duration": 8.4
+          }
+        },
+        "s06": {
+          "say": "추출 결과 미리보기에서 표와 목록이 깨지거나 페이지가 빠지지 않았는지 확인하고 승인하세요.",
+          "timing": {
+            "start": 39.76,
+            "duration": 8.0
+          }
+        },
+        "s07": {
+          "say": "오른쪽 아래에서 단계를 승인하세요. 앞 단계를 수정하면 뒤 단계는 다시 확인하고 승인해야 합니다.",
+          "timing": {
+            "start": 47.76,
+            "duration": 8.72
+          }
+        },
+        "s08": {
+          "say": "기획 화면에는 영상 제목과 핵심 아이디어, 시청 대상과 목표 길이, 강조할 관점을 적어 주세요.",
+          "timing": {
+            "start": 56.48,
+            "duration": 8.48
+          }
+        },
+        "s09": {
+          "say": "예제라면 와이블 분포로 부품 수명을 읽는다는 핵심을 먼저 적고, 대상과 길이까지 채워 저장하세요.",
+          "timing": {
+            "start": 64.96,
+            "duration": 9.52
+          }
+        },
+        "s10": {
+          "say": "대본에서 클로드로 초안 생성을 누르면, 방금 저장한 기획과 원문을 바탕으로 장면 초안이 나옵니다.",
+          "timing": {
+            "start": 74.48,
+            "duration": 9.76
+          }
+        },
+        "s11": {
+          "say": "초안의 각 장면에 도형을 고른 뒤 그림 설명을 적어, 화면에서 무엇이 어떻게 움직일지 정하세요.",
+          "timing": {
+            "start": 84.24,
+            "duration": 8.72
+          }
+        },
+        "s12": {
+          "say": "나레이션 칸은 귀로 들을 문장으로 다듬고, 화면 문구 칸에는 눈에 먼저 들어올 핵심만 남기세요.",
+          "timing": {
+            "start": 92.96,
+            "duration": 8.88
+          }
+        },
+        "s13": {
+          "say": "장면의 원문 위치에서 문서 제목을 고르고 근거 보기를 눌러, 설명이 원문에 맞는지 대조하세요.",
+          "timing": {
+            "start": 101.84,
+            "duration": 8.72
+          }
+        },
+        "s14": {
+          "say": "설명 순서가 어색하면 위아래 화살표로 장면을 옮기세요. 구성이 자연스러우면 대본을 저장합니다.",
+          "timing": {
+            "start": 110.56,
+            "duration": 8.72
+          }
+        },
+        "s15": {
+          "say": "나레이션 화면에서 음성을 만드는 방식과 전체 장면에 적용할 기본 화자를 골라 주세요.",
+          "timing": {
+            "start": 119.28,
+            "duration": 8.56
+          }
+        },
+        "s16": {
+          "say": "큐웬 기본 화자를 고르면 제공된 목소리를 씁니다. 내 목소리로 읽으려면 별도 프로필을 만드세요.",
+          "timing": {
+            "start": 127.84,
+            "duration": 9.36
+          }
+        },
+        "s17": {
+          "say": "특정 장면의 말하는 목소리만 바꾸고 싶다면, 표에서 해당 행의 화자 칸을 열어 새로 고르세요.",
+          "timing": {
+            "start": 137.2,
+            "duration": 8.16
+          }
+        },
+        "s18": {
+          "say": "처음에는 전체 생성을 누릅니다. 문장이나 목소리를 바꿨다면 생성 버튼에서 바뀐 장면을 확인하세요.",
+          "timing": {
+            "start": 145.36,
+            "duration": 8.96
+          }
+        },
+        "s19": {
+          "say": "음성이 나오면 다시 듣기 검사를 눌러, 이름이 틀리게 읽혔거나 빠진 말이 있는지 확인하세요.",
+          "timing": {
+            "start": 154.32,
+            "duration": 7.52
+          }
+        },
+        "s20": {
+          "say": "검사에 걸린 장면을 들어 보세요. 바르게 들리면 맞게 들림을, 고쳐야 하면 다시 생성을 누르세요.",
+          "timing": {
+            "start": 161.84,
+            "duration": 8.88
+          }
+        },
+        "s21": {
+          "say": "바뀐 장면을 모두 생성하고 현재 대본과 화자에 맞는 음성이 준비되면 나레이션을 승인하세요.",
+          "timing": {
+            "start": 170.72,
+            "duration": 7.36
+          }
+        },
+        "s22": {
+          "say": "장면 탭에서 예제처럼 강의를 만들 때는 강의 동영상을 고르고, 원하는 스타일 카드를 선택하세요.",
+          "timing": {
+            "start": 178.08,
+            "duration": 7.84
+          }
+        },
+        "s23": {
+          "say": "나레이션이 타이밍을 정한다는 표시가 붙은 스타일에서는, 음성 길이에 맞춰 화면이 이어집니다.",
+          "timing": {
+            "start": 185.92,
+            "duration": 8.08
+          }
+        },
+        "s24": {
+          "say": "화면 톤과 강조색, 자막을 고르고 스타일과 옵션을 저장하세요. 강조색은 핵심 단어에만 씁니다.",
+          "timing": {
+            "start": 194.0,
+            "duration": 9.36
+          }
+        },
+        "s25": {
+          "say": "원하는 분위기의 링크와 캡처가 있다면 참고 스타일에 넣고, 스타일 메모 만들기를 눌러 보세요.",
+          "timing": {
+            "start": 203.36,
+            "duration": 8.0
+          }
+        },
+        "s26": {
+          "say": "비슷한 움직임을 연구하려면 참고 영상 파일을 올리고, 살펴볼 구간을 지정한 뒤 측정하세요.",
+          "timing": {
+            "start": 211.36,
+            "duration": 8.48
+          }
+        },
+        "s27": {
+          "say": "음악을 올리면 박을 분석할 수 있어요. 장면 경계는 음성을 따르고, 장면 속 강조는 박에 맞춥니다.",
+          "timing": {
+            "start": 219.84,
+            "duration": 8.88
+          }
+        },
+        "s28": {
+          "say": "장면 구성표에서 화면 구성과 카메라, 다음 장면으로 넘어가는 방식과 고칠 내용을 정하세요.",
+          "timing": {
+            "start": 228.72,
+            "duration": 8.56
+          }
+        },
+        "s29": {
+          "say": "장면을 만들기 전에 스토리보드를 먼저 만들어, 화면을 잇는 요소와 필요한 소재를 살펴보세요.",
+          "timing": {
+            "start": 237.28,
+            "duration": 7.52
+          }
+        },
+        "s30": {
+          "say": "스토리보드의 계획을 읽고 방향이 맞으면 승인하세요. 그다음 이 구성으로 장면 제작을 누릅니다.",
+          "timing": {
+            "start": 244.8,
+            "duration": 8.64
+          }
+        },
+        "s31": {
+          "say": "일부 행만 고쳤으면 바뀐 행만 반영하세요. 스타일을 바꾸거나 장면을 지웠다면 전체 제작을 고릅니다.",
+          "timing": {
+            "start": 253.44,
+            "duration": 8.96
+          }
+        },
+        "s32": {
+          "say": "스냅샷을 찍어 시간대별 화면을 보고, 규칙 검사를 눌러 연출에서 손볼 곳이 있는지 확인하세요.",
+          "timing": {
+            "start": 262.4,
+            "duration": 8.32
+          }
+        },
+        "s33": {
+          "say": "렌더 탭에서 이번에 바뀐 점을 적고 새 버전 렌더를 누르면, 영상 파일이 버전 표에 쌓입니다.",
+          "timing": {
+            "start": 270.72,
+            "duration": 8.16
+          }
+        },
+        "s34": {
+          "say": "렌더할 때 음량을 맞추고 빈 화면이나 멈춤, 글자를 읽을 시간이 충분한지 자동으로 검사합니다.",
+          "timing": {
+            "start": 278.88,
+            "duration": 9.36
+          }
+        },
+        "s35": {
+          "say": "참고 영상을 측정했다면 렌더 결과와 대조하세요. 음악을 올렸다면 박자 검사도 확인하세요.",
+          "timing": {
+            "start": 288.24,
+            "duration": 8.08
+          }
+        },
+        "s36": {
+          "say": "버전 표에서 볼 영상을 선택하고 경고의 초로 이동을 눌러, 문제가 표시된 시점을 재생해 보세요.",
+          "timing": {
+            "start": 296.32,
+            "duration": 8.4
+          }
+        },
+        "s37": {
+          "say": "빈 화면 경고가 있다면 직전과 직후 버튼을 눌러, 장면이 넘어가는 양쪽 화면을 살펴보세요.",
+          "timing": {
+            "start": 304.72,
+            "duration": 8.4
+          }
+        },
+        "s38": {
+          "say": "글자를 고칠 때는 문구 편집을, 배치나 움직임을 고칠 때는 장면 편집을 눌러 이동하세요.",
+          "timing": {
+            "start": 313.12,
+            "duration": 8.08
+          }
+        },
+        "s39": {
+          "say": "기본 강의 스타일에서는 장면을 고쳐 제작한 뒤, 이 장면 미리보기로 결과를 먼저 확인할 수 있어요.",
+          "timing": {
+            "start": 321.2,
+            "duration": 8.08
+          }
+        },
+        "s40": {
+          "say": "렌더 표에서 실제로 게시할 버전을 선택하고 승인하세요. 게시할 버전이 바뀌면 다시 승인합니다.",
+          "timing": {
+            "start": 329.28,
+            "duration": 8.88
+          }
+        },
+        "s41": {
+          "say": "게시 탭에서 썸네일에 넣을 큰 문구를 적고, 배경에 쓸 장면을 가져올 렌더 버전을 고르세요.",
+          "timing": {
+            "start": 338.16,
+            "duration": 8.0
+          }
+        },
+        "s42": {
+          "say": "시안 세 개를 만들고 작은 미리보기에서 글자가 읽히는지 보세요. 필요하면 고치기를 누릅니다.",
+          "timing": {
+            "start": 346.16,
+            "duration": 7.84
+          }
+        },
+        "s43": {
+          "say": "마음에 드는 시안에서 이 시안으로 선택을 누르면, 유튜브에 올릴 썸네일 파일이 저장됩니다.",
+          "timing": {
+            "start": 354.0,
+            "duration": 8.0
+          }
+        },
+        "s44": {
+          "say": "저장한 썸네일은 유튜브 스튜디오의 세부정보에서 올립니다. 선택한 시안이 맞는지 확인하세요.",
+          "timing": {
+            "start": 362.0,
+            "duration": 8.72
+          }
+        },
+        "s45": {
+          "say": "게시 전에는 합성 음성과 영상의 표시를 확인하고, 화면 속 숫자와 사실을 원문과 대조하세요.",
+          "timing": {
+            "start": 370.72,
+            "duration": 9.68
+          }
+        },
+        "s46": {
+          "say": "도구 라이선스와 복제한 목소리의 주인도 확인하고, 제목과 설명, 선택한 썸네일까지 점검하세요.",
+          "timing": {
+            "start": 380.4,
+            "duration": 8.72
+          }
+        },
+        "s47": {
+          "say": "게시할 버전을 골라 올린 뒤 게시 주소를 기록하세요. 점검을 모두 마치면 승인할 수 있어요.",
+          "timing": {
+            "start": 389.12,
+            "duration": 8.56
+          }
+        },
+        "s48": {
+          "say": "생성이나 렌더가 멈추면 진행률 창에서 로그 보기를 눌러, 마지막 줄에 나온 오류부터 확인하세요.",
+          "timing": {
+            "start": 397.68,
+            "duration": 8.16
+          }
+        },
+        "s49": {
+          "say": "원문을 확인하고 기획부터 게시까지 화면 순서대로 따라가면, 한곳에서 강의 영상을 완성할 수 있어요.",
+          "timing": {
+            "start": 405.84,
+            "duration": 9.6
+          }
+        }
+      }
+    }
+  },
+  "lecture_background": {
+    "preset": "paper",
+    "seed": 1,
+    "strength": 70
+  },
+  "series_guide": "studio-lecture",
+  "catalog_music": {
+    "provider": "openverse",
+    "id": "e1acd344-8bea-4faf-9750-05b4f1f81cb0",
+    "title": "Ambient Piano Guitar Texture G Sharp",
+    "creator": "deadrobotmusic",
+    "page": "https://freesound.org/people/deadrobotmusic/sounds/703138",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "license": "CC0",
+    "preview": "https://cdn.freesound.org/previews/703/703138_11532701-hq.mp3",
+    "file": "openverse-e1acd344-8bea-4faf-9750-05b4f1f81cb0.mp3",
+    "level": 15
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "section": "#s5",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "고장 없이 달리는 능력",
+      "start": 0.3,
+      "end": 3.54
+    },
+    {
+      "text": "고장 나도 빨리 고치는 능력",
+      "start": 3.54,
+      "end": 7.74
+    }
+  ]
+}

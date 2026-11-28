@@ -1,0 +1,26 @@
+{
+  "section": "#s7",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "미리 바꾸면 부품값이 들고",
+      "start": 0.3,
+      "end": 3.76
+    },
+    {
+      "text": "늦게 바꾸면 고장 비용이 듭니다",
+      "start": 3.76,
+      "end": 7.74
+    }
+  ],
+  "motion": {
+    "file": "rail-explain.html",
+    "id": 15,
+    "draw": "costs",
+    "topic": "교체 시점",
+    "title": "이른 교체와 늦은 교체의 비용",
+    "source": "설명용 모식도",
+    "beat": 3.76
+  }
+}

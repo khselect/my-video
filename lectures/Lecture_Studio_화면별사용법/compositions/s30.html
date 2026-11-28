@@ -1,0 +1,45 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+  </style>
+  <div id="root" data-composition-id="s30" data-width="1920" data-height="1080" data-shape="cycle" data-camera="tilt" data-transition="zoom-through">
+    <div id="s30-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s30-chapter" class="scene-chapter" data-var-text="s30-chapter">장면</div>
+      <h1 id="s30-title" class="scene-title" data-var-text="s30-title">계획 검토 → 승인 → 제작</h1>
+      <div id="s30-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s30-cam" class="shot" data-layout-allow-overflow>
+        <svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true" data-layout-allow-overlap>
+          <g id="s30-plan"><path d="M308 401h165l47 47v204h-212Z" fill="#1b1e2d" stroke="#55c5a5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M473 401v47h47" fill="none" stroke="#55c5a5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M346 511L467 511" fill="none" stroke="#55c5a5" stroke-width="5" stroke-linecap="round"/><path d="M346 541L473 541" fill="none" stroke="#55c5a5" stroke-width="5" stroke-linecap="round"/><path d="M346 571L435 571" fill="none" stroke="#55c5a5" stroke-width="5" stroke-linecap="round"/></g>
+          <g id="s30-road"><path d="M532 536h315m217 0h422" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+          <g id="s30-review" opacity="0"><rect x="602" y="455" width="196" height="158" rx="18" fill="#1b1e2d" stroke="#51596c" stroke-width="3" /><path d="M637 518L759 518" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/><path d="M637 552L723 552" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/></g>
+          <g id="s30-gate" opacity="0"><rect x="867" y="454" width="176" height="164" rx="18" fill="#172442" stroke="#51596c" stroke-width="3" /><path d="M954 492L954 577" fill="none" stroke="#f07976" stroke-width="8" stroke-linecap="round"/></g>
+          <g id="s30-passed" opacity="0"><rect x="867" y="454" width="176" height="164" rx="18" fill="#172e3f" stroke="#55c5a5" stroke-width="3" /><rect x="929" y="512" width="50" height="50" rx="12" fill="#1b1e2d" stroke="#55c5a5" stroke-width="3" /><path d="M942 537 l8 9 l16 -19" fill="none" stroke="#55c5a5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+          <g id="s30-build" opacity="0"><rect x="1251" y="448" width="364" height="173" rx="21" fill="#3f311f" stroke="#ffb547" stroke-width="3" /><path d="M1417.05 506 L1462 535 L1417.05 564 Z" fill="#ffb547" stroke="#ffb547" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></g>
+          <g id="s30-progress-a"><path d="M523 536H595" fill="none" stroke="#55c5a5" stroke-width="6" stroke-linecap="butt" stroke-linejoin="round" pathLength="80" stroke-dasharray="80" stroke-dashoffset="80"/></g>
+          <g id="s30-progress-b"><path d="M1050 536h194" fill="none" stroke="#55c5a5" stroke-width="6" stroke-linecap="butt" stroke-linejoin="round" pathLength="200" stroke-dasharray="200" stroke-dashoffset="200"/></g>
+          <g id="s30-review-loop" opacity="0"><path d="M1433 626v157H414V660" fill="none" stroke="#8b93a6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 12"/><path d="M414 704L414 661" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round"/><path d="M423.4 676.3L414 661L404.6 676.3" fill="none" stroke="#8b93a6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+        </svg>
+        
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s30-review", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 1.46);
+    tl.fromTo("#s30-gate", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 2.28);
+    tl.fromTo("#s30-passed", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 3.5);
+    tl.fromTo("#s30-passed", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 3.5);
+    tl.fromTo("#s30-build", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 6.36);
+    tl.fromTo("#s30-build", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 6.36);
+    tl.fromTo("#s30-progress-a path", {"strokeDashoffset": 80}, {"strokeDashoffset": 0, "duration": 0.62, "ease": "power2.inOut"}, 1.92);
+    tl.fromTo("#s30-progress-b path", {"strokeDashoffset": 200}, {"strokeDashoffset": 0, "duration": 0.62, "ease": "power2.inOut"}, 4.84);
+    tl.fromTo("#s30-review-loop", {"opacity": 0, "scaleX": 0.65, "svgOrigin": "180 600"}, {"opacity": 1, "scaleX": 1, "duration": 0.5, "ease": "power3.out"}, 7.48);
+    tl.to("#s30-cam", {"y": -48, "duration": 3.888, "ease": "sine.inOut"}, 0.55);
+    tl.fromTo("#s30-accent", {"scaleX": 0.21}, {"scaleX": 1, "duration": 0.41, "ease": "power3.out"}, 3.5);
+    tl.to("#s30-cam", {"scale": 1.3, "transformOrigin": "950px 540px", "duration": 0.285, "ease": "power3.in"}, 8.34);
+    window.__timelines["s30"] = tl;
+  </script>
+</template>

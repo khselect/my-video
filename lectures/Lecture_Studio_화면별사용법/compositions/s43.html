@@ -1,0 +1,42 @@
+<template>
+  <style>
+    @font-face { font-family: Pretendard; font-weight: 400; src: url("assets/fonts/Pretendard-Regular.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 700; src: url("assets/fonts/Pretendard-Bold.woff2") format("woff2"); }
+    @font-face { font-family: Pretendard; font-weight: 900; src: url("assets/fonts/Pretendard-Black.woff2") format("woff2"); }
+    #root { position:absolute; inset:0; color:var(--ink); font-family:Pretendard,sans-serif; }
+  </style>
+  <div id="root" data-composition-id="s43" data-width="1920" data-height="1080" data-shape="transform" data-camera="pan" data-transition="wipe">
+    <div id="s43-transition" class="scene-transition" data-layout-allow-overflow>
+      <div id="s43-chapter" class="scene-chapter" data-var-text="s43-chapter">게시</div>
+      <h1 id="s43-title" class="scene-title" data-var-text="s43-title">시안 선택 → 썸네일 저장</h1>
+      <div id="s43-accent" class="title-mark" aria-hidden="true"></div>
+      <div id="s43-cam" class="shot" data-layout-allow-overflow>
+        <svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true" data-layout-allow-overlap>
+          <g id="s43-draft-0"><rect x="269" y="374" width="425" height="239" rx="22" fill="#171a28" stroke="#51596c" stroke-width="3" /><path d="M293 402L670 402" fill="none" stroke="#51596c" stroke-width="2" stroke-linecap="round"/><path d="M293 584L670 584" fill="none" stroke="#51596c" stroke-width="3" stroke-linecap="round"/><path d="M345.5 531.74v-100.38m0 100.38h276.25" fill="none" stroke="#8b93a6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><path d="M354.0 445.7C464.5 448.09000000000003 481.5 515.01 613.25 519.79" fill="none" stroke="#ffb547" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M366.75 558.03L549.5 558.03" fill="none" stroke="#ffb547" stroke-width="3" stroke-linecap="round"/></g>
+          <g id="s43-draft-1"><rect x="744" y="374" width="425" height="239" rx="22" fill="#171a28" stroke="#51596c" stroke-width="3" /><path d="M768 402L1145 402" fill="none" stroke="#51596c" stroke-width="2" stroke-linecap="round"/><path d="M768 584L1145 584" fill="none" stroke="#51596c" stroke-width="3" stroke-linecap="round"/><path d="M820.5 531.74v-100.38m0 100.38h276.25" fill="none" stroke="#8b93a6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><path d="M829.0 445.7C939.5 448.09000000000003 956.5 515.01 1088.25 519.79" fill="none" stroke="#55c5a5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M841.75 558.03L1024.5 558.03" fill="none" stroke="#55c5a5" stroke-width="3" stroke-linecap="round"/></g>
+          <g id="s43-draft-2"><rect x="1219" y="374" width="425" height="239" rx="22" fill="#171a28" stroke="#51596c" stroke-width="3" /><path d="M1243 402L1620 402" fill="none" stroke="#51596c" stroke-width="2" stroke-linecap="round"/><path d="M1243 584L1620 584" fill="none" stroke="#51596c" stroke-width="3" stroke-linecap="round"/><path d="M1295.5 531.74v-100.38m0 100.38h276.25" fill="none" stroke="#8b93a6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><path d="M1304.0 445.7C1414.5 448.09000000000003 1431.5 515.01 1563.25 519.79" fill="none" stroke="#8b93a6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M1316.75 558.03L1499.5 558.03" fill="none" stroke="#8b93a6" stroke-width="3" stroke-linecap="round"/></g>
+          <g id="s43-selected" opacity="0"><rect x="744" y="374" width="425" height="239" rx="22" fill="none" stroke="#ffb547" stroke-width="6" /></g>
+          <g id="s43-slot" opacity="0"><rect x="622" y="737" width="671" height="109" rx="18" fill="#1b1e2d" stroke="#51596c" stroke-width="3" /></g>
+          <g id="s43-file" opacity="0"><rect x="622" y="737" width="671" height="109" rx="18" fill="#1b1e2d" stroke="#51596c" stroke-width="3" /><path d="M664 757h34l9 9v52h-43Z" fill="#1b1e2d" stroke="#55c5a5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M698 757v9h9" fill="none" stroke="#55c5a5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M672 784L697 784" fill="none" stroke="#55c5a5" stroke-width="5" stroke-linecap="round"/><path d="M672 791L698 791" fill="none" stroke="#55c5a5" stroke-width="5" stroke-linecap="round"/><path d="M672 798L690 798" fill="none" stroke="#55c5a5" stroke-width="5" stroke-linecap="round"/><rect x="1209" y="766" width="50" height="50" rx="12" fill="#1b1e2d" stroke="#55c5a5" stroke-width="3" /><path d="M1222 791 l8 9 l16 -19" fill="none" stroke="#55c5a5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+        </svg>
+        <div id="s43-filename" class="label" data-var-text="s43-filename" style="opacity:.0;left:771px;top:768px;color:#f4f1ea;font-size:43px">thumbnail.jpg</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s43-selected", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 3.24);
+    tl.fromTo("#s43-selected", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 3.24);
+    tl.to("#s43-draft-1", {"y": 173, "scale": 0.52, "svgOrigin": "956 494", "duration": 0.73, "ease": "power2.inOut"}, 6.34);
+    tl.to("#s43-selected", {"y": 173, "scale": 0.52, "svgOrigin": "956 494", "duration": 0.73, "ease": "power2.inOut"}, 6.34);
+    tl.fromTo("#s43-slot", {"opacity": 0, "y": -23}, {"opacity": 1, "y": 0, "duration": 0.52, "ease": "power3.out"}, 1.46);
+    tl.fromTo("#s43-file", {"opacity": 0}, {"opacity": 1, "duration": 0.23, "ease": "power2.out"}, 6.76);
+    tl.fromTo("#s43-file", {"scale": 0.84, "transformOrigin": "50% 50%"}, {"scale": 1, "duration": 0.42, "ease": "back.out(1.8)"}, 6.76);
+    tl.fromTo("#s43-filename", {"opacity": 0}, {"opacity": 1, "duration": 0.4, "ease": "power3.out"}, 1.46);
+    tl.to("#s43-cam", {"x": 63, "duration": 3.68, "ease": "sine.inOut"}, 0.55);
+    tl.fromTo("#s43-accent", {"scaleX": 0.21}, {"scaleX": 1, "duration": 0.41, "ease": "power3.out"}, 6.76);
+    tl.fromTo("#s43-cam", {"scale": 1.16, "transformOrigin": "956px 345px"}, {"scale": 1, "duration": 0.34, "ease": "power3.out"}, 0);
+    tl.to("#s43-cam", {"clipPath": "inset(0% 0% 0% 32%)", "duration": 0.265, "ease": "power2.in"}, 7.72);
+    window.__timelines["s43"] = tl;
+  </script>
+</template>

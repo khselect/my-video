@@ -1,0 +1,26 @@
+{
+  "section": "#s7",
+  "hide": ".bar, .notes",
+  "zoom": 1.023,
+  "highlights": [
+    {
+      "text": "하차·회송·지연 비용",
+      "start": 0.3,
+      "end": 4.76
+    },
+    {
+      "text": "최적 시점이 약 11개월로 당겨진다",
+      "start": 4.76,
+      "end": 8.3
+    }
+  ],
+  "focus": "[data-w=\"door\"]",
+  "slider": {
+    "selector": "input[data-k=\"cf\"]",
+    "from": 6,
+    "to": 12
+  },
+  "start": 0.3,
+  "end": 4.76,
+  "release": 8.3
+}

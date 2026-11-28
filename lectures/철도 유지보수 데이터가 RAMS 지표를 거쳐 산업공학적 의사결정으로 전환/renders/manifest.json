@@ -1,0 +1,48 @@
+{
+  "versions": [
+    {
+      "version": "v001",
+      "file": "v001_2026-11-26_5616b54-dirty.mp4",
+      "kind": "style",
+      "derived_from": null,
+      "created": "2026-11-26T22:33:12",
+      "source": {
+        "commit": "5616b54",
+        "dirty": true,
+        "branch": "claude/my-video-git-pull-49kwdy",
+        "changed": [
+          "\"lectures/\\354\\262\\240\\353\\217\\204 \\354\\234\\240\\354\\247\\200\\353\\263\\264\\354\\210\\230 \\353\\215\\260\\354\\235\\264\\355\\204\\260\\352\\260\\200 RAMS \\354\\247\\200\\355\\221\\234\\353\\245\\274 \\352\\261\\260\\354\\263\\220 \\354\\202\\260\\354\\227\\205\\352\\263\\265\\355\\225\\231\\354\\240\\201 \\354\\235\\230\\354\\202\\254\\352\\262\\260\\354\\240\\225\\354\\234\\274\\353\\241\\234 \\354\\240\\204\\355\\231\\230/\""
+        ]
+      },
+      "original_path": "/Users/sielain/video-tools/my-video/lectures/철도 유지보수 데이터가 RAMS 지표를 거쳐 산업공학적 의사결정으로 전환/build/style-style-render.mp4",
+      "note": "[심플 블랙 대비 화면 연출] 처음 렌더",
+      "bytes": 39006228,
+      "sha256": "0c4c4ecc2e5c12cb9900b27807d1d50bcd5fbbb0a5cf338f152c4de855e6b939",
+      "seconds": 414.0,
+      "resolution": "1920x1080",
+      "has_audio": true,
+      "catalog_music": {
+        "provider": "openverse",
+        "id": "a29655ae-3765-41bd-a7e9-633e39bea618",
+        "title": "Acoustic Guitar 'Sleepy' - intro 127bpm Gm.wav",
+        "creator": "afrodrumming",
+        "page": "https://freesound.org/people/afrodrumming/sounds/187685",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "license": "CC BY",
+        "preview": "https://cdn.freesound.org/previews/187/187685_2918388-hq.mp3",
+        "file": "openverse-a29655ae-3765-41bd-a7e9-633e39bea618.mp3",
+        "level": 16
+      },
+      "qa": {
+        "overall": "warn",
+        "blank": "pass",
+        "freeze": "warn",
+        "loudness": "pass",
+        "readtime": "pass",
+        "messages": [
+          "멈춤: 4초 이상 멈춘 구간 7개"
+        ]
+      }
+    }
+  ]
+}
