@@ -59,6 +59,7 @@ PUBLISH_CHECKS = [
     "클론한 목소리는 본인 목소리다 (타인은 서면 동의)",
     "제목·설명·썸네일(위 '유튜브 썸네일'에서 고른 thumbnail.jpg)을 확인했다",
 ]
+DEFAULT_PUBLISH_LINK = "[![시엘아인 로고](https://sielain.com/static/logo.svg)시엘아인sielain.com](https://sielain.com/)"
 DEFAULT_CONFIG = {
     "qwen_python": sys.executable,       # e.g. C:\\Developments\\qwen-tts-env\\Scripts\\python.exe
     "narrate_backend": "customvoice",    # customvoice | clone | silent
@@ -1145,6 +1146,8 @@ def normalize_publish_meta(value: dict | None, fallback_title: str = "") -> dict
     value = value or {}
     title = str(value.get("title") or fallback_title).strip()
     description = str(value.get("description") or "").strip()
+    if DEFAULT_PUBLISH_LINK not in description:
+        description = f"{description}\n\n{DEFAULT_PUBLISH_LINK}".strip()
     if len(title) > 100:
         raise ValueError("유튜브 제목은 100자 이내로 줄여 주세요")
     if len(description) > 5000:
@@ -1181,6 +1184,7 @@ def prompt_publish_meta(slug: str, st: dict, draft_path: Path) -> str:
 작성 기준:
 - title: 100자 이내. 영상 내용을 정확히 말하면서 검색 가능한 핵심어 1~2개를 앞쪽에 두고, 시청자가 얻을 것을 보여 주는 매력적인 제목으로 쓴다. 낚시·과장·원문에 없는 수치는 금지한다.
 - description: 5,000자 이내. 첫 2~3줄만 읽어도 영상 주제와 시청 이유를 알 수 있게 한다. 이후 핵심 내용·대상·장면별 챕터(실제 manifest 시각을 확인할 수 있을 때만)·참고 정보 순으로 자연스럽게 쓴다. 키워드 나열이나 근거 없는 링크는 쓰지 않는다.
+- description 끝에는 다음 기본 링크를 반드시 한 번 그대로 넣는다: {DEFAULT_PUBLISH_LINK}
 - tags: 검색에 쓸 수 있는 구체적인 단어·구문 5~15개. # 기호는 붙이지 않는다.
 - hashtags: 관련 해시태그 3~5개. 각 항목은 #으로 시작한다.
 - 채널명, 사람, URL, 협업·출처는 자료에 실제로 있거나 사용자가 이미 입력한 경우에만 쓴다. 모르면 만들지 않는다.

@@ -1341,7 +1341,7 @@ function publishMetaBox() {
     <input id="pTitle" maxlength="100" value="${esc(p.title || view.state.title)}" placeholder="검색 가능하면서 영상 내용을 정확히 보여 주는 제목">
     <label>동영상 설명 <span class="muted">(5,000자 이내)</span></label>
     <textarea id="pDesc" rows="13" maxlength="5000" placeholder="첫 2~3줄에 영상의 핵심과 시청 이유를 적으세요. 채널을 멘션하려면 @ 입력">${esc(p.description || "")}</textarea>
-    <p class="muted" style="margin:4px 0 8px">YouTube Studio 설명 입력란에서 채널을 멘션하려면 <b>@</b>를 입력한 뒤 채널을 선택하세요. 자동 생성은 채널명·URL을 임의로 만들지 않습니다.</p>
+    <p class="muted" style="margin:4px 0 8px">YouTube Studio 설명 입력란에서 채널을 멘션하려면 <b>@</b>를 입력한 뒤 채널을 선택하세요. 자동 생성은 채널명·URL을 임의로 만들지 않으며, 설명에는 시엘아인 기본 링크가 항상 포함됩니다.</p>
     <div class="grid2"><div><label>태그 <span class="muted">(쉼표로 구분)</span></label><input id="pTags" value="${esc(tags)}" placeholder="예: 철도 유지보수, RAMS, 데이터 기반 의사결정"></div>
       <div><label>해시태그 <span class="muted">(공백으로 구분)</span></label><input id="pHashtags" value="${esc(hashtags)}" placeholder="#철도 #유지보수"></div></div>
     <div class="row" style="margin-top:10px"><button class="primary" onclick="makePublishMeta()">동영상에 맞게 자동 생성</button>
