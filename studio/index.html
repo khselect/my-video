@@ -1331,6 +1331,34 @@ function pRender() {
 }
 
 /* 7 publish */
+function publishMetaBox() {
+  const p = view.publish_meta || {};
+  const tags = Array.isArray(p.tags) ? p.tags.join(", ") : (p.tags || "");
+  const hashtags = Array.isArray(p.hashtags) ? p.hashtags.join(" ") : (p.hashtags || "");
+  return `<div class="card"><h3 style="margin-top:0">유튜브 제목·설명 자동 생성</h3>
+    <p class="muted">제목·기획·원문·대본·장면·나레이션을 읽어 이 영상에 맞는 업로드 문구를 제안합니다. 자동 생성 후 사실·링크·멘션을 꼭 확인하세요.</p>
+    <label>유튜브 제목 <span class="muted">(100자 이내)</span></label>
+    <input id="pTitle" maxlength="100" value="${esc(p.title || view.state.title)}" placeholder="검색 가능하면서 영상 내용을 정확히 보여 주는 제목">
+    <label>동영상 설명 <span class="muted">(5,000자 이내)</span></label>
+    <textarea id="pDesc" rows="13" maxlength="5000" placeholder="첫 2~3줄에 영상의 핵심과 시청 이유를 적으세요. 채널을 멘션하려면 @ 입력">${esc(p.description || "")}</textarea>
+    <p class="muted" style="margin:4px 0 8px">YouTube Studio 설명 입력란에서 채널을 멘션하려면 <b>@</b>를 입력한 뒤 채널을 선택하세요. 자동 생성은 채널명·URL을 임의로 만들지 않습니다.</p>
+    <div class="grid2"><div><label>태그 <span class="muted">(쉼표로 구분)</span></label><input id="pTags" value="${esc(tags)}" placeholder="예: 철도 유지보수, RAMS, 데이터 기반 의사결정"></div>
+      <div><label>해시태그 <span class="muted">(공백으로 구분)</span></label><input id="pHashtags" value="${esc(hashtags)}" placeholder="#철도 #유지보수"></div></div>
+    <div class="row" style="margin-top:10px"><button class="primary" onclick="makePublishMeta()">동영상에 맞게 자동 생성</button>
+      <button onclick="savePublishMeta()">입력 저장</button><button onclick="copyPublishDescription()">설명 복사</button>
+      ${p.generated_at ? `<span class="muted">${esc(p.generated_at.replace("T", " "))} 자동 생성</span>` : ""}</div></div>`;
+}
+function publishMetaInputs() {
+  return { title: $("pTitle").value, description: $("pDesc").value, tags: $("pTags").value, hashtags: $("pHashtags").value };
+}
+async function savePublishMeta() { await act("save_publish_meta", publishMetaInputs()); toast("유튜브 제목·설명 저장됨"); }
+async function makePublishMeta() { await act("make_publish_meta", publishMetaInputs()); }
+async function copyPublishDescription() {
+  const p = publishMetaInputs();
+  if (!p.description.trim()) return toast("먼저 설명을 입력하거나 자동 생성하세요");
+  await navigator.clipboard.writeText(p.description.trim());
+  toast("설명 복사됨 — YouTube Studio에 붙여넣으세요");
+}
 function thumbBox() {
   const t = view.thumb, s = styleById(view.style.id) || {}, vs = view.renders, m = (p) => `/media/${encodeURIComponent(cur)}/${p}`;
   const opt = (s.options || []).map((o) => view.style.options[o.key] ? `${o.label} ${view.style.options[o.key]}` : "").filter(Boolean).join(" · ");
@@ -1389,7 +1417,7 @@ function pPublish() {
   const vs = view.renders, p = view.state.publish || {};
   const selected = view.state.stages.render?.version || p.version || vs.at(-1)?.version;
   const verified = status("publish") === "approved" && selected === p.version;
-  return `${thumbBox()}<div class="card"><h3 style="margin-top:0">게시 전 체크리스트</h3>
+  return `${publishMetaBox()}${thumbBox()}<div class="card"><h3 style="margin-top:0">게시 전 체크리스트</h3>
     ${view.publish_checks.map((c) => `<label style="display:flex;gap:8px;color:var(--ink)"><input type="checkbox" class="pc" style="width:auto" ${verified ? "checked" : ""}> ${esc(c)}</label>`).join("")}
     <label>게시할 버전</label><select id="pver" onchange="$('publishMusic').textContent=creditLine(view.renders.find(v=>v.version===this.value)?.catalog_music);document.querySelectorAll('.pc').forEach((el)=>el.checked=false)">${vs.slice().reverse().map((v) => `<option ${selected === v.version ? "selected" : ""}>${esc(v.version)}</option>`).join("")}</select>
     <p id="publishMusic">${esc(creditLine(vs.find(v=>v.version===selected)?.catalog_music))}</p>
@@ -1412,7 +1440,7 @@ async function approve(s) {
 }
 
 async function act(action, body) {
-  if (["draft_script", "make_brief", "build_visuals", "make_storyboard", "make_thumb"].includes(action)) {
+  if (["draft_script", "make_brief", "build_visuals", "make_storyboard", "make_thumb", "make_publish_meta"].includes(action)) {
     body = {...body, provider: $("jobProvider")?.value || CONFIG.provider};
     if (action === "build_visuals" && body.provider === "codex" && view.paid?.length)
       return toast("이 장면 옵션에는 Claude 커넥터가 필요합니다. 이번 생성 도구에서 Claude를 선택하세요.");
@@ -1426,9 +1454,10 @@ async function act(action, body) {
 const JOB_NAME = { extract: "텍스트 추출", "claude-script": "대본 초안", narrate: "나레이션 생성",
   "claude-visuals": "장면 제작", snapshot: "스냅샷·미리보기", check: "규칙 검사", render: "렌더",
   "claude-style": "스킬 분석", "claude-brief": "참고 스타일 분석", "claude-thumb": "유튜브 썸네일",
+  "claude-publish-meta": "유튜브 제목·설명",
   "fish-clone": "Fish Audio 내 목소리 화자 (Claude · MCP)", "qwen-enroll": "로컬 Qwen 목소리 프로필" };
 const JOB_STAGE = { extract: "source", "claude-script": "script", narrate: "narration", "claude-visuals": "visuals",
-  snapshot: "visuals", check: "visuals", render: "render", "claude-brief": "visuals", "claude-thumb": "publish", "fish-clone": "narration", "qwen-enroll": "narration" };
+  snapshot: "visuals", check: "visuals", render: "render", "claude-brief": "visuals", "claude-thumb": "publish", "claude-publish-meta": "publish", "fish-clone": "narration", "qwen-enroll": "narration" };
 const fmtSec = (s) => s >= 60 ? `${Math.floor(s / 60)}분 ${s % 60}초` : `${s}초`;
 
 function showProgress(j) {

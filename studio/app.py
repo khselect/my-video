@@ -201,6 +201,7 @@ def stage_artifact(d: Path, st: dict, stage: str, version: str | None = None) ->
             paths = [d / "renders" / data["file"]]
         if stage == "publish":
             paths.append(d / "thumbnail" / "thumbnail.jpg")
+            data["publish_meta"] = st.get("publish_meta") or {}
     files = {}
     for p in sorted(paths):
         try:
@@ -1121,6 +1122,82 @@ def thumb_view(slug: str, st: dict) -> dict:
             "final_kb": final.stat().st_size // 1024 if final.exists() else 0}
 
 
+def _meta_list(value, *, hashtags=False, limit=20) -> list[str]:
+    """Turn generated or manually entered tags into a small, stable list."""
+    if isinstance(value, list):
+        parts = value
+    else:
+        sep = r"[,\n\s]+" if hashtags else r"[,\n]"
+        parts = re.split(sep, str(value or ""))
+    out = []
+    for item in parts:
+        item = str(item).strip()
+        if not item:
+            continue
+        if hashtags:
+            item = "#" + item.lstrip("#")
+        if item not in out:
+            out.append(item)
+    return out[:limit]
+
+
+def normalize_publish_meta(value: dict | None, fallback_title: str = "") -> dict:
+    value = value or {}
+    title = str(value.get("title") or fallback_title).strip()
+    description = str(value.get("description") or "").strip()
+    if len(title) > 100:
+        raise ValueError("유튜브 제목은 100자 이내로 줄여 주세요")
+    if len(description) > 5000:
+        raise ValueError("유튜브 설명은 5,000자 이내로 줄여 주세요")
+    tags = _meta_list(value.get("tags"), limit=20)
+    hashtags = _meta_list(value.get("hashtags"), hashtags=True, limit=8)
+    if sum(map(len, tags)) > 500:
+        raise ValueError("태그 전체 길이는 500자 이내로 줄여 주세요")
+    return {"title": title, "description": description, "tags": tags, "hashtags": hashtags}
+
+
+def publish_meta_view(slug: str, st: dict) -> dict:
+    meta = normalize_publish_meta(st.get("publish_meta"), st.get("title", slug))
+    saved = st.get("publish_meta") or {}
+    return {**meta, "generated_at": saved.get("generated_at", ""), "edited_at": saved.get("edited_at", "")}
+
+
+def prompt_publish_meta(slug: str, st: dict, draft_path: Path) -> str:
+    """Ask the selected subscription CLI for upload copy, without inventing links or facts."""
+    d = lecture_dir(slug)
+    meta = publish_meta_view(slug, st)
+    render = (read_json(d / "renders" / "manifest.json", {}) or {}).get("versions", [])
+    selected = st.get("stages", {}).get("render", {}).get("version") or (render[-1].get("version") if render else "")
+    return f"""유튜브 업로드용 메타데이터를 한국어 JSON 하나로 작성한다.
+결과 파일은 {draft_path} 하나뿐이다. 다른 파일은 쓰거나 고치지 않는다.
+
+먼저 다음 자료를 읽어 이 영상의 실제 내용만 근거로 삼는다:
+- {d / 'lecture.json'}: 제목·기획·대상
+- {d / 'source' / 'source.md'}: 원문과 근거
+- {d / 'scenes.json'}: 실제 나레이션·화면 글자·장면 순서
+- {d / 'build' / 'audio' / 'manifest.json'} (있으면): 실제 나레이션 길이
+- {d / 'renders' / 'manifest.json'} (있으면): 선택 렌더 {selected or '(없음)'}
+
+작성 기준:
+- title: 100자 이내. 영상 내용을 정확히 말하면서 검색 가능한 핵심어 1~2개를 앞쪽에 두고, 시청자가 얻을 것을 보여 주는 매력적인 제목으로 쓴다. 낚시·과장·원문에 없는 수치는 금지한다.
+- description: 5,000자 이내. 첫 2~3줄만 읽어도 영상 주제와 시청 이유를 알 수 있게 한다. 이후 핵심 내용·대상·장면별 챕터(실제 manifest 시각을 확인할 수 있을 때만)·참고 정보 순으로 자연스럽게 쓴다. 키워드 나열이나 근거 없는 링크는 쓰지 않는다.
+- tags: 검색에 쓸 수 있는 구체적인 단어·구문 5~15개. # 기호는 붙이지 않는다.
+- hashtags: 관련 해시태그 3~5개. 각 항목은 #으로 시작한다.
+- 채널명, 사람, URL, 협업·출처는 자료에 실제로 있거나 사용자가 이미 입력한 경우에만 쓴다. 모르면 만들지 않는다.
+- 현재 사용자가 입력해 둔 값은 참고용이다. 내용이 비어 있지 않으면 더 정확하게 다듬되, 사실을 추가하지 않는다:
+{json.dumps(meta, ensure_ascii=False, indent=2)}
+
+JSON 형식:
+{{
+  "title": "...",
+  "description": "...",
+  "tags": ["..."],
+  "hashtags": ["#..."]
+}}
+
+JSON만 {draft_path}에 쓰고 끝낸다. 설명에 "채널을 멘션하려면 @ 입력" 같은 YouTube 입력창 안내 문구를 본문으로 넣지 않는다. 그 안내는 Studio 화면에서 제공한다."""
+
+
 def render_file(slug: str, version: str) -> Path | None:
     d = lecture_dir(slug)
     for v in (read_json(d / "renders" / "manifest.json", {"versions": []}) or {}).get("versions", []):
@@ -1599,6 +1676,7 @@ def lecture_view(slug: str) -> dict:
                        "text": storyboard_path(slug).read_text(encoding="utf-8") if storyboard_path(slug).exists() else ""},
         "style_assets": style_assets(d, style),
         "thumb": thumb_view(slug, st),
+        "publish_meta": publish_meta_view(slug, st),
         "paid": paid_notice(style, opts),
         "voice": voice_view(),
         "prompts": {"script": prompt_script(slug, st), "visuals": visuals_prompt},
@@ -2190,6 +2268,43 @@ def do_action(slug: str, action: str, body: dict) -> dict:
         st.setdefault("thumbnail", {}).update(chosen=i, chosen_at=time.strftime("%Y-%m-%dT%H:%M:%S"))
         save_state(slug, st)
         return {"ok": True}
+
+    if action == "save_publish_meta":
+        meta = normalize_publish_meta({
+            "title": body.get("title", ""),
+            "description": body.get("description", ""),
+            "tags": body.get("tags", ""),
+            "hashtags": body.get("hashtags", ""),
+        }, st.get("title", slug))
+        st["publish_meta"] = {**meta, "edited_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+        mark_changed(st, "publish")
+        save_state(slug, st)
+        return {"ok": True}
+
+    if action == "make_publish_meta":
+        current = normalize_publish_meta({
+            "title": body.get("title", ""),
+            "description": body.get("description", ""),
+            "tags": body.get("tags", ""),
+            "hashtags": body.get("hashtags", ""),
+        }, st.get("title", slug))
+        st["publish_meta"] = {**current, "edited_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+        mark_changed(st, "publish")
+        save_state(slug, st)
+        draft = d / "build" / "publish-meta.generated.json"
+        draft.parent.mkdir(parents=True, exist_ok=True)
+
+        def validate_publish_meta():
+            generated = normalize_publish_meta(read_json(draft, {}), st.get("title", slug))
+            if not generated["title"] or not generated["description"]:
+                raise ValueError("제목과 설명이 비어 있습니다")
+            saved = load_state(slug)
+            saved["publish_meta"] = {**generated, "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+            mark_changed(saved, "publish")
+            save_state(slug, saved)
+
+        cmd = generation_cmd(cfg, prompt_publish_meta(slug, st, draft), bash=[])
+        return {"job": run_job(slug, "claude-publish-meta", cmd, ROOT, after=validate_publish_meta)}
 
     if action == "approve":
         stage = body["stage"]
