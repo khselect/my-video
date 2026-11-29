@@ -402,3 +402,14 @@ YouTube에 자료를 올릴 때 영상마다 제목·설명·태그를 다시 �
 - **화면**: Studio 7 게시에 `동영상에 맞게 자동 생성`, `입력 저장`, `설명 복사`를 추가했다. YouTube Studio에서 채널을 멘션하려면 `@`를 입력한 뒤 채널을 고르라는 안내를 표시하되, 모델이 임의의 채널명·URL을 생성하지 않게 했다.
 - **기본 링크**: 설명을 표시·저장·자동 생성할 때 `[![시엘아인 로고](https://sielain.com/static/logo.svg)시엘아인sielain.com](https://sielain.com/)`를 한 번 자동으로 덧붙인다. 모델이 링크를 빠뜨리거나 사용자가 설명을 비워도 기본 링크는 유지된다.
 - **검증**: Python 구문·정적 JS 구문·메타데이터 길이/태그 정규화·게시 artifact 입력을 확인한다. 실제 생성 버튼은 선택한 Claude/Codex 로그인 상태와 프로젝트 파일이 있는 환경에서 실행한다.
+
+## 29. 유튜브 채널 프로필 이미지 (2026-11-28)
+
+- 사이트의 현재 로고 색상과 의미를 유지해 유튜브용 정사각형 브랜드 아바타를 만들었다. 파란 그라디언트, 흰색 신뢰도 곡선·축, 주황색 교체 시점 점을 사용하고 문자는 넣지 않았다.
+- 결과는 [studio/assets/youtube-profile-sielain.jpg](../studio/assets/youtube-profile-sielain.jpg)에 저장했다. 1254×1254px, 147KB JPEG라 98×98px 이상·4MB 이하 조건을 충족하며 유튜브 원형 크롭에서도 핵심 표시가 남는다.
+
+## 30. Lecture Studio 링크 로고 (2026-11-29)
+
+- Lecture Studio 링크 미리보기에서 제품명과 사이트 정체성이 함께 보이도록 가로형 로고를 만들었다. 기존 시엘아인 신뢰도 곡선 아이콘과 파란·주황색 브랜드 포인트를 유지하고 `Lecture Studio`, `sielain.com`만 표시한다.
+- 결과는 [studio/assets/lecture-studio-link-logo.jpg](../studio/assets/lecture-studio-link-logo.jpg)에 저장했다. 1734×907px, 309KB JPEG다.
+- Studio `index.html`의 `og:image`·Twitter 카드·favicon에 연결하고, `app.py`에 `/assets/<파일>` 정적 제공 경로를 추가했다. 경로는 `studio/assets` 아래로 제한해 다른 파일을 노출하지 않는다.

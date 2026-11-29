@@ -2445,6 +2445,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(provider_status(load_config()))
             if path in ("/", "/index.html"):
                 return self.send_file(STUDIO / "index.html")
+            if parts and parts[0] == "assets" and len(parts) >= 2:
+                base = (STUDIO / "assets").resolve()
+                target = (base / "/".join(parts[1:])).resolve()
+                if base not in target.parents:
+                    raise ValueError("bad path")
+                return self.send_file(target)
             if parts[:2] == ["api", "lectures"] and len(parts) == 2:
                 return self.send_json({"lectures": list_lectures(), "config": load_config()})
             if parts[:2] == ["api", "lectures"] and len(parts) == 3:

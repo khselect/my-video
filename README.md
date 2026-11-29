@@ -17,6 +17,8 @@
 | 장면 그림 생성 | 로컬 FLUX `tools/sticker_local.py` (무료) 또는 Higgsfield (유료, 'AI 일러스트 모션' 스타일) |
 | 버전 붙여 렌더 | `python tools/render_version.py render lectures/<이름> --note "메모"` |
 | 유튜브 제목·설명 자동 생성 | Studio 7단계 게시 → `동영상에 맞게 자동 생성` (제목·설명·태그·해시태그·시엘아인 기본 링크) |
+| 유튜브 프로필 이미지 | [studio/assets/youtube-profile-sielain.jpg](studio/assets/youtube-profile-sielain.jpg) — 1254×1254px, 147KB |
+| Lecture Studio 링크 로고 | [studio/assets/lecture-studio-link-logo.jpg](studio/assets/lecture-studio-link-logo.jpg) — 1734×907px, 309KB |
 | 영상 제작 전역 스킬 설치 (다른 프로젝트에서도) | `sh tools/install_global_skill.sh` → `~/.claude/skills/motion-video` ([skills/motion-video](skills/motion-video/SKILL.md)) |
 | 다른 기기에서 받은 뒤 | `npm install` + `python tools/new_lecture.py <이름> --restore-assets` (+ WORKFLOW 2장 기기 설정) |
 

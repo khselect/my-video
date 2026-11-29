@@ -190,6 +190,10 @@ Studio는 서버 환경변수 또는 프로젝트·상위 폴더·인접 OpenMon
 
 설명 끝에는 `[![시엘아인 로고](https://sielain.com/static/logo.svg)시엘아인sielain.com](https://sielain.com/)` 링크가 기본으로 항상 포함됩니다. 설명을 비워 저장해도 이 링크는 유지되며, 앞쪽의 영상 설명만 자유롭게 수정할 수 있습니다.
 
+유튜브 채널 프로필에는 [시엘아인 프로필 이미지](../studio/assets/youtube-profile-sielain.jpg)를 사용합니다. 사이트 로고의 파란 신뢰도 곡선과 주황색 교체 시점 표시를 유지한 1:1 JPEG이며, 1254×1254px·147KB라 유튜브 업로드 조건(98×98px 이상·4MB 이하)을 만족합니다. 원형으로 잘려도 곡선과 포인트가 보이도록 중앙에 배치했습니다.
+
+Lecture Studio 링크 미리보기에는 [링크 로고](../studio/assets/lecture-studio-link-logo.jpg)를 사용합니다. `Lecture Studio`와 `sielain.com`을 함께 표시하는 1734×907px·309KB 가로형 JPEG입니다. Studio는 이 이미지를 `og:image`와 Twitter 카드에 연결하고, 브라우저 탭에는 정사각형 프로필 이미지를 아이콘으로 사용합니다.
+
 자동 생성은 원문에 없는 사실·숫자·URL·채널 멘션을 만들지 않도록 제한되어 있지만, 게시 전 제목·설명·태그·해시태그와 AI 합성 표시를 사람이 최종 확인해야 합니다.
 
 ### 게시 전 체크리스트
