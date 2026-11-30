@@ -40,6 +40,7 @@
 | [Lecture Studio 아이콘·상단 주황 계열로 분리](#lecture-studio-아이콘상단-주황-계열로-분리-2026-11-30) | 완료 (Chrome 캡처로 밝은·어두운 모드 확인) | `studio/assets/lecture-studio-icon.svg`, `lecture-studio-link-logo.svg`, `tools/render_brand.mjs`, `index.html` 상단 |
 | [유튜브 프로필도 주황 계열로](#유튜브-프로필도-주황-계열로-2026-11-30) | 완료 (렌더 확인, 원형 크롭 여유 계산) | `studio/assets/youtube-profile-sielain.svg`·`.jpg`, `tools/render_brand.mjs` |
 | [나레이션 화자 다양화: 말투 묶음 · 목소리 만들기](#나레이션-화자-다양화-말투-묶음--목소리-만들기-2026-11-30) | 완료 (실제 생성·음높이·되읽기 측정, 화면 캡처) | `tools/voice_design.py`, `tools/narrate.py` `parse_speaker`·`STYLES`, `app.py` `voice_action`·`SPEAKER_RE`, `index.html` `designCard()`·`speakerOptions()` |
+| [나레이션 생성 중 화자 표시 · 재시작 안내](#나레이션-생성-중-화자-표시--재시작-안내-2026-11-30) | 완료 (시험 서버로 재현·수정 확인, 음높이 144→101Hz) | `app.py` 나레이션 작업 `scenes`·`made`, `code_stamp()`, `index.html` `narrJob`·`restartNote()` |
 | [장면 제작 토큰 절감](#장면-제작-토큰-절감-2026-11-30) | 구현 (Codex 모델 분리 포함) · 시뮬레이션·실호출 검증, 실제 제작 비교 미측정 | `app.py` `run_job`·`batch_note`·`generation_cmd`, `index.html` `usageBox`, [TOKEN_SAVING.md](TOKEN_SAVING.md) |
 | [기본 시리즈 가이드 측정 Markdown](#기본-시리즈-가이드-측정-markdown-2026-11-30) | 완료 (재측정 일치·시험 서버로 다운로드 확인) | `studio/series/library/studio-lecture/spec.md`, `index.html` `seriesPanel()`, `app.py` `send_file()` |
 | [Lecture Studio 사용법 영상 시리즈 적용](#lecture-studio-사용법-영상-시리즈-적용-2026-11-20) | 장면 제작·검수 완료 | 강의 프로젝트의 `storyboard.md`, `REVIEW.md` |
@@ -168,6 +169,7 @@
 | 다운로드 중인 VoiceDesign 모델이 "준비됨"으로 잡혀 후보 만들기가 시작됨 | `hf download`가 `config.json`부터 받음 → `model.safetensors` 존재 + `.cache/**/*.incomplete` 없음일 때만 준비됨 |
 | 이 PC 설정의 장면 묶음 크기가 0, 모델이 모두 '기본값'으로 보임 → 토큰 절감 꺼짐 (2026-11-30) | 칸이 비어 있는 상태에서 저장하면 묶음이 0으로 저장됨 → 빈 칸은 8로 저장, 옛 설정은 한 번 권장값으로 되돌림, '토큰 절감 권장값으로' 버튼 |
 | 게시 기록 직후 영상이 '원문 변경'으로 표시됨 (2026-11-30) | 게시 기록이 출처 Raw의 `wiki-updated` 속성을 고쳐 파일 sha1이 바뀜 → frontmatter를 뺀 본문 sha1로 비교 |
+| 화자를 바꾸고 다시 생성했는데 기존 목소리로 나옴 | Studio 서버가 업데이트 전 코드로 실행 중이었음. index.html은 새 파일이라 새 화자가 보였지만 옛 서버가 새 값을 말없이 버림 → 코드가 바뀌면 상단에 재시작 안내, 알 수 없는 화자는 오류로 알림 |
 | 내장 화자만으로는 굵은 목소리가 안 나옴 (말투 지시로 223→185Hz가 한계) | VoiceDesign으로 설명→후보(116Hz 등)를 만들고, 한 후보를 Base 복제 프로필로 굳혀 장면마다 같은 목소리 유지 |
 
 ### 남은 일
@@ -560,3 +562,30 @@ YouTube에 자료를 올릴 때 영상마다 제목·설명·태그를 다시 �
 
 **남은 일**: 첫 실제 영상으로 순환 1회. 시청 반응(유튜브 통계)은 연결할 커넥터가 없어 Raw 메모 → ingest로만 받는다. 같은 시리즈의 `BUILD_KIT.md` 재사용은 별도 작업.
 
+## 나레이션 생성 중 화자 표시 · 재시작 안내 (2026-11-30)
+
+**왜**:
+- 장면 화자를 바꾸고 '다시 생성'을 누르면, 끝날 때까지 행에 "만든 화자: 이전 화자"와 "화자 변경 → 생성 시 다시 만듦"이 그대로 남아 헷갈렸다.
+- 사용자가 화자를 바꿔 다시 생성했는데 목소리가 그대로였다. 로그에 `--scene-speaker`가 없었고 `lecture.json`의 `scene_speakers`가 `{}`였다.
+- 원인은 Studio 서버(11:08 시작)가 화자 기능을 넣기(14:34) 전 코드였던 것이다. 화면은 새 목록을 보여 줬지만, 옛 서버의 `set_voice`가 `sohee.anchor`·`voice:…` 같은 값을 규칙에 맞지 않는다며 말없이 버렸다.
+
+**무엇**:
+- **작업 중 표시**:
+  - 서버가 나레이션 작업 정보에 이번에 만드는 장면과 각 장면의 화자(`scenes`), 로그에서 읽은 완료 장면(`made`)을 넣는다.
+  - 화면은 대상 행을 `⏳ 만드는 중 · 새 화자`(이전 화자는 회색 보조 줄)로, 끝난 행은 `✓ 새로 만듦 · 새 화자`로 바꾼다. 장면이 하나 끝날 때마다 다시 그린다.
+  - 생성 중에는 화자 선택·다시 생성·생성 버튼을 끈다. 생성 버튼에는 `생성 중 — n/m개 장면`을 표시한다.
+- **대상 장면**: `narrate.py`는 `--force s01`이어도 바뀐 다른 장면을 함께 다시 만든다(트랙을 현재 설정에 맞춤). 그래서 대상은 누른 장면과 생성 계획의 바뀐 장면을 합친 것이다. '다시 생성'을 누를 때 함께 만들 장면 수를 알린다.
+- **재시작 안내**: 서버가 시작할 때 `app.py`·`narrate.py` 수정 시각을 기억해 둔다(`code_stamp()`). 파일이 바뀌면 `/api/lectures`가 `restart_needed`를 돌려주고, 화면 맨 위에 "Studio 서버를 다시 시작하세요"를 고정해 띄운다.
+- **말없이 버리지 않기**:
+  - `set_voice`가 알 수 없는 장면 화자를 받으면 오류를 낸다.
+  - 화면도 저장 뒤 값이 반영되지 않았으면 "저장되지 않았습니다 — 서버를 다시 시작"이라고 알린다.
+
+**검증** (시험 서버 8799, 강의를 복사한 임시 프로젝트, Chrome 헤드리스):
+- 수정 전: 다시 생성 중에도 행이 `만든 화자: clone` + 빨간 배지 그대로인 것을 재현했다.
+- 수정 후: 생성 중에는 `⏳ 만드는 중 · 🎙 남성 아나운서` / `이전 화자: clone`, 버튼은 `생성 중 — 0/1개 장면`으로 나왔다. 끝난 뒤에는 `만든 화자: 🎙 남성 아나운서`로 정상 표시됐다.
+- 명령에 `--scene-speaker s01=voice:anchor_m --force s01`이 들어갔고 `1 made, 48 cached`였다. s01 음높이는 144Hz(aiden)에서 101Hz로 바뀌었다.
+- `restart_needed`는 방금 시작한 서버에서 False, `narrate.py` 수정 후 True였다. `bad.speaker.x`는 "알 수 없는 화자" 오류로 거부됐다.
+
+**남은 일**:
+- 실행 중인 Studio를 재시작해야 이번 기능과 화자 기능이 모두 적용된다.
+- 실제 강의 `Lecture_Studio_화면별사용법`의 s01은 aiden으로 만들어진 상태라, 재시작 뒤 화자를 다시 골라 생성해야 한다.

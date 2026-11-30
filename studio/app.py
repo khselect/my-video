@@ -51,6 +51,15 @@ SOURCE_EXTS = {".pdf", ".html", ".htm", ".md", ".markdown", ".txt"}
 MAX_UPLOAD = 200 << 20   # 200 MB
 TOOLS = ROOT / "tools"
 STUDIO = ROOT / "studio"
+
+
+def code_stamp() -> list[float]:
+    """Edit times of the code this process loaded. index.html is read per request, so a server started
+    before an update serves the new page with old rules (e.g. new speaker values silently dropped)."""
+    return [p.stat().st_mtime for p in (Path(__file__), ROOT / "tools" / "narrate.py") if p.exists()]
+
+
+STARTED_CODE = code_stamp()
 CONFIG = STUDIO / "config.local.json"   # per machine, git-ignored
 
 STAGES = ["source", "brief", "script", "narration", "visuals", "render", "publish"]
@@ -406,8 +415,12 @@ def run_job(slug: str, kind: str, cmd: list[str], cwd: Path, after=None, meta: d
 
 def job_view(job: dict) -> dict:
     text = Path(job["log"]).read_text(encoding="utf-8", errors="replace") if Path(job["log"]).exists() else ""
-    return {k: job[k] for k in ("id", "slug", "kind", "status", "returncode")} | {
+    view = {k: job[k] for k in ("id", "slug", "kind", "status", "returncode")} | {
         "log": text[-12000:], "progress": job_progress(job, text)}
+    if job.get("scenes"):   # narrate: scenes this run (re)makes -> speaker, and the ones already made (4단계 표시)
+        view["scenes"] = job["scenes"]
+        view["made"] = re.findall(r"^\s+made (\S+)", text, re.M)
+    return view
 
 
 def _last(pattern: str, text: str):
@@ -2199,6 +2212,15 @@ def do_action(slug: str, action: str, body: dict) -> dict:
                     cmd += ["--scene-speaker", f"{sid}={spk}"]
         if body.get("force") is not None:
             cmd += ["--force", *body["force"]]
+        # which scenes this run makes, with the speaker each will get — the page shows them as "만드는 중" until done
+        # (narrate.py also remakes every other changed scene on a --force run, so pending scenes are always included)
+        plan = narration_plan(slug, st, {**cfg, "narrate_backend": backend}) or {}
+        pending = {x["id"] for x in plan.get("pending", [])}
+        forced = set(_scene_ids(slug, with_text=True)) if body.get("force") == [] else set(body.get("force") or [])
+        targets = [sid for sid in _scene_ids(slug, with_text=True) if sid in pending | forced]
+        own = (st.get("scene_speakers") or {}) if backend == "customvoice" else {}
+        who = {"clone": f"내 목소리 {cfg['voice']}", "fish": "Fish Audio", "silent": "소리 없음"}.get(backend)
+        meta = {"scenes": {sid: who or own.get(sid) or cfg["speaker"] for sid in targets}}
         st["stages"].setdefault("narration", {})
         mark_changed(st, "narration")
         save_state(slug, st)
@@ -2206,7 +2228,7 @@ def do_action(slug: str, action: str, body: dict) -> dict:
         def copy_track():
             (d / "assets" / "voice").mkdir(parents=True, exist_ok=True)
             shutil.copy(d / "build" / "audio" / "narration.wav", d / "assets" / "voice" / "narration.wav")
-        return {"job": run_job(slug, "narrate", cmd, ROOT, after=copy_track)}
+        return {"job": run_job(slug, "narrate", cmd, ROOT, after=copy_track, meta=meta)}
 
     if action == "stt_check":
         if not (d / "build" / "audio" / "manifest.json").exists():
@@ -2238,6 +2260,9 @@ def do_action(slug: str, action: str, body: dict) -> dict:
                     cfg[k] = body[k]
             save_config(cfg)
         if "scene_speakers" in body:
+            bad = [str(v) for v in (body["scene_speakers"] or {}).values() if v and not SPEAKER_RE.match(str(v))]
+            if bad:   # say so instead of dropping it — the scene would quietly keep the default speaker
+                raise ValueError(f"알 수 없는 화자: {', '.join(bad)}")
             ids = set(_scene_ids(slug))
             st["scene_speakers"] = {sid: spk for sid, spk in (body["scene_speakers"] or {}).items()
                                     if sid in ids and spk and SPEAKER_RE.match(spk) and spk != cfg["speaker"]}
@@ -2871,7 +2896,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_file(target)
             if parts[:2] == ["api", "lectures"] and len(parts) == 2:
                 return self.send_json({"lectures": list_lectures(), "config": load_config(), "codex_models": codex_models(),
-                                       "voices": voice_profiles()})
+                                       "voices": voice_profiles(), "restart_needed": code_stamp() != STARTED_CODE})
             if parts[:2] == ["api", "lectures"] and len(parts) == 3:
                 return self.send_json(lecture_view(parts[2]))
             if parts == ["api", "styles"]:
