@@ -42,6 +42,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import html_scene_capture
 from youtube_reference import video_url
 import music_catalog
+import vault_source
 from scene_timeline import scene_timeline
 
 LECTURES = ROOT / "lectures"
@@ -79,6 +80,7 @@ DEFAULT_CONFIG = {
     "codex_plan_model": "gpt-6.2-sol",   # Codex 첫 묶음. "" = ~/.codex/config.toml 의 model
     "codex_build_model": "",             # Codex 나머지 묶음·수정 (기본: config.toml, 2026-11-30 기준 gpt-6.2-astra)
     "build_batch": 8,                    # 한 번의 Claude 실행이 만들 장면 수. 0 = 나누지 않음
+    "vault_dir": "",                     # Obsidian 볼트 폴더 (tools/vault_source.py). 비우면 'Obsidian에서 가져오기'를 숨긴다
 }
 SLUG_RE = re.compile(r"(?!\.{1,2}\Z)(?! )(?!.* \Z)[A-Za-z0-9가-힣 ._-]{1,80}")
 
@@ -1926,11 +1928,57 @@ def lecture_view(slug: str) -> dict:
         "style_assets": style_assets(d, style),
         "thumb": thumb_view(slug, st),
         "publish_meta": publish_meta_view(slug, st),
+        "vault": vault_view(slug, st, load_config()),
         "paid": paid_notice(style, opts),
         "voice": voice_view(),
         "prompts": {"script": prompt_script(slug, st), "visuals": visuals_prompt},
         "running": running[0] if running else None,
     }
+
+
+# ---------------- Obsidian 볼트 연결 (tools/vault_source.py, docs/OBSIDIAN.md) ----------------
+
+def vault_dir(cfg: dict) -> Path:
+    v = Path(str(cfg.get("vault_dir") or "")).expanduser()
+    if not str(cfg.get("vault_dir") or "").strip() or not (v / "Wiki").is_dir():
+        raise ValueError("이 PC 설정에서 Obsidian 볼트 폴더(Wiki/ 가 있는 폴더)를 먼저 지정하세요")
+    return v
+
+
+def vault_cmd(cfg: dict, *args: str) -> list[str]:
+    return [sys.executable, str(TOOLS / "vault_source.py"), args[0], "--vault", str(vault_dir(cfg)), *args[1:]]
+
+
+def vault_run(cfg: dict, *args: str) -> dict:
+    proc = subprocess.run(vault_cmd(cfg, *args), capture_output=True, text=True, timeout=120,
+                          env=dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8"))
+    if proc.returncode:
+        raise ValueError((proc.stderr or proc.stdout).strip().splitlines()[-1] if (proc.stderr or proc.stdout).strip() else "볼트 작업 실패")
+    return json.loads(proc.stdout)
+
+
+def vault_view(slug: str, st: dict, cfg: dict) -> dict:
+    """1·7단계 화면: 볼트 연결 여부, 이 프로젝트의 원문 묶음, 게시 뒤 원문이 바뀌었는지."""
+    out = {"configured": bool(str(cfg.get("vault_dir") or "").strip()), "info": st.get("vault"),
+           "published": st.get("vault_publish"), "status": None}
+    if out["configured"] and st.get("vault"):
+        try:
+            v = vault_dir(cfg)
+            changed = [s["path"] for s in st["vault"].get("sources", []) if not (v / s["path"]).is_file()
+                       or vault_source.sha1(v / s["path"]) != s["sha1"]]
+            out["status"] = {"stale": bool(changed), "changed": changed}
+        except (OSError, ValueError) as e:
+            out["status"] = {"error": str(e)}
+    return out
+
+
+def vault_publish(slug: str, cfg: dict) -> dict:
+    res = vault_run(cfg, "publish", "--project", str(lecture_dir(slug)))
+    st = load_state(slug)
+    st["vault_publish"] = {"page": res["page"], "at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                           "url": (st.get("publish") or {}).get("url", ""), "changed": res.get("changed", [])}
+    save_state(slug, st)
+    return res
 
 
 def do_action(slug: str, action: str, body: dict) -> dict:
@@ -2009,6 +2057,43 @@ def do_action(slug: str, action: str, body: dict) -> dict:
         if not matches:
             raise ValueError("일치하는 원문 위치가 없습니다. 목록에서 페이지나 제목을 선택하세요.")
         return {"ref": requested, "text": "\n\n".join(s["text"] for s in matches)}
+
+    if action == "vault_candidates":
+        return vault_run(cfg, "candidates")
+
+    if action == "vault_bundle":
+        page = str(body.get("page", "")).strip()
+        if not re.fullmatch(r"(Wiki|Raw)/[^\x00]+\.md", page) or ".." in page:
+            raise ValueError("Wiki 페이지나 기획 메모를 고르세요")
+        related = [r for r in body.get("related", []) if isinstance(r, str) and r.startswith("Wiki/") and ".." not in r]
+        cmd = vault_cmd(cfg, "bundle", "--page", page, "--project", str(d), *(["--related", *related] if related else []),
+                        *(["--with-boost"] if body.get("with_boost") else []))
+        st["source"] = f"obsidian:{page}"
+        mark_changed(st, "source")
+        save_state(slug, st)
+
+        def keep_vault():
+            info = read_json(d / "source" / "vault.json", {})
+            cur = load_state(slug)
+            cur["vault"] = info
+            cur.pop("vault_publish", None)
+            b = cur.setdefault("brief", {})
+            for k, val in (info.get("brief") or {}).items():   # 비어 있는 기획 칸만 채운다
+                if k == "title":
+                    if val and cur.get("title") in ("", slug, None):
+                        cur["title"] = val
+                elif val and not str(b.get(k, "")).strip():
+                    b[k] = val
+            save_state(slug, cur)
+        return {"job": run_job(slug, "extract", cmd, ROOT, after=keep_vault)}
+
+    if action == "vault_publish":
+        if not st.get("vault"):
+            raise ValueError("Obsidian에서 가져온 원문으로 만든 프로젝트만 Wiki에 기록합니다")
+        return {"ok": True, "result": vault_publish(slug, cfg)}
+
+    if action == "vault_hub":
+        return {"ok": True, "result": vault_run(cfg, "hub", "--lectures", str(LECTURES))}
 
     if action == "set_source":
         name = Path(body["file"]).name
@@ -2637,6 +2722,14 @@ def do_action(slug: str, action: str, body: dict) -> dict:
                 st["stages"]["publish"]["status"] = "stale"
         st["stages"][stage]["artifact"] = stage_artifact(d, st, stage, version)
         save_state(slug, st)
+        if stage == "publish" and st.get("vault") and str(cfg.get("vault_dir") or "").strip():
+            # 게시 기록을 볼트 Wiki/videos/ 에 남긴다. 실패해도 게시 승인은 유지하고 화면에 알린다.
+            if not st["publish"].get("url"):
+                return {"ok": True, "vault": "게시 URL 이 없어 Wiki 기록을 건너뛰었습니다. URL 을 넣고 다시 승인하거나 'Wiki에 기록'을 누르세요."}
+            try:
+                return {"ok": True, "vault": f"Wiki 기록: {vault_publish(slug, cfg)['page']}"}
+            except (OSError, ValueError, subprocess.SubprocessError) as e:
+                return {"ok": True, "vault": f"Wiki 기록 실패: {e}"}
         return {"ok": True}
 
     raise ValueError(f"unknown action {action}")

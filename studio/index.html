@@ -225,6 +225,7 @@ main {min-width:0}
       <label for="cfg_codex_build_model">나머지 묶음·수정 모델 (Codex)</label><select id="cfg_codex_build_model" class="codexModel"></select>
       <p class="muted">사용량을 줄이는 원리와 권장값은 docs/TOKEN_SAVING.md 에 있습니다.</p>
       <label>이미지 생성 Python (스토리 캐릭터, 로컬 FLUX)</label><input id="cfg_image_python" />
+      <label for="cfg_vault_dir">Obsidian 볼트 폴더 (Wiki/ 가 있는 폴더 · 1단계 가져오기·7단계 Wiki 기록)</label><input id="cfg_vault_dir" placeholder="/Users/…/Obsidian">
       <div class="row" style="margin-top:8px"><button onclick="saveConfig()">저장</button></div>
       <p class="muted">studio/config.local.json 에 저장 (git 제외, 맥북에서는 따로 설정)</p>
     </details>
@@ -359,7 +360,7 @@ async function setDefault(body) {
   if (cur) await refresh();
 }
 async function saveConfig() {
-  const body = {}; for (const k of ["qwen_python", "narrate_backend", "speaker", "voice", "provider", "codex_cmd", "claude_cmd", "image_python", "claude_plan_model", "claude_build_model", "codex_plan_model", "codex_build_model", "build_batch"]) body[k] = $("cfg_" + k).value;
+  const body = {}; for (const k of ["qwen_python", "narrate_backend", "speaker", "voice", "provider", "codex_cmd", "claude_cmd", "image_python", "claude_plan_model", "claude_build_model", "codex_plan_model", "codex_build_model", "build_batch", "vault_dir"]) body[k] = $("cfg_" + k).value;
   body.build_batch = Math.max(0, parseInt(body.build_batch, 10) || 0);
   CONFIG = await api("/api/config", body);
   if ($("jobProvider")) $("jobProvider").options[0].textContent = defaultProviderLabel();
@@ -430,9 +431,52 @@ function render() {
 }
 
 /* 1 source */
+let vaultList = null, vaultPick = "";
+function vaultInfoLine(vt) {
+  const i = vt.info; if (!i) return "";
+  const st = vt.status || {};
+  return `<div class="warnbox" style="margin-top:8px"><b>지금 원문:</b> ${esc(i.page)} · 원문 ${i.sources.length}개 ${i.raw_bytes.toLocaleString()}B → 묶음 ${i.bundle_bytes.toLocaleString()}B · 그림 ${i.images.length}개 · ${esc(i.made_at.slice(0, 16).replace("T", " "))}
+    ${st.stale ? `<br><b>볼트 원문이 바뀌었습니다:</b> ${st.changed.map(esc).join(", ")} — 다시 가져오면 1단계부터 다시 승인합니다.` : ""}
+    ${(i.warnings || []).map((w) => `<br>⚠ ${esc(w)}`).join("")}</div>`;
+}
+function vaultCard() {
+  const vt = view.vault || {};
+  if (!vt.configured) return `<div class="card"><h3 style="margin-top:0">Obsidian에서 가져오기</h3><p class="muted">이 PC 설정에서 'Obsidian 볼트 폴더'를 지정하면 Wiki 페이지나 기획 메모(Raw/work/LectureStudio)를 골라 원문을 만들 수 있습니다.</p></div>`;
+  let pickUi = `<button onclick="loadVault()">후보 불러오기</button>`;
+  if (vaultList) {
+    const rec = new Set(vaultList.recommend), all = [...vaultList.ideas, ...vaultList.pages];
+    const opt = (x) => `<option value="${esc(x.path)}" ${x.path === vaultPick ? "selected" : ""}>${esc(x.title)} — ${esc(x.size)} ${Math.round(x.raw_bytes / 1000)}KB${x.videos.length ? " · 영상 있음" : ""}</option>`;
+    const doms = [...new Set(vaultList.pages.map((x) => x.domain))];
+    pickUi = `<select id="vaultSel" onchange="vaultPick=this.value;render()"><option value="">— 고르세요 —</option>
+      <optgroup label="기획 메모 (Raw/work/LectureStudio)">${vaultList.ideas.map(opt).join("")}</optgroup>
+      <optgroup label="추천 (영상 없음 · 원문 적정 순)">${vaultList.pages.filter((x) => rec.has(x.path)).map(opt).join("")}</optgroup>
+      ${doms.map((dm) => `<optgroup label="${esc(dm)}">${vaultList.pages.filter((x) => x.domain === dm).map(opt).join("")}</optgroup>`).join("")}</select>`;
+    const x = all.find((y) => y.path === vaultPick);
+    if (x) {
+      const rel = x.kind === "wiki" ? x.related.map((r) => vaultList.pages.find((y) => y.path.endsWith("/" + r + ".md"))).filter(Boolean) : [];
+      pickUi += `<div class="warnbox" style="margin-top:8px"><b>${esc(x.title)}</b> · ${x.kind === "idea" ? `기획 메모 · 참고 Wiki ${x.wiki.length}개` : `${esc(x.domain)} · 원문 ${x.sources}개`} · ${x.raw_bytes.toLocaleString()}B (${esc(x.size)})
+        ${x.summary ? `<br><span class="muted">${esc(x.summary)}</span>` : ""}${x.missing?.length ? `<br>찾지 못한 출처 ${x.missing.length}개` : ""}</div>
+        ${rel.length ? `<label>원문이 부족하면 함께 묶을 관련 페이지</label>${rel.map((r) => `<label style="display:flex;gap:8px;color:var(--ink)"><input type="checkbox" class="vrel" value="${esc(r.path)}" style="width:auto"> ${esc(r.title)} (${Math.round(r.raw_bytes / 1000)}KB)</label>`).join("")}` : ""}
+        <label style="display:flex;gap:8px;color:var(--ink)"><input type="checkbox" id="vboost" style="width:auto"> Wiki '보강'(외부 자료)도 넣기 — 화면에 출처·확인일 표시 필요</label>
+        <div class="row" style="margin-top:8px"><button class="primary" onclick="bundleVault()">이 노트로 원문 만들기</button></div>`;
+    }
+  }
+  return `<div class="card"><h3 style="margin-top:0">Obsidian에서 가져오기</h3>
+    <p class="muted">Wiki는 목차·출처 지도로만 쓰고, 대본 근거는 Wiki가 가리키는 Raw·AppleNotes 원문을 그대로 모읍니다(LLM 없음). 긴 코드는 한 줄로 줄이고 그림은 [그림: …]으로 남깁니다.</p>
+    ${pickUi}${vaultInfoLine(vt)}</div>`;
+}
+async function loadVault() {
+  vaultList = await api(`/api/lectures/${encodeURIComponent(cur)}/vault_candidates`, {});
+  vaultPick = view.vault?.info?.page || ""; render();
+}
+async function bundleVault() {
+  const related = [...document.querySelectorAll(".vrel:checked")].map((c) => c.value);
+  await act("vault_bundle", { page: vaultPick, related, with_boost: $("vboost")?.checked || false });
+}
+
 function pSource() {
   const curName = (view.state.source || "").split("/").pop();
-  return `<div class="card"><h3 style="margin-top:0">원문 고르기</h3>
+  return `${vaultCard()}<div class="card"><h3 style="margin-top:0">원문 고르기</h3>
     <p class="muted">컴퓨터의 아무 폴더에서 PDF·HTML·Markdown·텍스트 파일을 고르세요. 고르면 바로 텍스트를 추출합니다.</p>
     <div id="dropzone" class="drop" onclick="pickFile('srcPick')" ondragover="event.preventDefault();this.classList.add('over')"
       ondragleave="this.classList.remove('over')" ondrop="event.preventDefault();this.classList.remove('over');uploadSource(event.dataTransfer.files[0])">
@@ -1553,11 +1597,30 @@ async function uploadThumbRef(files) {
   await refresh();
 }
 
+function vaultPublishBox() {
+  const vt = view.vault || {};
+  if (!vt.info) return "";
+  const pub = vt.published, st = vt.status || {};
+  return `<div class="card"><h3 style="margin-top:0">Obsidian Wiki 기록</h3>
+    <p class="muted">게시를 승인하면 볼트 <code>Wiki/videos/</code>에 영상 페이지를 만들고, 원래 Wiki 페이지에 '영상' 절, 영상 허브·index·log 를 갱신합니다. 커밋은 볼트에서 직접 하세요.</p>
+    ${!vt.configured ? `<p>이 PC 설정에서 Obsidian 볼트 폴더를 지정하세요.</p>` : ""}
+    ${pub ? `<p>기록됨: <b>${esc(pub.page)}</b> · ${esc(pub.at.slice(0, 16).replace("T", " "))}</p>` : `<p class="muted">아직 기록하지 않았습니다.</p>`}
+    ${st.stale ? `<div class="warnbox"><b>게시 뒤 볼트 원문이 바뀌었습니다:</b> ${st.changed.map(esc).join(", ")}<br>영상 허브의 '다시 만들 후보'에 올라갑니다.</div>` : ""}
+    <div class="row"><button onclick="vaultAct('vault_publish')" ${vt.configured && view.state.publish?.url ? "" : "disabled"}>Wiki에 다시 기록</button>
+    <button onclick="vaultAct('vault_hub')" ${vt.configured ? "" : "disabled"}>영상 허브 갱신</button></div></div>`;
+}
+async function vaultAct(action) {
+  const j = await api(`/api/lectures/${encodeURIComponent(cur)}/${action}`, {});
+  const r = j.result || {};
+  toast(action === "vault_hub" ? `영상 허브 ${r.changed ? "갱신" : "변경 없음"} · 다음 편 후보 ${r.recommend?.length ?? 0}개` : `Wiki 기록: ${r.page} (${(r.changed || []).length}개 파일)`);
+  await refresh();
+}
+
 function pPublish() {
   const vs = view.renders, p = view.state.publish || {};
   const selected = view.state.stages.render?.version || p.version || vs.at(-1)?.version;
   const verified = status("publish") === "approved" && selected === p.version;
-  return `${publishMetaBox()}${thumbBox()}<div class="card"><h3 style="margin-top:0">게시 전 체크리스트</h3>
+  return `${publishMetaBox()}${thumbBox()}${vaultPublishBox()}<div class="card"><h3 style="margin-top:0">게시 전 체크리스트</h3>
     ${view.publish_checks.map((c) => `<label style="display:flex;gap:8px;color:var(--ink)"><input type="checkbox" class="pc" style="width:auto" ${verified ? "checked" : ""}> ${esc(c)}</label>`).join("")}
     <label>게시할 버전</label><select id="pver" onchange="$('publishMusic').textContent=creditLine(view.renders.find(v=>v.version===this.value)?.catalog_music);document.querySelectorAll('.pc').forEach((el)=>el.checked=false)">${vs.slice().reverse().map((v) => `<option ${selected === v.version ? "selected" : ""}>${esc(v.version)}</option>`).join("")}</select>
     <p id="publishMusic">${esc(creditLine(vs.find(v=>v.version===selected)?.catalog_music))}</p>
@@ -1575,8 +1638,8 @@ async function approve(s) {
     body.checks = [...document.querySelectorAll(".pc")].map((c) => c.checked);
     body.version = $("pver")?.value; body.url = $("purl")?.value || "";
   }
-  await api(`/api/lectures/${encodeURIComponent(cur)}/approve`, body);
-  toast(LABEL[s] + " 승인"); const i = view.stages.indexOf(s); stage = view.stages[Math.min(i + 1, 6)]; await refresh();
+  const res = await api(`/api/lectures/${encodeURIComponent(cur)}/approve`, body);
+  toast(LABEL[s] + " 승인" + (res.vault ? ` · ${res.vault}` : "")); const i = view.stages.indexOf(s); stage = view.stages[Math.min(i + 1, 6)]; await refresh();
 }
 
 async function act(action, body) {
@@ -1591,7 +1654,7 @@ async function act(action, body) {
     watchJob(j.job, action);
   } else await refresh();
 }
-const JOB_NAME = { extract: "텍스트 추출", "claude-script": "대본 초안", narrate: "나레이션 생성",
+const JOB_NAME = { extract: "원문 추출·묶음", "claude-script": "대본 초안", narrate: "나레이션 생성",
   "claude-visuals": "장면 제작", snapshot: "스냅샷·미리보기", check: "규칙 검사", render: "렌더",
   "claude-style": "스킬 분석", "claude-brief": "참고 스타일 분석", "claude-thumb": "유튜브 썸네일",
   "claude-publish-meta": "유튜브 제목·설명",

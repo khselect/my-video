@@ -22,6 +22,7 @@
   - Studio 를 띄우는 Python 에 numpy (도구를 그 Python 으로 실행).
   - 다시 듣기 검사: qwen-tts venv 에 faster-whisper + **PyAV < 16**.
   - Claude 명령: `claude_cmd` 를 절대 경로(`/Users/sielain/.local/bin/claude`)로 — `~/.local/bin` 이 PATH 에 없으면 Studio 가 `claude` 를 못 찾는다. 로그인 만료 시 `claude auth login`.
+- 최근 변경 (2026-11-30): Obsidian 볼트 연결 — 1단계 'Obsidian에서 가져오기', 7단계 게시 때 볼트 `Wiki/videos/` 기록 ([docs/OBSIDIAN.md](docs/OBSIDIAN.md)). 이 PC 설정 `vault_dir`.
 - 최근 변경: 나레이션 생성 버튼에 다시 만들 장면 수·이유(`narrate.py --plan`), 장면별 좋음/다시 판단 제거(승인 = 바뀐 장면 없음), 길이 경고 — [DEVLOG 19~21장](docs/DEVLOG.md#19-맥-환경-반영--ffmpeg-9-호환-2026-11-12).
 
 ---

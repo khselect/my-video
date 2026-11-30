@@ -43,6 +43,7 @@
 | [장면 제작 토큰 절감](#장면-제작-토큰-절감-2026-11-30) | 구현 (Codex 모델 분리 포함) · 시뮬레이션·실호출 검증, 실제 제작 비교 미측정 | `app.py` `run_job`·`batch_note`·`generation_cmd`, `index.html` `usageBox`, [TOKEN_SAVING.md](TOKEN_SAVING.md) |
 | [기본 시리즈 가이드 측정 Markdown](#기본-시리즈-가이드-측정-markdown-2026-11-30) | 완료 (재측정 일치·시험 서버로 다운로드 확인) | `studio/series/library/studio-lecture/spec.md`, `index.html` `seriesPanel()`, `app.py` `send_file()` |
 | [Lecture Studio 사용법 영상 시리즈 적용](#lecture-studio-사용법-영상-시리즈-적용-2026-11-20) | 장면 제작·검수 완료 | 강의 프로젝트의 `storyboard.md`, `REVIEW.md` |
+| [Obsidian 볼트 연결: 원문 묶음 · 게시 기록](#obsidian-볼트-연결-원문-묶음--게시-기록-2026-11-30) | 완료 (볼트 사본 + Studio 서버로 처음~게시까지 검증, 실제 영상 미제작) | `tools/vault_source.py`, `app.py` `vault_*`, `index.html` `vaultCard()`·`vaultPublishBox()`, [OBSIDIAN.md](OBSIDIAN.md) |
 | [11. 교훈·문제 해결](#11-교훈문제-해결) | — | — |
 
 ---
@@ -165,6 +166,7 @@
 | 원본 HTML의 인용문과 아이콘 옆 설명이 강조 후보에서 빠짐 | 인용문과 직접 텍스트가 있는 컨테이너를 색인한다. 아이콘 옆 문구는 하나의 플렉스 항목 안에서 강조 범위를 감싼다. |
 | 활성 장표만 표시하는 원본에서 캡처 대상 영역의 크기가 0 | 큐의 `nextSlide`로 원본 다음 버튼을 누르고 대상 장표가 열린 뒤 강조와 캡처를 적용한다. |
 | 다운로드 중인 VoiceDesign 모델이 "준비됨"으로 잡혀 후보 만들기가 시작됨 | `hf download`가 `config.json`부터 받음 → `model.safetensors` 존재 + `.cache/**/*.incomplete` 없음일 때만 준비됨 |
+| 게시 기록 직후 영상이 '원문 변경'으로 표시됨 (2026-11-30) | 게시 기록이 출처 Raw의 `wiki-updated` 속성을 고쳐 파일 sha1이 바뀜 → frontmatter를 뺀 본문 sha1로 비교 |
 | 내장 화자만으로는 굵은 목소리가 안 나옴 (말투 지시로 223→185Hz가 한계) | VoiceDesign으로 설명→후보(116Hz 등)를 만들고, 한 후보를 Base 복제 프로필로 굳혀 장면마다 같은 목소리 유지 |
 
 ### 남은 일
@@ -533,3 +535,21 @@ YouTube에 자료를 올릴 때 영상마다 제목·설명·태그를 다시 �
 - `anchor_m`(남성 아나운서)은 시험으로 만든 목소리라 마음에 들지 않으면 지운다.
 - 만든 목소리는 말이 조금 빠를 수 있다(초당 약 7음절). 필요하면 설명에 "천천히"를 넣는다.
 - 같은 이름으로 다시 저장해도 캐시는 그대로라 그 장면은 '다시 생성'해야 바뀐다.
+
+## Obsidian 볼트 연결: 원문 묶음 · 게시 기록 (2026-11-30)
+
+**무엇·왜**: 주 2~3편을 볼트(khselect/obsidian)의 지식으로 만들고, 게시한 영상을 다시 볼트 Wiki에서 관리하려고 했다. Wiki는 원문을 줄인 정리본이라(부품수명분석 Wiki 6.6KB vs 원문 27.7KB) 대본 근거로는 부족하다. 그래서 Wiki를 목차·출처 지도로 쓰고, `sources`의 원문을 LLM 없이 그대로 묶는다. 원리·사용법은 [OBSIDIAN.md](OBSIDIAN.md).
+
+- `tools/vault_source.py`: `candidates`(Wiki·기획 메모 후보, 원문 크기, 추천), `bundle`(source.md + vault.json), `publish`(Wiki/videos 페이지·원래 페이지 `## 영상`·Raw `wiki-updated`·index·log), `status`, `hub`(영상 허브 자동 영역). PyYAML 없이 frontmatter를 읽는다.
+- Studio: 이 PC 설정 `vault_dir`. 1 원문 'Obsidian에서 가져오기' 카드(`vault_candidates`·`vault_bundle`, 빈 기획 칸 채움). 7 게시 승인 때 자동 기록, 'Obsidian Wiki 기록' 카드(`vault_publish`·`vault_hub`). 실패해도 게시 승인은 유지하고 알린다.
+- 볼트(브랜치 `claude/determined-babbage-t036vl`): `CLAUDE.md`에 `Wiki/videos/`·`Raw/work/LectureStudio/`·`video` 형식·"5. 영상 순환", `영상-허브`, `_기획-템플릿.md`, index·log, 허브 역링크 2곳.
+- 추천은 work·ai-tech·learning·culture만. personal·investment는 직접 고를 때 경고.
+
+**검증**
+- 실제 볼트에서 후보 Wiki 89쪽(짧은 링크 `[[노트 이름]]` 출처를 해석하기 전에는 82쪽). 부품수명분석 묶음 33.5KB(원문 5개), Simulator 노트의 쪼개진 제목 줄이 한 문단으로 합쳐짐.
+- 볼트 사본 + 시험 서버(8799)로: 기획 메모 선택 → 묶음 작업 완료 → 2단계 칸 채움(템플릿 '예)' 값은 비움) → 가짜 렌더로 6·7단계 승인 → 영상 페이지·`## 영상` 절·Raw 5개 `wiki-updated`·index·log·허브 생성 → 원문 본문 수정 시 1·7단계 경고, 허브 '다시 만들 후보', 다시 기록 시 `status: 원문 변경`·`## 확인 필요` → 두 번 기록해도 index·역링크·log 중복 없음.
+- 생성 파일 YAML 파싱(PyYAML), 볼트 `winname-check.py`·`pii-scan.py` 통과. 화면 JS `node --check`, Chrome 캡처에서 페이지 오류 0.
+- **확인하지 않은 것**: 실제 영상 한 편을 이 경로로 제작·게시하지 않았다. 맥에서 볼트 그림 첨부(이 clone엔 없음)가 '그림 파일' 목록에 잡히는지, Obsidian 앱에서 영상 페이지·허브가 어떻게 보이는지 확인하지 않았다.
+
+**남은 일**: 첫 실제 영상으로 순환 1회. 시청 반응(유튜브 통계)은 연결할 커넥터가 없어 Raw 메모 → ingest로만 받는다. 같은 시리즈의 `BUILD_KIT.md` 재사용은 별도 작업.
+

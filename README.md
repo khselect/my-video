@@ -5,6 +5,7 @@
 | 하고 싶은 것 | 방법 |
 |---|---|
 | 승인 단계를 따라가며 만들기 (권장) | `python3 studio/app.py` → http://127.0.0.1:8765 (Lecture Studio) |
+| Obsidian 볼트에서 영상 만들기 | 이 PC 설정 'Obsidian 볼트 폴더' → 1단계 'Obsidian에서 가져오기'(Wiki가 가리키는 원문을 그대로 묶음) → 7단계 게시 승인 때 볼트 `Wiki/videos/`에 기록·영상 허브 갱신 — [docs/OBSIDIAN.md](docs/OBSIDIAN.md), `tools/vault_source.py` |
 | 새 프로젝트 만들기 | Studio 왼쪽 '새 프로젝트' 또는 `python tools/new_lecture.py <이름> --title "제목"` |
 | 나레이션 (Qwen 로컬) | `python tools/narrate.py lectures/<이름>/scenes.json --out lectures/<이름>/build/audio` |
 | 나레이션 (Fish Audio 내 목소리) | Studio 4단계 '내 목소리 화자' → 백엔드 `fish` (`tools/fish_audio.py`) |
@@ -39,6 +40,7 @@
 |---|---|
 | 4 나레이션 | 장면별 화자 선택(기본 화자·말투 묶음·만든 목소리) · 목소리 만들기 · 생성 버튼에 다시 만들 장면 수·이유 표시 · 장면별 '다시 생성' · 다시 듣기 검사(걸린 장면은 '걸린 장면 다시 생성', 사람이 들어 보고 '맞게 들림') — 장면별 좋음/다시 판단 없음 |
 | 5 장면 | 모든 스타일 제작 지시에 [모션 연출 규칙](.claude/skills/edu-video/references/motion-rules.md)(이징·카메라·장면 연결) · 참고 영상 측정 → 효과 사양표 · 음악 비트 맞춤 · **스토리보드 승인 후 제작** |
+| 1 원문 · 7 게시 | Obsidian 볼트 연결 (2026-11-30): Wiki·기획 메모에서 원문 묶기, 게시 기록을 `Wiki/videos/`에, 원문이 바뀐 영상·다음 편 후보를 영상 허브에 ([docs/OBSIDIAN.md](docs/OBSIDIAN.md)) |
 | 6 렌더 | 음량 −14 LUFS 자동 정규화 · 자동 검사 배지(통과/확인/문제) · 레퍼런스와 같은 측정 코드로 대조(±20%) · 박자 검사 |
 
 ### 필요 환경
