@@ -9,6 +9,7 @@
 | 나레이션 (Qwen 로컬) | `python tools/narrate.py lectures/<이름>/scenes.json --out lectures/<이름>/build/audio` |
 | 나레이션 (Fish Audio 내 목소리) | Studio 4단계 '내 목소리 화자' → 백엔드 `fish` (`tools/fish_audio.py`) |
 | 장면마다 다른 화자 | Studio 4단계 장면 표의 '화자' 선택, 또는 `narrate.py … --scene-speaker s02=ryan` (기본 화자 = 이 PC 설정) |
+| 아나운서·다큐 톤 화자 | 말투 묶음 `uncle_fu.anchor` 등(내장 화자 + 기본 말투 지시), 또는 4단계 '목소리 만들기'로 설명→후보→저장한 `voice:<이름>` 화자 (`tools/voice_design.py`, VoiceDesign 모델 · 무료 로컬) |
 | 나레이션 다시 듣기 (음성 인식 대조) | Studio 4단계 '다시 듣기 검사' 또는 `python tools/stt_check.py lectures/<이름>` — 이름·숫자·영어 오독, 빠진 말 |
 | 레퍼런스 영상 측정 | Studio 5단계 ② 참고 영상 업로드 → '측정하기', 또는 `python tools/ref_measure.py measure <영상> [--range 0:30-1:30]` |
 | 음악 비트 분석 | Studio 5단계 ② '음악·비트', 또는 `python tools/beats.py analyze <음원>` |
@@ -36,7 +37,7 @@
 
 | 단계 | 추가된 것 |
 |---|---|
-| 4 나레이션 | 장면별 화자 선택 · 생성 버튼에 다시 만들 장면 수·이유 표시 · 장면별 '다시 생성' · 다시 듣기 검사(걸린 장면은 '걸린 장면 다시 생성', 사람이 들어 보고 '맞게 들림') — 장면별 좋음/다시 판단 없음 |
+| 4 나레이션 | 장면별 화자 선택(기본 화자·말투 묶음·만든 목소리) · 목소리 만들기 · 생성 버튼에 다시 만들 장면 수·이유 표시 · 장면별 '다시 생성' · 다시 듣기 검사(걸린 장면은 '걸린 장면 다시 생성', 사람이 들어 보고 '맞게 들림') — 장면별 좋음/다시 판단 없음 |
 | 5 장면 | 모든 스타일 제작 지시에 [모션 연출 규칙](.claude/skills/edu-video/references/motion-rules.md)(이징·카메라·장면 연결) · 참고 영상 측정 → 효과 사양표 · 음악 비트 맞춤 · **스토리보드 승인 후 제작** |
 | 6 렌더 | 음량 −14 LUFS 자동 정규화 · 자동 검사 배지(통과/확인/문제) · 레퍼런스와 같은 측정 코드로 대조(±20%) · 박자 검사 |
 

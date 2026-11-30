@@ -39,6 +39,7 @@
 | [25. Lecture Studio 화면별 사용법 영상](#25-lecture-studio-화면별-사용법-영상-2026-11-19) | 장면 제작·검수 완료 | `lectures/Lecture_Studio_화면별사용법/` |
 | [Lecture Studio 아이콘·상단 주황 계열로 분리](#lecture-studio-아이콘상단-주황-계열로-분리-2026-11-30) | 완료 (Chrome 캡처로 밝은·어두운 모드 확인) | `studio/assets/lecture-studio-icon.svg`, `lecture-studio-link-logo.svg`, `tools/render_brand.mjs`, `index.html` 상단 |
 | [유튜브 프로필도 주황 계열로](#유튜브-프로필도-주황-계열로-2026-11-30) | 완료 (렌더 확인, 원형 크롭 여유 계산) | `studio/assets/youtube-profile-sielain.svg`·`.jpg`, `tools/render_brand.mjs` |
+| [나레이션 화자 다양화: 말투 묶음 · 목소리 만들기](#나레이션-화자-다양화-말투-묶음--목소리-만들기-2026-11-30) | 완료 (실제 생성·음높이·되읽기 측정, 화면 캡처) | `tools/voice_design.py`, `tools/narrate.py` `parse_speaker`·`STYLES`, `app.py` `voice_action`·`SPEAKER_RE`, `index.html` `designCard()`·`speakerOptions()` |
 | [장면 제작 토큰 절감](#장면-제작-토큰-절감-2026-11-30) | 구현 (Codex 모델 분리 포함) · 시뮬레이션·실호출 검증, 실제 제작 비교 미측정 | `app.py` `run_job`·`batch_note`·`generation_cmd`, `index.html` `usageBox`, [TOKEN_SAVING.md](TOKEN_SAVING.md) |
 | [기본 시리즈 가이드 측정 Markdown](#기본-시리즈-가이드-측정-markdown-2026-11-30) | 완료 (재측정 일치·시험 서버로 다운로드 확인) | `studio/series/library/studio-lecture/spec.md`, `index.html` `seriesPanel()`, `app.py` `send_file()` |
 | [Lecture Studio 사용법 영상 시리즈 적용](#lecture-studio-사용법-영상-시리즈-적용-2026-11-20) | 장면 제작·검수 완료 | 강의 프로젝트의 `storyboard.md`, `REVIEW.md` |
@@ -163,6 +164,8 @@
 | 오프라인 환경에서 `npx hyperframes`가 npm 레지스트리 조회에 실패 | 프로젝트가 지정한 HyperFrames 0.9.70을 로컬 캐시에서 연결하고 기존 Chrome 헤드리스 실행 파일로 검사 |
 | 원본 HTML의 인용문과 아이콘 옆 설명이 강조 후보에서 빠짐 | 인용문과 직접 텍스트가 있는 컨테이너를 색인한다. 아이콘 옆 문구는 하나의 플렉스 항목 안에서 강조 범위를 감싼다. |
 | 활성 장표만 표시하는 원본에서 캡처 대상 영역의 크기가 0 | 큐의 `nextSlide`로 원본 다음 버튼을 누르고 대상 장표가 열린 뒤 강조와 캡처를 적용한다. |
+| 다운로드 중인 VoiceDesign 모델이 "준비됨"으로 잡혀 후보 만들기가 시작됨 | `hf download`가 `config.json`부터 받음 → `model.safetensors` 존재 + `.cache/**/*.incomplete` 없음일 때만 준비됨 |
+| 내장 화자만으로는 굵은 목소리가 안 나옴 (말투 지시로 223→185Hz가 한계) | VoiceDesign으로 설명→후보(116Hz 등)를 만들고, 한 후보를 Base 복제 프로필로 굳혀 장면마다 같은 목소리 유지 |
 
 ### 남은 일
 
@@ -486,3 +489,46 @@ YouTube에 자료를 올릴 때 영상마다 제목·설명·태그를 다시 �
 **검증**: 렌더 결과를 눈으로 확인했다. 1254×1254px, 88KB라 유튜브 조건(98×98px 이상·4MB 이하)을 만족한다.
 
 **남은 일**: 유튜브 스튜디오 → 맞춤설정 → 브랜딩에서 사진을 직접 바꿔야 한다(업로드는 하지 않았다).
+
+## 나레이션 화자 다양화: 말투 묶음 · 목소리 만들기 (2026-11-30)
+
+**왜**: Qwen CustomVoice 내장 화자는 9명으로 고정이고, 아나운서 톤이나 굵고 신뢰감 있는 목소리가 없었다. 남성 화자는 모두 비한국어 원어민이라 억양도 섞인다.
+
+**무엇** (무료·로컬, 기존 qwen-tts 0.1.1 그대로):
+- **말투 묶음** `<화자>.<말투>`: 내장 화자에 기본 instruct를 붙인다(`narrate.py` `STYLES`: anchor·docu·lecture·calm, 영어 지시문). 장면의 말투 지시는 그 뒤에 더해진다. 화면 목록에는 고른 8개(`index.html` `PRESETS`)만 보여 준다.
+- **목소리 만들기** `tools/voice_design.py`:
+  - `preview`: VoiceDesign 모델(`Qwen3-TTS-12Hz-1.7B-VoiceDesign`, 4.2GB)이 설명대로 견본 문장을 후보 N개로 읽는다. 결과는 `~/.edu-video/voices/design/<시각>/`에 저장한다.
+  - `save`: 고른 후보를 Base 모델 복제 프로필(`<이름>.pt`)로 저장한다. 견본 문장을 전사문으로 쓰는 ICL 방식이고, 시험 문장 `<이름>.test.wav`도 만든다.
+  - VoiceDesign은 호출마다 다른 목소리를 뽑는다. 그래서 장면마다 직접 쓰지 않고 한 후보를 프로필로 굳혀 모든 장면을 같은 목소리로 읽는다.
+- **화자 값 `voice:<이름>`**: customvoice 방식에서 장면별로 내장 화자와 섞어 쓴다. `narrate.py`는 CustomVoice·Base 모델을 필요할 때만 각각 한 번 불러온다. 내 목소리(`me`)도 같은 목록에 나온다.
+- **Studio**:
+  - 4단계 화자 목록을 기본 화자 / 말투 묶음 / 🎙 만든 목소리 세 묶음으로 나눴다.
+  - '목소리 만들기' 카드: 예시 설명 4개, 후보 듣기, 저장(화면 이름 + 영문 이름), 기본 화자로 지정, 삭제를 넣었다. 삭제는 만든 목소리만 되고 내 목소리는 지워지지 않는다.
+  - API: `/api/voice/design_preview`·`design_save`·`profile_delete`, 재생 경로 `/voices/...`(후보·시험 wav만 허용).
+  - 화자 검증은 `SPEAKER_RE`로 통일했다.
+- `setup_qwen_tts.sh`가 VoiceDesign 모델도 받는다.
+
+**검증**:
+- 같은 실행에서 `uncle_fu`·`uncle_fu.anchor`·`voice:me` 세 장면을 생성했다. Base 모델은 해당 장면에서만 불러왔다.
+- 시험 서버(8799)에서 다음을 확인했다.
+  - 설명 "40대 남성 뉴스 앵커. 낮고 굵으며…"로 후보 3개를 만드는 데 8초가 걸렸다.
+  - 후보 3을 `anchor_m`으로 저장했다.
+  - 재생 경로가 200을 돌려줬다.
+  - 잘못된 화자 값, `me` 삭제, 다운로드 중 후보 만들기 요청은 거부됐다.
+- 음높이(F0 중앙값, pyin)와 되읽기(faster-whisper small)를 측정했다.
+
+  | 화자 | F0 | 되읽기 |
+  |---|---|---|
+  | uncle_fu | 223Hz | 정확 |
+  | uncle_fu.anchor | 185Hz | 정확 |
+  | 디자인 후보 1/2/3 | 157/143/116Hz | 정확 |
+  | `voice:anchor_m` 다른 문장 3개 | 104/107/106Hz | 정확("신뢰성"→"실내성"은 `voice:me`도 같아 인식 모델 한계) |
+
+- 화면을 Chrome 헤드리스로 캡처했다. 목록 세 묶음(9·8·2개)과 카드가 정상이었고 콘솔 오류는 없었다.
+- 시험 때 바꾼 `config.local.json`과 강의 `lecture.json`은 원래대로 되돌렸다.
+
+**남은 일**:
+- 귀로 듣는 판단(억양 자연스러움)은 사용자가 해야 한다.
+- `anchor_m`(남성 아나운서)은 시험으로 만든 목소리라 마음에 들지 않으면 지운다.
+- 만든 목소리는 말이 조금 빠를 수 있다(초당 약 7음절). 필요하면 설명에 "천천히"를 넣는다.
+- 같은 이름으로 다시 저장해도 캐시는 그대로라 그 장면은 '다시 생성'해야 바뀐다.

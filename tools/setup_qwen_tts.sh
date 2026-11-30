@@ -6,6 +6,7 @@
 # Downloads both models narrate.py uses:
 #   <SIZE>-CustomVoice  built-in speakers (narrate.py --backend customvoice, the default)
 #   <SIZE>-Base         voice clone (voice_clone.py, narrate.py --backend clone)
+#   1.7B-VoiceDesign    voices made from a description (voice_design.py, Studio '목소리 만들기'; 1.7B only)
 # Env: QWEN_VENV=<dir> puts the venv elsewhere (e.g. video-tools/qwen-tts-env); models stay in ~/.edu-video/models
 set -euo pipefail
 SIZE="${1:-1.7B}"
@@ -42,7 +43,8 @@ fi
 pip install -q "huggingface_hub[cli]>=0.34,<1.0"
 
 CV_MODEL="Qwen/Qwen3-TTS-12Hz-${SIZE}-CustomVoice"
-for M in "$CV_MODEL" "$MODEL"; do
+DESIGN_MODEL="Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign"   # no 0.6B VoiceDesign
+for M in "$CV_MODEL" "$MODEL" "$DESIGN_MODEL"; do
   echo "==> Downloading $M"
   hf download "$M" --local-dir "$HOME_DIR/models/$(basename "$M")"
 done

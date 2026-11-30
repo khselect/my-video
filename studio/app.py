@@ -483,6 +483,10 @@ def job_progress(job: dict, text: str) -> dict:
             label = "녹음 정리 완료 — Claude 가 Fish Audio 에 올리고 화자를 만드는 중" if "sample " in text else "녹음 정리 중"
         elif kind == "qwen-enroll":
             label = "Qwen 모델로 목소리 프로필 만드는 중" if "loading" in text else "녹음 정리 중"
+        elif kind == "voice-design":
+            label = "설명대로 후보 목소리 만드는 중 (VoiceDesign)" if "designing" in text else "VoiceDesign 모델 불러오는 중"
+        elif kind == "voice-design-save":
+            label = "고른 목소리를 화자 프로필로 저장하고 시험 문장 읽는 중"
         elif kind == "claude-visuals":
             d = lecture_dir(job["slug"]) / "compositions"
             ids = _scene_ids(job["slug"])
@@ -1157,9 +1161,38 @@ def fish_state() -> dict:
     return read_json(VOICES_DIR / "fish.json", {}) or {}
 
 
+DESIGN_DIR = VOICES_DIR / "design"
+DESIGN_MODEL_DIR = Path.home() / ".edu-video" / "models" / "Qwen3-TTS-12Hz-1.7B-VoiceDesign"
+# speaker value: built-in "sohee", built-in + style preset "uncle_fu.anchor", saved profile "voice:anchor_m" (tools/narrate.py)
+SPEAKER_RE = re.compile(r"^(?:[a-z_]{2,30}(?:\.[a-z]{2,12})?|voice:[A-Za-z0-9_-]{1,40})$")
+
+
+def voice_profiles() -> list[dict]:
+    """Every local Qwen voice profile (my clone and designed voices) — offered as speaker "voice:<name>"."""
+    out = []
+    for pt in sorted(VOICES_DIR.glob("*.pt")):
+        info = read_json(pt.with_suffix(".json"), {}) or {}
+        out.append({"name": pt.stem, "label": info.get("label") or pt.stem, "designed": info.get("designed") or "",
+                    "test": (VOICES_DIR / f"{pt.stem}.test.wav").exists()})
+    return out
+
+
+def design_view() -> dict:
+    """VoiceDesign model present? and the latest candidate set (design/<ts>/design.json)."""
+    last = None
+    runs = sorted(DESIGN_DIR.glob("*/design.json"), reverse=True) if DESIGN_DIR.exists() else []
+    if runs:
+        last = read_json(runs[0], {}) or {}
+        last["dir"] = runs[0].parent.name
+    # ready only after the weights finished downloading (hf leaves *.incomplete under .cache while it runs)
+    ready = (DESIGN_MODEL_DIR / "model.safetensors").exists() and not any(DESIGN_MODEL_DIR.glob(".cache/**/*.incomplete"))
+    return {"ready": ready, "last": last}
+
+
 def voice_view() -> dict:
     samples = VOICES_DIR / "samples"
     return {"fish": fish_state(), "qwen": sorted(p.stem for p in VOICES_DIR.glob("*.pt")),
+            "profiles": voice_profiles(), "design": design_view(),
             "samples": sorted((p.name for p in samples.iterdir() if p.suffix.lower() in VOICE_EXTS), reverse=True)
             if samples.exists() else []}
 
@@ -1195,6 +1228,41 @@ def voice_action(action: str, body: dict) -> dict:
         enroll = [qpy, vc, "enroll", str(ref), "--name", name, *(["--text", text] if text else ["--xvector-only"])]
         script = " ".join(map(shlex.quote, [qpy, vc, "prep", str(src), "-o", str(ref)])) + " && " + " ".join(map(shlex.quote, enroll))
         return {"job": run_job(STUDIO_SLUG, "qwen-enroll", ["/bin/sh", "-c", script], ROOT)}
+    if action == "design_preview":   # description -> N candidate voices reading one sample line
+        if not design_view()["ready"]:
+            raise ValueError("VoiceDesign 모델이 없습니다 — tools/setup_qwen_tts.sh 를 다시 실행하세요 (약 4GB)")
+        desc = str(body.get("desc") or "").strip()
+        if not 4 <= len(desc) <= 400:
+            raise ValueError("목소리 설명을 4~400자로 적어 주세요")
+        n = min(max(int(body.get("n") or 3), 1), 6)
+        out = DESIGN_DIR / time.strftime("%Y%m%d-%H%M%S")
+        cmd = [cfg["qwen_python"], str(TOOLS / "voice_design.py"), "preview", "--desc", desc, "--n", str(n), "--out", str(out)]
+        text = str(body.get("text") or "").strip()
+        if text:
+            cmd += ["--text", text[:200]]
+        return {"job": run_job(STUDIO_SLUG, "voice-design", cmd, ROOT)}
+    if action == "design_save":   # one candidate -> voice profile voices/<name>.pt (speaker "voice:<name>")
+        run, take = Path(str(body.get("dir") or "")).name, Path(str(body.get("take") or "")).name
+        f = DESIGN_DIR / run / take
+        if not re.match(r"^\d{8}-\d{6}$", run) or not re.match(r"^cand-\d+\.wav$", take) or not f.is_file():
+            raise ValueError("저장할 후보를 고르세요")
+        name = str(body.get("name") or "").strip()
+        if not re.match(r"^[A-Za-z0-9_-]{1,40}$", name):
+            raise ValueError("목소리 이름은 영문·숫자·-_ 만 (예: anchor_m)")
+        if name == cfg.get("voice", "me") or (VOICES_DIR / f"{name}.pt").exists() and \
+                not (read_json(VOICES_DIR / f"{name}.json", {}) or {}).get("designed"):
+            raise ValueError(f"'{name}' 은(는) 내 목소리 프로필 이름입니다 — 다른 이름을 쓰세요")
+        label = str(body.get("label") or name).strip()[:40]
+        cmd = [cfg["qwen_python"], str(TOOLS / "voice_design.py"), "save", str(f), "--name", name, "--label", label]
+        return {"job": run_job(STUDIO_SLUG, "voice-design-save", cmd, ROOT)}
+    if action == "profile_delete":   # designed voices only; my own clone stays (내 목소리 화자 card)
+        name = str(body.get("name") or "")
+        info = read_json(VOICES_DIR / f"{name}.json", {}) if re.match(r"^[A-Za-z0-9_-]{1,40}$", name) else None
+        if not info or not info.get("designed"):
+            raise ValueError("만든 목소리만 지울 수 있습니다")
+        for ext in (".pt", ".json", ".ref.wav", ".test.wav"):
+            (VOICES_DIR / f"{name}{ext}").unlink(missing_ok=True)
+        return {"ok": True, "profiles": voice_profiles()}
     raise ValueError(f"unknown voice action {action}")
 
 
@@ -2062,14 +2130,14 @@ def do_action(slug: str, action: str, body: dict) -> dict:
         if "speaker" in body or "narrate_backend" in body:
             for k in ("speaker", "narrate_backend"):
                 if k in body:
-                    if not re.match(r"^[a-z_]{2,30}$", str(body[k])):
+                    if not (SPEAKER_RE if k == "speaker" else re.compile(r"^[a-z_]{2,30}$")).match(str(body[k])):
                         raise ValueError("잘못된 화자/방식")
                     cfg[k] = body[k]
             save_config(cfg)
         if "scene_speakers" in body:
             ids = set(_scene_ids(slug))
             st["scene_speakers"] = {sid: spk for sid, spk in (body["scene_speakers"] or {}).items()
-                                    if sid in ids and spk and re.match(r"^[a-z_]{2,30}$", spk) and spk != cfg["speaker"]}
+                                    if sid in ids and spk and SPEAKER_RE.match(spk) and spk != cfg["speaker"]}
             save_state(slug, st)
         return {"ok": True, "config": cfg}
 
@@ -2691,7 +2759,8 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError("bad path")
                 return self.send_file(target)
             if parts[:2] == ["api", "lectures"] and len(parts) == 2:
-                return self.send_json({"lectures": list_lectures(), "config": load_config(), "codex_models": codex_models()})
+                return self.send_json({"lectures": list_lectures(), "config": load_config(), "codex_models": codex_models(),
+                                       "voices": voice_profiles()})
             if parts[:2] == ["api", "lectures"] and len(parts) == 3:
                 return self.send_json(lecture_view(parts[2]))
             if parts == ["api", "styles"]:
@@ -2705,6 +2774,13 @@ class Handler(BaseHTTPRequestHandler):
                 if base not in target.parents or target.suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"):
                     raise ValueError("bad path")
                 return self.send_file(target)
+            if parts and parts[0] == "voices" and len(parts) in (2, 4):   # listen: design candidates, profile test/ref lines
+                ok = (len(parts) == 4 and parts[1] == "design" and re.match(r"^\d{8}-\d{6}$", parts[2])
+                      and re.match(r"^cand-\d+\.wav$", parts[3])) or \
+                     (len(parts) == 2 and re.match(r"^[A-Za-z0-9_-]{1,40}\.(test|ref)\.wav$", parts[1]))
+                if not ok:
+                    raise ValueError("bad path")
+                return self.send_file(VOICES_DIR.joinpath(*[Path(x).name for x in parts[1:]]))
             if parts[:2] == ["api", "jobs"] and len(parts) == 3:
                 job = JOBS.get(parts[2])
                 return self.send_json(job_view(job) if job else {"error": "no job"},

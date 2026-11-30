@@ -248,7 +248,30 @@ const SPEAKERS = [
   ["sohee", "여성 · 따뜻함 (한국어 원어민)"], ["serena", "여성 · 부드러움 (중국어)"], ["vivian", "여성 · 밝음 (중국어)"],
   ["ono_anna", "여성 · 경쾌함 (일본어)"],
 ];
-const speakerOptions = (sel) => SPEAKERS.map(([v, d]) => `<option value="${v}" ${v === sel ? "selected" : ""}>${v} — ${d}</option>`).join("");
+// Style presets "<speaker>.<style>": a built-in speaker with a default instruct (tools/narrate.py STYLES — keep keys in sync)
+const STYLES = { anchor: "아나운서", docu: "다큐 내레이터", lecture: "강의", calm: "차분" };
+const PRESETS = [
+  ["uncle_fu.anchor", "남성 아나운서 · 낮고 차분"], ["uncle_fu.docu", "남성 다큐 내레이터 · 묵직함"],
+  ["ryan.anchor", "남성 아나운서 · 힘 있게"], ["aiden.lecture", "남성 강의 · 밝고 또렷"],
+  ["sohee.anchor", "여성 아나운서 (한국어 원어민)"], ["sohee.lecture", "여성 강의 (한국어 원어민)"],
+  ["sohee.calm", "여성 차분 (한국어 원어민)"], ["serena.docu", "여성 다큐 내레이터"],
+];
+let VOICES = [];   // saved Qwen profiles (my clone + designed voices) → speaker "voice:<name>"
+function speakerLabel(v) {
+  if (!v) return "";
+  if (v.startsWith("voice:")) { const p = VOICES.find((x) => x.name === v.slice(6)); return `🎙 ${p ? p.label : v.slice(6)}`; }
+  const pr = PRESETS.find(([k]) => k === v); if (pr) return `${v} · ${pr[1]}`;
+  const [b, st] = v.split("."); return st ? `${b} · ${STYLES[st] || st}` : v;
+}
+function speakerOptions(sel, short = false) {
+  const opt = (v, d) => `<option value="${esc(v)}" ${v === sel ? "selected" : ""}>${esc(short ? d : `${v} — ${d}`)}</option>`;
+  const made = VOICES.map((p) => opt("voice:" + p.name, `🎙 ${p.label}${p.designed ? "" : " (내 목소리)"}`)).join("");
+  const known = [...SPEAKERS.map(([v]) => v), ...PRESETS.map(([v]) => v), ...VOICES.map((p) => "voice:" + p.name)];
+  return (sel && !known.includes(sel) ? opt(sel, speakerLabel(sel) + " (목록에 없음)") : "") +
+    `<optgroup label="기본 화자">${SPEAKERS.map(([v, d]) => opt(v, short ? `${v} — ${d.split(" (")[0]}` : d)).join("")}</optgroup>` +
+    `<optgroup label="말투 묶음 (화자 + 기본 말투 지시)">${PRESETS.map(([v, d]) => opt(v, short ? speakerLabel(v) : d)).join("")}</optgroup>` +
+    (made ? `<optgroup label="만든 목소리 · 내 목소리">${made}</optgroup>` : "");
+}
 let CONFIG = {};
 let nextProvider = "";
 let cur = null, view = null, stage = "source", pollTimer = null, review = {};
@@ -304,7 +327,7 @@ async function loadList() {
   $("lectures").innerHTML = j.lectures.map((l) =>
     `<div class="lecrow"><button class="lec ${l.slug === cur ? "active" : ""}" onclick="chooseProject('${esc(l.slug)}')">${esc(l.title)}<br><span class="muted">${l.approved}/7 승인</span></button>` +
     `<button class="lecdel" title="프로젝트 삭제 (휴지통으로 이동)" onclick="deleteLecture('${esc(l.slug)}')">✕</button></div>`).join("") || '<p class="muted">아직 없음</p>';
-  CONFIG = j.config;
+  CONFIG = j.config; VOICES = j.voices || [];
   $("cfg_speaker").innerHTML = speakerOptions(j.config.speaker);
   fillCodexModels(j.codex_models || [], j.config);
   for (const k of Object.keys(j.config)) if ($("cfg_" + k)) $("cfg_" + k).value = j.config[k];
@@ -606,6 +629,7 @@ async function searchCatalog(){
 }
 function pNarration() {
   const m = view.audio, t = Date.now(), cfg = view.config || CONFIG;
+  VOICES = view.voice?.profiles || VOICES;
   const backend = cfg.narrate_backend, cv = backend === "customvoice";
   const made = Object.fromEntries((m?.scenes || []).map((x) => [x.id, x]));
   const scenes = (view.scenes || {}).scenes || [];
@@ -618,11 +642,11 @@ function pNarration() {
     const stale = a && a.file && (why ? why.length > 0 : (m.backend !== backend || (cv && madeWith !== want)));
     const staleText = why && why.length ? `${why.map((r) => REASON[r] || r).join("·")} → 생성 시 다시 만듦` : "바뀜 — 생성 시 다시 만듦";
     const pick = `<select class="mini-select" ${cv ? "" : "disabled"} onchange="setSceneSpeaker('${esc(sc.id)}', this.value)">
-        <option value="">기본 (${esc(cfg.speaker)})</option>${SPEAKERS.map(([v, d]) => `<option value="${v}" ${v === own ? "selected" : ""}>${v} — ${esc(d.split(" (")[0])}</option>`).join("")}</select>`;
+        <option value="">기본 (${esc(speakerLabel(cfg.speaker))})</option>${speakerOptions(own, true)}</select>`;
     return `<tr><td><b>${esc(sc.id)}</b>${a ? `<br><span class="muted">${a.start}s · ${a.duration}s</span>` : ""}</td>
       <td>${a?.file ? `<audio controls preload="none" src="/media/${encodeURIComponent(cur)}/build/audio/${esc(a.file)}?t=${t}" style="width:100%"></audio>` : '<span class="muted">아직 생성 전</span>'}
         <div class="muted">${esc(sc.narration || sc.text || "")}</div>${a?.warn && !stale ? `<span class="badge editing" title="TTS가 말을 늘이거나 끊을 때 생깁니다">⚠ ${esc(a.warn)}</span>` : ""}</td>
-      <td>${pick}${a?.file ? `<div class="muted">만든 화자: ${esc(madeWith || "")}</div>` : ""}${stale ? `<span class="badge editing">${esc(staleText)}</span>` : ""}</td>
+      <td>${pick}${a?.file ? `<div class="muted">만든 화자: ${esc(speakerLabel(madeWith || ""))}</div>` : ""}${stale ? `<span class="badge editing">${esc(staleText)}</span>` : ""}</td>
       <td style="white-space:nowrap">${a?.file ? `<button class="mini" title="이 장면만 새로 녹음 (같은 문장·화자라도 다시 만듦)" onclick="redoScenes(['${esc(sc.id)}'])">다시 생성</button>` : ""}</td></tr>`;
   }).join("");
   const vs = styleById(view.style.id);
@@ -634,7 +658,8 @@ function pNarration() {
       <div><label>나레이션 방식</label><select onchange="setVoice({narrate_backend:this.value})">${backendOptions(backend)}</select></div>
       <div><label>기본 화자 ${cv ? "" : '<span class="muted">(customvoice 에서만)</span>'}</label>
         ${cv ? `<select onchange="setVoice({speaker:this.value})">${speakerOptions(cfg.speaker)}</select>` : `<div style="padding:8px 0">${who}</div>`}</div></div>
-    <p class="muted">방식·기본 화자는 왼쪽 '이 PC 설정'과 같은 값입니다 (모든 프로젝트에 적용). 장면마다 다른 화자는 아래 표의 '화자'에서 고르세요 (이 프로젝트만, customvoice).</p>
+    <p class="muted">방식·기본 화자는 왼쪽 '이 PC 설정'과 같은 값입니다 (모든 프로젝트에 적용). 장면마다 다른 화자는 아래 표의 '화자'에서 고르세요 (이 프로젝트만, customvoice).
+      <b>말투 묶음</b>은 기본 화자에 아나운서·다큐 같은 말투 지시를 붙인 것이고(장면의 말투 지시는 그 뒤에 더해짐), <b>🎙 목소리</b>는 아래 '목소리 만들기'에서 저장한 화자입니다(말투 지시는 적용되지 않음).</p>
     <div class="row"><button class="primary" onclick="narrate()" ${lab.off ? "disabled" : ""}>${esc(lab.text)}</button></div>
     <p class="muted">장면당 수십 초 걸립니다. 화자를 여러 장면에서 바꾼 뒤 한 번에 누르세요 — 화자·방식이나 문장(3단계)·말투 지시가 바뀐 장면만 다시 만들고, 나머지는 그대로 씁니다.</p>
     ${m ? `<p>총 ${m.total_duration}초 · ${esc(m.backend)}</p>
@@ -642,7 +667,7 @@ function pNarration() {
     ${scenes.length ? `<table><tr><th style="width:90px">장면</th><th>듣기</th><th style="width:190px">화자</th><th style="width:90px"></th></tr>${rows}</table>`
       : '<p class="muted">3단계 대본이 있어야 장면이 보입니다.</p>'}
     <p class="muted">장면 오디오를 직접 들어 보고, 필요한 장면만 '다시 생성'하세요. 확인이 끝나면 아래 승인 버튼으로 다음 단계로 넘어갑니다.</p>${gate("narration")}</div>
-    ${voiceCard()}`;
+    ${designCard()}${voiceCard()}`;
 }
 async function setVoice(body) {
   const j = await api(`/api/lectures/${encodeURIComponent(cur)}/set_voice`, body);
@@ -650,7 +675,7 @@ async function setVoice(body) {
   if ($("cfg_speaker")) { $("cfg_speaker").innerHTML = speakerOptions(j.config.speaker); $("cfg_narrate_backend").value = j.config.narrate_backend; }
   await refresh();
   const n = narrPlan()?.pending.length;
-  toast((body.speaker ? `기본 화자: ${body.speaker} (모든 프로젝트)` : body.narrate_backend ? `나레이션 방식: ${body.narrate_backend}` : "저장됨") +
+  toast((body.speaker ? `기본 화자: ${speakerLabel(body.speaker)} (모든 프로젝트)` : body.narrate_backend ? `나레이션 방식: ${body.narrate_backend}` : "저장됨") +
     (n ? ` — '생성'을 누르면 ${n}개 장면을 다시 만듭니다` : ""));
 }
 async function setSceneSpeaker(sid, spk) {
@@ -658,7 +683,62 @@ async function setSceneSpeaker(sid, spk) {
   await api(`/api/lectures/${encodeURIComponent(cur)}/set_voice`, { scene_speakers: map });
   await refresh();
   const again = (narrPlan()?.byId || {})[sid];
-  toast((spk ? `${sid} 화자: ${spk}` : `${sid}: 기본 화자로`) + (again ? " — '생성'을 누르면 이 장면만 다시 만듭니다" : ""));
+  toast((spk ? `${sid} 화자: ${speakerLabel(spk)}` : `${sid}: 기본 화자로`) + (again ? " — '생성'을 누르면 이 장면만 다시 만듭니다" : ""));
+}
+/* designed voices: description → VoiceDesign candidates → keep one as a Qwen profile (tools/voice_design.py) */
+const DESIGN_EXAMPLES = [
+  ["남성 아나운서", "40대 남성 뉴스 앵커. 낮고 굵으며 울림 있는 목소리, 또박또박한 발음, 차분하고 신뢰감 있는 말투."],
+  ["여성 아나운서", "30대 여성 아나운서. 맑고 단정한 목소리, 정확한 발음, 안정된 속도의 신뢰감 있는 말투."],
+  ["다큐 내레이터", "50대 남성 다큐멘터리 내레이터. 깊고 묵직한 저음, 여유 있는 속도, 따뜻하고 무게감 있는 말투."],
+  ["친근한 강사", "30대 남성 강사. 밝고 또렷한 중저음, 친근하지만 명확하게 설명하는 말투."],
+];
+function designCard() {
+  const d = view.voice?.design || {}, last = d.last, t = Date.now();
+  const cands = last ? (last.candidates || []).map((c) => `<div class="row" style="align-items:center;gap:8px;margin:4px 0">
+      <b style="width:56px">${esc(c.file.replace(".wav", ""))}</b>
+      <audio controls preload="none" src="/voices/design/${esc(last.dir)}/${esc(c.file)}?t=${t}" style="flex:1"></audio>
+      <button onclick="saveDesign('${esc(last.dir)}','${esc(c.file)}')">이 목소리 저장</button></div>`).join("") : "";
+  const profs = VOICES.map((p) => `<tr><td><b>${esc(p.label)}</b><br><code>voice:${esc(p.name)}</code></td>
+      <td>${p.test ? `<audio controls preload="none" src="/voices/${esc(p.name)}.test.wav?t=${t}" style="width:100%"></audio>` : ""}
+        <div class="muted">${esc(p.designed || "내 목소리 (녹음 복제)")}</div></td>
+      <td style="white-space:nowrap"><button class="mini" onclick="useProfile('${esc(p.name)}')">기본 화자로</button>
+        ${p.designed ? `<button class="mini" onclick="deleteProfile('${esc(p.name)}')">삭제</button>` : ""}</td></tr>`).join("");
+  return `<div class="card"><h3 style="margin-top:0">목소리 만들기 <span class="muted">(무료 · 이 Mac에서)</span></h3>
+    <p class="muted">원하는 목소리를 말로 설명하면 후보 몇 개가 견본 문장을 읽습니다. 마음에 드는 후보를 저장하면 위 화자 목록의 <b>🎙</b> 항목으로 생기고, 모든 장면이 같은 목소리로 읽힙니다.
+      실제 인물(특정 아나운서 등)을 흉내 내는 설명은 쓰지 마세요.</p>
+    ${d.ready ? "" : `<p class="warnbox">VoiceDesign 모델이 없습니다. 터미널에서 <code>bash tools/setup_qwen_tts.sh</code> 를 다시 실행하세요 (약 4GB 한 번만 받음).</p>`}
+    <div class="row" style="gap:6px;flex-wrap:wrap">${DESIGN_EXAMPLES.map(([k], i) => `<button class="mini" onclick="$('designDesc').value=DESIGN_EXAMPLES[${i}][1]">${esc(k)}</button>`).join("")}</div>
+    <label>목소리 설명 (나이·성별·음색·말투)</label><textarea id="designDesc" rows="2">${esc(designCard.desc || DESIGN_EXAMPLES[0][1])}</textarea>
+    <div class="grid2"><div><label>견본 문장 (비우면 기본 문장)</label><input id="designText" value="${esc(designCard.text || "")}" placeholder="안녕하세요. 오늘 강의에서는 핵심 개념을 하나씩 차근차근 짚어 보겠습니다."></div>
+      <div><label>후보 수</label><select id="designN">${[2, 3, 4].map((n) => `<option ${n === 3 ? "selected" : ""}>${n}</option>`).join("")}</select></div></div>
+    <div class="row" style="margin-top:8px"><button class="primary" ${d.ready ? "" : "disabled"} onclick="designVoices()">후보 목소리 만들기</button></div>
+    ${last ? `<div style="margin-top:10px"><div class="muted">최근 후보 (${esc(last.created || "")}): ${esc(last.desc)}</div>${cands}</div>` : ""}
+    ${profs ? `<h4>저장한 목소리</h4><table>${profs}</table>` : ""}
+    <p class="muted">후보는 만들 때마다 다른 목소리가 나옵니다 — 마음에 들 때까지 다시 만들어도 됩니다. 저장 후 같은 이름으로 다시 저장하면 그 목소리를 쓴 장면은 '다시 생성'해야 새 목소리로 바뀝니다.</p></div>`;
+}
+async function designVoices() {
+  const desc = $("designDesc").value.trim(), text = $("designText").value.trim();
+  designCard.desc = desc; designCard.text = text;
+  const j = await api("/api/voice/design_preview", { desc, text, n: Number($("designN").value) });
+  watchJob(j.job, "voice-design");
+}
+async function saveDesign(dir, take) {
+  const label = prompt("화면에 보일 이름 (예: 남성 아나운서)", "");
+  if (label === null) return;
+  const name = prompt("프로필 이름 — 영문·숫자·-_ (예: anchor_m)", "");
+  if (!name) return;
+  const j = await api("/api/voice/design_save", { dir, take, name: name.trim(), label: label.trim() || name.trim() });
+  watchJob(j.job, "voice-design-save");
+}
+async function useProfile(name) {
+  const cfg = view.config || CONFIG;
+  if (cfg.narrate_backend !== "customvoice") await api(`/api/lectures/${encodeURIComponent(cur)}/set_voice`, { narrate_backend: "customvoice" });
+  await setVoice({ speaker: "voice:" + name });
+}
+async function deleteProfile(name) {
+  if (!confirm(`저장한 목소리 '${name}'을(를) 지울까요? 이 목소리를 고른 장면은 다른 화자로 바꿔야 합니다.`)) return;
+  const j = await api("/api/voice/profile_delete", { name });
+  VOICES = j.profiles; await refresh(); toast("지웠습니다");
 }
 /* my voice as narrator: one recording → Fish Audio clone (MCP, paid TTS) and/or local Qwen profile (free) */
 let voiceSample = "";
@@ -1514,9 +1594,10 @@ const JOB_NAME = { extract: "텍스트 추출", "claude-script": "대본 초안"
   "claude-visuals": "장면 제작", snapshot: "스냅샷·미리보기", check: "규칙 검사", render: "렌더",
   "claude-style": "스킬 분석", "claude-brief": "참고 스타일 분석", "claude-thumb": "유튜브 썸네일",
   "claude-publish-meta": "유튜브 제목·설명",
-  "fish-clone": "Fish Audio 내 목소리 화자 (Claude · MCP)", "qwen-enroll": "로컬 Qwen 목소리 프로필" };
+  "fish-clone": "Fish Audio 내 목소리 화자 (Claude · MCP)", "qwen-enroll": "로컬 Qwen 목소리 프로필",
+  "voice-design": "목소리 후보 만들기 (VoiceDesign)", "voice-design-save": "만든 목소리 저장" };
 const JOB_STAGE = { extract: "source", "claude-script": "script", narrate: "narration", "claude-visuals": "visuals",
-  snapshot: "visuals", check: "visuals", render: "render", "claude-brief": "visuals", "claude-thumb": "publish", "claude-publish-meta": "publish", "fish-clone": "narration", "qwen-enroll": "narration" };
+  snapshot: "visuals", check: "visuals", render: "render", "claude-brief": "visuals", "claude-thumb": "publish", "claude-publish-meta": "publish", "fish-clone": "narration", "qwen-enroll": "narration", "voice-design": "narration", "voice-design-save": "narration" };
 const fmtSec = (s) => s >= 60 ? `${Math.floor(s / 60)}분 ${s % 60}초` : `${s}초`;
 
 function showProgress(j) {

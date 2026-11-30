@@ -8,6 +8,16 @@ usage
   python tools/narrate.py scenes.json --out build/audio --backend clone --voice me    # my cloned voice
   python tools/narrate.py scenes.json --out build/audio --backend silent    # no model: timing dry run
   python tools/narrate.py scenes.json --out build/audio --scene-speaker s02=ryan   # one scene in another voice
+  python tools/narrate.py scenes.json --out build/audio --speaker uncle_fu.anchor   # built-in speaker + style preset
+  python tools/narrate.py scenes.json --out build/audio --scene-speaker s03=voice:anchor_m   # a saved voice profile
+
+Speakers (backend customvoice; default speaker and --scene-speaker take any of these)
+  sohee                 built-in CustomVoice speaker
+  uncle_fu.anchor       built-in speaker + style preset (STYLES below) as its default instruct;
+                        a scene's own "instruct" is added after it
+  voice:anchor_m        a saved Qwen voice profile (~/.edu-video/voices/anchor_m.pt) — your own clone
+                        (voice_clone.py enroll) or a designed voice (voice_design.py save). Read with the
+                        Base model; the scene "instruct" does not apply to it.
 
 Backends
   customvoice  Qwen3-TTS CustomVoice model, built-in speaker (default; "speaker" in the JSON, e.g. sohee)
@@ -52,6 +62,27 @@ MODELS = {
 }
 VOICES_DIR = Path(os.environ.get("EDU_VOICES_DIR", Path.home() / ".edu-video" / "voices"))
 
+# Style presets: "<speaker>.<style>" gives a built-in speaker this instruct by default.
+# English instructs follow the CustomVoice model card; Studio lists the same keys (index.html STYLES).
+STYLES = {
+    "anchor": "Speak like a professional news anchor: clear, articulate and trustworthy, "
+              "with a calm, steady pace and a composed, low-pitched delivery.",
+    "docu": "Speak like a documentary narrator: deep, warm and weighty, unhurried, with gentle emphasis.",
+    "lecture": "Speak like a friendly lecturer: clear and well-paced, lightly stressing the key words.",
+    "calm": "Speak softly and calmly, a little slower than usual, with a reassuring tone.",
+}
+PROFILE_PREFIX = "voice:"
+
+
+def parse_speaker(spk: str) -> tuple[str, str, str]:
+    """'voice:x' -> ("clone", "x", ""); 'uncle_fu.anchor' -> ("customvoice", "uncle_fu", instruct); 'sohee' -> ("customvoice", "sohee", "")."""
+    if spk.startswith(PROFILE_PREFIX):
+        return "clone", spk[len(PROFILE_PREFIX):], ""
+    name, _, style = spk.partition(".")
+    if style and style not in STYLES:
+        sys.exit(f"unknown style '{style}' in speaker '{spk}' (styles: {', '.join(STYLES)})")
+    return "customvoice", name, STYLES.get(style, "")
+
 
 # ---------- wav I/O with the standard library (16-bit mono) ----------
 
@@ -88,8 +119,8 @@ class Backend:
         self.voice = a.voice or script.get("voice", "me")
         self.fish_voice = a.fish_voice or ""
         self.current = None   # (scene id, hash) being synthesized — the fish backend reads its prefetched file
-        self.tts = None
-        self.prompt = None
+        self.models = {}    # customvoice backend: "customvoice" / "clone" model, loaded on first use
+        self.prompts = {}   # voice profile name -> clone prompt
 
     def scene_speaker(self, sc: dict) -> str:
         """CustomVoice speaker for one scene: --scene-speaker > scene "speaker" field > default."""
@@ -100,9 +131,10 @@ class Backend:
         who = {"customvoice": spk, "clone": self.voice, "silent": "-", "fish": self.fish_voice}[self.kind]
         return f"{self.kind}|{who}|{self.language}"
 
-    def load(self) -> None:
-        if self.kind in ("silent", "fish") or self.tts is not None:
-            return
+    def model(self, kind: str):
+        """Load the CustomVoice or Base (clone) model once; the customvoice backend may need both."""
+        if kind in self.models:
+            return self.models[kind]
         import torch
         from qwen_tts import Qwen3TTSModel
 
@@ -110,14 +142,19 @@ class Backend:
         if device == "auto":
             device = "cuda:0" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
         dtype = torch.bfloat16 if device.startswith("cuda") else (torch.float16 if device == "mps" else torch.float32)
-        model = self.a.model or MODELS[self.kind]
-        print(f"loading {model} on {device}", flush=True)
-        self.tts = Qwen3TTSModel.from_pretrained(model, device_map=device, dtype=dtype)
-        if self.kind == "clone":
-            pt = VOICES_DIR / f"{self.voice}.pt"
+        ref = (self.a.model if kind == self.kind else None) or MODELS[kind]
+        print(f"loading {ref} on {device}", flush=True)
+        self.models[kind] = Qwen3TTSModel.from_pretrained(ref, device_map=device, dtype=dtype)
+        return self.models[kind]
+
+    def profile(self, name: str):
+        if name not in self.prompts:
+            import torch
+            pt = VOICES_DIR / f"{name}.pt"
             if not pt.exists():
-                sys.exit(f"voice profile {pt} not found: run tools/voice_clone.py enroll first")
-            self.prompt = torch.load(pt, weights_only=False)
+                sys.exit(f"voice profile {pt} not found: make it in Studio (목소리 만들기 / 내 목소리) or voice_clone.py enroll")
+            self.prompts[name] = torch.load(pt, weights_only=False)
+        return self.prompts[name]
 
     def synth(self, text: str, instruct: str | None, speaker: str | None = None):
         if self.kind == "silent":
@@ -134,13 +171,17 @@ class Backend:
             pcm = array("h")
             pcm.frombytes(raw[: len(raw) // 2 * 2])
             return pcm, SR
-        self.load()
-        if self.kind == "customvoice":
-            wavs, sr = self.tts.generate_custom_voice(text=text, speaker=speaker or self.speaker, language=self.language,
-                                                      instruct=instruct or None)
+        if self.kind == "clone":
+            kind, name, style = "clone", self.voice, ""
         else:
-            wavs, sr = self.tts.generate_voice_clone(text=text, language=self.language,
-                                                     voice_clone_prompt=self.prompt)
+            kind, name, style = parse_speaker(speaker or self.speaker)
+        if kind == "clone":
+            wavs, sr = self.model("clone").generate_voice_clone(text=text, language=self.language,
+                                                               voice_clone_prompt=self.profile(name))
+        else:
+            how = " ".join(x for x in (style, instruct or "") if x)
+            wavs, sr = self.model("customvoice").generate_custom_voice(text=text, speaker=name, language=self.language,
+                                                                       instruct=how or None)
         return wavs[0], sr
 
 
@@ -217,7 +258,7 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=Path("build/audio"))
     ap.add_argument("--backend", choices=["customvoice", "clone", "silent", "fish"],
                     default=os.environ.get("NARRATE_BACKEND", "customvoice"))
-    ap.add_argument("--speaker", help="CustomVoice speaker (default: JSON 'speaker' or sohee)")
+    ap.add_argument("--speaker", help="CustomVoice speaker, '<speaker>.<style>' or 'voice:<profile>' (default: JSON 'speaker' or sohee)")
     ap.add_argument("--voice", help="clone profile name (default: JSON 'voice' or me)")
     ap.add_argument("--fish-voice", help="Fish Audio voice id (backend fish)")
     ap.add_argument("--scene-speaker", action="append", default=[], metavar="ID=SPEAKER",
