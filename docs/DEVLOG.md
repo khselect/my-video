@@ -37,6 +37,8 @@
 | [24. 제작 도구 선택](#24-제작-도구-선택) | 구현 | `studio/app.py`, `studio/index.html` |
 | [23. 장면 검수·부분 제작·승인 기록](#23-장면-검수부분-제작승인-기록-2026-11-19) | 구현 · 실제 렌더와 Chrome에서 검증 | `studio/app.py`, `studio/index.html`, `tools/qa_render.py`, `tools/scene_timeline.py` |
 | [25. Lecture Studio 화면별 사용법 영상](#25-lecture-studio-화면별-사용법-영상-2026-11-19) | 장면 제작·검수 완료 | `lectures/Lecture_Studio_화면별사용법/` |
+| [장면 제작 토큰 절감](#장면-제작-토큰-절감-2026-11-30) | 구현 · 시뮬레이션·실호출 검증, 실제 제작 비교 미측정 | `app.py` `run_job`·`batch_note`·`generation_cmd`, `index.html` `usageBox`, [TOKEN_SAVING.md](TOKEN_SAVING.md) |
+| [기본 시리즈 가이드 측정 Markdown](#기본-시리즈-가이드-측정-markdown-2026-11-30) | 완료 (재측정 일치·시험 서버로 다운로드 확인) | `studio/series/library/studio-lecture/spec.md`, `index.html` `seriesPanel()`, `app.py` `send_file()` |
 | [Lecture Studio 사용법 영상 시리즈 적용](#lecture-studio-사용법-영상-시리즈-적용-2026-11-20) | 장면 제작·검수 완료 | 강의 프로젝트의 `storyboard.md`, `REVIEW.md` |
 | [11. 교훈·문제 해결](#11-교훈문제-해결) | — | — |
 
@@ -145,6 +147,8 @@
 | Chrome 확장으로 localhost 확인 불가 | 확장이 localhost 차단 → playwright-core 헤드리스로 확인 |
 | `git push` 가 멈춤 | 샌드박스에서 macOS 키체인 자격증명 조회가 막힘 → 샌드박스 밖에서 실행 |
 | 참고 링크만으로 엉뚱한 메모 | JS 렌더 페이지는 내용 없음 → 스크린샷 필수, 근거 없으면 "근거 부족" |
+| 6분 강의 장면 제작이 5시간 한도에 걸림 | 48장면을 `claude -p` 한 세션으로 제작 → 대화가 쌓여 뒤쪽 턴이 비쌈. 8장면 묶음 + `BUILD_KIT.md` + 구현은 sonnet ([TOKEN_SAVING.md](TOKEN_SAVING.md)) |
+| 묶음 제작이 멈췄는데 남은 장면이 0개로 보임 | 이전 제작 기록이 남아 있었음 → 전체 다시 제작의 첫 묶음에서 기록을 비움 |
 | img2img 로 포즈가 안 바뀜 | 참조는 포즈를 고정 → 동작 변화는 참조 없이 같은 seed |
 | 스킬 예시 소품만 재사용 | 지시에 "주인공을 대본에서 정해 그린다"가 없었음 → 캐스팅 절차 추가 |
 | 유료 MCP 오남용 우려 | 조건부 `--allowedTools` + 확인 창 + 서버 `paid_ok` 검사 + 잔액 선확인 |
@@ -413,3 +417,35 @@ YouTube에 자료를 올릴 때 영상마다 제목·설명·태그를 다시 �
 - Lecture Studio 링크 미리보기에서 제품명과 사이트 정체성이 함께 보이도록 가로형 로고를 만들었다. 기존 시엘아인 신뢰도 곡선 아이콘과 파란·주황색 브랜드 포인트를 유지하고 `Lecture Studio`, `sielain.com`만 표시한다.
 - 결과는 [studio/assets/lecture-studio-link-logo.jpg](../studio/assets/lecture-studio-link-logo.jpg)에 저장했다. 1734×907px, 309KB JPEG다.
 - Studio `index.html`의 `og:image`·Twitter 카드·favicon에 연결하고, `app.py`에 `/assets/<파일>` 정적 제공 경로를 추가했다. 경로는 `studio/assets` 아래로 제한해 다른 파일을 노출하지 않는다.
+
+## 기본 시리즈 가이드 측정 Markdown (2026-11-30)
+
+**무엇·왜**: 5 장면 → 시리즈 스타일 가이드에서 측정으로 등록한 카드에는 측정 Markdown이 있지만, 기본 제공 카드 'Lecture Studio 사용법'에는 수치 근거가 없었다. 기준 영상도 같은 방법으로 측정해 카드에서 내려받을 수 있게 했다.
+
+- 기준 영상 `lectures/클로드로_만드는_강의자료/renders/v001_2026-11-13_8f35cdf-dirty.mp4`(48.73초, 1920×1080 30fps)를 `tools/ref_measure.py measure`로 측정 → `studio/series/library/studio-lecture/spec.md`·`spec.json`. `library.json`·`studio-lecture/guide.json`에 `spec_file: "spec.md"` 추가.
+  - 결과 요약: 전환 9회(컷 3·점진 6), 평균 샷 4.87초, 매 프레임 부드러운 움직임(30fps), 그레인 없음, 팔레트 `#F3F1ED` 84% · `#1C2130` 5% · `#FAB249` 4% — 가이드 설명(종이색 바탕·남색 글자·앰버 강조)과 맞는다.
+- 카드 링크: `download` 속성에 `<카드 이름>-측정.md` 파일명을 지정한다(전에는 모든 카드가 `spec.md`로 받아져 구분되지 않았음).
+- `send_file()`: `.md` 등 텍스트 응답에 `charset=utf-8`을 붙여, 링크를 브라우저에서 열어도 한글이 깨지지 않게 했다.
+
+**검증**: 같은 영상을 다시 측정해 기존 spec.md와 헤더(측정 시각)를 뺀 본문이 같은지 diff로 확인했다. 시험 서버(`--port 8799`)에서 `/series-library/studio-lecture/spec.md` 200, `Content-Type: text/markdown; charset=utf-8`, 카드 목록 API에 `spec_file` 노출을 확인했다. 브라우저 클릭은 확인하지 않았다.
+
+**남은 일**: 측정 카드(`measured: true`)는 spec.md를 스토리보드 프롬프트와 강조색 선택에 넣지만, 기본 카드는 아직 다운로드 전용이다. 프롬프트에도 넣을지 정해야 한다.
+
+## 장면 제작 토큰 절감 (2026-11-30)
+
+**무엇·왜**: 6분 내외 영상(48장면)을 만들거나 고치면 Claude 5시간·주간 한도에 걸렸다. 원인은 전체 장면을 `claude -p` 한 세션으로 만드는 구조와 모델 미지정이다. 원리·측정·사용법은 별도 문서 [TOKEN_SAVING.md](TOKEN_SAVING.md)에 둔다.
+
+- **사용량 기록**: Claude를 `--output-format json` 으로 실행하고 `run_job` 이 결과 문구를 로그에 되돌려 쓴 뒤 `[사용량]` 줄을 붙인다. 묶음·작업마다 `build/logs/usage.jsonl` 에 남긴다(Codex는 `tokens used`). 5 장면에 **제작 사용량** 표를 추가했다.
+- **묶음 제작**: `run_job(steps=[...])` 이 한 작업 안에서 여러 실행을 차례로 돌린다. `build_visuals` 는 대상 장면을 `build_batch`(기본 8)씩 나누고, 1 묶음은 공통 키트·루트 타임라인·`BUILD_KIT.md`, 나머지는 키트 재사용과 묶음 행만 담은 구성표(`plan_text(only=)`)로 만든다. check는 마지막 묶음에서만 돌린다. 묶음마다 성공하면 그 장면만 기록(`remember_plan(ids=, reset=)`)하므로 중간에 멈춰도 **바뀐 행만 반영**으로 이어 만든다. 아직 안 만든 장면의 피드백은 "새로 만든다"로 보낸다(`plan_diff`). 멈춘 묶음의 수정 요청은 지우지 않는다.
+- **모델**: 이 PC 설정 `claude_plan_model`(기본 opus, 1 묶음) · `claude_build_model`(기본 sonnet, 나머지·수정) · `build_batch`.
+- **MCP 제외**: 커넥터가 필요 없는 장면 제작에 `--strict-mcp-config`. 실측 세션 기본 부담 59,898 → 48,390 토큰.
+
+**검증**
+- 가짜 명령 3단계(2단계 실패)로 `run_job`을 돌렸다. 1단계 후처리만 실행되고 작업은 failed, 로그에 결과 문구와 `[사용량]`, '이어서 만드세요' 안내가 남았다. `usage.jsonl` 에는 2건이 기록됐다.
+- 실제 `claude -p --output-format json --model haiku` 를 한 번 호출해 파싱을 확인했다(입력 2 · 캐시 생성 30,064 · 캐시 읽기 19,032 · 출력 69).
+- 철도 RAMS 강의(48장면)의 필요한 파일만 임시 프로젝트로 복사해 `do_action('build_visuals')` 를 실행 없이 가로챘다. 결과는 6묶음(opus 1 + sonnet 5)이었다. 프롬프트는 15,477자 / 약 7,300자였고 전부 `--strict-mcp-config` 가 붙었다. 1·2 묶음 성공 처리 후 기록은 16장면, 바뀐 행은 32개였다. 이어 만들기는 4묶음으로 나뉘었고 피드백 문구도 맞았다.
+- 화면 JS는 `node --check` 를 통과했다. 시험 서버(8799)의 강의 응답에 `usage` 가 들어 있다.
+- **확인하지 않은 것**: 실제 48장면 제작으로 토큰을 비교하지 않았다. sonnet 묶음의 품질도 보지 않았고, 브라우저에서 새 표·설정 칸이 보이는지도 확인하지 않았다.
+
+**남은 일**: 실제 제작 1회로 [TOKEN_SAVING.md 4절](TOKEN_SAVING.md#4-효과-측정) 표 채우기. 다음 후보(장면 데이터화·규칙 요약본·검사 요약 전달)는 같은 문서 5절에 있다. USAGE 캡처(설정 창)는 아직 옛 화면이다.
+

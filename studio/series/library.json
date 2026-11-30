@@ -3,12 +3,89 @@
     {
       "id": "studio-lecture",
       "name": "Lecture Studio 사용법",
+      "spec_file": "spec.md",
       "source": "클로드로 만드는 강의자료 · v001",
       "direction": "따뜻한 종이색 바탕에 짙은 남색 글자와 앰버 강조점을 사용한다. 제목은 굵게, 설명은 짧게 두고 한 번에 한 대상에 시선을 모은다.",
       "frames": [
-        {"id":"steps","title":"절차 설명","time":"00:10","rule":"단계를 한 줄씩 쌓고 현재 단계에 강조점을 둔다.","image":"studio-lecture/steps.jpg"},
-        {"id":"action","title":"조작 시연","time":"00:23","rule":"실제 UI 캡처에서 조작 영역을 크게 잡고 결과를 읽을 시간을 둔다.","image":"studio-lecture/action.jpg"},
-        {"id":"result","title":"완료 상태","time":"00:31","rule":"확인할 항목을 패널에 모으고 마지막 상태를 유지한다.","image":"studio-lecture/result.jpg"}
+        {
+          "id": "steps",
+          "title": "절차 설명",
+          "time": "00:10",
+          "rule": "단계를 한 줄씩 쌓고 현재 단계에 강조점을 둔다.",
+          "image": "studio-lecture/steps.jpg"
+        },
+        {
+          "id": "action",
+          "title": "조작 시연",
+          "time": "00:23",
+          "rule": "실제 UI 캡처에서 조작 영역을 크게 잡고 결과를 읽을 시간을 둔다.",
+          "image": "studio-lecture/action.jpg"
+        },
+        {
+          "id": "result",
+          "title": "완료 상태",
+          "time": "00:31",
+          "rule": "확인할 항목을 패널에 모으고 마지막 상태를 유지한다.",
+          "image": "studio-lecture/result.jpg"
+        }
+      ]
+    },
+    {
+      "id": "measured-ee292e9602",
+      "name": "YouTube-장면검증-1130 참고 스타일",
+      "source": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+      "direction": "측정된 참고 영상의 전환·움직임·색상·질감 수치를 기준으로 새 장면의 문법만 재현한다. 원본 장면·문구·인물은 사용하지 않는다.",
+      "measured": true,
+      "spec_file": "spec.md",
+      "source_lecture": "YouTube-장면검증-1130",
+      "frames": [
+        {
+          "id": "contact",
+          "title": "대표 화면",
+          "time": "측정",
+          "rule": "대표 프레임의 색·레이아웃·질감을 참고한다.",
+          "image": "library/measured-ee292e9602/contact.jpg"
+        },
+        {
+          "id": "contact-detail",
+          "title": "스타일 기준",
+          "time": "측정",
+          "rule": "측정 스펙 시트와 함께 스타일 일관성을 유지한다.",
+          "image": "library/measured-ee292e9602/contact.jpg"
+        }
+      ],
+      "removed": true
+    },
+    {
+      "id": "measured-95ccb39c48",
+      "name": "[Project] Lecture Studio 참고 스타일",
+      "source": "https://www.youtube.com/watch?v=YsIUVe7owRk",
+      "direction": "측정된 참고 영상의 전환·움직임·색상·질감 수치를 기준으로 새 장면의 문법만 재현한다. 원본 장면·문구·인물은 사용하지 않는다.",
+      "measured": true,
+      "spec_file": "spec.md",
+      "source_lecture": "Lecture_Studio_화면별사용법",
+      "frames": [
+        {
+          "id": "contact",
+          "title": "대표 화면",
+          "time": "측정",
+          "rule": "대표 프레임의 색·레이아웃·질감을 참고한다.",
+          "image": "library/measured-95ccb39c48/contact.jpg"
+        },
+        {
+          "id": "cuts",
+          "title": "장면 전환",
+          "time": "측정",
+          "rule": "컷 간격과 전환 문법을 참고한다.",
+          "image": "library/measured-95ccb39c48/cuts.jpg"
+        },
+        {
+          "id": "contact-detail",
+          "title": "스타일 기준",
+          "time": "측정",
+          "rule": "측정 스펙 시트와 함께 스타일 일관성을 유지한다.",
+          "image": "library/measured-95ccb39c48/contact.jpg"
+        }
       ]
     }
   ]

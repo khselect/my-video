@@ -215,6 +215,10 @@ main {min-width:0}
       <label for="cfg_codex_cmd">Codex 명령</label><input id="cfg_codex_cmd">
       <button onclick="checkProviders()">로그인 상태 확인</button><div class="muted" id="providerStatus"></div>
       <label>Claude Code 명령</label><input id="cfg_claude_cmd" />
+      <label for="cfg_build_batch">장면 묶음 크기 (한 번의 실행이 만들 장면 수 · 0 = 나누지 않음)</label><input id="cfg_build_batch" type="number" min="0" max="40">
+      <label for="cfg_claude_plan_model">첫 묶음 모델 (공통 키트·설계, Claude)</label><select id="cfg_claude_plan_model"><option value="">Claude Code 기본값</option><option value="opus">opus</option><option value="sonnet">sonnet</option></select>
+      <label for="cfg_claude_build_model">나머지 묶음·수정 모델 (Claude)</label><select id="cfg_claude_build_model"><option value="">Claude Code 기본값</option><option value="opus">opus</option><option value="sonnet">sonnet</option><option value="haiku">haiku</option></select>
+      <p class="muted">사용량을 줄이는 원리와 권장값은 docs/TOKEN_SAVING.md 에 있습니다.</p>
       <label>이미지 생성 Python (스토리 캐릭터, 로컬 FLUX)</label><input id="cfg_image_python" />
       <div class="row" style="margin-top:8px"><button onclick="saveConfig()">저장</button></div>
       <p class="muted">studio/config.local.json 에 저장 (git 제외, 맥북에서는 따로 설정)</p>
@@ -326,7 +330,8 @@ async function setDefault(body) {
   if (cur) await refresh();
 }
 async function saveConfig() {
-  const body = {}; for (const k of ["qwen_python", "narrate_backend", "speaker", "voice", "provider", "codex_cmd", "claude_cmd", "image_python"]) body[k] = $("cfg_" + k).value;
+  const body = {}; for (const k of ["qwen_python", "narrate_backend", "speaker", "voice", "provider", "codex_cmd", "claude_cmd", "image_python", "claude_plan_model", "claude_build_model", "build_batch"]) body[k] = $("cfg_" + k).value;
+  body.build_batch = Math.max(0, parseInt(body.build_batch, 10) || 0);
   CONFIG = await api("/api/config", body);
   if ($("jobProvider")) $("jobProvider").options[0].textContent = defaultProviderLabel();
   notifyWorkspace({type:"studio-config"});
@@ -359,7 +364,7 @@ async function deleteLecture(slug) {
   loadList();
 }
 async function openLecture(slug) {
-  if (slug !== cur) { nextProvider = ""; styleDraft = null; planDraft = null; renderVersion = null; reviewScene = null; }
+  if (slug !== cur) { optionsOpen = musicOpen = false; nextProvider = ""; styleDraft = null; planDraft = null; renderVersion = null; reviewScene = null; }
   cur = slug; view = await api(`/api/lectures/${encodeURIComponent(slug)}`);
   try { localStorage.setItem("studio_last_lecture", slug); } catch (e) {}
   if (!openLecture.keepStage) {
@@ -717,13 +722,19 @@ let styleDraft = null;   // {id, options} while editing, before "저장"
 const NARR = { sync: ["나레이션이 타이밍을 정함", "ok"], overlay: ["나레이션 얹기 가능", "ok"], none: ["나레이션 안 씀", ""] };
 const styleById = (id) => view.styles.find((s) => s.id === id);
 function selStyle() { return styleDraft || view.style; }
+let optionsOpen = false, musicOpen = false;
 function pickStyle(id) {
   const s = styleById(id); if (!s) return;
   const keep = id === view.style.id ? view.style.options : {};
   styleDraft = { id, options: Object.fromEntries(s.options.map((o) => [o.key, keep[o.key] ?? o.default ?? ""])) };
   render();
 }
-function setOpt(k, v, rerender) { styleDraft = styleDraft || structuredClone(view.style); styleDraft.options[k] = v; if (rerender) render(); }
+function setOpt(k, v, rerender) { styleDraft = styleDraft || structuredClone(view.style); styleDraft.options[k] = v; if (rerender) render();
+  else {
+    $("applyStyle").disabled = !styleDirty();
+    $("styleStatus").textContent = styleDirty() ? "변경 사항 적용 전" : "현재 적용 중";
+  }
+}
 function optField(s, o, val) {
   if (o.show_if && Object.entries(o.show_if).some(([k, v]) => (selStyle().options[k] ?? "") !== v)) return "";
   const req = o.required ? ' <b style="color:var(--warn)">*</b>' : "";
@@ -855,7 +866,8 @@ function referenceMeasurement() {
   const r = view.ref, ms = r.measure;
   return `<div class="refvideo"><h4 style="margin:10px 0 4px">참고 영상 측정 <span class="muted">— 숫자로 재서 효과 사양표·합격 조건의 근거로</span></h4>
     <p class="muted">영상 파일(mp4·mov·webm, 200MB 이하)을 올리면 전환 시점·방식, 실효 fps(스톱모션 여부), 움직임 양, 그레인, 팔레트를 잽니다.
-      YouTube 링크는 아래 ‘참고 스타일’에서 저장·분석할 수 있지만, 정확한 수치 측정은 파일이 필요합니다. 측정이 끝나면 이 결과가 새 스타일 가이드 카드로 자동 보관됩니다.</p>
+      공개 YouTube 영상도 같은 방식으로 측정합니다. 구간을 비우면 전체 영상을 분석하며, 결과는 아래에 새 카드로 등록됩니다.</p>
+    <div class="row"><input id="youtubeMeasureUrl" aria-label="YouTube 영상 주소" placeholder="YouTube 영상 주소" value="${esc(r.url || '')}" style="flex:1"><button onclick="act('measure_youtube',{url:$('youtubeMeasureUrl').value.trim(),range:$('refRange').value.trim()})">YouTube 분석 · 카드 등록</button></div>
     <div class="row">${r.video ? `<span>🎞 ${esc(r.video)} <span class="muted">(${r.video_mb}MB)</span> <button class="mini" onclick="delRef('${esc(r.video)}')">✕</button></span>`
       : `<button onclick="$('refVidPick').click()">영상 파일 올리기</button>`}
       <input type="file" id="refVidPick" accept=".mp4,.mov,.webm,.mkv,.m4v" style="display:none" onchange="uploadRef(this.files)">
@@ -863,7 +875,12 @@ function referenceMeasurement() {
       <button class="primary" onclick="measureRef()" ${r.video ? "" : "disabled"}>${ms ? "다시 측정" : "측정하기"}</button>
       ${ms && ms.at ? `<span class="muted">${esc(ms.at.replace("T", " "))} 측정</span>` : ""}</div>
     ${ms ? `<div class="gallery">${ms.sheets.map((x) => `<figure><a href="/media/${encodeURIComponent(cur)}/${x}" target="_blank"><img src="/media/${encodeURIComponent(cur)}/${x}?t=${Date.now()}" alt=""></a><figcaption>${esc(x.split("/").pop())}</figcaption></figure>`).join("")}</div>
-      <details><summary>측정 스펙 시트 (spec.md)</summary><pre>${esc(ms.spec)}</pre></details>` : ""}</div>`;
+      <button onclick="downloadMarkdown(view.ref.measure.spec,'측정')">측정 Markdown 다운로드</button><details><summary>측정 스펙 시트 (spec.md)</summary><pre>${esc(ms.spec)}</pre></details>` : ""}</div>`;
+}
+async function deleteGuide(button) {
+  if (!confirm(`공용 목록에서 ‘${button.dataset.name}’ 카드를 삭제할까요? 이미 적용한 강의는 이 가이드 설정을 유지합니다.`)) return;
+  await act("delete_series", {series_guide:button.dataset.id});
+  toast("공용 목록에서 가이드 카드를 삭제했습니다.");
 }
 function seriesPanel() {
   const guides=view.series_library?.length ? view.series_library : [view.series];
@@ -874,17 +891,19 @@ function seriesPanel() {
   const cards=guides.map(g => {
     const selected=g.id === applied;
     return `<article class="seriesGuideCard ${selected ? "selected" : ""}">
-      <div class="seriesGuideHead"><b>${esc(g.name)}</b>${selected ? '<span class="badge approved">적용 중</span>' : ""}</div>
+      <div class="seriesGuideHead"><b>${esc(g.name)}</b>${selected ? '<span class="badge approved">적용 중</span>' : ""}<label style="margin:0 0 0 auto;white-space:nowrap"><input type="checkbox" style="width:auto" aria-label="${esc(g.name)} 삭제 선택" ${g.id === "studio-lecture" ? "disabled" : ""} onchange="this.closest('article').querySelector('.deleteGuide').hidden=!this.checked"> ${g.id === "studio-lecture" ? "기본 제공" : "삭제 선택"}</label></div>
       <small>기준 영상 · ${esc(g.source || "측정된 참고 영상")}</small>
       <div class="seriesFrames">${(g.frames || []).map(f=>`<figure><img src="${frameUrl(g,f)}" alt="${esc(f.title)} 기준 화면"><figcaption><time>${esc(f.time || "")}</time><b>${esc(f.title)}</b><p>${esc(f.rule)}</p></figcaption></figure>`).join("")}</div>
       <p class="muted">${esc(g.direction || "")}</p>
+      ${g.spec_file ? `<a href="/series-library/${encodeURIComponent(g.id)}/${encodeURIComponent(g.spec_file)}" download="${esc(g.name.replace(/[^\w가-힣-]+/g, "-"))}-측정.md">측정 Markdown 다운로드</a>` : ""}
       <button class="${selected ? "" : "primary"}" onclick="act('save_series',{series_guide:'${esc(g.id)}'})">${selected ? "적용 중" : "이 가이드 적용"}</button>
+      <button hidden class="deleteGuide" data-id="${esc(g.id)}" data-name="${esc(g.name)}" onclick="deleteGuide(this)">이 카드 삭제</button>
     </article>`;
   }).join("");
   return `<section class="card" id="seriesPanel"><div class="row"><h3 style="margin:0">시리즈 스타일 가이드</h3>
     <button id="seriesMeasureButton" aria-controls="seriesMeasurement" aria-expanded="${openMeasurements.has(cur)}" onclick="showRefMeasure($('seriesMeasurement').hidden)">참고 영상 측정</button></div>
     <div id="seriesMeasurement" ${openMeasurements.has(cur) ? "" : "hidden"}>${referenceMeasurement()}</div>
-    <p class="muted">측정 완료된 참고 영상은 기존 가이드를 덮어쓰지 않고 아래 카드로 누적됩니다. 원하는 카드만 프로젝트에 적용하세요.</p>
+    <p style="padding:10px;border-left:3px solid var(--accent)"><b>현재 적용 중인 연출</b><br>${applied ? `1순위 · ${esc(view.series.name)} (가이드)<br>가이드에 없는 항목 · ${esc(styleById(view.style.id)?.name || view.style.id)} (스타일)` : `${esc(styleById(view.style.id)?.name || view.style.id)} · 적용한 가이드 없음`}</p>
     <div class="seriesGuides">${cards}</div>
     <div class="row" style="margin-top:12px"><button onclick="act('save_series',{series_guide:''})">가이드 해제</button></div></section>`;
 }
@@ -944,36 +963,34 @@ function pVisuals() {
       <p><b>무료 SKILL.md 탐색</b> · <a href="https://github.com/search?q=SKILL.md+motion+video&type=code" target="_blank" rel="noreferrer">GitHub motion video 검색</a> · <a href="https://github.com/search?q=SKILL.md+remotion&type=code" target="_blank" rel="noreferrer">Remotion 검색</a> · <a href="https://github.com/search?q=SKILL.md+animation&type=code" target="_blank" rel="noreferrer">Animation 검색</a></p>
       <p class="muted">선택한 Markdown은 video-skills/ 아래에 보관되고 카드로 등록됩니다. 이어서 '스타일 옵션 분석'을 누르면 문서의 기본 기능이 옵션·장면 구성표로 정리됩니다.
         <span style="color:var(--warn)">스킬의 스크립트는 이 PC에서 실행되니 믿을 수 있는 출처만 가져오세요.</span><br>
-        YouTube 링크는 아래 ‘참고 스타일’에 저장한 뒤 ‘스타일 메모 만들기’로 분석할 수 있습니다. 링크만으로는 실행 가능한 SKILL.md가 되지 않으며, 분석 메모·참고 카드로 등록됩니다.</p></div>` : ""}
+        YouTube 영상은 ‘참고 영상 측정’에서 링크로 분석하면 시리즈 가이드 카드로 등록됩니다.</p></div>` : ""}
     <div class="cats">${cats}</div>
-    ${refBox()}
-    <p class="muted" style="margin:10px 0 0">유튜브 썸네일은 7단계 게시에서 이 스타일(색·글꼴·참고 스타일 메모)을 이어받아 만듭니다.</p>
-  </div>
-  ${seriesPanel()}
-  <div class="card" id="visualOptions">
-    <div class="row" style="justify-content:space-between"><h3 style="margin:0">② ${esc(s.name)} — 옵션</h3>
-      <span class="muted">${esc(view.categories[s.category])} · ${esc(s.kind || "")}</span></div>
+    <div class="row" style="margin:12px 0"><b>선택한 스타일 · ${esc(s.name)}</b>
+      <button id="applyStyle" class="primary" onclick="saveStyle()" ${sDirty ? "" : "disabled"}>이 스타일 적용</button>
+      <span id="styleStatus" aria-live="polite">${sDirty ? "변경 사항 적용 전" : "현재 적용 중"}</span></div>
+    <details class="optionsbox" id="visualOptions" ${optionsOpen ? "open" : ""} ontoggle="if(this.isConnected) optionsOpen=this.open"><summary><b>세부 옵션</b></summary>
     <p style="margin:8px 0">${esc(s.summary || "")}${s.fit?.length ? `<br><span class="muted">잘 맞는 용도: ${s.fit.map(esc).join(" · ")}</span>` : ""}</p>
     ${warn.length ? `<details class="warnbox" ${s.draft ? "open" : ""}><summary>주의할 점 ${warn.length}개</summary><ul>${warn.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></details>` : ""}
     <div class="grid2">${s.options.map((o) => optField(s, o, sel.options[o.key] ?? "")).join("")}</div>
-    <div class="row" style="margin-top:12px"><button class="primary" onclick="saveStyle()" ${sDirty ? "" : "disabled"}>스타일·옵션 저장</button>
-      ${sDirty ? '<span class="muted" style="color:var(--warn)">저장하지 않은 변경 — 저장하면 아래 구성표가 이 스타일 기준으로 바뀝니다</span>' : '<span class="muted">저장됨</span>'}
-      ${s.engine === "skill" ? `<button onclick="analyzeStyle('${esc(s.id)}')" style="margin-left:auto">${s.draft ? "스타일 옵션 분석" : "옵션 다시 분석"}</button>` : ""}</div>
+    ${s.engine === "skill" ? `<button onclick="analyzeStyle('${esc(s.id)}')">${s.draft ? "스타일 옵션 분석" : "옵션 다시 분석"}</button>` : ""}</details>
     ${musicBox(s)}
+    ${refBox()}
   </div>
+  ${seriesPanel()}
   <div class="card">
-    <h3 style="margin-top:0">③ 장면 구성표 — 렌더될 화면 미리 정하기</h3>
-    ${sDirty ? (s.id==="edu-html" ? '<p>장면별 입력 없이 아래 제작 버튼을 누르세요.</p>' : '<p class="warnbox">②에서 고른 스타일을 먼저 저장하세요. 지금 표는 저장된 스타일 기준입니다.</p>') : ""}
+    <h3 style="margin-top:0">② 장면 구성표 — 렌더될 화면 미리 정하기</h3>
+    ${sDirty ? '<p class="warnbox">①에서 ‘이 스타일 적용’을 누르면 장면 구성표가 갱신됩니다.</p>' : ""}
     <p class="muted">${esc(p.note || "")} <b class="legend userset">★ 굵은 칸</b> = 직접 고친 값(그대로 반영) · 나머지 = 스타일 기본안 · <span class="legend changed">왼쪽 선</span> = 마지막 제작 이후 바뀐 행</p>
     ${s.id === "edu-html" && sDirty ? "" : s.id === "edu-html" ? `<details><summary>장면별 수정 요청 (선택)</summary>${planTable(p)}</details>` : planTable(p)}
     ${p.full_reason ? `<p class="muted">${esc(p.full_reason)}</p>` : ""}
     ${storyboardBox(s)}
     <div class="row" style="margin-top:10px">
-      <button class="primary" onclick="buildPlan('full')" ${sDirty && s.id !== "edu-html" ? "disabled" : ""}>이 구성으로 장면 제작</button>
+      <button class="primary" onclick="buildPlan('full')" ${sDirty ? "disabled" : ""}>이 구성으로 장면 제작</button>
       <button id="planChanged" onclick="buildPlan('changed')" ${!p.built || !nChanged || sDirty || p.full_reason ? "disabled" : ""}>바뀐 행만 반영${p.built ? ` (${nChanged})` : ""}</button>
       <button id="planContent" onclick="buildPlan('content')" ${!p.built || !nContentChanged || sDirty || p.full_reason ? "disabled" : ""}>내용 수정만 반영${p.built ? ` (${nContentChanged})` : ""}</button>
       <button onclick="savePlan()">구성표만 저장</button>
       <span id="planSaveHint" class="muted" style="color:var(--warn)">${planDirty() ? "구성표에 저장하지 않은 수정이 있습니다 (제작 버튼을 누르면 함께 저장)" : ""}</span></div>
+    ${usageBox()}
     <details class="promptbox"><summary>제작 도구에 보낼 제작 지시 보기</summary>
       <p class="muted">'장면 제작'을 누르면 Studio가 이 지시문을 선택한 도구에 보냅니다 (저장된 스타일·옵션·구성표 기준). 터미널의 Claude Code에서 직접 돌리고 싶을 때만 복사하세요.</p>
       <pre>${esc(view.prompts.visuals)}</pre><div class="row" style="margin-top:6px"><button onclick="copyPrompt('visuals')">지시문 복사</button></div></details>
@@ -992,12 +1009,23 @@ function pVisuals() {
   </div>`;
 }
 /* music & beats: one track per project, analysed by tools/beats.py; build prompts snap motion to its beats */
+function usageBox() {
+  const rows = (view.usage || []).filter((u) => /visuals|storyboard/.test(u.kind)).slice(-12).reverse();
+  const batch = Number(CONFIG?.build_batch ?? 8);
+  const k = (n) => n == null ? "" : n >= 1e6 ? (n / 1e6).toFixed(2) + "M" : n >= 1e3 ? Math.round(n / 1e3) + "k" : String(n);
+  return `<details class="usagebox" style="margin-top:8px"><summary><b>제작 사용량</b> <span class="muted">— ${batch > 0 ? `장면 ${batch}개씩 나눠 제작 · 첫 묶음 ${esc(CONFIG?.claude_plan_model || "기본")} · 나머지 ${esc(CONFIG?.claude_build_model || "기본")}` : "나누지 않고 한 번에 제작"} (이 PC 설정에서 변경)</span></summary>
+    ${rows.length ? `<table><tr><th>시각</th><th>묶음</th><th>도구·모델</th><th>입력</th><th>캐시 읽기</th><th>캐시 생성</th><th>출력</th><th>합계</th><th>턴</th><th>결과</th></tr>
+      ${rows.map((u) => `<tr><td>${esc((u.at || "").replace("T", " ").slice(5, 16))}</td><td>${esc(u.step || "")} ${esc(u.label || "")}</td><td>${esc(u.provider)}${u.model ? " · " + esc(u.model) : ""}</td>
+        <td>${k(u.input_tokens)}</td><td>${k(u.cache_read)}</td><td>${k(u.cache_creation)}</td><td>${k(u.output_tokens)}</td><td><b>${k(u.total_tokens)}</b></td><td>${u.turns ?? ""}</td><td>${u.rc === 0 && !u.error ? "완료" : "실패"}</td></tr>`).join("")}</table>
+      <p class="muted">구독 한도에는 출력과 캐시 생성이 가장 크게 반영됩니다. 같은 강의를 다시 만들 때 이전 기록과 비교하세요. 기록 파일: build/logs/usage.jsonl</p>`
+      : '<p class="muted">아직 기록이 없습니다. 다음 장면 제작부터 묶음별 토큰 사용량이 남습니다.</p>'}</details>`;
+}
 function musicBox(s) {
   const m = view.music || {}, b = m.beats;
   const rule = s.narration === "none"
     ? "이 스타일은 나레이션이 없어 <b>모든 컷·글자 등장을 박에</b> 맞추고 영상 길이를 음원 길이에 맞춥니다."
     : "나레이션이 장면 길이를 정하므로 <b>장면 경계는 그대로</b> 두고, 장면 안의 등장·강조·전환 시작만 ±0.3초 안의 박에 맞춥니다.";
-  return `<details class="musicbox" ${m.file ? "open" : ""} style="margin-top:10px"><summary><b>음악·비트</b> <span class="muted">— 배경 음악을 넣고 움직임을 박자에 맞추기</span></summary>
+  return `<details class="musicbox" ${musicOpen ? "open" : ""} ontoggle="if(this.isConnected) musicOpen=this.open" style="margin-top:10px"><summary><b>배경음악</b> <span class="muted">— 배경 음악을 넣고 움직임을 박자에 맞추기</span></summary>
     <p class="muted">${rule} 음원 파일은 git 에 올라가지 않고 분석 결과(beats.json)만 남습니다. 무료 음원(예: Pixabay Music)은 라이선스를 확인하세요.</p>
     <div class="row">${m.file ? `<span>🎵 ${esc(m.file)} <span class="muted">(${m.mb}MB)</span> <button class="mini" onclick="act('delete_music',{})">✕</button></span>`
       : `<button onclick="$('musicPick').click()">음원 올리기 (mp3·wav·m4a)</button>`}
@@ -1082,9 +1110,12 @@ async function makeBrief() {
 }
 function downloadBrief() {
   if (!view.ref?.brief) return toast("먼저 스타일 메모를 만드세요");
+  downloadMarkdown(view.ref.brief,"style");
+}
+function downloadMarkdown(markdown, suffix) {
   const title = (view.state?.title || cur || "reference-style").replace(/[^\w가-힣-]+/g, "-").replace(/^-+|-+$/g, "") || "reference-style";
-  const url = URL.createObjectURL(new Blob([view.ref.brief], {type:"text/markdown;charset=utf-8"}));
-  const link = document.createElement("a"); link.href = url; link.download = `${title}-style.md`;
+  const url = URL.createObjectURL(new Blob([markdown], {type:"text/markdown;charset=utf-8"}));
+  const link = document.createElement("a"); link.href = url; link.download = `${title}-${suffix}.md`;
   document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 async function savePlan(quiet) {
@@ -1093,7 +1124,7 @@ async function savePlan(quiet) {
   planDraft = null; if (!quiet) { toast("구성표 저장됨"); await refresh(); }
 }
 async function buildPlan(mode) {
-  if (mode==="full" && styleDirty() && selStyle().id==="edu-html") await saveStyle();
+  if (styleDirty()) return toast("①에서 스타일을 먼저 적용하세요");
   if (view.paid?.length && !confirm("이번 장면 제작은 유료 크레딧을 씁니다:\n\n- " + view.paid.join("\n- ") +
     "\n\n제작 전에 잔액을 확인하고, 모자라면 가능한 만큼만 만들고 나머지는 무료 방식으로 대신합니다. 진행할까요?")) return;
   await savePlan(true);

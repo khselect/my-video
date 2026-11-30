@@ -40,6 +40,7 @@ from urllib.parse import unquote, urlparse
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import html_scene_capture
+from youtube_reference import video_url
 import music_catalog
 from scene_timeline import scene_timeline
 
@@ -72,6 +73,10 @@ DEFAULT_CONFIG = {
     "stt_python": sys.executable,        # a Python with faster-whisper (e.g. the qwen-tts venv), else whisper.cpp via npx
     "stt_engine": "auto",                # auto | faster-whisper | hyperframes
     "stt_model": "small",                # whisper model for the narration listen-back check
+    # 장면 제작 사용량 절감 (docs/TOKEN_SAVING.md): 첫 묶음(키트·설계)과 나머지 묶음·수정에 쓸 Claude 모델, 묶음 크기
+    "claude_plan_model": "opus",         # "" = Claude Code 기본값
+    "claude_build_model": "sonnet",
+    "build_batch": 8,                    # 한 번의 Claude 실행이 만들 장면 수. 0 = 나누지 않음
 }
 SLUG_RE = re.compile(r"(?!\.{1,2}\Z)(?! )(?!.* \Z)[A-Za-z0-9가-힣 ._-]{1,80}")
 
@@ -223,7 +228,64 @@ STUDIO_SLUG = "_studio"   # jobs not tied to a lecture (e.g. analysing an import
 PAID_API_ENV = ("FAL_KEY", "ELEVENLABS_API_KEY", "XI_API_KEY")   # never reachable from Studio jobs
 
 
-def run_job(slug: str, kind: str, cmd: list[str], cwd: Path, after=None, meta: dict | None = None) -> str:
+USAGE_FILE = "usage.jsonl"
+
+
+def _usage_from_output(text: str, cmd: list[str]) -> tuple[dict | None, str | None]:
+    """(usage record, readable replacement text) from one generation step's output.
+    Claude `--output-format json` prints one result object; Codex prints 'tokens used\nN'."""
+    if cmd[1:2] == ["exec"]:   # codex
+        m = _last(r"tokens used\s*\n\s*([\d,]+)", text)
+        return ({"provider": "codex", "total_tokens": int(m.group(1).replace(",", ""))} if m else None), None
+    if "--output-format" not in cmd:
+        return None, None
+    for line in reversed(text.splitlines()):
+        line = line.strip()
+        if not (line.startswith("{") and '"type"' in line):
+            continue
+        try:
+            r = json.loads(line)
+        except ValueError:
+            continue
+        if r.get("type") != "result":
+            continue
+        u = r.get("usage") or {}
+        rec = {"provider": "claude", "model": ",".join((r.get("modelUsage") or {}).keys()) or
+               (cmd[cmd.index("--model") + 1] if "--model" in cmd else ""),
+               "input_tokens": u.get("input_tokens", 0), "cache_creation": u.get("cache_creation_input_tokens", 0),
+               "cache_read": u.get("cache_read_input_tokens", 0), "output_tokens": u.get("output_tokens", 0),
+               "cost_usd": r.get("total_cost_usd"), "turns": r.get("num_turns"),
+               "seconds": round((r.get("duration_ms") or 0) / 1000), "error": bool(r.get("is_error")),
+               "subtype": r.get("subtype", "")}
+        rec["total_tokens"] = rec["input_tokens"] + rec["cache_creation"] + rec["cache_read"] + rec["output_tokens"]
+        head = text[: text.rfind(line)]
+        readable = (head + str(r.get("result") or "") + "\n\n[사용량] " +
+                    f"입력 {rec['input_tokens']:,} · 캐시 생성 {rec['cache_creation']:,} · 캐시 읽기 {rec['cache_read']:,} · "
+                    f"출력 {rec['output_tokens']:,} · 턴 {rec['turns']} · {rec['seconds']}초"
+                    + (f" · 환산 ${rec['cost_usd']:.2f}" if isinstance(rec["cost_usd"], (int, float)) else "") + "\n")
+        return rec, readable
+    return None, None
+
+
+def read_usage(slug: str, limit: int = 30) -> list[dict]:
+    f = lecture_dir(slug) / "build" / "logs" / USAGE_FILE
+    if not f.exists():
+        return []
+    rows = []
+    for line in f.read_text(encoding="utf-8").splitlines()[-limit * 4:]:
+        try:
+            rows.append(json.loads(line))
+        except ValueError:
+            pass
+    return rows[-limit:]
+
+
+def run_job(slug: str, kind: str, cmd: list[str], cwd: Path, after=None, meta: dict | None = None,
+            steps: list[dict] | None = None) -> str:
+    """steps: [{"label", "cmd", "after"?}] run in order in one job (묶음 제작). A step's own `after`
+    runs as soon as it succeeds, so finished batches stay recorded if a later one fails (e.g. usage limit)."""
+    steps = steps or [{"label": "", "cmd": cmd}]
+    cmd = steps[0]["cmd"]
     if kind.startswith("claude-") and cmd[1:2] == ["exec"]:
         kind = kind.replace("claude-", "codex-", 1)
     with JOB_LOCK:
@@ -235,7 +297,8 @@ def run_job(slug: str, kind: str, cmd: list[str], cwd: Path, after=None, meta: d
         log = base / "build" / "logs" / f"{time.strftime('%Y%m%d-%H%M%S')}-{kind}.log"
         log.parent.mkdir(parents=True, exist_ok=True)
         JOBS[job_id] = {"id": job_id, "slug": slug, "kind": kind, "status": "running", "log": str(log),
-                        "cmd": cmd, "started": time.time(), "returncode": None, **(meta or {})}
+                        "cmd": cmd, "started": time.time(), "returncode": None,
+                        "step": 1, "steps": len(steps), "step_label": steps[0]["label"], **(meta or {})}
 
     def worker():
         env = dict(subscription_env() if kind.startswith(("claude-", "codex-")) else os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
@@ -248,15 +311,49 @@ def run_job(slug: str, kind: str, cmd: list[str], cwd: Path, after=None, meta: d
         ])))
         for k in PAID_API_ENV:
             env.pop(k, None)
+        rc = 0
+        usage_log = log.parent / USAGE_FILE
         with open(log, "w", encoding="utf-8", errors="replace") as f:
-            f.write("$ " + " ".join(cmd) + "\n\n")
-            f.flush()
-            try:
-                p = subprocess.Popen(cmd, cwd=cwd, stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT, env=env)
-                rc = p.wait()
-            except OSError as e:
-                f.write(f"\n실행 파일을 찾을 수 없습니다: {e}\n")
-                rc = 127
+            for i, step in enumerate(steps, 1):
+                JOBS[job_id].update(step=i, step_label=step["label"])
+                if len(steps) > 1:
+                    f.write(f"\n===== 묶음 {i}/{len(steps)} · {step['label']} =====\n")
+                f.write("$ " + " ".join(step["cmd"]) + "\n\n")
+                f.flush()
+                pos = f.tell()
+                t0 = time.time()
+                try:
+                    p = subprocess.Popen(step["cmd"], cwd=cwd, stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT, env=env)
+                    rc = p.wait()
+                except OSError as e:
+                    f.write(f"\n실행 파일을 찾을 수 없습니다: {e}\n")
+                    rc = 127
+                f.flush()
+                try:   # 사용량 기록 — 실패해도 작업 자체는 계속
+                    with open(log, encoding="utf-8", errors="replace") as r:
+                        r.seek(pos)
+                        out = r.read()
+                    rec, readable = _usage_from_output(out, step["cmd"])
+                    if readable is not None:
+                        f.seek(pos); f.truncate(); f.write(readable); f.flush()
+                    if rec:
+                        rec = {"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "kind": kind, "step": f"{i}/{len(steps)}",
+                               "label": step["label"], "rc": rc, "wall_seconds": round(time.time() - t0), **rec}
+                        with open(usage_log, "a", encoding="utf-8") as u:
+                            u.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                except Exception as e:  # noqa: BLE001
+                    f.write(f"\n(사용량 기록 실패: {e})\n")
+                if rc != 0:
+                    if len(steps) > 1:
+                        f.write(f"\n묶음 {i}/{len(steps)}에서 멈췄습니다. 끝난 묶음은 저장됐습니다 — '바뀐 행만 반영'으로 남은 장면을 이어서 만드세요.\n")
+                    break
+                if step.get("after"):
+                    try:
+                        step["after"]()
+                    except Exception as e:  # noqa: BLE001
+                        f.write(f"\n묶음 후처리 실패: {e}\n")
+                        rc = 1
+                        break
         JOBS[job_id]["returncode"] = rc
         if rc == 0 and after:
             try:
@@ -349,6 +446,9 @@ def job_progress(job: dict, text: str) -> dict:
             a = lecture_dir(job["slug"]) / f"style-{job['style']}" / "assets"
             n = sum(1 for p in a.glob("*.png") if p.stat().st_mtime >= job["started"]) if a.exists() else 0
             label = f"장면 제작 중 (Claude · {job['style']})" + (f" · 이미지 {n}장 생성" if n else "")
+            if job.get("steps", 1) > 1:
+                pct = 95 * (job["step"] - 1) / job["steps"]
+                label += f" · 묶음 {job['step']}/{job['steps']} ({job.get('step_label', '')})"
         elif kind == "claude-brief":
             label = "참고 스타일 분석 중 (Claude)"
         elif kind == "claude-storyboard":
@@ -377,6 +477,8 @@ def job_progress(job: dict, text: str) -> dict:
                         and p.stat().st_mtime >= job["started"]) if imgs.exists() else 0
             if ids:
                 pct, label = min(95, 90 * done / len(ids)), f"장면 {done}/{len(ids)} 작성됨 (Claude)"
+                if job.get("steps", 1) > 1:
+                    label += f" · 묶음 {job['step']}/{job['steps']} ({job.get('step_label', '')})"
                 if n_img:
                     pct = max(pct, 5)
                     label += f" · 그림 {n_img}장 받음"
@@ -503,7 +605,7 @@ def provider_status(cfg):
 
 
 def generation_cmd(cfg: dict, prompt: str, bash: list[str] | None = None, add_dirs: list[Path] | None = None,
-               tools: str = "Read,Write,Edit,Glob,Grep", images=()) -> list[str]:
+               tools: str = "Read,Write,Edit,Glob,Grep", images=(), model: str = "", no_mcp: bool = False) -> list[str]:
     if provider_name(cfg["provider"]) == "codex":
         if "ToolSearch" in tools or "mcp__" in tools:
             raise ValueError("이 옵션에는 Claude 커넥터가 필요합니다")
@@ -513,7 +615,12 @@ def generation_cmd(cfg: dict, prompt: str, bash: list[str] | None = None, add_di
                 "--ephemeral", "--skip-git-repo-check", *[arg for path in extra for arg in ("--add-dir", path)],
                 *[arg for image in images for arg in ("--image", str(image))], "--", prompt]
     exe = claude_exe(cfg)
-    cmd = [exe, "-p", prompt, "--permission-mode", "acceptEdits"]
+    # JSON 출력: run_job 이 끝에 결과 문구를 로그에 되돌려 쓰고 토큰 사용량을 build/logs/usage.jsonl 에 남긴다
+    cmd = [exe, "-p", prompt, "--permission-mode", "acceptEdits", "--output-format", "json"]
+    if model:
+        cmd += ["--model", model]
+    if no_mcp and "mcp__" not in tools and "ToolSearch" not in tools:
+        cmd += ["--strict-mcp-config"]   # 커넥터 도구 정의를 싣지 않는다 — 세션마다 약 11k 토큰 절감 (실측)
     if add_dirs:
         cmd += ["--add-dir", *map(str, add_dirs)]
     rules = ["npx hyperframes:*", "npx --yes hyperframes:*"] if bash is None else bash
@@ -629,16 +736,17 @@ SERIES_DIR = STUDIO / "series" / SERIES_ID
 SERIES_LIBRARY_FILE = STUDIO / "series" / "library.json"
 
 
-def load_series_library() -> list[dict]:
+def load_series_library(include_removed=False) -> list[dict]:
     data = read_json(SERIES_LIBRARY_FILE, {}) or {}
     guides = data.get("guides") if isinstance(data, dict) else None
     if not isinstance(guides, list) or not guides:
         guides = [{"id": SERIES_ID, **json.loads((SERIES_DIR / "guide.json").read_text(encoding="utf-8"))}]
-    return [g for g in guides if isinstance(g, dict) and g.get("id") and isinstance(g.get("frames"), list)]
+    return [g for g in guides if isinstance(g, dict) and g.get("id") and isinstance(g.get("frames"), list)
+            and (include_removed or not g.get("removed"))]
 
 
 def series_guide(guide_id: str | None = None) -> dict:
-    guides = load_series_library()
+    guides = load_series_library(include_removed=True)
     return next((g for g in guides if g["id"] == guide_id), guides[0])
 
 
@@ -669,7 +777,10 @@ def series_hint(st):
     if not images:
         return ""
     guide = series_guide(st.get("series_guide"))
-    lines = [f"시리즈 가이드 — {guide['name']}", guide["direction"]]
+    lines = [f"시리즈 가이드 — {guide['name']}", guide["direction"], "시각 연출 충돌 시 적용한 가이드가 우선한다. 가이드에 없는 항목은 선택한 기본 스타일을 따른다."]
+    spec = STUDIO / "series" / "library" / guide["id"] / "spec.md"
+    if guide.get("measured") and spec.is_file():
+        lines.append(spec.read_text(encoding="utf-8"))
     for frame, image in zip(guide["frames"], images):
         lines.append(f"{frame['title']} ({frame['time']}): {frame['rule']} 기준 화면: {image}")
     lines.append("스토리보드에 장면별 주인공·변화·마지막에 읽을 상태를 기록한다. 프레임은 구도 참고용이며 내용은 이번 대본을 쓴다.")
@@ -677,12 +788,12 @@ def series_hint(st):
 
 
 def style_background_hint(style: dict) -> str:
-    return (f"\n배경 규칙: 별도 공통 배경을 덧씌우지 않는다. 선택한 스타일 '{style.get('name', style.get('id', ''))}'의 "
+    return (f"\n배경 규칙(적용한 시리즈 가이드에서 정한 배경이 있으면 그 기준 우선): 별도 공통 배경을 덧씌우지 않는다. 선택한 스타일 '{style.get('name', style.get('id', ''))}'의 "
             "SKILL.md·manifest에 정의된 배경색·질감·조명·텍스트 대비를 모든 장면에 일관되게 적용한다. "
             "장면 내부 이미지와 텍스트도 같은 스타일 팔레트와 질감 문법을 따른다.")
 
 
-def prompt_style(slug: str, st: dict, style: dict, opts: dict, feedback: dict | None = None) -> str:
+def prompt_style(slug: str, st: dict, style: dict, opts: dict, feedback: dict | None = None, only=None) -> str:
     v = style_vars(slug, st, style, opts)
     b = st.get("brief", {})
     out_rule = "" if style.get("render") else f"\n- 최종 영상을 {v['work']}/output.mp4 로 만든다 (6단계가 이 파일을 버전으로 등록한다)."
@@ -697,7 +808,7 @@ def prompt_style(slug: str, st: dict, style: dict, opts: dict, feedback: dict | 
 
 {fill(style.get('prompt') or "{skill}/SKILL.md 의 Workflow 를 처음부터 끝까지 따른다.", v)}
 
-{plan_text(plan_view(slug, st, style, opts))}
+{plan_text(plan_view(slug, st, style, opts), only)}
 
 공통 규칙:
 - 파일은 작업 폴더 {v['work']} 안에만 쓴다. 강의 폴더의 다른 파일과 스킬 폴더는 읽기만 한다.
@@ -730,8 +841,38 @@ def html_mode(style):
     return style["id"] == "edu-html"
 
 
-def edu_prompt(slug: str, st: dict, style: dict, opts: dict, feedback: dict | None = None) -> str:
-    plan = plan_text(plan_view(slug, st, style, opts))
+KIT_FILE = "BUILD_KIT.md"
+KIT_SPEC = ("150줄 이내: 키트 파일 경로, 함수·CSS 클래스 목록과 한 줄 사용 예, 관통 요소, 색·글꼴·여백·이징 값, 장면 파일 구조 규칙, "
+            "지켜야 할 스킬·모션·참고 스타일 규칙 요약(다음 실행은 스킬 원문 대신 이 파일을 읽는다), 만든 장면 목록")
+
+
+def batch_note(kit: Path, ids: list[str], i: int, n: int, kit_ready: bool, feedback: bool) -> str:
+    """Instructions that split one scene build into several short Claude runs (docs/TOKEN_SAVING.md)."""
+    scope = ", ".join(ids)
+    reuse = (f"\n공통 키트와 규칙 요약은 {kit} 에 있다. 먼저 이 파일을 읽고 키트를 재사용한다. 위 지시문에서 '먼저 읽는다'고 한 스킬 문서·모션 규칙·"
+             "참고 스타일 메모는 이미 이 요약에 반영돼 있으니 통째로 다시 읽지 않는다. 요약으로 판단이 안 될 때만 Grep 으로 필요한 절만 찾아 읽는다. "
+             "형식 참고가 필요하면 이미 만든 장면 파일 하나만 연다. 대상이 아닌 장면 파일은 고치지 않고, .hyperframes/ 아래 검사 결과 JSON·로그는 열지 않는다. "
+             f"키트에 새 함수가 필요하면 추가하고 {kit} 목록에 한 줄 적는다. 끝나면 {kit} 의 '만든 장면' 목록을 갱신한다.")
+    make_kit = (f"\n작업 전에 기존 장면 파일에서 공통 요소(색·글꼴·관통 요소·반복 구조)를 찾아 {kit} 를 써 둔다 ({KIT_SPEC}). "
+                "이후 수정 실행은 이 파일을 읽고 시작한다.")
+    if n == 1:
+        return "\n\n" + (reuse if kit_ready else make_kit) if feedback else \
+            f"\n\n끝나면 다음 수정 실행을 위해 {kit} 를 쓴다 ({KIT_SPEC})."
+    head = f"\n\n[묶음 제작 {i}/{n}] 사용량을 줄이려고 장면을 여러 번의 짧은 실행으로 나눠 만든다. 이번 실행의 대상 장면: {scope}."
+    last = ("\n이번이 마지막 묶음이다. 대상 장면을 만든 뒤 위 지시대로 check(와 스킬이 정한 마무리·렌더)를 실행해 error 를 0개로 만든다. "
+            "check 출력은 error 요약만 보고 고친다." if i == n else
+            "\ncheck·최종 렌더·output 파일은 마지막 묶음에서 한다. 이번에는 대상 장면 파일만 만들고 멈춘다.")
+    if i == 1 and not feedback:
+        return (head + "\n1) 모든 장면이 함께 쓸 공통 키트를 먼저 만든다 — 색·글꼴·여백·이징 상수, 관통 요소, 구성표의 장면 형태별로 재사용할 함수·CSS 클래스를 "
+                "공통 파일 한두 개에 모은다(스킬이 정한 폴더 구조를 따른다). 장면 파일은 키트를 불러 쓰고 그 장면 고유의 내용만 담는다."
+                "\n2) 루트 타임라인(루트 index.html 등)은 구성표의 모든 장면 기준으로 완성한다."
+                f"\n3) 장면 파일은 대상 장면만 만든다. 나머지 장면은 다음 실행이 같은 키트로 만든다."
+                f"\n4) {kit} 를 쓴다 ({KIT_SPEC})." + last)
+    return head + (reuse if kit_ready or i > 1 else make_kit + reuse) + last
+
+
+def edu_prompt(slug: str, st: dict, style: dict, opts: dict, feedback: dict | None = None, only=None) -> str:
+    plan = plan_text(plan_view(slug, st, style, opts), only)
     extra = ""
     if html_mode(style):
         original = html_original(slug, st)
@@ -759,7 +900,7 @@ build/html-slide-index.json의 각 슬라이드 본문·발표자 노트·컨트
     if series_images(st):
         extra += ("\n제작 후 변경 장면의 나레이션 구간 15%, 50%, 85% 시각으로 npx hyperframes snapshot --at 을 실행한다. "
                   "생성한 이미지를 열어 기준 프레임과 비교하고 UI 크기, 자막 가림, 상태 변화에 문제가 있는 장면만 수정한 뒤 다시 확인한다.")
-    return (prompt_visuals(slug, feedback) + series_hint(st) + style_background_hint(style) + edu_option_lines(style, opts) + extra + (f"\n\n{plan}" if plan else "")
+    return (prompt_visuals(slug, feedback) + series_hint(st) + style_background_hint(style) + edu_option_lines(style, opts, st) + extra + (f"\n\n{plan}" if plan else "")
             + ref_hint(slug) + beat_hint(slug, style) + storyboard_hint(slug, st))
 
 
@@ -804,13 +945,24 @@ def style_mcp_tools(style: dict, opts: dict) -> list[str]:
     return out
 
 
-def edu_option_lines(style: dict, opts: dict) -> str:
+def edu_option_lines(style: dict, opts: dict, st: dict) -> str:
     """Option overrides for the built-in edu-video prompt."""
     if not style["options"]:
         return ""
     extra = {"theme": {"light": "배경을 밝은 종이색(#f6f5f1)으로, 글자를 진한 남색(#1d2030)으로 바꾼다 (다른 토큰은 대비를 맞춰 조정)."},
              "captions": {"off": "자막(captions.html)을 넣지 않는다."}}
-    rows = [f"- 핵심 강조색(accent)은 {opts.get('accent')} 를 쓴다."] if opts.get("accent") else []
+    accent = opts.get("accent")
+    if accent and st.get("series_guide"):
+        guide = series_guide(st["series_guide"])
+        spec = STUDIO / "series" / "library" / guide["id"] / "spec.md"
+        if guide.get("measured") and spec.is_file():
+            line = next((s for s in spec.read_text().splitlines() if s.startswith("- 대표 팔레트:")), "")
+            palette = re.findall(r"#[a-fA-F0-9]{6}\b", line)
+            def saturation(color):
+                rgb = [int(color[i:i+2], 16) for i in (1, 3, 5)]
+                return (max(rgb) - min(rgb)) / max(rgb) if max(rgb) else 0
+            accent = max(palette, key=saturation, default=accent)
+    rows = [f"- 핵심 강조색(accent)은 {accent} 를 쓴다."] if accent else []
     rows += [extra[k][opts[k]] for k in extra if opts.get(k) in extra[k]]
     return "\n고른 옵션:\n" + "\n".join("- " + r.lstrip("- ") for r in rows) if rows else ""
 
@@ -848,7 +1000,7 @@ def plan_view(slug: str, st: dict, style: dict, opts: dict) -> dict:
     cols = list(spec.get("columns", [])) + ([] if spec.get("no_note") else [NOTE_COL])
     if series_images(st) and not html_mode(style):
         cols.insert(0, {"key":"series_frame", "label":"시리즈 연출", "type":"select",
-                        "choices":[["", "내용에 맞춰 선택"]] + [[f["title"], f["title"]] for f in SERIES["frames"]]})
+                        "choices":[["", "내용에 맞춰 선택"]] + [[f["title"], f["title"]] for f in series_guide(st["series_guide"])["frames"]]})
     d = lecture_dir(slug)
     rows = []
     if spec.get("rows", "scenes") == "scenes":
@@ -913,7 +1065,9 @@ def resolved_row(r: dict) -> dict:
     return {**r["defaults"], **r["values"]}
 
 
-def plan_text(plan: dict) -> str:
+def plan_text(plan: dict, only=None) -> str:
+    if only:   # 묶음 제작: 이번 실행이 만들 장면 행만
+        plan = {**plan, "rows": [r for r in plan["rows"] if r["id"] in only or r["label"] in only]}
     if not plan["rows"]:
         return ""
     cols = [c for c in plan["columns"] if c["key"] != "note"]
@@ -938,6 +1092,9 @@ def plan_diff(plan: dict, built: dict) -> dict:
         if r["id"] not in plan["changed"]:
             continue
         now, old = resolved_row(r), (built or {}).get(r["id"]) or {}
+        if r["id"] not in (built or {}):   # 묶음 제작이 중간에 멈춰 아직 만들지 않은 장면
+            fb[r["label"]] = "아직 만들지 않은 장면 — 구성표 행대로 새로 만든다" + (f"; 수정 요청: {now['note']}" if now.get("note") else "")
+            continue
         parts = [f"{labels.get(k, k)}: '{old.get(k, '')}' → '{v}'" for k, v in now.items() if k != "note" and v != old.get(k, "")]
         parts.extend(r.get("reasons", []))
         if "시작 시각만 이동" in parts and len(parts) == 1 and r["id"] in built:
@@ -1040,8 +1197,8 @@ def register_measured_series_guide(slug: str) -> dict | None:
     """Persist a measured reference as a reusable series-guide card."""
     d = ref_dir(slug) / "measure"
     contact, cuts = d / "contact.jpg", d / "cuts.jpg"
-    if not contact.exists() or not cuts.exists():
-        return None
+    if not contact.exists():
+        raise ValueError("대표 화면을 추출하지 못했습니다.")
     meta = read_json(ref_dir(slug) / "ref.json", {}) or {}
     st = read_json(lecture_dir(slug) / "lecture.json", {}) or {}
     seed = f"{slug}|{meta.get('measured_at', '')}|{meta.get('url', '')}"
@@ -1049,14 +1206,17 @@ def register_measured_series_guide(slug: str) -> dict | None:
     library_dir = STUDIO / "series" / "library" / guide_id
     library_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy2(contact, library_dir / "contact.jpg")
-    shutil.copy2(cuts, library_dir / "cuts.jpg")
-    source = meta.get("url") or meta.get("video") or f"{slug} 참고 영상"
+    shutil.copy2(d / "spec.md", library_dir / "spec.md")
+    if cuts.exists():
+        shutil.copy2(cuts, library_dir / "cuts.jpg")
+    source = meta.get("measured_source") or meta.get("video") or f"{slug} 참고 영상"
     guide = {
         "id": guide_id,
         "name": f"{st.get('title', slug)} 참고 스타일",
         "source": source,
         "direction": "측정된 참고 영상의 전환·움직임·색상·질감 수치를 기준으로 새 장면의 문법만 재현한다. 원본 장면·문구·인물은 사용하지 않는다.",
         "measured": True,
+        "spec_file": "spec.md",
         "source_lecture": slug,
         "frames": [
             {"id": "contact", "title": "대표 화면", "time": "측정", "rule": "대표 프레임의 색·레이아웃·질감을 참고한다.", "image": f"library/{guide_id}/contact.jpg"},
@@ -1064,9 +1224,11 @@ def register_measured_series_guide(slug: str) -> dict | None:
             {"id": "contact-detail", "title": "스타일 기준", "time": "측정", "rule": "측정 스펙 시트와 함께 스타일 일관성을 유지한다.", "image": f"library/{guide_id}/contact.jpg"},
         ],
     }
-    data = {"guides": [g for g in load_series_library() if g.get("id") != guide_id]}
-    data["guides"].append(guide)
-    write_json(SERIES_LIBRARY_FILE, data)
+    if not cuts.exists():
+        guide["frames"] = [f for f in guide["frames"] if f["id"] != "cuts"]
+    with JOB_LOCK:
+        guides = [g for g in load_series_library(include_removed=True) if g["id"] != guide_id]
+        write_json(SERIES_LIBRARY_FILE, {"guides": [*guides, guide]})
     return guide
 
 
@@ -1658,7 +1820,7 @@ def lecture_view(slug: str) -> dict:
         visuals_prompt = prompt_style(slug, st, style, opts)
     running = [job_view(j) for j in JOBS.values() if j["slug"] == slug and j["status"] == "running"]
     return {
-        "series": series_guide(st.get("series_guide")), "series_library": load_series_library(),
+        "series": series_guide(st.get("series_guide")), "series_library": load_series_library(), "usage": read_usage(slug),
         "state": st, "stages": STAGES, "publish_checks": PUBLISH_CHECKS,
         "sources": sorted(p.name for p in SOURCES.glob("*") if p.is_file() and not p.name.startswith(".")),
         "source_preview": src.read_text(encoding="utf-8")[:6000] if src.exists() else "",
@@ -1733,9 +1895,21 @@ def do_action(slug: str, action: str, body: dict) -> dict:
             save_state(slug, st)
         return {"ok": True}
 
-    if action == "save_series":
-        guide = series_id(body)
+    if action == "delete_series":
         with JOB_LOCK:
+            guide = series_id(body)
+            if not guide or guide == SERIES_ID:
+                raise ValueError("기본 제공 가이드는 보관됩니다.")
+            guides = load_series_library(include_removed=True)
+            for card in guides:
+                if card["id"] == guide:
+                    card["removed"] = True
+            write_json(SERIES_LIBRARY_FILE, {"guides": guides})
+        return {"ok": True}
+
+    if action == "save_series":
+        with JOB_LOCK:
+            guide = series_id(body)
             if any(j["slug"] == slug and j["status"] == "running" for j in JOBS.values()):
                 raise ValueError("현재 작업이 끝난 뒤 시리즈를 변경하세요")
             st = load_state(slug)
@@ -1969,20 +2143,38 @@ def do_action(slug: str, action: str, body: dict) -> dict:
                *(["--bpm-hint", hint] if hint else [])]
         return {"job": run_job(slug, "analyze-music", cmd, ROOT, after=stamp_music)}
 
-    if action == "measure_ref":
-        vid = ref_video(slug)
-        if not vid:
-            raise ValueError("참고 영상 파일을 먼저 올리세요 (mp4·mov·webm)")
-        rng = (read_json(ref_dir(slug) / "ref.json", {}) or {}).get("range", "")
-        out = ref_dir(slug) / "measure"
-        shutil.rmtree(out, ignore_errors=True)
+    if action in ("measure_ref", "measure_youtube"):
+        folder = ref_dir(slug)
+        folder.mkdir(exist_ok=True)
+        staged = folder / ("measure-" + uuid.uuid4().hex)
+        if action == "measure_youtube":
+            source = video_url(str(body.get("url", "")))
+            rng = str(body.get("range", "")).strip()
+            cmd = [py, str(TOOLS / "youtube_reference.py"), source, rng, str(staged)]
+        else:
+            vid = ref_video(slug)
+            if not vid:
+                raise ValueError("참고 영상 파일을 먼저 올리세요 (mp4·mov·webm)")
+            source = vid.name
+            rng = (read_json(folder / "ref.json", {}) or {}).get("range", "")
+            cmd = [py, str(TOOLS / "ref_measure.py"), "measure", str(vid), "--out", str(staged),
+                   *(["--range", rng] if rng else [])]
 
         def stamp_measure():
-            m = read_json(ref_dir(slug) / "ref.json", {}) or {}
-            m["measured_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
-            write_json(ref_dir(slug) / "ref.json", m)
+            if not (staged / "contact.jpg").is_file():
+                raise ValueError("대표 화면을 추출하지 못했습니다.")
+            out = folder / "measure"
+            shutil.rmtree(out, ignore_errors=True)
+            staged.rename(out)
+            m = read_json(folder / "ref.json", {}) or {}
+            m.update(measured_source=source, range=rng, measured_at=time.strftime("%Y-%m-%dT%H:%M:%S"))
+            if action == "measure_youtube":
+                m["url"] = source
+            write_json(folder / "ref.json", m)
             register_measured_series_guide(slug)
-        cmd = [py, str(TOOLS / "ref_measure.py"), "measure", str(vid), "--out", str(out), *(["--range", rng] if rng else [])]
+            current = load_state(slug)
+            unapprove_storyboard(current)
+            save_state(slug, current)
         return {"job": run_job(slug, "measure-ref", cmd, ROOT, after=stamp_measure)}
 
     if action == "make_brief":
@@ -2085,17 +2277,21 @@ def do_action(slug: str, action: str, body: dict) -> dict:
             if not fb:
                 raise ValueError("수정 요청이 있는 장면이 없습니다")
 
-        def remember_plan(sid=style["id"]):
+        def remember_plan(sid=style["id"], ids=None, reset=False):
             # Record the inputs submitted with the job. Edits made while it ran are still pending.
             s2 = load_state(slug)
             if html_mode(style):
                 html_scene_capture.capture(d, html_original(slug, st))
             target_ids = {r["id"] for r in plan["rows"]}
-            if mode in ("changed", "content") and fb:
+            if ids is not None:   # 묶음 제작: 끝난 묶음의 장면만 '만든 장면'으로 기록
+                target_ids = set(ids)
+            elif mode in ("changed", "content") and fb:
                 target_ids = {r["id"] for r in plan["rows"]
                               if r["id"] in fb or r["label"] in fb}
             old_built = dict((s2.get("visual_plan_built") or {}).get(sid) or {})
             old_inputs = dict((s2.get("visual_inputs_built") or {}).get(sid) or {})
+            if reset:   # 전체 다시 제작의 첫 묶음: 이전 제작 기록을 비워, 중간에 멈추면 남은 장면이 '바뀐 행'으로 보이게 한다
+                old_built, old_inputs = {}, {}
             built_rows = dict(old_built)
             input_rows = dict(old_inputs.get("rows") or {})
             for r in plan["rows"]:
@@ -2111,6 +2307,8 @@ def do_action(slug: str, action: str, body: dict) -> dict:
             }
             saved = (s2.get("visual_plan") or {}).get(sid, {})
             for row in plan["rows"]:
+                if row["id"] not in target_ids:   # 아직 만들지 않은 묶음의 수정 요청은 남겨 둔다
+                    continue
                 vals = saved.get(row["id"], {})
                 if vals.get("note") == row["values"].get("note"):
                     vals.pop("note", None)
@@ -2127,21 +2325,43 @@ def do_action(slug: str, action: str, body: dict) -> dict:
         st.setdefault("feedback", []).append({"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "style": style["id"], "items": fb}) if fb else None
         mark_changed(st, "visuals")
         save_state(slug, st)
+        v = style_vars(slug, st, style, opts)
         if edu:
-            v = style_vars(slug, st, style, opts)
             mcp = style_mcp_tools(style, opts)
             if paid_notice(style, opts) and not body.get("paid_ok"):
                 raise ValueError("유료 사용 확인이 필요합니다 — 화면의 확인 창에서 승인하세요")
             if style.get("prompt"):
                 (d / "assets" / "images").mkdir(parents=True, exist_ok=True)
-            cmd = generation_cmd(cfg, edu_prompt(slug, st, style, opts, fb),
-                             images=[] if html_mode(style) else series_images(st), bash=["npx hyperframes:*", "npx --yes hyperframes:*", *fill(style.get("bash", []), v)],
-                             tools=",".join(["Read", "Write", "Edit", "Glob", "Grep", *(["ToolSearch", *mcp] if mcp else [])]))
-            return {"job": run_job(slug, "claude-visuals", cmd, ROOT, after=remember_plan)}
-        v = style_vars(slug, st, style, opts)
-        cmd = generation_cmd(cfg, prompt_style(slug, st, style, opts, fb), images=series_images(st), bash=fill(style.get("bash", []), v),
-                         add_dirs=[Path(v["skill"]), d, MOTION_RULES.parent])
-        return {"job": run_job(slug, "claude-visuals", cmd, Path(v["work"]), after=remember_plan, meta={"style": style["id"]})}
+
+        # 묶음 제작 (docs/TOKEN_SAVING.md): 대상 장면을 build_batch 개씩 나눠 짧은 실행 여러 번으로 만든다.
+        # 1 묶음(전체 제작일 때)은 공통 키트·루트 타임라인·BUILD_KIT.md 를 만들고 설계 모델을, 나머지는 구현 모델을 쓴다.
+        targets = [r["id"] for r in plan["rows"] if not fb or r["id"] in fb or r["label"] in fb]
+        size = max(0, int(cfg.get("build_batch") or 0))
+        can_batch = not html_mode(style) and plan["rows_from"] == "scenes"
+        groups = [targets[i:i + size] for i in range(0, len(targets), size)] if can_batch and size and len(targets) > size else [targets]
+        kit = (d if edu else Path(v["work"])) / KIT_FILE
+        kit_ready = kit.exists() and mode != "full"
+        n = len(groups)
+        steps = []
+        for i, ids in enumerate(groups, 1):
+            sub_fb = {k: t for k, t in fb.items() if k in ids} if fb else None
+            only = set(ids) if n > 1 and (i > 1 or fb) else None
+            note = batch_note(kit, ids, i, n, kit_ready, bool(fb)) if can_batch else ""
+            model = cfg.get("claude_plan_model", "") if (i == 1 and not fb) else cfg.get("claude_build_model", "")
+            if edu:
+                cmd = generation_cmd(cfg, edu_prompt(slug, st, style, opts, sub_fb, only) + note,
+                                     images=[] if html_mode(style) else series_images(st), bash=["npx hyperframes:*", "npx --yes hyperframes:*", *fill(style.get("bash", []), v)],
+                                     tools=",".join(["Read", "Write", "Edit", "Glob", "Grep", *(["ToolSearch", *mcp] if mcp else [])]), model=model, no_mcp=True)
+            else:
+                cmd = generation_cmd(cfg, prompt_style(slug, st, style, opts, sub_fb, only) + note, images=series_images(st), bash=fill(style.get("bash", []), v),
+                                     add_dirs=[Path(v["skill"]), d, MOTION_RULES.parent], model=model, no_mcp=True)
+            label = f"{ids[0]}–{ids[-1]} ({len(ids)}장면)" if ids else "전체"
+            reset = i == 1 and mode == "full"
+            steps.append({"label": label, "cmd": cmd, "after": (lambda ids=ids, reset=reset: remember_plan(ids=set(ids), reset=reset)) if n > 1 else None})
+        after = None if n > 1 else remember_plan
+        if edu:
+            return {"job": run_job(slug, "claude-visuals", steps[0]["cmd"], ROOT, after=after, steps=steps)}
+        return {"job": run_job(slug, "claude-visuals", steps[0]["cmd"], Path(v["work"]), after=after, meta={"style": style["id"]}, steps=steps)}
 
     if action == "snapshot":
         if not edu:
@@ -2388,7 +2608,9 @@ class Handler(BaseHTTPRequestHandler):
     def send_file(self, path: Path):
         if not path.is_file():
             return self.send_json({"error": "not found"}, HTTPStatus.NOT_FOUND)
-        ctype = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+        ctype = mimetypes.guess_type(path.name)[0] or ("text/markdown" if path.suffix == ".md" else "application/octet-stream")
+        if ctype.startswith("text/") and "charset" not in ctype:
+            ctype += "; charset=utf-8"  # 한글 spec.md 가 브라우저에서 깨지지 않게
         size = path.stat().st_size
         rng = self.headers.get("Range")
         start, end = 0, size - 1
