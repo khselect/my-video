@@ -1,0 +1,131 @@
+{
+  "file": "video.mp4",
+  "measured": "2026-11-30T10:59:39",
+  "range": {
+    "start": 0.0,
+    "seconds": 8.0
+  },
+  "source": {
+    "seconds": 18.93,
+    "width": 320,
+    "height": 240,
+    "fps": 15.0,
+    "has_audio": false
+  },
+  "analysis_fps": 15.0,
+  "transitions": [],
+  "transition_kinds": {
+    "cut": 0,
+    "gradual": 0,
+    "fade-black": 0,
+    "flash": 0
+  },
+  "shots": [
+    {
+      "start": 0.0,
+      "seconds": 8.0,
+      "motion": 6.335
+    }
+  ],
+  "shot_seconds": {
+    "mean": 8.0,
+    "median": 8.0,
+    "p90": 8.0,
+    "max": 8.0
+  },
+  "transitions_per_minute": 0.0,
+  "animation": {
+    "holds": {
+      "1s": 27,
+      "2s": 9,
+      "3s": 1,
+      "4s": 1,
+      "5s": 2,
+      "6s": 1
+    },
+    "mode": 1,
+    "change_threshold": 7.115,
+    "mode_share": 0.66,
+    "effective_fps": 15.0,
+    "note": "매 프레임 움직임 (부드러운 보간)"
+  },
+  "still_jitter": {
+    "level": 0.644,
+    "metric": "매 프레임 바뀌는 픽셀 비율 (480×270, |차이|>2)",
+    "note": "화면 전체가 매 프레임 조금씩 바뀜 — 그레인·보일링·핸드헬드 (어느 것인지는 추정)"
+  },
+  "motion_per_second": [
+    5.968,
+    8.817,
+    5.797,
+    4.732,
+    5.016,
+    7.341,
+    5.582,
+    6.978
+  ],
+  "motion": {
+    "mean": 6.279,
+    "median": 5.883,
+    "p90": 7.784,
+    "max": 8.817
+  },
+  "ending": {
+    "motion": 6.28,
+    "last_luma": 110.2,
+    "fades_to_black": false,
+    "transitions_in_last_2s": []
+  },
+  "colour": {
+    "palette": [
+      {
+        "hex": "#777881",
+        "share": 0.256
+      },
+      {
+        "hex": "#646068",
+        "share": 0.179
+      },
+      {
+        "hex": "#95959D",
+        "share": 0.178
+      },
+      {
+        "hex": "#4C4850",
+        "share": 0.116
+      },
+      {
+        "hex": "#292B40",
+        "share": 0.096
+      },
+      {
+        "hex": "#BDC0C7",
+        "share": 0.09
+      },
+      {
+        "hex": "#1E1922",
+        "share": 0.061
+      },
+      {
+        "hex": "#851A35",
+        "share": 0.024
+      }
+    ],
+    "saturation": 0.175,
+    "value": 0.477,
+    "white_ratio": 0.013,
+    "dark_ratio": 0.031
+  },
+  "thresholds": {
+    "size": [
+      96,
+      54
+    ],
+    "cut_abs": 6.0,
+    "cut_rel": 4.0,
+    "grad_rel": 2.2,
+    "grad_add": 4.0,
+    "hold_eps": 0.35,
+    "moving_min": 1.0
+  }
+}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1280, initial-scale=1">
+  <title>현장 운영데이터에서 의사결정까지</title>
+  <style>
+    @font-face {
+      font-family: Pretendard;
+      src: url("../style-style/film/assets/fonts/Pretendard-Black.woff2") format("woff2");
+      font-weight: 900;
+    }
+
+    html, body {
+      width: 1280px;
+      height: 720px;
+      margin: 0;
+      overflow: hidden;
+      background: #050505;
+    }
+
+    body {
+      position: relative;
+      color: #fff;
+      font-family: Pretendard, "Apple SD Gothic Neo", sans-serif;
+    }
+
+    /* Keep the railcar and the baked-in chart above the frame's original captions. */
+    .frame {
+      position: absolute;
+      top: 52px;
+      left: 104px;
+      width: 1073px;
+      height: 328px;
+      overflow: hidden;
+      mask-image: linear-gradient(to right, transparent, #000 3%, #000 86%, transparent);
+    }
+
+    .frame img {
+      position: absolute;
+      top: -123px;
+      left: -55px;
+      display: block;
+      width: 1869px;
+      height: 1051px;
+      mask-image: linear-gradient(to bottom, transparent 11.7%, #000 14%, #000 40%, transparent 42.9%);
+    }
+
+    body::before {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      inset: 55% 0 0;
+      background: linear-gradient(to top, rgb(0 0 0 / 85%), transparent);
+    }
+
+    h1 {
+      position: absolute;
+      z-index: 2;
+      top: 366px;
+      inset-inline: 64px;
+      margin: 0;
+      text-align: center;
+      font-size: 122px;
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .result { font-size: 132px; }
+    .accent { color: #3EE07C; }
+  </style>
+</head>
+<body>
+  <div class="frame" aria-hidden="true"><img src="frames/f1.jpg" alt=""></div>
+  <h1>현장 운영데이터에서<br><span class="result"><span class="accent">의사결정</span>까지</span></h1>
+</body>
+</html>

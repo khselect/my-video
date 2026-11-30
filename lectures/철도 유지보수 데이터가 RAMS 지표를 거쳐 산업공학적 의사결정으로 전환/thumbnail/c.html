@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1280, initial-scale=1">
+  <title>현장 운영데이터에서 의사결정까지</title>
+  <style>
+    @font-face {
+      font-family: Pretendard;
+      src: url("../style-style/film/assets/fonts/Pretendard-Bold.woff2") format("woff2");
+      font-weight: 700;
+    }
+
+    @font-face {
+      font-family: Pretendard;
+      src: url("../style-style/film/assets/fonts/Pretendard-Black.woff2") format("woff2");
+      font-weight: 900;
+    }
+
+    html, body {
+      width: 1280px;
+      height: 720px;
+      margin: 0;
+      overflow: hidden;
+      background: #363C45;
+    }
+
+    body {
+      position: relative;
+      background: linear-gradient(to bottom, #545C68, #454C56 45%, #363C45);
+      color: #FFFFFF;
+      font-family: Pretendard, "Apple SD Gothic Neo", sans-serif;
+    }
+
+    .backdrop {
+      position: absolute;
+      inset: 0;
+      filter: blur(6px);
+      opacity: 0.45;
+    }
+
+    .data-flow {
+      position: absolute;
+      top: 76px;
+      left: 64px;
+    }
+
+    .diagram-label { fill: #E8E8E8; font-size: 32px; font-weight: 700; }
+    .chart-value { fill: #FFFFFF; font-size: 96px; font-weight: 900; letter-spacing: -0.04em; }
+
+    h1 {
+      position: absolute;
+      top: 348px;
+      left: 64px;
+      margin: 0;
+      font-size: 126px;
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: -0.035em;
+      white-space: nowrap;
+    }
+
+    .result { font-size: 152px; }
+    .accent { color: #3EE07C; }
+  </style>
+</head>
+<body>
+  <svg class="backdrop" width="1280" height="720" viewBox="0 0 1920 1080" aria-hidden="true"
+       fill="none" stroke-width="4" stroke-linejoin="round">
+    <polyline stroke="#B8322E" points="-96,300 120,340 300,290 480,420 660,380 840,480 1020,430 1200,520 1380,470 1560,560 1740,500 2016,560"/>
+    <polyline stroke="#2F9E5A" points="-96,430 90,380 250,410 420,300 590,340 760,250 930,290 1100,210 1270,260 1440,190 1610,230 1780,170 2016,200"/>
+  </svg>
+
+  <svg class="data-flow" width="1152" height="246" viewBox="0 0 1152 246" role="img"
+       aria-label="현장 고장·운행·정비 기록 데이터베이스와 101편성 가용도 약 99.2퍼센트 비율 그래프">
+    <text class="diagram-label" x="215" y="32" text-anchor="middle">고장 · 운행 · 정비</text>
+    <g fill="none" stroke="#8A8F98" stroke-width="3">
+      <path d="M48 82v114c0 17 75 31 167 31s167-14 167-31V82"/>
+      <ellipse cx="215" cy="82" rx="167" ry="31"/>
+      <path d="M48 120c0 17 75 31 167 31s167-14 167-31
+               M48 158c0 17 75 31 167 31s167-14 167-31"/>
+      <path d="M382 139C506 139 553 174 690 174" stroke-width="2"/>
+    </g>
+    <circle cx="543" cy="156" r="6" fill="#3EE07C"/>
+
+    <g transform="translate(690 0)">
+      <text class="diagram-label" x="0" y="32">101편성 가용도</text>
+      <text class="chart-value" x="0" y="132">≈99.2%</text>
+
+      <!-- 장면 s33의 반올림 수치. 전체 폭 460px 중 운행 비율은 456.32px. -->
+      <rect y="161" width="456.32" height="26" fill="#2A2D33" opacity="0.6"/>
+      <rect y="161" width="460" height="26" fill="none" stroke="#8A8F98" stroke-width="2"/>
+      <path d="M456.32 153v38" stroke="#E8E8E8" stroke-width="2"/>
+      <path d="M0 193v26 M46 193v16 M92 193v16 M138 193v16 M184 193v16
+               M230 193v26 M276 193v16 M322 193v16 M368 193v16 M414 193v16 M460 193v26"
+            fill="none" stroke="#B8322E" stroke-width="3"/>
+    </g>
+  </svg>
+
+  <h1>현장 운영데이터에서<br><span class="result"><span class="accent">의사결정</span>까지</span></h1>
+</body>
+</html>

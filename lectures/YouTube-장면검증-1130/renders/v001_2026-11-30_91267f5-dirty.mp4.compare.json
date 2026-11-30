@@ -1,0 +1,182 @@
+{
+  "reference": "video.mp4",
+  "result": "v001_2026-11-30_91267f5-dirty.mp4",
+  "tolerance": 0.2,
+  "metrics": [
+    {
+      "metric": "transitions_per_minute",
+      "reference": 0.0,
+      "result": 0.0,
+      "diff": 0.0,
+      "ok": true
+    },
+    {
+      "metric": "shot_seconds_median",
+      "reference": 8.0,
+      "result": 8.0,
+      "diff": 0.0,
+      "ok": true
+    },
+    {
+      "metric": "effective_fps",
+      "reference": 15.0,
+      "result": null,
+      "diff": null,
+      "ok": null
+    },
+    {
+      "metric": "motion_mean",
+      "reference": 6.279,
+      "result": 0.015,
+      "diff": -0.998,
+      "ok": false
+    },
+    {
+      "metric": "motion_median",
+      "reference": 5.883,
+      "result": 0.015,
+      "diff": -0.997,
+      "ok": false
+    },
+    {
+      "metric": "motion_p90",
+      "reference": 7.784,
+      "result": 0.015,
+      "diff": -0.998,
+      "ok": false
+    },
+    {
+      "metric": "still_jitter",
+      "reference": 0.644,
+      "result": 0.0,
+      "diff": -1.0,
+      "ok": false
+    },
+    {
+      "metric": "saturation",
+      "reference": 0.175,
+      "result": 0.067,
+      "diff": -0.617,
+      "ok": false
+    },
+    {
+      "metric": "value",
+      "reference": 0.477,
+      "result": 0.751,
+      "diff": 0.574,
+      "ok": false
+    },
+    {
+      "metric": "white_ratio",
+      "reference": 0.013,
+      "result": 0.0,
+      "diff": -1.0,
+      "ok": false
+    }
+  ],
+  "motion_timeline": [
+    {
+      "bin": 1,
+      "reference": 5.968,
+      "result": 0.014,
+      "diff": -0.998,
+      "ok": false
+    },
+    {
+      "bin": 2,
+      "reference": 8.817,
+      "result": 0.015,
+      "diff": -0.998,
+      "ok": false
+    },
+    {
+      "bin": 3,
+      "reference": 5.797,
+      "result": 0.015,
+      "diff": -0.997,
+      "ok": false
+    },
+    {
+      "bin": 4,
+      "reference": 4.732,
+      "result": 0.015,
+      "diff": -0.997,
+      "ok": false
+    },
+    {
+      "bin": 5,
+      "reference": 5.016,
+      "result": 0.015,
+      "diff": -0.997,
+      "ok": false
+    },
+    {
+      "bin": 6,
+      "reference": 7.341,
+      "result": 0.015,
+      "diff": -0.998,
+      "ok": false
+    },
+    {
+      "bin": 7,
+      "reference": 5.582,
+      "result": 0.015,
+      "diff": -0.997,
+      "ok": false
+    },
+    {
+      "bin": 8,
+      "reference": 6.978,
+      "result": 0.015,
+      "diff": -0.998,
+      "ok": false
+    },
+    {
+      "bin": 9,
+      "reference": 0.0,
+      "result": 0.0,
+      "diff": null,
+      "ok": true
+    },
+    {
+      "bin": 10,
+      "reference": 0.0,
+      "result": 0.0,
+      "diff": null,
+      "ok": true
+    }
+  ],
+  "palette_distance": 29.2,
+  "palette_ok": true,
+  "off": [
+    "motion_mean",
+    "motion_median",
+    "motion_p90",
+    "still_jitter",
+    "saturation",
+    "value",
+    "white_ratio",
+    "motion_bin_1",
+    "motion_bin_2",
+    "motion_bin_3",
+    "motion_bin_4",
+    "motion_bin_5",
+    "motion_bin_6",
+    "motion_bin_7",
+    "motion_bin_8"
+  ],
+  "kinds": {
+    "reference": {
+      "cut": 0,
+      "gradual": 0,
+      "fade-black": 0,
+      "flash": 0
+    },
+    "result": {
+      "cut": 0,
+      "gradual": 0,
+      "fade-black": 0,
+      "flash": 0
+    }
+  }
+}

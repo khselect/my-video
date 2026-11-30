@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1280, initial-scale=1">
+  <title>현장 운영데이터에서 의사결정까지</title>
+  <style>
+    @font-face {
+      font-family: Pretendard;
+      src: url("../style-style/film/assets/fonts/Pretendard-Black.woff2") format("woff2");
+      font-weight: 900;
+    }
+
+    html, body {
+      width: 1280px;
+      height: 720px;
+      margin: 0;
+      overflow: hidden;
+      background: #050505;
+    }
+
+    body {
+      position: relative;
+      color: #fff;
+      font-family: Pretendard, "Apple SD Gothic Neo", sans-serif;
+    }
+
+    .chart {
+      position: absolute;
+      inset: 0;
+      filter: blur(4px);
+      opacity: 0.45;
+      mask-image: linear-gradient(to right, transparent 15%, #000 80%);
+    }
+
+    body::before {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      inset: 55% 0 0;
+      background: linear-gradient(to top, rgb(0 0 0 / 85%), transparent);
+    }
+
+    h1 {
+      position: absolute;
+      z-index: 2;
+      top: 182px;
+      inset-inline: 64px;
+      margin: 0;
+      font-size: 140px;
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .result { font-size: 176px; }
+    .accent { color: #3EE07C; }
+  </style>
+</head>
+<body>
+  <svg class="chart" width="1280" height="720" viewBox="0 0 1920 1080" aria-hidden="true"
+       fill="none" stroke-width="4" stroke-linejoin="round">
+    <polyline stroke="#B8322E" points="-96,300 120,340 300,290 480,420 660,380 840,480 1020,430 1200,520 1380,470 1560,560 1740,500 2016,560"/>
+    <polyline stroke="#2F9E5A" points="-96,430 90,380 250,410 420,300 590,340 760,250 930,290 1100,210 1270,260 1440,190 1610,230 1780,170 2016,200"/>
+  </svg>
+  <h1>현장 운영데이터에서<br><span class="result"><span class="accent">의사결정</span>까지</span></h1>
+</body>
+</html>

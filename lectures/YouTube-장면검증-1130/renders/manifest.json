@@ -1,0 +1,51 @@
+{
+  "versions": [
+    {
+      "version": "v001",
+      "file": "v001_2026-11-30_91267f5-dirty.mp4",
+      "kind": "derived",
+      "derived_from": null,
+      "created": "2026-11-30T11:08:15",
+      "source": {
+        "commit": "91267f5",
+        "dirty": true,
+        "branch": "main",
+        "changed": [
+          "\"lectures/YouTube-\\354\\236\\245\\353\\251\\264\\352\\262\\200\\354\\246\\235-1130/\""
+        ]
+      },
+      "original_path": "/Users/sielain/video-tools/my-video/lectures/YouTube-장면검증-1130/build/guide-color-proof/guide.mp4",
+      "note": "YouTube 가이드 강조색 검증 · 8초",
+      "bytes": 58602,
+      "sha256": "a5073f22137830fb906c2b00ed4d2d0d37b76f067b927eaa8ad2941106d6de79",
+      "seconds": 8.0,
+      "resolution": "1920x1080",
+      "has_audio": false,
+      "qa": {
+        "overall": "warn",
+        "blank": "pass",
+        "freeze": "warn",
+        "loudness": "warn",
+        "messages": [
+          "멈춤: 4초 이상 멈춘 구간 1개",
+          "음량: 오디오 트랙 없음"
+        ]
+      },
+      "ref_compare": {
+        "off": 15,
+        "metrics": [
+          "움직임 양 평균",
+          "움직임 양 중앙값",
+          "움직임 양 상위10%",
+          "매 프레임 바뀌는 픽셀 비율(그레인)",
+          "평균 채도",
+          "평균 명도",
+          "흰색 비율"
+        ],
+        "motion_bins_off": 8,
+        "palette_ok": true,
+        "tolerance": 0.2
+      }
+    }
+  ]
+}
