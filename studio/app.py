@@ -87,14 +87,32 @@ SLUG_RE = re.compile(r"(?!\.{1,2}\Z)(?! )(?!.* \Z)[A-Za-z0-9가-힣 ._-]{1,80}")
 
 # ---------------- config / state ----------------
 
+# 장면 제작 토큰 절감 권장값 (docs/TOKEN_SAVING.md). 이 PC 설정의 '권장값으로' 버튼과 설정 이전에 쓴다.
+TOKEN_DEFAULTS = {k: DEFAULT_CONFIG[k] for k in ("build_batch", "claude_plan_model", "claude_build_model",
+                                                 "codex_plan_model", "codex_build_model")}
+CONFIG_VERSION = 2   # 2: 토큰 절감 칸이 비어 있거나 0 으로 저장된 옛 설정을 권장값으로 되돌림 (2026-11-30)
+
+
 def load_config() -> dict:
     cfg = dict(DEFAULT_CONFIG)
     if CONFIG.exists():
-        cfg.update(json.loads(CONFIG.read_text(encoding="utf-8")))
+        saved = json.loads(CONFIG.read_text(encoding="utf-8"))
+        if int(saved.get("config_version") or 1) < CONFIG_VERSION:
+            # 칸이 추가되기 전 열어 둔 설정 창에서 저장하면 빈 값·0 이 남아 절감이 꺼진다 → 한 번만 권장값으로.
+            # 이후 사용자가 직접 0·기본값을 고르면 그대로 둔다.
+            for k in TOKEN_DEFAULTS:
+                if saved.get(k) in ("", 0, None):
+                    saved.pop(k, None)
+            saved["config_version"] = CONFIG_VERSION
+            CONFIG.write_text(json.dumps(saved, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        cfg.update(saved)
+    cfg["config_version"] = CONFIG_VERSION
+    cfg["token_defaults"] = TOKEN_DEFAULTS
     return cfg
 
 
 def save_config(cfg: dict) -> None:
+    cfg = {k: v for k, v in cfg.items() if k != "token_defaults"}   # 화면 표시용, 저장하지 않는다
     CONFIG.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
