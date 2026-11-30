@@ -1,6 +1,7 @@
 // Lecture Studio 브랜드 이미지를 SVG 원본에서 PNG로 렌더한다 (Chrome + puppeteer-core).
 //   node tools/render_brand.mjs   → studio/assets/lecture-studio-icon.png (512×512),
-//                                    studio/assets/lecture-studio-link-logo.png (1734×907; JPEG 변환은 sips)
+//                                    studio/assets/lecture-studio-link-logo.png (1734×907),
+//                                    studio/assets/youtube-profile-sielain.png (1254×1254; JPEG 변환은 sips)
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -8,7 +9,7 @@ import puppeteer from "puppeteer-core";
 
 const assets = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "studio", "assets");
 const chrome = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const jobs = [["lecture-studio-icon", 512, 512, true], ["lecture-studio-link-logo", 1734, 907, false]];
+const jobs = [["lecture-studio-icon", 512, 512, true], ["lecture-studio-link-logo", 1734, 907, false], ["youtube-profile-sielain", 1254, 1254, false]];
 
 const browser = await puppeteer.launch({ executablePath: chrome, headless: true, args: ["--no-sandbox"] });
 try {

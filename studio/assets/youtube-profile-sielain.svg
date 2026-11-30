@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254" width="1254" height="1254">
+  <!-- 유튜브 채널 프로필: Lecture Studio 아이콘과 같은 앰버→오렌지. 원형으로 잘려도 곡선·포인트가 남도록 중앙 92% 안에 배치.
+       렌더: tools/render_brand.mjs → youtube-profile-sielain.jpg -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FDBA2D"/>
+      <stop offset="1" stop-color="#EA6A0C"/>
+    </linearGradient>
+  </defs>
+  <rect width="1254" height="1254" fill="url(#bg)"/>
+  <g transform="translate(627 627) scale(0.92) translate(-627 -627)">
+    <g fill="none" stroke="#FFFFFF" stroke-linecap="butt" stroke-linejoin="miter">
+      <path d="M150 190 V1018 H1115" stroke-width="22"/>
+      <path d="M152 240 C260 650 480 900 800 932 C900 950 1000 962 1115 963" stroke-width="22"/>
+    </g>
+    <circle cx="798" cy="932" r="34" fill="#1C2130" stroke="#FFFFFF" stroke-width="10"/>
+  </g>
+</svg>

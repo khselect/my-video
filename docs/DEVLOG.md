@@ -38,6 +38,7 @@
 | [23. 장면 검수·부분 제작·승인 기록](#23-장면-검수부분-제작승인-기록-2026-11-19) | 구현 · 실제 렌더와 Chrome에서 검증 | `studio/app.py`, `studio/index.html`, `tools/qa_render.py`, `tools/scene_timeline.py` |
 | [25. Lecture Studio 화면별 사용법 영상](#25-lecture-studio-화면별-사용법-영상-2026-11-19) | 장면 제작·검수 완료 | `lectures/Lecture_Studio_화면별사용법/` |
 | [Lecture Studio 아이콘·상단 주황 계열로 분리](#lecture-studio-아이콘상단-주황-계열로-분리-2026-11-30) | 완료 (Chrome 캡처로 밝은·어두운 모드 확인) | `studio/assets/lecture-studio-icon.svg`, `lecture-studio-link-logo.svg`, `tools/render_brand.mjs`, `index.html` 상단 |
+| [유튜브 프로필도 주황 계열로](#유튜브-프로필도-주황-계열로-2026-11-30) | 완료 (렌더 확인, 원형 크롭 여유 계산) | `studio/assets/youtube-profile-sielain.svg`·`.jpg`, `tools/render_brand.mjs` |
 | [장면 제작 토큰 절감](#장면-제작-토큰-절감-2026-11-30) | 구현 (Codex 모델 분리 포함) · 시뮬레이션·실호출 검증, 실제 제작 비교 미측정 | `app.py` `run_job`·`batch_note`·`generation_cmd`, `index.html` `usageBox`, [TOKEN_SAVING.md](TOKEN_SAVING.md) |
 | [기본 시리즈 가이드 측정 Markdown](#기본-시리즈-가이드-측정-markdown-2026-11-30) | 완료 (재측정 일치·시험 서버로 다운로드 확인) | `studio/series/library/studio-lecture/spec.md`, `index.html` `seriesPanel()`, `app.py` `send_file()` |
 | [Lecture Studio 사용법 영상 시리즈 적용](#lecture-studio-사용법-영상-시리즈-적용-2026-11-20) | 장면 제작·검수 완료 | 강의 프로젝트의 `storyboard.md`, `REVIEW.md` |
@@ -469,7 +470,19 @@ YouTube에 자료를 올릴 때 영상마다 제목·설명·태그를 다시 �
 - **링크 로고** `lecture-studio-link-logo.svg` → `.jpg`(1734×907, 136KB): 짙은 갈색 배경에 주황 아이콘, 흰 `Lecture Studio`, 앰버 `sielain.com`. 기존 파일명을 유지해서 `og:image` 경로는 그대로다.
 - **앱 상단**: 제목 왼쪽에 아이콘(30px), 하단에 주황 강조선 3px을 넣었다. 탭 아이콘은 SVG, 대체용으로 PNG 512와 apple-touch-icon을 둔다.
 - **렌더**: 이 PC에는 ImageMagick·rsvg·PIL이 없다. 그래서 `tools/render_brand.mjs`(Chrome + puppeteer-core)로 SVG를 PNG로 찍고 `sips`로 JPEG로 바꾼다. 샌드박스 안에서는 Chrome이 뜨지 않아 밖에서 실행했다.
-- 유튜브 채널 프로필 `youtube-profile-sielain.jpg`는 시엘아인 브랜드라 그대로 둔다(탭 아이콘으로만 더 쓰지 않음).
+- 유튜브 채널 프로필 `youtube-profile-sielain.jpg`는 처음엔 그대로 뒀다가, 같은 날 아래 "유튜브 프로필도 주황 계열로"에서 바꿨다.
 
 **검증**: 렌더 결과 두 장을 눈으로 확인했다. 시험 서버(8799)에서 `/assets/lecture-studio-icon.svg`가 200 `image/svg+xml`로 응답했다. 상단을 Chrome 헤드리스로 밝은·어두운 모드에서 캡처해 아이콘·강조선을 확인했다.
 
+## 유튜브 프로필도 주황 계열로 (2026-11-30)
+
+**왜**: 채널 프로필(파란 배경·주황 포인트)도 sielain.com 로고와 같아 보여, Lecture Studio 아이콘과 같은 색 체계로 맞췄다.
+
+- **원본** `studio/assets/youtube-profile-sielain.svg`를 새로 두었다. 앰버 `#FDBA2D` → 오렌지 `#EA6A0C` 배경, 흰 축·신뢰도 곡선, 짙은 남색 `#1C2130` 포인트(흰 테두리). 이전 이미지의 곡선 배치는 유지했다.
+- 유튜브는 원형으로 자르므로 그림을 중앙 92%로 줄였다. 가장 먼 축 모서리가 중심에서 566px로, 원 반지름 627px 안에 든다.
+- `tools/render_brand.mjs`에 1254×1254 렌더를 추가했다. JPEG는 `sips -s format jpeg -s formatOptions 90`으로 만들었다(88KB). 파일명은 그대로다.
+- 작업 트리에서 이 JPEG가 지워진 상태였는데(원인 미상), 같은 이름으로 다시 만들었다.
+
+**검증**: 렌더 결과를 눈으로 확인했다. 1254×1254px, 88KB라 유튜브 조건(98×98px 이상·4MB 이하)을 만족한다.
+
+**남은 일**: 유튜브 스튜디오 → 맞춤설정 → 브랜딩에서 사진을 직접 바꿔야 한다(업로드는 하지 않았다).
