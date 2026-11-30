@@ -4,7 +4,9 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Lecture Studio</title>
-<link rel="icon" href="/assets/youtube-profile-sielain.jpg" type="image/jpeg" />
+<link rel="icon" href="/assets/lecture-studio-icon.svg" type="image/svg+xml" />
+<link rel="icon" href="/assets/lecture-studio-icon.png" type="image/png" sizes="512x512" />
+<link rel="apple-touch-icon" href="/assets/lecture-studio-icon.png" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Lecture Studio — sielain.com" />
 <meta property="og:description" content="문서에서 진행자 없는 애니메이션 영상을 만드는 Lecture Studio" />
@@ -30,7 +32,8 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; }
-  header { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+  header { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--line); box-shadow: inset 0 -3px 0 #F28C1B; }
+  header .brandIcon { flex: none; border-radius: 7px; margin-right: -2px; }
   header h1 { font-size: 18px; margin: 0; }
   header .sub { color: var(--muted); font-size: 13px; }
   .layout { display: block; min-height: calc(100vh - 56px); }
@@ -192,7 +195,7 @@ main {min-width:0}
 </style>
 </head>
 <body>
-<header><h1>Lecture Studio</h1><span class="sub">문서 → 진행자 없는 애니메이션 영상 · 단계마다 사람이 승인</span><button id="jobReopen" class="mini" onclick="showJob()">진행 중인 작업 보기</button><a class="mini" id="manageProjects" href="?settings=1" target="studioSettings" onclick="return openSettings(event)">프로젝트 · 설정 ↗</a></header>
+<header><img class="brandIcon" src="/assets/lecture-studio-icon.svg" alt="" width="30" height="30"><h1>Lecture Studio</h1><span class="sub">문서 → 진행자 없는 애니메이션 영상 · 단계마다 사람이 승인</span><button id="jobReopen" class="mini" onclick="showJob()">진행 중인 작업 보기</button><a class="mini" id="manageProjects" href="?settings=1" target="studioSettings" onclick="return openSettings(event)">프로젝트 · 설정 ↗</a></header>
 <div class="layout">
   <aside>
     <h3 style="margin-top:0">프로젝트</h3>

@@ -37,6 +37,7 @@
 | [24. 제작 도구 선택](#24-제작-도구-선택) | 구현 | `studio/app.py`, `studio/index.html` |
 | [23. 장면 검수·부분 제작·승인 기록](#23-장면-검수부분-제작승인-기록-2026-11-19) | 구현 · 실제 렌더와 Chrome에서 검증 | `studio/app.py`, `studio/index.html`, `tools/qa_render.py`, `tools/scene_timeline.py` |
 | [25. Lecture Studio 화면별 사용법 영상](#25-lecture-studio-화면별-사용법-영상-2026-11-19) | 장면 제작·검수 완료 | `lectures/Lecture_Studio_화면별사용법/` |
+| [Lecture Studio 아이콘·상단 주황 계열로 분리](#lecture-studio-아이콘상단-주황-계열로-분리-2026-11-30) | 완료 (Chrome 캡처로 밝은·어두운 모드 확인) | `studio/assets/lecture-studio-icon.svg`, `lecture-studio-link-logo.svg`, `tools/render_brand.mjs`, `index.html` 상단 |
 | [장면 제작 토큰 절감](#장면-제작-토큰-절감-2026-11-30) | 구현 (Codex 모델 분리 포함) · 시뮬레이션·실호출 검증, 실제 제작 비교 미측정 | `app.py` `run_job`·`batch_note`·`generation_cmd`, `index.html` `usageBox`, [TOKEN_SAVING.md](TOKEN_SAVING.md) |
 | [기본 시리즈 가이드 측정 Markdown](#기본-시리즈-가이드-측정-markdown-2026-11-30) | 완료 (재측정 일치·시험 서버로 다운로드 확인) | `studio/series/library/studio-lecture/spec.md`, `index.html` `seriesPanel()`, `app.py` `send_file()` |
 | [Lecture Studio 사용법 영상 시리즈 적용](#lecture-studio-사용법-영상-시리즈-적용-2026-11-20) | 장면 제작·검수 완료 | 강의 프로젝트의 `storyboard.md`, `REVIEW.md` |
@@ -459,4 +460,16 @@ YouTube에 자료를 올릴 때 영상마다 제목·설명·태그를 다시 �
   - 기존 Codex 로그에서 `{'model': 'gpt-6.2-sol', 'total_tokens': 201906}`을 읽었다.
   - `codex exec -m gpt-6.2-sol`의 실행 머리말이 `model: gpt-6.2-sol`로 나와 옵션 인식을 확인했다. 다만 작업 공간 크레딧 소진("out of credits")으로 실제 제작은 돌리지 못했다.
   - `node --check`를 통과했다.
+
+## Lecture Studio 아이콘·상단 주황 계열로 분리 (2026-11-30)
+
+**왜**: Lecture Studio 링크 로고와 탭 아이콘(유튜브 프로필 이미지 재사용)이 sielain.com의 파란 신뢰도 곡선 로고와 거의 같아 구별하기 어려웠다.
+
+- **새 아이콘** `studio/assets/lecture-studio-icon.svg`: 앰버 `#FDBA2D` → 오렌지 `#EA6A0C` 둥근 사각형에 흰 축·신뢰도 곡선을 그리고, 포인트는 짙은 남색 `#1C2130`(흰 테두리)으로 했다. 시엘아인과 같은 곡선 모티프는 유지하되 색으로 구별한다.
+- **링크 로고** `lecture-studio-link-logo.svg` → `.jpg`(1734×907, 136KB): 짙은 갈색 배경에 주황 아이콘, 흰 `Lecture Studio`, 앰버 `sielain.com`. 기존 파일명을 유지해서 `og:image` 경로는 그대로다.
+- **앱 상단**: 제목 왼쪽에 아이콘(30px), 하단에 주황 강조선 3px을 넣었다. 탭 아이콘은 SVG, 대체용으로 PNG 512와 apple-touch-icon을 둔다.
+- **렌더**: 이 PC에는 ImageMagick·rsvg·PIL이 없다. 그래서 `tools/render_brand.mjs`(Chrome + puppeteer-core)로 SVG를 PNG로 찍고 `sips`로 JPEG로 바꾼다. 샌드박스 안에서는 Chrome이 뜨지 않아 밖에서 실행했다.
+- 유튜브 채널 프로필 `youtube-profile-sielain.jpg`는 시엘아인 브랜드라 그대로 둔다(탭 아이콘으로만 더 쓰지 않음).
+
+**검증**: 렌더 결과 두 장을 눈으로 확인했다. 시험 서버(8799)에서 `/assets/lecture-studio-icon.svg`가 200 `image/svg+xml`로 응답했다. 상단을 Chrome 헤드리스로 밝은·어두운 모드에서 캡처해 아이콘·강조선을 확인했다.
 
