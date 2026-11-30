@@ -692,6 +692,7 @@ const DESIGN_EXAMPLES = [
   ["다큐 내레이터", "50대 남성 다큐멘터리 내레이터. 깊고 묵직한 저음, 여유 있는 속도, 따뜻하고 무게감 있는 말투."],
   ["친근한 강사", "30대 남성 강사. 밝고 또렷한 중저음, 친근하지만 명확하게 설명하는 말투."],
 ];
+const DESIGN_TEXT = "안녕하세요. 오늘 강의에서는 핵심 개념을 하나씩 차근차근 짚어 보겠습니다.";   // = voice_design.py TEST_LINE
 function designCard() {
   const d = view.voice?.design || {}, last = d.last, t = Date.now();
   const cands = last ? (last.candidates || []).map((c) => `<div class="row" style="align-items:center;gap:8px;margin:4px 0">
@@ -709,7 +710,7 @@ function designCard() {
     ${d.ready ? "" : `<p class="warnbox">VoiceDesign 모델이 없습니다. 터미널에서 <code>bash tools/setup_qwen_tts.sh</code> 를 다시 실행하세요 (약 4GB 한 번만 받음).</p>`}
     <div class="row" style="gap:6px;flex-wrap:wrap">${DESIGN_EXAMPLES.map(([k], i) => `<button class="mini" onclick="$('designDesc').value=DESIGN_EXAMPLES[${i}][1]">${esc(k)}</button>`).join("")}</div>
     <label>목소리 설명 (나이·성별·음색·말투)</label><textarea id="designDesc" rows="2">${esc(designCard.desc || DESIGN_EXAMPLES[0][1])}</textarea>
-    <div class="grid2"><div><label>견본 문장 (비우면 기본 문장)</label><input id="designText" value="${esc(designCard.text || "")}" placeholder="안녕하세요. 오늘 강의에서는 핵심 개념을 하나씩 차근차근 짚어 보겠습니다."></div>
+    <div class="grid2"><div><label>견본 문장 (후보가 읽을 문장 · 고쳐 써도 됨)</label><input id="designText" value="${esc(designCard.text ?? DESIGN_TEXT)}" placeholder="${esc(DESIGN_TEXT)}"></div>
       <div><label>후보 수</label><select id="designN">${[2, 3, 4].map((n) => `<option ${n === 3 ? "selected" : ""}>${n}</option>`).join("")}</select></div></div>
     <div class="row" style="margin-top:8px"><button class="primary" ${d.ready ? "" : "disabled"} onclick="designVoices()">후보 목소리 만들기</button></div>
     ${last ? `<div style="margin-top:10px"><div class="muted">최근 후보 (${esc(last.created || "")}): ${esc(last.desc)}</div>${cands}</div>` : ""}

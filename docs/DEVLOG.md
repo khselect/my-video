@@ -507,6 +507,7 @@ YouTube에 자료를 올릴 때 영상마다 제목·설명·태그를 다시 �
   - API: `/api/voice/design_preview`·`design_save`·`profile_delete`, 재생 경로 `/voices/...`(후보·시험 wav만 허용).
   - 화자 검증은 `SPEAKER_RE`로 통일했다.
 - `setup_qwen_tts.sh`가 VoiceDesign 모델도 받는다.
+- 견본 문장 칸에는 기본 문장(`voice_design.py` `TEST_LINE`과 같은 문장)을 값으로 미리 채운다. 처음엔 흐린 안내 글자라 비어 보였다.
 
 **검증**:
 - 같은 실행에서 `uncle_fu`·`uncle_fu.anchor`·`voice:me` 세 장면을 생성했다. Base 모델은 해당 장면에서만 불러왔다.
