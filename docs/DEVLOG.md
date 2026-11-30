@@ -37,7 +37,7 @@
 | [24. 제작 도구 선택](#24-제작-도구-선택) | 구현 | `studio/app.py`, `studio/index.html` |
 | [23. 장면 검수·부분 제작·승인 기록](#23-장면-검수부분-제작승인-기록-2026-11-19) | 구현 · 실제 렌더와 Chrome에서 검증 | `studio/app.py`, `studio/index.html`, `tools/qa_render.py`, `tools/scene_timeline.py` |
 | [25. Lecture Studio 화면별 사용법 영상](#25-lecture-studio-화면별-사용법-영상-2026-11-19) | 장면 제작·검수 완료 | `lectures/Lecture_Studio_화면별사용법/` |
-| [장면 제작 토큰 절감](#장면-제작-토큰-절감-2026-11-30) | 구현 · 시뮬레이션·실호출 검증, 실제 제작 비교 미측정 | `app.py` `run_job`·`batch_note`·`generation_cmd`, `index.html` `usageBox`, [TOKEN_SAVING.md](TOKEN_SAVING.md) |
+| [장면 제작 토큰 절감](#장면-제작-토큰-절감-2026-11-30) | 구현 (Codex 모델 분리 포함) · 시뮬레이션·실호출 검증, 실제 제작 비교 미측정 | `app.py` `run_job`·`batch_note`·`generation_cmd`, `index.html` `usageBox`, [TOKEN_SAVING.md](TOKEN_SAVING.md) |
 | [기본 시리즈 가이드 측정 Markdown](#기본-시리즈-가이드-측정-markdown-2026-11-30) | 완료 (재측정 일치·시험 서버로 다운로드 확인) | `studio/series/library/studio-lecture/spec.md`, `index.html` `seriesPanel()`, `app.py` `send_file()` |
 | [Lecture Studio 사용법 영상 시리즈 적용](#lecture-studio-사용법-영상-시리즈-적용-2026-11-20) | 장면 제작·검수 완료 | 강의 프로젝트의 `storyboard.md`, `REVIEW.md` |
 | [11. 교훈·문제 해결](#11-교훈문제-해결) | — | — |
@@ -448,4 +448,15 @@ YouTube에 자료를 올릴 때 영상마다 제목·설명·태그를 다시 �
 - **확인하지 않은 것**: 실제 48장면 제작으로 토큰을 비교하지 않았다. sonnet 묶음의 품질도 보지 않았고, 브라우저에서 새 표·설정 칸이 보이는지도 확인하지 않았다.
 
 **남은 일**: 실제 제작 1회로 [TOKEN_SAVING.md 4절](TOKEN_SAVING.md#4-효과-측정) 표 채우기. 다음 후보(장면 데이터화·규칙 요약본·검사 요약 전달)는 같은 문서 5절에 있다. USAGE 캡처(설정 창)는 아직 옛 화면이다.
+
+### 추가: Codex 모델 분리 (2026-11-30)
+
+- **왜**: 기본 제작 도구가 Codex라서, Claude 전용이던 모델 분리가 적용되지 않았다.
+- **무엇**: 이 PC 설정에 `codex_plan_model`(기본 `gpt-6.2-sol`)과 `codex_build_model`(기본 비움 = `~/.codex/config.toml`의 `gpt-6.2-astra`)을 추가했다. `build_visuals`는 이번 작업 도구를 보고 `<도구>_plan_model`(첫 묶음) 또는 `<도구>_build_model`(나머지·수정)을 고른다. `generation_cmd`는 Codex에 `-m <모델>`을 붙인다.
+- **화면**: 선택지는 `codex_models()`가 `~/.codex/models_cache.json`의 공개 목록으로 채운다. 저장값이 목록에 없으면 "(목록에 없음)"으로 유지한다. 사용량 기록에는 Codex 로그 머리말의 `model:`도 남긴다.
+- **검증**:
+  - 48장면 시뮬레이션(도구 Codex)에서 1 묶음은 `-m gpt-6.2-sol`, 2~6 묶음은 `-m` 없이(기본값) 나왔다. 지시문은 15,562자 / 7,396자였다.
+  - 기존 Codex 로그에서 `{'model': 'gpt-6.2-sol', 'total_tokens': 201906}`을 읽었다.
+  - `codex exec -m gpt-6.2-sol`의 실행 머리말이 `model: gpt-6.2-sol`로 나와 옵션 인식을 확인했다. 다만 작업 공간 크레딧 소진("out of credits")으로 실제 제작은 돌리지 못했다.
+  - `node --check`를 통과했다.
 

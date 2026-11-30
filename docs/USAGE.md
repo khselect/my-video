@@ -21,7 +21,7 @@
   - qwen-tts Python, 기본 나레이션 방식, **기본 화자**: 모든 프로젝트에 적용됩니다.
   - 내 목소리 프로필, 이미지 생성 Python
   - **Claude Code 명령**: `claude` 대신 절대 경로(예: `/Users/sielain/.local/bin/claude`)를 넣으면 PATH 설정과 상관없이 찾습니다.
-  - **장면 묶음 크기 · 첫 묶음 모델 · 나머지 묶음·수정 모델**: 장면 제작을 몇 장면씩 나눠 Claude에 맡길지(기본 8, 0 = 나누지 않음)와 모델(기본 opus / sonnet)을 정합니다. 사용량을 줄이는 방법은 [TOKEN_SAVING.md](TOKEN_SAVING.md)에 있습니다.
+  - **장면 묶음 크기 · 첫 묶음 모델 · 나머지 묶음·수정 모델**: 장면 제작을 몇 장면씩 나눠 맡길지(기본 8, 0 = 나누지 않음)와 모델을 정합니다. Claude(기본 opus / sonnet)와 Codex(기본 gpt-6.2-sol / Codex 기본값)를 따로 고르며, 그 작업에 쓰는 도구의 칸이 적용됩니다. 사용량을 줄이는 방법은 [TOKEN_SAVING.md](TOKEN_SAVING.md)에 있습니다.
   - **다시 듣기 검사 Python · 엔진 · 모델**: faster-whisper가 설치된 Python(qwen-tts 가상환경)을 지정합니다. 모델은 `small`(기본) 또는 `large-v3`(한국어가 더 정확함)입니다.
 
 <br clear="right">

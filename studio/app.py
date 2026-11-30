@@ -76,6 +76,8 @@ DEFAULT_CONFIG = {
     # 장면 제작 사용량 절감 (docs/TOKEN_SAVING.md): 첫 묶음(키트·설계)과 나머지 묶음·수정에 쓸 Claude 모델, 묶음 크기
     "claude_plan_model": "opus",         # "" = Claude Code 기본값
     "claude_build_model": "sonnet",
+    "codex_plan_model": "gpt-6.2-sol",   # Codex 첫 묶음. "" = ~/.codex/config.toml 의 model
+    "codex_build_model": "",             # Codex 나머지 묶음·수정 (기본: config.toml, 2026-11-30 기준 gpt-6.2-astra)
     "build_batch": 8,                    # 한 번의 Claude 실행이 만들 장면 수. 0 = 나누지 않음
 }
 SLUG_RE = re.compile(r"(?!\.{1,2}\Z)(?! )(?!.* \Z)[A-Za-z0-9가-힣 ._-]{1,80}")
@@ -236,7 +238,9 @@ def _usage_from_output(text: str, cmd: list[str]) -> tuple[dict | None, str | No
     Claude `--output-format json` prints one result object; Codex prints 'tokens used\nN'."""
     if cmd[1:2] == ["exec"]:   # codex
         m = _last(r"tokens used\s*\n\s*([\d,]+)", text)
-        return ({"provider": "codex", "total_tokens": int(m.group(1).replace(",", ""))} if m else None), None
+        mm = re.search(r"^model: (\S+)", text, re.M)   # codex exec 머리말
+        return ({"provider": "codex", "model": mm.group(1) if mm else "",
+                 "total_tokens": int(m.group(1).replace(",", ""))} if m else None), None
     if "--output-format" not in cmd:
         return None, None
     for line in reversed(text.splitlines()):
@@ -265,6 +269,17 @@ def _usage_from_output(text: str, cmd: list[str]) -> tuple[dict | None, str | No
                     + (f" · 환산 ${rec['cost_usd']:.2f}" if isinstance(rec["cost_usd"], (int, float)) else "") + "\n")
         return rec, readable
     return None, None
+
+
+def codex_models() -> list[dict]:
+    """Codex 가 받아 둔 모델 목록(~/.codex/models_cache.json) — 이 PC 설정의 Codex 모델 선택지."""
+    try:
+        data = json.loads((Path.home() / ".codex" / "models_cache.json").read_text(encoding="utf-8"))
+        models = data.get("models", []) if isinstance(data, dict) else data
+        return [{"slug": m["slug"], "name": m.get("display_name") or m["slug"], "effort": m.get("default_reasoning_level", "")}
+                for m in models if isinstance(m, dict) and m.get("slug") and m.get("visibility", "list") == "list"]
+    except (OSError, ValueError, KeyError):
+        return []
 
 
 def read_usage(slug: str, limit: int = 30) -> list[dict]:
@@ -611,8 +626,8 @@ def generation_cmd(cfg: dict, prompt: str, bash: list[str] | None = None, add_di
             raise ValueError("이 옵션에는 Claude 커넥터가 필요합니다")
         prompt = f"공통 제작 지침은 {ROOT / 'CLAUDE.md'}와 지시문에 명시한 스킬 파일을 직접 읽어 적용한다.\n" + prompt
         extra = [str(path) for path in (add_dirs or []) if path.is_dir() and path.is_relative_to(LECTURES)]
-        return [cfg["codex_cmd"], "exec", "-c", 'forced_login_method="chatgpt"', "--sandbox", "workspace-write",
-                "--ephemeral", "--skip-git-repo-check", *[arg for path in extra for arg in ("--add-dir", path)],
+        return [cfg["codex_cmd"], "exec", "-c", 'forced_login_method="chatgpt"', *(["-m", model] if model else []),
+                "--sandbox", "workspace-write", "--ephemeral", "--skip-git-repo-check", *[arg for path in extra for arg in ("--add-dir", path)],
                 *[arg for image in images for arg in ("--image", str(image))], "--", prompt]
     exe = claude_exe(cfg)
     # JSON 출력: run_job 이 끝에 결과 문구를 로그에 되돌려 쓰고 토큰 사용량을 build/logs/usage.jsonl 에 남긴다
@@ -2347,7 +2362,9 @@ def do_action(slug: str, action: str, body: dict) -> dict:
             sub_fb = {k: t for k, t in fb.items() if k in ids} if fb else None
             only = set(ids) if n > 1 and (i > 1 or fb) else None
             note = batch_note(kit, ids, i, n, kit_ready, bool(fb)) if can_batch else ""
-            model = cfg.get("claude_plan_model", "") if (i == 1 and not fb) else cfg.get("claude_build_model", "")
+            # 첫 묶음 = 설계 모델, 나머지·수정 = 구현 모델. 이번 작업 도구(Claude/Codex)의 설정을 쓴다.
+            tool = "codex" if provider_name(cfg["provider"]) == "codex" else "claude"
+            model = cfg.get(f"{tool}_plan_model" if (i == 1 and not fb) else f"{tool}_build_model", "")
             if edu:
                 cmd = generation_cmd(cfg, edu_prompt(slug, st, style, opts, sub_fb, only) + note,
                                      images=[] if html_mode(style) else series_images(st), bash=["npx hyperframes:*", "npx --yes hyperframes:*", *fill(style.get("bash", []), v)],
@@ -2674,7 +2691,7 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError("bad path")
                 return self.send_file(target)
             if parts[:2] == ["api", "lectures"] and len(parts) == 2:
-                return self.send_json({"lectures": list_lectures(), "config": load_config()})
+                return self.send_json({"lectures": list_lectures(), "config": load_config(), "codex_models": codex_models()})
             if parts[:2] == ["api", "lectures"] and len(parts) == 3:
                 return self.send_json(lecture_view(parts[2]))
             if parts == ["api", "styles"]:

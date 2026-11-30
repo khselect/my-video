@@ -34,7 +34,8 @@
 ## 2. 해결 — 구현한 것 (2026-11-30)
 
 ### 2-1. 사용량 기록 (모든 Claude·Codex 작업)
-- Claude는 `--output-format json` 으로 실행한다. 작업이 끝나면 `run_job` 이 JSON에서 결과 문구를 꺼내 로그를 사람이 읽는 형태로 되돌려 쓰고, 끝에 한 줄을 붙인다.
+- Claude는 `--output-format json` 으로 실행한다. Codex는 로그 머리말의 `model:` 과 끝의 `tokens used` 합계를 기록한다.
+- Claude 쪽: 작업이 끝나면 `run_job` 이 JSON에서 결과 문구를 꺼내 로그를 사람이 읽는 형태로 되돌려 쓰고, 끝에 한 줄을 붙인다.
   `[사용량] 입력 · 캐시 생성 · 캐시 읽기 · 출력 · 턴 · 시간 · 환산 $`
 - 기록 파일: `lectures/<이름>/build/logs/usage.jsonl` (한 줄 = 한 실행 또는 한 묶음). Codex는 `tokens used` 합계만 남는다.
 - 화면: 5 장면 → 구성표 아래 **제작 사용량** 접이식 표 (최근 12건, 장면 제작·스토리보드).
@@ -56,8 +57,11 @@
 - 나누지 않는 경우: 원본 HTML 화면 연출(`edu-html`), 장면 목록이 대본이 아닌 고정 행인 스타일, `build_batch = 0`.
 
 ### 2-3. 작업별 모델
-- 이 PC 설정 → **첫 묶음 모델**(`claude_plan_model`, 기본 `opus`), **나머지 묶음·수정 모델**(`claude_build_model`, 기본 `sonnet`), **장면 묶음 크기**(`build_batch`, 기본 8).
-- 값이 비어 있으면 Claude Code 기본 모델을 쓴다. Codex에는 적용하지 않는다(Codex는 자체 기본 모델).
+- 이 PC 설정 → **첫 묶음 모델 (Claude)**(`claude_plan_model`, 기본 `opus`), **나머지 묶음·수정 모델 (Claude)**(`claude_build_model`, 기본 `sonnet`), **장면 묶음 크기**(`build_batch`, 기본 8).
+- Codex로 만들 때는 **첫 묶음 모델 (Codex)**(`codex_plan_model`, 기본 `gpt-6.2-sol`)과 **나머지 묶음·수정 모델 (Codex)**(`codex_build_model`, 기본 비움)을 쓴다. 비우면 `~/.codex/config.toml` 의 `model`을 쓴다. 2026-11-30 기준 `gpt-6.2-astra`, 추론 low다. `codex exec -m <모델>` 로 전달한다. (2026-11-30 추가)
+  - 선택지는 Codex가 받아 둔 `~/.codex/models_cache.json` 목록에서 채운다. 기본 추론 수준이 medium인 Sol 계열을 설계에, low인 Astra 계열을 반복 구현에 배정했다. 모델 간 성능 비교 자료는 확인하지 않았으므로 품질을 보고 조정한다.
+- 어느 도구를 쓸지는 작업마다 정해진다(이 PC 설정의 기본 도구, 또는 화면의 '이번 생성에 사용할 도구'). Studio는 그 도구에 맞는 모델 칸을 고른다.
+- Claude 칸이 비어 있으면 Claude Code 기본 모델을 쓴다.
 
 ### 2-4. 커넥터 도구 빼기
 - 장면 제작에 커넥터 도구(Higgsfield 등)가 필요 없으면 `--strict-mcp-config` 를 붙여 MCP 도구 정의를 싣지 않는다. 실측 세션당 약 1.1만 토큰 절감.
@@ -66,7 +70,7 @@
 ## 3. 쓰는 법
 
 1. Studio를 다시 시작한다 (`python3 studio/app.py`). 서버 코드가 바뀌었기 때문이다.
-2. 상단 **프로젝트 · 설정 → 이 PC 설정**에서 값을 확인한다. 권장 시작값: 묶음 8 · 첫 묶음 opus · 나머지 sonnet.
+2. 상단 **프로젝트 · 설정 → 이 PC 설정**에서 값을 확인한다. 권장 시작값: 묶음 8 · Claude 첫 묶음 opus / 나머지 sonnet · Codex 첫 묶음 gpt-6.2-sol / 나머지 Codex 기본값.
 3. **기본 제작 도구**가 Claude인지 확인한다. 이번에 확인했을 때 기본값이 Codex였고, Codex 작업 공간은 "out of credits" 오류를 냈다(2026-11-30).
 4. 5 장면에서 **이 구성으로 장면 제작**. 진행 팝업에 `장면 n/48 작성됨 · 묶음 2/6 (s09–s16)` 처럼 보인다.
 5. 끝나면 **제작 사용량** 표에서 묶음별 토큰을 본다. 한도에 걸려 멈췄으면 한도가 풀린 뒤 **바뀐 행만 반영**.
@@ -97,3 +101,4 @@
 | 규칙 문서 요약본을 스타일 적용 때 한 번만 생성 | 매 실행 입력 수만 토큰 감소 | 지금은 첫 묶음이 `BUILD_KIT.md` 로 대신한다 |
 | check·스냅샷을 Studio가 돌리고 실패 요약만 전달 | 큰 JSON·이미지 입력 제거 | 시리즈 가이드 스냅샷 3장 → 의심 장면 1장 |
 | 설계는 Claude, 묶음 구현은 Codex | 두 구독 한도 분산 | 지금도 도구 선택으로 가능. 묶음별로 도구를 나누는 기능은 없음 |
+| Codex 묶음별 추론 수준(`-c model_reasoning_effort=`) | 구현 묶음 토큰 추가 절감 | 모델 분리와 같은 방식으로 칸 추가 가능 |

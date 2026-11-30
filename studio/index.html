@@ -218,6 +218,8 @@ main {min-width:0}
       <label for="cfg_build_batch">장면 묶음 크기 (한 번의 실행이 만들 장면 수 · 0 = 나누지 않음)</label><input id="cfg_build_batch" type="number" min="0" max="40">
       <label for="cfg_claude_plan_model">첫 묶음 모델 (공통 키트·설계, Claude)</label><select id="cfg_claude_plan_model"><option value="">Claude Code 기본값</option><option value="opus">opus</option><option value="sonnet">sonnet</option></select>
       <label for="cfg_claude_build_model">나머지 묶음·수정 모델 (Claude)</label><select id="cfg_claude_build_model"><option value="">Claude Code 기본값</option><option value="opus">opus</option><option value="sonnet">sonnet</option><option value="haiku">haiku</option></select>
+      <label for="cfg_codex_plan_model">첫 묶음 모델 (Codex)</label><select id="cfg_codex_plan_model" class="codexModel"></select>
+      <label for="cfg_codex_build_model">나머지 묶음·수정 모델 (Codex)</label><select id="cfg_codex_build_model" class="codexModel"></select>
       <p class="muted">사용량을 줄이는 원리와 권장값은 docs/TOKEN_SAVING.md 에 있습니다.</p>
       <label>이미지 생성 Python (스토리 캐릭터, 로컬 FLUX)</label><input id="cfg_image_python" />
       <div class="row" style="margin-top:8px"><button onclick="saveConfig()">저장</button></div>
@@ -301,6 +303,7 @@ async function loadList() {
     `<button class="lecdel" title="프로젝트 삭제 (휴지통으로 이동)" onclick="deleteLecture('${esc(l.slug)}')">✕</button></div>`).join("") || '<p class="muted">아직 없음</p>';
   CONFIG = j.config;
   $("cfg_speaker").innerHTML = speakerOptions(j.config.speaker);
+  fillCodexModels(j.codex_models || [], j.config);
   for (const k of Object.keys(j.config)) if ($("cfg_" + k)) $("cfg_" + k).value = j.config[k];
   return j.lectures;
 }
@@ -330,7 +333,7 @@ async function setDefault(body) {
   if (cur) await refresh();
 }
 async function saveConfig() {
-  const body = {}; for (const k of ["qwen_python", "narrate_backend", "speaker", "voice", "provider", "codex_cmd", "claude_cmd", "image_python", "claude_plan_model", "claude_build_model", "build_batch"]) body[k] = $("cfg_" + k).value;
+  const body = {}; for (const k of ["qwen_python", "narrate_backend", "speaker", "voice", "provider", "codex_cmd", "claude_cmd", "image_python", "claude_plan_model", "claude_build_model", "codex_plan_model", "codex_build_model", "build_batch"]) body[k] = $("cfg_" + k).value;
   body.build_batch = Math.max(0, parseInt(body.build_batch, 10) || 0);
   CONFIG = await api("/api/config", body);
   if ($("jobProvider")) $("jobProvider").options[0].textContent = defaultProviderLabel();
@@ -1009,11 +1012,20 @@ function pVisuals() {
   </div>`;
 }
 /* music & beats: one track per project, analysed by tools/beats.py; build prompts snap motion to its beats */
+function fillCodexModels(models, cfg) {
+  // ~/.codex/models_cache.json 목록 + 저장된 값(목록에 없어도 유지)
+  document.querySelectorAll(".codexModel").forEach((sel) => {
+    const saved = cfg[sel.id.slice(4)] || "";
+    const list = models.map((m) => [m.slug, `${m.name}${m.effort ? " · 기본 추론 " + m.effort : ""}`]);
+    if (saved && !models.some((m) => m.slug === saved)) list.unshift([saved, saved + " (목록에 없음)"]);
+    sel.innerHTML = [["", "Codex 기본값 (~/.codex/config.toml)"], ...list].map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("");
+  });
+}
 function usageBox() {
   const rows = (view.usage || []).filter((u) => /visuals|storyboard/.test(u.kind)).slice(-12).reverse();
   const batch = Number(CONFIG?.build_batch ?? 8);
   const k = (n) => n == null ? "" : n >= 1e6 ? (n / 1e6).toFixed(2) + "M" : n >= 1e3 ? Math.round(n / 1e3) + "k" : String(n);
-  return `<details class="usagebox" style="margin-top:8px"><summary><b>제작 사용량</b> <span class="muted">— ${batch > 0 ? `장면 ${batch}개씩 나눠 제작 · 첫 묶음 ${esc(CONFIG?.claude_plan_model || "기본")} · 나머지 ${esc(CONFIG?.claude_build_model || "기본")}` : "나누지 않고 한 번에 제작"} (이 PC 설정에서 변경)</span></summary>
+  return `<details class="usagebox" style="margin-top:8px"><summary><b>제작 사용량</b> <span class="muted">— ${batch > 0 ? `장면 ${batch}개씩 나눠 제작 · Claude 첫 묶음 ${esc(CONFIG?.claude_plan_model || "기본")} / 나머지 ${esc(CONFIG?.claude_build_model || "기본")} · Codex 첫 묶음 ${esc(CONFIG?.codex_plan_model || "기본")} / 나머지 ${esc(CONFIG?.codex_build_model || "기본")}` : "나누지 않고 한 번에 제작"} (이 PC 설정에서 변경)</span></summary>
     ${rows.length ? `<table><tr><th>시각</th><th>묶음</th><th>도구·모델</th><th>입력</th><th>캐시 읽기</th><th>캐시 생성</th><th>출력</th><th>합계</th><th>턴</th><th>결과</th></tr>
       ${rows.map((u) => `<tr><td>${esc((u.at || "").replace("T", " ").slice(5, 16))}</td><td>${esc(u.step || "")} ${esc(u.label || "")}</td><td>${esc(u.provider)}${u.model ? " · " + esc(u.model) : ""}</td>
         <td>${k(u.input_tokens)}</td><td>${k(u.cache_read)}</td><td>${k(u.cache_creation)}</td><td>${k(u.output_tokens)}</td><td><b>${k(u.total_tokens)}</b></td><td>${u.turns ?? ""}</td><td>${u.rc === 0 && !u.error ? "완료" : "실패"}</td></tr>`).join("")}</table>
