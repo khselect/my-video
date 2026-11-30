@@ -51,11 +51,13 @@ def parse_log(path: Path) -> dict:
         cmd = next((l for l in body.splitlines() if l.startswith("$ ")), "")
         label = mk.group(3) if mk else "전체 (한 세션)"
         scenes = re.search(r"\((\d+)장면\)", label)
+        fix = re.search(r"피드백대로만 고친다|수정 대상과 피드백:", body)
+        fix_ids = set(re.findall(r'^- (s\d{2,3}):', body, re.M)) | set(re.findall(r'"(s\d{2,3})":', body[fix.start():fix.start() + 20000])) if fix else set()
         model = model_of(cmd)
         hm = re.search(r"^model: (\S+)", body, re.M)   # codex exec 머리말
         if model == "기본값" and hm:
             model = hm.group(1)
-        b = {"label": label, "scenes": int(scenes.group(1)) if scenes else None, "model": model,
+        b = {"label": label, "fix": bool(fix), "scenes": int(scenes.group(1)) if scenes else (len(fix_ids) or None) if fix else None, "model": model,
              "input": 0, "cache_creation": 0, "cache_read": 0, "output": 0, "turns": "", "seconds": None, "usd": None,
              "total": None, "stopped": bool(re.search(r"hit your .*limit|usage limit|out of credits|멈췄습니다", body))}
         u = USE_RE.search(body)
@@ -76,7 +78,7 @@ def job_row(j: dict, total_scenes: int | None = None) -> dict:
     bs = j["batches"]
     has = [b for b in bs if b["total"] is not None]
     sc = sum(b["scenes"] or 0 for b in bs) or None
-    guess = sc is None and len(bs) == 1 and total_scenes   # 한 세션 전체 제작: 대본 장면 수로 가정
+    guess = sc is None and len(bs) == 1 and not bs[0]["fix"] and (has or j["minutes"] >= 0.5) and total_scenes   # 한 세션 전체 제작: 대본 장면 수로 가정
     sc = sc or (total_scenes if guess else None)
     detailed = [b for b in bs if b["seconds"] is not None]
     return {"start": j["start"].strftime("%m-%d %H:%M"), "tool": j["tool"], "batches": len(bs),
@@ -88,7 +90,8 @@ def job_row(j: dict, total_scenes: int | None = None) -> dict:
             "weighted": sum(weighted(b) for b in detailed) if detailed else None,
             "usd": sum(b["usd"] for b in detailed if b["usd"] is not None) if any(b["usd"] is not None for b in detailed) else None,
             "turns": sum(int(b["turns"]) for b in detailed if str(b["turns"]).isdigit()) if detailed else None,
-            "state": "중단" if j["failed"] else "완료", "guess": bool(guess)}
+            "state": "즉시 종료" if j["minutes"] < 0.5 and not has else ("중단" if j["failed"] else "완료"), "guess": bool(guess),
+            "mode": "수정" if any(b["fix"] for b in bs) else "전체"}
 
 
 def fmt(v, kind="int") -> str:
@@ -102,21 +105,30 @@ def fmt(v, kind="int") -> str:
 
 
 def report(lecture: Path) -> str:
+    if not lecture.is_dir():
+        near = [p.name for p in (ROOT / "lectures").iterdir() if p.is_dir() and any(w in p.name for w in lecture.name.split() if len(w) > 1)] \
+            if (ROOT / "lectures").is_dir() else []
+        print(f"폴더가 없습니다: {lecture}" + (f" — 비슷한 이름: {', '.join(near)}" if near else ""), file=sys.stderr)
+        return ""
     logs = sorted(p for p in (lecture / "build" / "logs").glob("*-visuals.log") if LOG_RE.match(p.name))
     if not logs:
+        kinds = sorted({re.sub(r"^\d{8}-\d{6}-", "", p.stem) for p in (lecture / "build" / "logs").glob("*.log")})
+        print(f"장면 제작 로그가 없습니다: {lecture.name}" + (f" (있는 로그 종류: {', '.join(kinds)})" if kinds else " (build/logs 비어 있음)"),
+              file=sys.stderr)
         return ""
     jobs = [parse_log(p) for p in logs]
     total_scenes = len((json.loads((lecture / "scenes.json").read_text(encoding="utf-8")).get("scenes") or [])) \
         if (lecture / "scenes.json").is_file() else None
     out = [f"## {lecture.name}", "", f"대본 장면 {total_scenes if total_scenes is not None else '—'}개 · 장면 제작 작업 {len(jobs)}회", "",
-           "| 시작 | 도구 | 묶음 | 모델 | 장면 | 걸린 시간 | 장면당 | 턴 | 출력 | 캐시 생성 | 합계 토큰 | 가중 토큰 | 환산 $ | 상태 |",
-           "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+           "| 시작 | 작업 | 도구 | 묶음 | 모델 | 장면 | 걸린 시간 | 장면당 | 턴 | 출력 | 캐시 생성 | 합계 토큰 | 가중 토큰 | 환산 $ | 상태 |",
+           "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for j in jobs:
         r = job_row(j, total_scenes)
-        out.append(f"| {r['start']} | {r['tool']} | {r['batches']} | {r['models']} | {(str(r['scenes']) + ('*' if r['guess'] else '')) if r['scenes'] else '전체'} | {fmt(r['minutes'], 'min')} | "
+        out.append(f"| {r['start']} | {r['mode']} | {r['tool']} | {r['batches']} | {r['models']} | {(str(r['scenes']) + ('*' if r['guess'] else '')) if r['scenes'] else '전체'} | {fmt(r['minutes'], 'min')} | "
                    f"{fmt(r['per_scene'], 'min')} | {fmt(r['turns'])} | {fmt(r['output'])} | {fmt(r['cache_creation'])} | {fmt(r['total'])} | "
                    f"{fmt(r['weighted'])} | {fmt(r['usd'], 'usd')} | {r['state']} |")
-    out += ["", "`*` 묶음 없이 한 세션으로 만든 작업은 대본 장면 수 전체를 만들었다고 가정했다."]
+    out += ["", "`*` 묶음 없이 한 세션으로 만든 '전체' 작업은 대본 장면 수만큼 만들었다고 가정했다. "
+                "'수정'은 피드백으로 일부 장면만 고친 작업(장면 = 피드백에 적힌 장면 수). '즉시 종료'는 30초 안에 끝나고 사용량 기록이 없는 작업."]
     last = jobs[-1]
     if len(last["batches"]) > 1 or last["batches"][0]["seconds"] is not None:
         out += ["", f"### 마지막 작업 묶음별 ({last['file']})", "",
