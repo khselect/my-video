@@ -1,18 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254" width="1254" height="1254">
-  <!-- 유튜브 채널 프로필: Lecture Studio 아이콘과 같은 앰버→오렌지. 원형으로 잘려도 곡선·포인트가 남도록 중앙 92% 안에 배치.
-       렌더: tools/render_brand.mjs → youtube-profile-sielain.jpg -->
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
+  <!-- 유튜브 채널 프로필 (2026-12-01): Lecture Studio 링크 이미지의 파란 배경·흰 축·감소 곡선·주황 점.
+       원형으로 잘리고 40~98px로 작게 보이므로 글자는 빼고 그림을 키우고 선을 굵게 했다. 중심에서 가장 먼 점 약 330px < 반지름 400px. -->
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#FDBA2D"/>
-      <stop offset="1" stop-color="#EA6A0C"/>
+      <stop offset="0" stop-color="#0C2456"/>
+      <stop offset="1" stop-color="#2A6DB2"/>
     </linearGradient>
+    <radialGradient id="glow" cx="0.72" cy="0.28" r="0.7">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <rect width="1254" height="1254" fill="url(#bg)"/>
-  <g transform="translate(627 627) scale(0.92) translate(-627 -627)">
-    <g fill="none" stroke="#FFFFFF" stroke-linecap="butt" stroke-linejoin="miter">
-      <path d="M150 190 V1018 H1115" stroke-width="22"/>
-      <path d="M152 240 C260 650 480 900 800 932 C900 950 1000 962 1115 963" stroke-width="22"/>
-    </g>
-    <circle cx="798" cy="932" r="34" fill="#1C2130" stroke="#FFFFFF" stroke-width="10"/>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <rect width="800" height="800" fill="url(#glow)"/>
+  <g transform="translate(400 400) scale(1.5) translate(-227 -216)" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 축 -->
+    <path d="M62 96 V360 H366" stroke-width="15"/>
+    <path d="M40 104 L62 62 L84 104 Z" fill="#FFFFFF" stroke-width="6"/>
+    <path d="M358 338 L400 360 L358 382 Z" fill="#FFFFFF" stroke-width="6"/>
+    <!-- 감소 곡선 -->
+    <path d="M72 112 C 110 240, 175 280, 205 290 C 260 310, 320 322, 388 326" stroke-width="15"/>
   </g>
+  <!-- 주황 점 (곡선 위 205,290 → 화면 좌표) -->
+  <circle cx="367" cy="511" r="34" fill="#E8771F" stroke="#FFFFFF" stroke-width="8"/>
 </svg>

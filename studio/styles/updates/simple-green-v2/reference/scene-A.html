@@ -1,0 +1,48 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>심플 그린 v.2 견본 A — 그래프 한 판</title>
+<style>@font-face{font-family:P;src:url(../fonts/Pretendard-Regular.woff2) format("woff2");font-weight:400}
+@font-face{font-family:P;src:url(../fonts/Pretendard-Bold.woff2) format("woff2");font-weight:600 800}
+@font-face{font-family:P;src:url(../fonts/Pretendard-Black.woff2) format("woff2");font-weight:900}
+*{margin:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;background:#F3F6F8;font-family:P,sans-serif;color:#14213D;overflow:hidden}
+.stage{position:relative;width:1920px;height:1080px}
+.band{position:absolute;left:0;top:0;width:32px;height:1080px;background:#0E7C7B}
+.series{position:absolute;right:64px;top:48px;font:600 26px P;color:#4A5568}
+.base{position:absolute;left:60px;top:887px;width:1800px;height:6px;border-radius:3px;background:#94A3B8}
+.cap{position:absolute;left:120px;right:120px;top:930px;height:96px;display:flex;align-items:center;justify-content:center;font:600 40px P;color:#14213D;text-align:center}
+svg{position:absolute;left:0;top:0}
+.zone{display:none}
+</style></head><body><div class="stage">
+<!-- v.2 견본 A (2026-12-01): 왼쪽 글자 열·제목 없이 그래프 한 판. 수치 61%는 그래프 값 라벨 한 곳 + 자막(말). -->
+<svg width="1920" height="1080" viewBox="0 0 1920 1080">
+  <polyline points="40,120 300,96 560,108 820,70 1080,88 1340,60 1460,72" fill="none" stroke="#0E7C7B" stroke-width="2" opacity=".18"/>
+  <!-- 그래프 제목 (선택, 12자 안팎) · 모의 실험 표기는 원문 단서라 남김 -->
+  <text x="260" y="214" font-family="P" font-weight="600" font-size="30" fill="#4A5568">발견한 고장 비율 · 모의 실험 (상위 10% 점검)</text>
+  <!-- 눈금선: 원문 값 46·61 만 -->
+  <line x1="420" y1="330" x2="1560" y2="330" stroke="#CEDAE1" stroke-width="3"/>
+  <line x1="420" y1="690" x2="1560" y2="690" stroke="#CEDAE1" stroke-width="3"/>
+  <!-- 데이터 선 + 아래 면 -->
+  <polygon points="560,690 1420,330 1420,690" fill="#DEEAEC"/>
+  <line x1="560" y1="690" x2="1420" y2="330" stroke="#0E7C7B" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="560" cy="690" r="13" fill="#0E7C7B" stroke="#FFFFFF" stroke-width="5"/>
+  <!-- 핵심 점 (L2) = 관통 점이 도착한 자리 -->
+  <line x1="1420" y1="330" x2="1420" y2="690" stroke="#CA5524" stroke-width="4" stroke-dasharray="15 12"/>
+  <circle cx="1420" cy="330" r="18" fill="#CA5524" stroke="#FFFFFF" stroke-width="7"/>
+  <!-- 값 라벨 (각 수치 한 번) -->
+  <text x="530" y="660" text-anchor="end" font-family="P" font-weight="800" font-size="44" fill="#0E7C7B">46%</text>
+  <text x="1380" y="300" text-anchor="end" font-family="P" font-weight="800" font-size="44" fill="#CA5524">61%</text>
+  <!-- 축 이름 -->
+  <text x="560" y="770" text-anchor="middle" font-family="P" font-weight="700" font-size="34" fill="#14213D">나이 순</text>
+  <text x="1420" y="770" text-anchor="middle" font-family="P" font-weight="700" font-size="34" fill="#14213D">위험 순</text>
+  <!-- 주제 사물 (기준선 위, 평면 2색) -->
+  <g transform="translate(1600 790)">
+    <rect x="0" y="0" width="230" height="86" rx="16" fill="#14213D"/>
+    <rect x="18" y="16" width="36" height="24" rx="4" fill="#A6D5D3"/><rect x="64" y="16" width="36" height="24" rx="4" fill="#A6D5D3"/>
+    <rect x="112" y="12" width="40" height="62" rx="4" fill="#0E7C7B"/><rect x="164" y="16" width="36" height="24" rx="4" fill="#A6D5D3"/>
+    <rect x="0" y="66" width="230" height="10" fill="#0E7C7B"/>
+    <circle cx="44" cy="92" r="11" fill="#14213D"/><circle cx="44" cy="92" r="5" fill="#0E7C7B"/>
+    <circle cx="186" cy="92" r="11" fill="#14213D"/><circle cx="186" cy="92" r="5" fill="#0E7C7B"/>
+  </g>
+</svg>
+<div class="band"></div><div class="series">고장 나기 전에, 데이터로 먼저</div><div class="base"></div>
+<div class="cap">점검 대상을 같은 비율로 유지하고 위험 순으로 보면, 찾은 고장 비율은 육십일 퍼센트였습니다.</div>
+</div></body></html>

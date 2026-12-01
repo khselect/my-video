@@ -15,12 +15,12 @@
 | 레퍼런스 영상 측정 | Studio 5단계 ② 참고 영상 업로드 → '측정하기', 또는 `python tools/ref_measure.py measure <영상> [--range 0:30-1:30]` |
 | 음악 비트 분석 | Studio 5단계 ② '음악·비트', 또는 `python tools/beats.py analyze <음원>` |
 | 렌더 자동 검사 | 렌더할 때 자동 (빈 화면·멈춤·음량 −14 LUFS·읽기 시간·레퍼런스 대조·박자), 따로 돌리면 `python tools/qa_render.py <영상> --lecture lectures/<이름>` |
-| 영상 형태·스타일 고르기 | Studio 5단계 — 강의 / 스토리 애니메이션 / 홍보·짧은 클립 ([스타일 형식](studio/styles/SCHEMA.md)) |
+| 영상 형태·스타일 고르기 | Studio 5단계 — 강의 / 스토리 애니메이션 / 홍보·짧은 클립 ([스타일 형식](studio/styles/SCHEMA.md)). 심플 그린 v.2(그림 한 판 + 자막)로 교체: `sh studio/styles/updates/simple-green-v2/install.sh` |
 | 장면 그림 생성 | 로컬 FLUX `tools/sticker_local.py` (무료) 또는 Higgsfield (유료, 'AI 일러스트 모션' 스타일) |
-| 장면 제작 사용량 줄이기 | Studio 이 PC 설정 '장면 묶음 크기·모델' (기본 8장면씩, 첫 묶음 opus · 나머지 sonnet · '토큰 절감 권장값으로' 버튼), 사용량은 5단계 '제작 사용량' — [docs/TOKEN_SAVING.md](docs/TOKEN_SAVING.md) |
+| 장면 제작 사용량 줄이기 | Studio 이 PC 설정 '장면 묶음 크기·모델' (기본 8장면씩, 첫 묶음 opus · 나머지 sonnet · '토큰 절감 권장값으로' 버튼), 사용량은 5단계 '제작 사용량', 이전 제작과 비교는 `python tools/usage_report.py "lectures/<이름>"` — [docs/TOKEN_SAVING.md](docs/TOKEN_SAVING.md) |
 | 버전 붙여 렌더 | `python tools/render_version.py render lectures/<이름> --note "메모"` |
 | 유튜브 제목·설명 자동 생성 | Studio 7단계 게시 → `동영상에 맞게 자동 생성` (제목·설명·실제 오디오 기반 영상 챕터·`설명 복사`·`마크다운복사`·태그·해시태그·시엘아인 기본 링크) |
-| 유튜브 프로필 이미지 | [studio/assets/youtube-profile-sielain.jpg](studio/assets/youtube-profile-sielain.jpg) — 1254×1254px, 88KB, 주황 계열 (원본 `youtube-profile-sielain.svg`) |
+| 유튜브 프로필 이미지 | [studio/assets/youtube-profile-sielain.png](studio/assets/youtube-profile-sielain.png) — 800×800px PNG, 635KB, 파란 배경·흰 그래프·주황 점 (원본 `youtube-profile-sielain.svg`, 다시 만들기 `node tools/render_brand.mjs`) |
 | Lecture Studio 아이콘 (앱 상단·탭) | [studio/assets/lecture-studio-icon.svg](studio/assets/lecture-studio-icon.svg) (원본) · `.png` 512×512 — 앰버→오렌지, 시엘아인 파랑과 구별 |
 | Lecture Studio 링크 로고 | [studio/assets/lecture-studio-link-logo.jpg](studio/assets/lecture-studio-link-logo.jpg) — 1734×907px, 136KB. 원본 `.svg`, 다시 만들기: `node tools/render_brand.mjs` 후 `sips -s format jpeg` |
 | 영상 제작 전역 스킬 설치 (다른 프로젝트에서도) | `sh tools/install_global_skill.sh` → `~/.claude/skills/motion-video` ([skills/motion-video](skills/motion-video/SKILL.md)) |
