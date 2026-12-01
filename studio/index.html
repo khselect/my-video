@@ -148,6 +148,9 @@ main {min-width:0}
   aside {display:none}
   .settings-window aside {display:block;max-width:680px;margin:auto;border:0}
   .settings-window main,.settings-window #manageProjects {display:none}
+  #closeSettings,.settings-only {display:none}
+  .settings-window #closeSettings {display:inline-block;margin-left:auto}
+  .settings-window .settings-only {display:inline-block}
   #manageProjects {margin-left:auto;flex:none;padding:5px 10px;border-radius:7px;border:1px solid var(--line);color:var(--ink);background:var(--panel);text-decoration:none;font-size:13px}
   #manageProjects:hover {background:var(--chip)}
   #renderVideo {max-height:58vh;object-fit:contain}
@@ -196,7 +199,7 @@ main {min-width:0}
 </style>
 </head>
 <body>
-<header><img class="brandIcon" src="/assets/lecture-studio-icon.svg" alt="" width="30" height="30"><h1>Lecture Studio</h1><span class="sub">문서 → 진행자 없는 애니메이션 영상 · 단계마다 사람이 승인</span><button id="jobReopen" class="mini" onclick="showJob()">진행 중인 작업 보기</button><a class="mini" id="manageProjects" href="?settings=1" target="studioSettings" onclick="return openSettings(event)">프로젝트 · 설정 ↗</a></header>
+<header><img class="brandIcon" src="/assets/lecture-studio-icon.svg" alt="" width="30" height="30"><h1>Lecture Studio</h1><span class="sub">문서 → 진행자 없는 애니메이션 영상 · 단계마다 사람이 승인</span><button id="jobReopen" class="mini" onclick="showJob()">진행 중인 작업 보기</button><a class="mini" id="manageProjects" href="?settings=1" target="studioSettings" onclick="return openSettings(event)">프로젝트 · 설정 ↗</a><button id="closeSettings" class="mini" title="설정 창 닫기" onclick="closeSettings()">닫기 ✕</button></header>
 <div class="layout">
   <aside>
     <h3 style="margin-top:0">프로젝트</h3>
@@ -227,8 +230,10 @@ main {min-width:0}
       <div class="row" style="margin-top:6px"><button onclick="tokenDefaults()">토큰 절감 권장값으로</button><span class="muted" id="batchWarn"></span></div>
       <p class="muted">권장값: 묶음 8 · Claude 첫 묶음 opus / 나머지 sonnet · Codex 첫 묶음 gpt-6.2-sol / 나머지 Codex 기본값. 원리는 docs/TOKEN_SAVING.md 에 있습니다.</p>
       <label>이미지 생성 Python (스토리 캐릭터, 로컬 FLUX)</label><input id="cfg_image_python" />
-      <label for="cfg_vault_dir">Obsidian 볼트 폴더 (Wiki/ 가 있는 폴더 · 1단계 가져오기·7단계 Wiki 기록)</label><input id="cfg_vault_dir" placeholder="/Users/…/Obsidian">
-      <div class="row" style="margin-top:8px"><button onclick="saveConfig()">저장</button></div>
+      <label for="cfg_vault_dir">Obsidian 볼트 폴더 (Wiki/ 가 있는 최상위 폴더 · 1단계 가져오기·7단계 Wiki 기록)</label><input id="cfg_vault_dir" placeholder="/Users/…/Obsidian">
+      <label for="cfg_vault_folder">Raw 노트 기본 폴더 (볼트 기준 · 1단계 'Raw 노트 고르기'가 처음 여는 곳)</label><input id="cfg_vault_folder" placeholder="예: Raw/learning/머신러닝">
+      <p class="muted" style="margin:4px 0 0">볼트 폴더 칸에 노트나 하위 폴더 경로를 넣어도 저장할 때 볼트 폴더로 고치고, 그 폴더를 기본 폴더로 옮깁니다. 노트는 프로젝트마다 1단계에서 고릅니다.</p>
+      <div class="row" style="margin-top:8px"><button onclick="saveConfig()">저장</button><button class="primary settings-only" onclick="closeSettings(true)">저장하고 닫기</button><button class="settings-only" onclick="closeSettings()">닫기</button></div>
       <p class="muted">studio/config.local.json 에 저장 (git 제외, 맥북에서는 따로 설정)</p>
     </details>
   </aside>
@@ -335,6 +340,7 @@ async function loadList() {
   $("cfg_speaker").innerHTML = speakerOptions(j.config.speaker);
   fillCodexModels(j.codex_models || [], j.config);
   for (const k of Object.keys(j.config)) if ($("cfg_" + k)) $("cfg_" + k).value = j.config[k];
+  cfgSaved = cfgValues();
   batchWarnLine();
   return j.lectures;
 }
@@ -359,6 +365,7 @@ async function boot() {
 }
 async function setDefault(body) {
   CONFIG = await api("/api/config", body);
+  if (cfgSaved) for (const k of Object.keys(body)) cfgSaved[k] = String(body[k]);
   toast(body.speaker ? `기본 화자: ${body.speaker} (모든 프로젝트에 적용)` : `나레이션 방식: ${body.narrate_backend}`);
   notifyWorkspace({type:"studio-config"});
   if (cur) await refresh();
@@ -377,14 +384,28 @@ async function tokenDefaults() {
   batchWarnLine();
   await saveConfig();
 }
+const CFG_KEYS = ["qwen_python", "narrate_backend", "speaker", "voice", "provider", "codex_cmd", "claude_cmd", "image_python", "claude_plan_model", "claude_build_model", "codex_plan_model", "codex_build_model", "build_batch", "vault_dir", "vault_folder"];
+let cfgSaved = null;   // 마지막으로 불러오거나 저장한 칸 값 — 닫을 때 저장 안 한 변경 확인용
+const cfgValues = () => Object.fromEntries(CFG_KEYS.map((k) => [k, $("cfg_" + k)?.value ?? ""]));
+const cfgDirty = () => cfgSaved !== null && CFG_KEYS.some((k) => ($("cfg_" + k)?.value ?? "") !== cfgSaved[k]);
+async function closeSettings(save) {
+  if (save) await saveConfig();
+  else if (cfgDirty() && !confirm("저장하지 않은 설정 변경이 있습니다. 저장하지 않고 닫을까요?")) return;
+  if (window.opener && !window.opener.closed) window.opener.focus();
+  window.close();
+  // 주소를 직접 입력해 연 창은 스크립트로 닫을 수 없음 → 작업 화면으로 이동
+  setTimeout(() => { if (!window.closed) location.assign("/"); }, 200);
+}
 async function saveConfig() {
-  const body = {}; for (const k of ["qwen_python", "narrate_backend", "speaker", "voice", "provider", "codex_cmd", "claude_cmd", "image_python", "claude_plan_model", "claude_build_model", "codex_plan_model", "codex_build_model", "build_batch", "vault_dir"]) body[k] = $("cfg_" + k).value;
+  const body = {}; for (const k of CFG_KEYS) body[k] = $("cfg_" + k).value;
   const batch = parseInt(body.build_batch, 10);   // 빈 칸은 0(나누지 않음)이 아니라 권장값
   body.build_batch = Number.isNaN(batch) ? (CONFIG?.token_defaults?.build_batch ?? 8) : Math.max(0, batch);
   CONFIG = await api("/api/config", body);
   if ($("jobProvider")) $("jobProvider").options[0].textContent = defaultProviderLabel();
   notifyWorkspace({type:"studio-config"});
-  toast("설정 저장됨");
+  for (const k of ["vault_dir", "vault_folder"]) $("cfg_" + k).value = CONFIG[k] ?? "";   // 서버가 볼트 경로를 고쳤을 수 있음
+  cfgSaved = cfgValues();
+  toast(CONFIG.notice ? "설정 저장됨 · " + CONFIG.notice : "설정 저장됨");
 }
 function defaultProviderLabel() {
   return "PC 기본값 (" + (CONFIG.provider === "codex" ? "Codex" : "Claude") + ")";
@@ -413,7 +434,7 @@ async function deleteLecture(slug) {
   loadList();
 }
 async function openLecture(slug) {
-  if (slug !== cur) { optionsOpen = musicOpen = false; nextProvider = ""; styleDraft = null; planDraft = null; renderVersion = null; reviewScene = null; }
+  if (slug !== cur) { optionsOpen = musicOpen = false; nextProvider = ""; styleDraft = null; planDraft = null; renderVersion = null; reviewScene = null; vaultList = vaultRaw = null; vaultNotes = []; vaultPick = ""; }
   cur = slug; view = await api(`/api/lectures/${encodeURIComponent(slug)}`);
   try { localStorage.setItem("studio_last_lecture", slug); } catch (e) {}
   if (!openLecture.keepStage) {
@@ -450,7 +471,7 @@ function render() {
 }
 
 /* 1 source */
-let vaultList = null, vaultPick = "";
+let vaultList = null, vaultPick = "", vaultRaw = null, vaultNotes = [];
 function vaultInfoLine(vt) {
   const i = vt.info; if (!i) return "";
   const st = vt.status || {};
@@ -460,9 +481,10 @@ function vaultInfoLine(vt) {
 }
 function vaultCard() {
   const vt = view.vault || {};
-  if (!vt.configured) return `<div class="card"><h3 style="margin-top:0">Obsidian에서 가져오기</h3><p class="muted">이 PC 설정에서 'Obsidian 볼트 폴더'를 지정하면 Wiki 페이지나 기획 메모(Raw/work/LectureStudio)를 골라 원문을 만들 수 있습니다.</p></div>`;
-  let pickUi = `<button onclick="loadVault()">후보 불러오기</button>`;
-  if (vaultList) {
+  if (!vt.configured) return `<div class="card"><h3 style="margin-top:0">Obsidian에서 가져오기</h3><p class="muted">이 PC 설정에서 'Obsidian 볼트 폴더'를 지정하면 Raw 노트나 Wiki 페이지·기획 메모(Raw/work/LectureStudio)를 골라 원문을 만들 수 있습니다.</p></div>`;
+  let pickUi = `<div class="row"><button onclick="browseRaw()">Raw 노트 고르기</button><button onclick="loadVault()">Wiki·기획 메모 후보 불러오기</button></div>`;
+  if (vaultRaw) pickUi += rawBrowser();
+  else if (vaultList) {
     const rec = new Set(vaultList.recommend), all = [...vaultList.ideas, ...vaultList.pages];
     const opt = (x) => `<option value="${esc(x.path)}" ${x.path === vaultPick ? "selected" : ""}>${esc(x.title)} — ${esc(x.size)} ${Math.round(x.raw_bytes / 1000)}KB${x.videos.length ? " · 영상 있음" : ""}</option>`;
     const doms = [...new Set(vaultList.pages.map((x) => x.domain))];
@@ -481,12 +503,50 @@ function vaultCard() {
     }
   }
   return `<div class="card"><h3 style="margin-top:0">Obsidian에서 가져오기</h3>
-    <p class="muted">Wiki는 목차·출처 지도로만 쓰고, 대본 근거는 Wiki가 가리키는 Raw·AppleNotes 원문을 그대로 모읍니다(LLM 없음). 긴 코드는 한 줄로 줄이고 그림은 [그림: …]으로 남깁니다.</p>
+    <p class="muted"><b>Raw 노트 고르기</b>: 시리즈 폴더에서 이 영상에 쓸 노트를 직접 고릅니다(보통 한 편 = 노트 하나). <b>Wiki·기획 메모</b>: Wiki가 가리키는 Raw·AppleNotes 원문을 모읍니다. 어느 쪽이든 원문을 그대로 묶고(LLM 없음), 긴 코드는 한 줄로 줄이고 그림은 [그림: …]으로 남깁니다.</p>
     ${pickUi}${vaultInfoLine(vt)}</div>`;
 }
 async function loadVault() {
   vaultList = await api(`/api/lectures/${encodeURIComponent(cur)}/vault_candidates`, {});
-  vaultPick = view.vault?.info?.page || ""; render();
+  vaultRaw = null; vaultPick = view.vault?.info?.page || ""; render();
+}
+// Raw·AppleNotes 노트를 직접 고르기 — 시리즈 폴더(예: Raw/learning/머신러닝)에서 편마다 한 노트씩
+async function browseRaw(folder) {
+  const info = view.vault?.info;
+  if (folder === undefined && info?.kind === "raw" && info.notes?.length) folder = info.notes[0].split("/").slice(0, -1).join("/");
+  if (!vaultRaw) vaultNotes = info?.kind === "raw" ? [...(info.notes || [])] : [];
+  vaultRaw = await api(`/api/lectures/${encodeURIComponent(cur)}/vault_browse`, { folder: folder || "" });
+  vaultList = null; render();
+}
+function toggleNote(path, on) {
+  vaultNotes = on ? [...new Set([...vaultNotes, path])] : vaultNotes.filter((x) => x !== path);
+  render();
+}
+function rawBrowser() {
+  const r = vaultRaw, parts = r.folder.split("/");
+  const crumbs = parts.map((p, i) => `<a href="#" onclick="browseRaw(${esc(JSON.stringify(parts.slice(0, i + 1).join("/")))});return false">${esc(p)}</a>`).join(" / ");
+  const roots = r.roots.filter((x) => x !== parts[0]).map((x) => `<a href="#" onclick="browseRaw('${x}');return false">${x}</a>`).join(" · ");
+  const known = new Map(r.notes.map((n) => [n.path, n]));
+  const bytes = vaultNotes.reduce((a, p) => a + (known.get(p)?.bytes || 0), 0);
+  const outside = vaultNotes.filter((p) => !known.has(p));
+  const folders = r.folders.map((f) => `<button class="mini" onclick="browseRaw(${esc(JSON.stringify(f.path))})">📁 ${esc(f.name)} <span class="muted">${f.notes}</span></button>`).join(" ");
+  const notes = r.notes.map((n) => `<label style="display:flex;gap:8px;align-items:flex-start;color:var(--ink);margin:6px 0">
+      <input type="checkbox" style="width:auto;margin-top:3px" ${vaultNotes.includes(n.path) ? "checked" : ""} onchange="toggleNote(${esc(JSON.stringify(n.path))}, this.checked)">
+      <span><b>${esc(n.name)}</b> <span class="muted">${Math.round(n.bytes / 1000)}KB · ${esc(n.size)}</span>
+        ${n.videos.length ? `<span class="badge approved">영상 있음</span>` : ""}${n.projects.length ? `<span class="badge">다른 프로젝트: ${n.projects.map(esc).join(", ")}</span>` : ""}
+        ${n.title !== n.name.replace(/^[^\p{L}]+/u, "") ? `<br><span class="muted">제목: ${esc(n.title)}</span>` : ""}
+        ${n.summary ? `<br><span class="muted">${esc(n.summary)}</span>` : ""}</span></label>`).join("");
+  return `<div class="warnbox" style="margin-top:8px"><b>${crumbs}</b>${r.parent ? ` · <a href="#" onclick="browseRaw(${esc(JSON.stringify(r.parent))});return false">↑ 위로</a>` : ""}${roots ? ` · ${roots}` : ""}
+    ${folders ? `<div style="margin-top:6px">${folders}</div>` : ""}
+    ${notes || `<p class="muted">이 폴더에는 노트가 없습니다.</p>`}</div>
+    ${outside.length ? `<p class="muted">다른 폴더에서 고른 노트 ${outside.length}개도 함께 묶습니다: ${outside.map((p) => esc(p.split("/").pop())).join(", ")}</p>` : ""}
+    <div class="row" style="margin-top:8px"><button class="primary" onclick="bundleRaw()" ${vaultNotes.length ? "" : "disabled"}>선택한 노트로 원문 만들기 (${vaultNotes.length}개${bytes ? ` · ${Math.round(bytes / 1000)}KB` : ""})</button>
+      <span class="muted">영상 한 편 = 보통 노트 하나. 고른 순서대로 묶습니다.</span></div>`;
+}
+async function bundleRaw() {
+  if (!vaultNotes.length) return;
+  await act("vault_bundle", { notes: vaultNotes });
+  vaultRaw = null;
 }
 async function bundleVault() {
   const related = [...document.querySelectorAll(".vrel:checked")].map((c) => c.value);
@@ -1597,17 +1657,18 @@ function thumbBox() {
       <button class="${t.chosen === x.id ? "ok" : "primary"}" style="margin-top:6px;width:100%" onclick="act('choose_thumb',{id:'${x.id}'})">
         ${t.chosen === x.id ? "✓ 선택됨 (다시 저장)" : "이 시안으로 선택"}</button></div>`).join("");
   return `<div class="card"><h3 style="margin-top:0">유튜브 썸네일 <span class="muted">— 1280×720 · 시안 3개 · 고른 것을 2MB 이하 JPG 로 저장</span></h3>
-    <p class="muted">5단계 스타일 <b>${esc(s.name || view.style.id)}</b>${opt ? ` (${esc(opt)})` : ""}의 색·글꼴을 그대로 이어받습니다${view.ref.brief ? " · 참고 스타일 메모도 반영" : ""}.
-      최근 추세대로 <b>초점 하나 · 큰 글자 3~5어절 · 넉넉한 여백</b>으로 만들고, 오른쪽 아래(재생시간 자리)는 비웁니다. 다시 만들어도 앞 단계 승인은 그대로입니다.</p>
-    <label>썸네일 스타일 <span class="muted">(비우면 영상 스타일 그대로)</span></label>
-    <textarea id="tStyle" rows="2" placeholder="예: 흰 배경에 굵은 검정 글자, 핵심 단어만 노란 형광펜, 오른쪽에 큰 아이콘 하나">${esc(t.style)}</textarea>
-    <div class="grid2"><div><label>큰 글자 문구 <span class="muted">(비우면 핵심 아이디어에서 뽑음)</span></label>
+    <p class="muted">기본 디자인은 <a href="/studio-thumb/template-info.png" target="_blank">정보형</a>입니다 — 밝은 배경에 <b>핵심 수치 · 두 줄 제목(상황 → 결론) · 실제 데이터 그림 · 주제 아이콘 · 분야 태그</b>.
+      수치·그림은 이 영상의 원문과 장면(5단계 <b>${esc(s.name || view.style.id)}</b>${opt ? ` · ${esc(opt)}` : ""})에서 가져오고, 없는 숫자는 만들지 않습니다.
+      A 수치+그림 · B 제목 중심 · C 소재 그림 중심. 썸네일 스타일이나 참고 이미지를 넣으면 그쪽이 우선합니다. 오른쪽 아래(재생시간 자리)는 비웁니다. 다시 만들어도 앞 단계 승인은 그대로입니다.</p>
+    <label>썸네일 스타일 <span class="muted">(비우면 정보형 기본 디자인)</span></label>
+    <textarea id="tStyle" rows="2" placeholder="비우면 정보형 기본 디자인. 예: 어두운 배경에 굵은 흰 글자, 핵심 단어만 노란 형광펜">${esc(t.style)}</textarea>
+    <div class="grid2"><div><label>제목 문구 <span class="muted">(비우면 핵심 아이디어에서 두 줄로 뽑음)</span></label>
       <input id="tText" value="${esc(t.text)}" placeholder="예: 클로드로 강의 10분 완성"></div>
-      <div><label>배경 프레임으로 쓸 렌더</label><select id="tVer"><option value="">쓰지 않음 (도형·글자로만)</option>
+      <div><label>참고할 렌더 프레임 <span class="muted">(장면의 도표·소재 확인용)</span></label><select id="tVer"><option value="">쓰지 않음 (원문·장면 파일만)</option>
         ${vs.slice().reverse().map((v, i) => `<option value="${esc(v.version)}" ${(t.frames_from ? t.frames_from === v.version : i === 0) ? "selected" : ""}>${esc(v.version)} · ${esc((v.created || "").slice(0, 10))}</option>`).join("")}</select></div></div>
-    <div class="drop" style="margin-top:8px;padding:12px" onclick="$('tRefPick').click()" ondragover="event.preventDefault();this.classList.add('over')"
+    <div class="drop" id="tRefDrop" tabindex="0" style="margin-top:8px;padding:12px" onclick="$('tRefPick').click()" ondragover="event.preventDefault();this.classList.add('over')"
       ondragleave="this.classList.remove('over')" ondrop="event.preventDefault();this.classList.remove('over');uploadThumbRef(event.dataTransfer.files)">
-      <b>참고 썸네일 이미지</b> (선택, png·jpg·webp) — 비슷하게 만들 썸네일 캡처. 레이아웃·대비만 참고하고 문구·인물은 베끼지 않습니다</div>
+      <b>참고 썸네일 이미지</b> (선택, png·jpg·webp) — 클릭해 고르기 · 끌어 놓기 · <b>붙여넣기(⌘V)</b>. 레이아웃·글자 크기·대비·위계를 맞추고, 문구·수치·인물은 베끼지 않습니다</div>
     <input type="file" id="tRefPick" accept=".png,.jpg,.jpeg,.webp" multiple style="display:none" onchange="uploadThumbRef(this.files)">
     ${refs ? `<div class="gallery">${refs}</div>` : ""}
     <div class="row" style="margin-top:10px"><button class="primary" onclick="makeThumb()">${t.drafts.length ? "시안 3개 다시 만들기" : "시안 3개 만들기"}</button>
@@ -1625,6 +1686,19 @@ async function fixThumb(id) {
   if (!v) return toast("고칠 점을 적어 주세요");
   await act("make_thumb", { ...thumbInputs(), feedback: { [id]: v } });
 }
+// 참고 썸네일 붙여넣기: 7 게시 화면에서 ⌘V (글 입력 칸에 붙여넣는 경우는 제외)
+document.addEventListener("paste", (e) => {
+  if (stage !== "publish" || !$("tRefDrop")) return;
+  const t = e.target;
+  if (t && (t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && t.type !== "file"))) return;
+  const imgs = [...(e.clipboardData?.items || [])].filter((i) => i.kind === "file" && /^image\/(png|jpeg|webp)$/.test(i.type)).map((i) => i.getAsFile());
+  if (!imgs.length) return;
+  e.preventDefault();
+  const d = new Date(), z = (n) => String(n).padStart(2, "0");
+  const stamp = `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`;
+  uploadThumbRef(imgs.map((f, i) => new File([f], `붙여넣기-${stamp}${imgs.length > 1 ? "-" + (i + 1) : ""}.${f.type.split("/")[1].replace("jpeg", "jpg")}`, { type: f.type })))
+    .then(() => toast(`참고 썸네일 ${imgs.length}개 추가 — '시안 3개 다시 만들기'를 누르세요`));
+});
 async function uploadThumbRef(files) {
   await api(`/api/lectures/${encodeURIComponent(cur)}/save_thumb`, thumbInputs());
   for (const f of [...files]) {

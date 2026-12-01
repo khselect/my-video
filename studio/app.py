@@ -90,6 +90,7 @@ DEFAULT_CONFIG = {
     "codex_build_model": "",             # Codex 나머지 묶음·수정 (기본: config.toml, 2026-11-30 기준 gpt-6.2-astra)
     "build_batch": 8,                    # 한 번의 Claude 실행이 만들 장면 수. 0 = 나누지 않음
     "vault_dir": "",                     # Obsidian 볼트 폴더 (tools/vault_source.py). 비우면 'Obsidian에서 가져오기'를 숨긴다
+    "vault_folder": "",                  # 'Raw 노트 고르기'가 처음 여는 폴더 (볼트 기준, 예: Raw/learning/머신러닝)
 }
 SLUG_RE = re.compile(r"(?!\.{1,2}\Z)(?! )(?!.* \Z)[A-Za-z0-9가-힣 ._-]{1,80}")
 
@@ -1379,7 +1380,10 @@ def ref_hint(slug: str) -> str:
 # ---- YouTube thumbnail (stage 7): 3 drafts as 1280x720 HTML in the video's style → PNG (tools/thumbnail.py)
 # Lives in stage 7 so remaking it never unapproves stages 5-6; it inherits the stage-5 style and reference memo.
 THUMB_IDS = ("a", "b", "c")
-THUMB_LAYOUT = {"a": "영상 장면 소재 중심", "b": "타이포 중심", "c": "도형·아이콘 1개 중심"}
+THUMB_LAYOUT = {"a": "핵심 수치 + 근거 그림", "b": "두 줄 제목 중심", "c": "소재 그림 중심"}
+# 기본 디자인: 정보형 템플릿 (2026-12-01, '차량을 늘릴 수 없을 때' 썸네일 분석). 글꼴은 시안 폴더로 복사해 오프라인 캡처
+THUMB_KIT = STUDIO / "thumb"
+THUMB_TEMPLATE = THUMB_KIT / "template-info.html"
 
 
 def thumb_dir(slug: str) -> Path:
@@ -1502,40 +1506,53 @@ def prompt_thumb(slug: str, st: dict, feedback: dict | None = None) -> str:
     assets = style_assets(d, style)
     opt_txt = ", ".join(f"{o['label']}={opts.get(o['key'], '')}" for o in style["options"] if str(opts.get(o["key"], "")).strip())
     brief = ref_dir(slug) / "brief.md"
+    tpl = THUMB_TEMPLATE.relative_to(ROOT).as_posix()
     lines = [
         f"작업: 이 영상의 유튜브 썸네일 시안 3개를 1280×720 HTML 로 만든다 — {tdir}/a.html, b.html, c.html",
         "",
-        f"영상 정보: lectures/{slug}/lecture.json 의 title·brief(one_idea, audience), lectures/{slug}/scenes.json 의 on_screen 을 읽는다.",
+        f"영상 정보: lectures/{slug}/lecture.json 의 title·brief(one_idea, audience), lectures/{slug}/scenes.json 의 on_screen·narration, "
+        f"lectures/{slug}/source/source.md 를 읽고, 썸네일에 쓸 **실제 수치·결론·데이터 모양·주제 사물**을 먼저 뽑는다. 자료에 없는 숫자는 만들지 않는다.",
+        "",
+        f"기본 디자인 = 정보형 템플릿 {tpl} (같은 이름의 .png 가 완성 모습, 첨부 이미지 1번). 이 HTML 을 끝까지 읽고 위계·크기·색 규칙을 그대로 쓴다:",
+        "- ① 핵심 수치(200px 안팎, 주색) + 무엇의 수치인지 한 줄 → ② 두 줄 제목(58px 안팎·900): 1줄 상황·질문(남색), 2줄 결론(강조색) "
+        "→ ③ 근거 그림: 영상의 실제 데이터 모양을 SVG 로(곡선·막대·분포), 핵심 수치와 이어지는 점 하나를 강조색 점·점선·설명으로 "
+        "→ ④ 주제 사물 아이콘을 평면 2색으로 기준선 위에 → ⑤ 분야 태그 2~3개 · 시리즈/맥락 한 줄(왼쪽 아래).",
+        "- 밝은 배경 + 3색(주색·남색·강조색). 강조색은 제목 2줄과 핵심 점에만. 템플릿의 예시 문구·수치·그림은 쓰지 않는다.",
+        "- 글꼴: 템플릿처럼 @font-face 로 fonts/Pretendard-*.woff2 (시안 폴더에 Studio 가 복사해 둠). 외부 웹폰트·CDN 은 쓰지 않는다.",
+        "- 숫자가 하나도 없는 영상이면 ① 자리에 핵심 낱말 1개(2~4자)를 같은 크기로 쓴다.",
+        "- 세 시안은 같은 디자인 언어로 구도만 다르게: "
+        "a = 핵심 수치 + 근거 그림(템플릿 구도 그대로), "
+        "b = 두 줄 제목 중심(제목을 80~96px 로 크게 위쪽 가로로, 수치는 작은 배지, 근거 그림은 오른쪽 아래 작게), "
+        "c = 소재 그림 중심(주제 사물·도식을 화면 절반 크기로 크게 그리고 설명 2~3개를 강조색 점선으로 연결, 제목 두 줄은 왼쪽).",
+        "",
         f"영상 스타일(5단계): '{style['name']}' — {style.get('summary', '')}" + (f" 옵션: {opt_txt}." if opt_txt else ""),
-        f"색·글꼴·도형 언어는 실제 장면 파일({work}/index.html, {work}/compositions/*.html 등)을 읽어 그대로 맞춘다 "
-        "— 클릭해서 본 영상 첫 화면이 썸네일과 이어져 보이게.",
+        f"장면 파일({work}/index.html, {work}/compositions/*.html)은 소재·도형·데이터를 찾는 자료로 읽는다. 영상의 대표색이 뚜렷하면 주색으로 "
+        "옮겨 써도 되지만, 배경은 기본 디자인처럼 밝게 둔다(영상이 어두운 화면이어도).",
     ]
     if brief.exists():
-        lines.append(f"참고 스타일 메모: {brief.relative_to(ROOT)} 의 색·질감도 반영한다.")
+        lines.append(f"참고 스타일 메모: {brief.relative_to(ROOT)} 는 영상의 분위기 참고용이다.")
     if assets:
         lines.append(f"영상에 쓴 캐릭터·이미지(상대 경로로 써도 됨): {', '.join(assets[:12])} — {tdir} 기준 '../' 로 시작.")
     if frames:
-        lines.append(f"렌더 프레임({meta.get('frames_from', '')}): {tdir}/frames/{', '.join(frames)} — Read 로 보고 "
-                     "가장 상징적인 장면을 a 의 배경·소재로 쓴다(어둡게 깔거나 일부만 크롭해 글자가 잘 읽히게).")
+        lines.append(f"렌더 프레임({meta.get('frames_from', '')}): {tdir}/frames/{', '.join(frames)} (첨부 이미지) — 장면에 나온 "
+                     "도표·수치·소재를 확인하는 자료다. 프레임을 배경으로 어둡게 깔지 말고, 필요한 모양을 SVG 로 다시 그린다.")
     lines += ["",
-              f"사용자가 원하는 썸네일 스타일: {want or '(입력 없음 — 영상 스타일 그대로, 심플하게)'}"]
+              f"사용자가 원하는 썸네일 스타일: {want or '(입력 없음 — 기본 디자인 그대로)'}"
+              + (" — 입력이 있으면 이것이 기본 디자인보다 우선한다(위계·가독성 규칙은 유지)." if want else "")]
     if refs:
-        lines.append(f"참고 썸네일 이미지: {', '.join(f'{tdir}/ref/{n}' for n in refs)} — Read 로 보고 레이아웃·글자 처리·색 대비·여백 감각을 "
-                     "비슷하게 한다. 그 썸네일의 문구·인물·로고·캐릭터는 베끼지 않는다.")
-    lines += [f"큰 글자 문구: {text or '(입력 없음 — 핵심 아이디어에서 3~5어절로 뽑는다. 긴 제목을 그대로 쓰지 않는다)'}",
+        lines.append(f"참고 썸네일 이미지(첨부 이미지): {', '.join(f'{tdir}/ref/{n}' for n in refs)} — 직접 보고 레이아웃·글자 크기와 굵기·색 대비·"
+                     "정보 위계·여백을 이 그림에 맞춘다(기본 디자인보다 우선). 그 썸네일의 문구·수치·인물·로고·캐릭터는 베끼지 않는다.")
+    lines += [f"제목 문구: {text or '(입력 없음 — 핵심 아이디어에서 뽑아 두 줄로: 1줄 상황·질문, 2줄 결론. 줄마다 12자 안팎)'}",
               "",
-              "최근 유튜브 썸네일 원칙 (심플·트렌드):",
-              "- 초점 하나: 큰 글자 1줄(최대 2줄, 3~5어절) + 시각 요소 1개. 요소는 3개를 넘기지 않고 여백을 넉넉히 둔다.",
-              "- 휴대폰 목록 크기(약 168×94)에서도 읽히게: 글자 높이 90px 이상, 굵기 800~900, 배경과 명도 대비 강하게. 강조색은 핵심 단어 하나에만.",
-              "- 평면 또는 은은한 그라디언트 배경, 부드러운 그림자·얇은 외곽선 정도만. 빨간 화살표·동그라미·과장 이모지·네온 남발 같은 낚시형 장식은 쓰지 않는다.",
-              "- 오른쪽 아래 220×80px 는 비운다(유튜브 재생시간 표시). 가장자리 48px 안쪽에는 글자를 두지 않는다.",
-              "- 세 시안은 구도가 서로 달라야 한다: a = 영상 장면 소재 중심(프레임이 없으면 장면의 도형을 HTML/SVG 로 다시 그림), "
-              "b = 타이포 중심(글자가 주인공), c = 도형·아이콘 1개 중심 + 짧은 글자.",
+              "가독성·유튜브 규칙:",
+              "- 휴대폰 목록 크기(약 168×94)에서도 ①·② 가 읽혀야 한다: 제목 56px 이상·굵기 900, 배경과 명도 대비 강하게.",
+              "- 빨간 화살표·동그라미·과장 이모지·네온 같은 낚시형 장식은 쓰지 않는다. 그림자는 쓰지 않거나 아주 옅게.",
+              "- 오른쪽 아래 220×80px 는 비운다(유튜브 재생시간 표시). 가장자리 48px 안쪽에는 글자를 두지 않는다(왼쪽 띠·기준선은 괜찮음).",
+              "- 글자가 칸을 넘치거나 겹치지 않게 줄 길이를 소스에서 계산한다(한글 1자 ≈ 글자 크기의 0.95배 폭).",
               "",
               "HTML 규칙: 파일마다 독립 페이지, <meta charset=\"utf-8\">, html·body 는 width 1280px·height 720px·margin 0·overflow hidden. "
-              "스크립트·애니메이션 없음(정지 화면). 이미지는 상대 경로. 글꼴은 영상과 같은 것(웹폰트면 같은 <link>), 없으면 "
-              "Pretendard(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css) → 'Apple SD Gothic Neo'.",
-              "HTML과 notes.json만 작성한다. 글자 영역과 대비를 소스에서 검토한다. 브라우저 실행과 PNG 캡처는 Studio가 전담한다.",
+              "스크립트·애니메이션 없음(정지 화면). 이미지·글꼴은 상대 경로.",
+              "HTML과 notes.json만 작성한다. 브라우저 실행과 PNG 캡처는 Studio가 전담한다.",
               f"마지막으로 {tdir}/notes.json 에 {{\"a\": \"구도·문구 한 줄 설명\", ...}} 을 쓴다(이번에 바꾸지 않은 항목은 그대로 둔다)."]
     if feedback:
         ids = ", ".join(f"{k}.html" for k in feedback)
@@ -1970,10 +1987,44 @@ def lecture_view(slug: str) -> dict:
 # ---------------- Obsidian 볼트 연결 (tools/vault_source.py, docs/OBSIDIAN.md) ----------------
 
 def vault_dir(cfg: dict) -> Path:
-    v = Path(str(cfg.get("vault_dir") or "")).expanduser()
-    if not str(cfg.get("vault_dir") or "").strip() or not (v / "Wiki").is_dir():
-        raise ValueError("이 PC 설정에서 Obsidian 볼트 폴더(Wiki/ 가 있는 폴더)를 먼저 지정하세요")
-    return v
+    """설정값이 볼트 안의 노트·하위 폴더여도 Wiki/ 가 있는 볼트 폴더를 찾아 쓴다."""
+    raw = str(cfg.get("vault_dir") or "").strip()
+    found = vault_source.find_root(Path(raw)) if raw else None
+    if not found:
+        raise ValueError("이 PC 설정에서 Obsidian 볼트 폴더(Wiki/ 가 있는 폴더)를 먼저 지정하세요"
+                         + (f" — 지금 값 '{raw}' 와 그 상위 폴더에 Wiki/ 가 없습니다" if raw else ""))
+    return found[0]
+
+
+def normalize_vault(cfg: dict) -> str:
+    """볼트 칸에 노트·하위 폴더를 넣고 저장하면: 볼트 폴더로 고치고, 그 폴더는 'Raw 노트 기본 폴더'로 옮긴다."""
+    raw = str(cfg.get("vault_dir") or "").strip()
+    found = vault_source.find_root(Path(raw)) if raw else None
+    if not found or str(found[0]) == str(Path(raw).expanduser()).rstrip("/"):
+        return ""
+    cfg["vault_dir"] = str(found[0])
+    if found[1].split("/")[0] in vault_source.NOTE_ROOTS:
+        cfg["vault_folder"] = found[1]
+    return f"볼트 폴더는 {found[0]} 로 저장했습니다" + (f" · Raw 노트 기본 폴더: {found[1]}" if cfg.get("vault_folder") == found[1] else "")
+
+
+def vault_folder(cfg: dict) -> str:
+    """'Raw 노트 고르기'가 처음 여는 폴더: 설정값 → 볼트 칸에 넣은 노트·폴더의 위치 → Raw."""
+    if str(cfg.get("vault_folder") or "").strip():
+        return str(cfg["vault_folder"]).strip().strip("/")
+    raw = str(cfg.get("vault_dir") or "").strip()
+    found = vault_source.find_root(Path(raw)) if raw else None
+    return found[1] if found and found[1].split("/")[0] in vault_source.NOTE_ROOTS else "Raw"
+
+
+def vault_used() -> dict[str, list[str]]:
+    """볼트 노트 경로 → 그 노트를 원문으로 쓴 프로젝트들 (Raw 노트 고르기 표시용)."""
+    out: dict[str, list[str]] = {}
+    for d in sorted(LECTURES.iterdir()) if LECTURES.is_dir() else []:
+        st = read_json(d / "lecture.json", {}) if (d / "lecture.json").is_file() else {}
+        for s in ((st.get("vault") or {}).get("sources") or []):
+            out.setdefault(s.get("path", ""), []).append(d.name)
+    return out
 
 
 def vault_cmd(cfg: dict, *args: str) -> list[str]:
@@ -1991,7 +2042,7 @@ def vault_run(cfg: dict, *args: str) -> dict:
 def vault_view(slug: str, st: dict, cfg: dict) -> dict:
     """1·7단계 화면: 볼트 연결 여부, 이 프로젝트의 원문 묶음, 게시 뒤 원문이 바뀌었는지."""
     out = {"configured": bool(str(cfg.get("vault_dir") or "").strip()), "info": st.get("vault"),
-           "published": st.get("vault_publish"), "status": None}
+           "published": st.get("vault_publish"), "status": None, "folder": vault_folder(cfg)}
     if out["configured"] and st.get("vault"):
         try:
             v = vault_dir(cfg)
@@ -2092,13 +2143,35 @@ def do_action(slug: str, action: str, body: dict) -> dict:
     if action == "vault_candidates":
         return vault_run(cfg, "candidates")
 
+    if action == "vault_browse":
+        folder = str(body.get("folder") or vault_folder(cfg)).strip().strip("/")
+        if ".." in folder.split("/"):
+            raise ValueError("볼트 밖 폴더는 열 수 없습니다")
+        try:
+            res = vault_run(cfg, "browse", "--folder", folder)
+        except ValueError:
+            if body.get("folder"):
+                raise
+            res = vault_run(cfg, "browse", "--folder", "Raw")   # 기본 폴더가 사라졌으면 Raw 부터
+        used = vault_used()
+        for n in res["notes"]:
+            n["projects"] = [x for x in used.get(n["path"], []) if x != slug]
+        return res
+
     if action == "vault_bundle":
-        page = str(body.get("page", "")).strip()
-        if not re.fullmatch(r"(Wiki|Raw)/[^\x00]+\.md", page) or ".." in page:
-            raise ValueError("Wiki 페이지나 기획 메모를 고르세요")
-        related = [r for r in body.get("related", []) if isinstance(r, str) and r.startswith("Wiki/") and ".." not in r]
-        cmd = vault_cmd(cfg, "bundle", "--page", page, "--project", str(d), *(["--related", *related] if related else []),
-                        *(["--with-boost"] if body.get("with_boost") else []))
+        notes = [n for n in body.get("notes") or [] if isinstance(n, str)]
+        if notes:   # Raw·AppleNotes 노트를 직접 고른 경우 (Wiki 없이)
+            if len(notes) > 20 or any(not re.fullmatch(r"(Raw|AppleNotes)/[^\x00]+\.md", n) or ".." in n.split("/") for n in notes):
+                raise ValueError("Raw·AppleNotes 노트를 1~20개 고르세요")
+            page = notes[0]
+            cmd = vault_cmd(cfg, "bundle", "--project", str(d), "--notes", *notes)
+        else:
+            page = str(body.get("page", "")).strip()
+            if not re.fullmatch(r"(Wiki|Raw)/[^\x00]+\.md", page) or ".." in page:
+                raise ValueError("Wiki 페이지나 기획 메모를 고르세요")
+            related = [r for r in body.get("related", []) if isinstance(r, str) and r.startswith("Wiki/") and ".." not in r]
+            cmd = vault_cmd(cfg, "bundle", "--page", page, "--project", str(d), *(["--related", *related] if related else []),
+                            *(["--with-boost"] if body.get("with_boost") else []))
         st["source"] = f"obsidian:{page}"
         mark_changed(st, "source")
         save_state(slug, st)
@@ -2683,16 +2756,26 @@ def do_action(slug: str, action: str, body: dict) -> dict:
                 shutil.rmtree(t / "frames", ignore_errors=True)
                 meta["frames_from"] = ""
         save_state(slug, st)
+        # 오프라인 글꼴 (기본 디자인 템플릿과 같은 fonts/ 상대 경로)
+        shutil.copytree(THUMB_KIT / "fonts", t / "fonts", dirs_exist_ok=True)
+        started = time.time()
 
         def capture_all():
-            pages = [str(t / f"{i}.html") for i in (fb or THUMB_IDS)]
-            if any(not Path(page).is_file() for page in pages):
-                raise RuntimeError("요청한 썸네일 시안 HTML을 모두 생성해야 합니다")
+            pages = [t / f"{i}.html" for i in (fb or THUMB_IDS)]
+            missing = [p.name for p in pages if not p.is_file()]
+            stale = [p.name for p in pages if p.is_file() and p.stat().st_mtime < started - 1]
+            if missing or stale:   # 옛 HTML 을 다시 찍어 '새 시안'처럼 보이지 않게
+                raise RuntimeError("이번 실행에서 썸네일 시안 HTML이 새로 만들어지지 않았습니다: " + ", ".join(missing + stale)
+                                   + " — 작업 로그를 확인하고 다시 만드세요")
+            pages = [str(p) for p in pages]
             subprocess.run([py, str(TOOLS / "thumbnail.py"), "capture", *pages], check=True, timeout=600)
             s2 = load_state(slug)
             s2.setdefault("thumbnail", {})["made_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
             save_state(slug, s2)
-        cmd = generation_cmd(cfg, prompt_thumb(slug, st, fb or None), bash=[])
+        # Codex 는 파일을 '읽어도' 그림을 보지 못한다 → 기본 디자인·참고 썸네일·프레임을 실제 이미지로 첨부 (Claude 는 Read 로 봄)
+        images = [THUMB_TEMPLATE.with_suffix(".png"), *sorted((t / "ref").glob("*"))[:4], *sorted((t / "frames").glob("f*.jpg"))[:6]]
+        images = [p for p in images if p.is_file() and p.suffix.lower() in REF_IMAGE_EXTS]
+        cmd = generation_cmd(cfg, prompt_thumb(slug, st, fb or None), bash=[], images=images)
         return {"job": run_job(slug, "claude-thumb", cmd, ROOT, after=capture_all)}
 
     if action == "choose_thumb":
@@ -2888,6 +2971,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(provider_status(load_config()))
             if path in ("/", "/index.html"):
                 return self.send_file(STUDIO / "index.html")
+            if parts == ["studio-thumb", "template-info.png"]:   # 기본 썸네일 디자인 보기 (7 게시 안내 링크)
+                return self.send_file(THUMB_TEMPLATE.with_suffix(".png"))
             if parts and parts[0] == "assets" and len(parts) >= 2:
                 base = (STUDIO / "assets").resolve()
                 target = (base / "/".join(parts[1:])).resolve()
@@ -2952,8 +3037,9 @@ class Handler(BaseHTTPRequestHandler):
                 cfg = load_config()
                 cfg.update({k: v for k, v in self.body().items() if k in DEFAULT_CONFIG})
                 provider_name(cfg["provider"])
+                note = normalize_vault(cfg)
                 save_config(cfg)
-                return self.send_json(cfg)
+                return self.send_json({**cfg, "notice": note} if note else cfg)
             if len(parts) == 4 and parts[:2] == ["api", "lectures"] and parts[3] == "delete":
                 return self.send_json(delete_lecture(parts[2]))
             if len(parts) == 4 and parts[:2] == ["api", "lectures"] and parts[3] == "upload_source":

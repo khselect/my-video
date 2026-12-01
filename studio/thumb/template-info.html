@@ -1,0 +1,96 @@
+<!doctype html>
+<!--
+  Lecture Studio 기본 썸네일 템플릿 — '정보형 (핵심 수치 + 근거 그림)'
+  1280×720 · 밝은 배경 · 3색(주색·남색·강조색). 2026-12-01 '차량을 늘릴 수 없을 때' 썸네일을 분석해 만든 뼈대.
+  글자·수치·그림은 모두 예시다. 시안을 만들 때는 구조와 크기·색 규칙만 가져가고, 내용은 그 영상의 실제 자료로 바꾼다.
+
+  위계 (휴대폰 168×94 에서도 1·2 가 읽혀야 한다)
+    1. 핵심 수치 .stat (영상에 실제로 나온 숫자 + 단위)  +  그 숫자가 무엇인지 .stat-cap 한 줄
+    2. 두 줄 제목 .head : 1줄 = 문제·상황(남색), 2줄 = 결론·반전(강조색)
+    3. 근거 그림 .chart : 실제 데이터 모양(곡선·막대·분포) + 핵심 점 1개(강조색 점·점선·설명)
+    4. 소재 아이콘 .icon : 주제 사물을 평면 2색으로, 기준선 .base 위에
+    5. 분야 태그 .pills 2~3개 · 시리즈/맥락 한 줄 .foot (왼쪽 아래 — 오른쪽 아래 220×80 은 재생시간 자리)
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>예시 — 정보형 썸네일</title>
+<style>
+@font-face { font-family: Pretendard; src: url("fonts/Pretendard-Regular.woff2") format("woff2"); font-weight: 400 600; }
+@font-face { font-family: Pretendard; src: url("fonts/Pretendard-Bold.woff2") format("woff2"); font-weight: 700 800; }
+@font-face { font-family: Pretendard; src: url("fonts/Pretendard-Black.woff2") format("woff2"); font-weight: 900; }
+:root {
+  --bg: #F3F6F8;      /* 밝은 회청색 배경 */
+  --main: #0E7C7B;    /* 주색: 왼쪽 띠·핵심 수치·곡선·마지막 태그 */
+  --ink: #14213D;     /* 남색: 제목 1줄·태그·아이콘 몸체 */
+  --accent: #D9622B;  /* 강조색: 제목 2줄·핵심 점·설명 — 이 두 곳에만 */
+  --sub: #4A5568;     /* 보조 글자 */
+  --soft: #DBEAEB;    /* 곡선 아래 면 */
+  --line: #94A3B8;    /* 기준선 */
+}
+html, body { width: 1280px; height: 720px; margin: 0; overflow: hidden; }
+body { position: relative; background: var(--bg); font-family: Pretendard, 'Apple SD Gothic Neo', sans-serif; color: var(--ink); }
+.bar { position: absolute; left: 0; top: 0; width: 22px; height: 720px; background: var(--main); }
+
+.stat { position: absolute; left: 84px; top: 70px; margin: 0; font-size: 210px; font-weight: 900; line-height: .9;
+        letter-spacing: -.045em; color: var(--main); }
+.stat small { font-size: .5em; letter-spacing: -.02em; }
+.stat-cap { position: absolute; left: 88px; top: 276px; margin: 0; font-size: 28px; font-weight: 700; color: var(--sub); letter-spacing: -.01em; }
+.head { position: absolute; left: 84px; top: 346px; margin: 0; font-size: 58px; font-weight: 900; line-height: 1.16; letter-spacing: -.035em; }
+.head span { display: block; white-space: nowrap; }
+.head .turn { color: var(--accent); }
+.pills { position: absolute; left: 84px; top: 518px; display: flex; gap: 12px; }
+.pills b { height: 48px; padding: 0 22px; border-radius: 24px; background: var(--ink); color: #fff; font-size: 23px; font-weight: 800;
+           display: flex; align-items: center; letter-spacing: -.01em; }
+.pills b:last-child { background: var(--main); }
+
+.chart-title { position: absolute; left: 652px; top: 142px; margin: 0; font-size: 20px; font-weight: 600; color: var(--sub); }
+.chart { position: absolute; left: 640px; top: 176px; width: 560px; height: 324px; overflow: visible; }
+.chart-axis { position: absolute; left: 652px; top: 514px; margin: 0; font-size: 20px; font-weight: 600; color: var(--sub); }
+.note { position: absolute; left: 1008px; top: 262px; margin: 0; color: var(--accent); font-size: 28px; font-weight: 800; line-height: 1.25; }
+.note span { display: block; font-size: 20px; font-weight: 600; }
+
+.base { position: absolute; left: 40px; right: 40px; top: 610px; height: 4px; background: var(--line); border-radius: 2px; }
+.icon { position: absolute; left: 968px; top: 528px; width: 220px; height: 82px; }
+.foot { position: absolute; left: 88px; top: 642px; margin: 0; font-size: 21px; font-weight: 600; color: var(--sub); }
+</style>
+</head>
+<body>
+  <div class="bar"></div>
+
+  <!-- 1. 핵심 수치: 원문·장면에 실제로 있는 숫자만. 숫자가 없으면 핵심 낱말 1개(2~4자)를 같은 크기로 -->
+  <h2 class="stat">87<small>%</small></h2>
+  <p class="stat-cap">처음 보는 데이터에서도 맞힌 비율</p>
+
+  <!-- 2. 두 줄 제목: 1줄 상황·질문(남색), 2줄 결론(강조색). 줄마다 12자 안팎 -->
+  <h1 class="head"><span>외워서 맞힌 걸까,</span><span class="turn">배워서 맞힌 걸까</span></h1>
+
+  <!-- 5a. 분야 태그 2~3개 (마지막 하나만 주색) -->
+  <div class="pills"><b>머신러닝</b><b>검증</b><b>과적합</b></div>
+
+  <!-- 3. 근거 그림: 영상의 실제 데이터 모양. 핵심 수치가 그림 위 점 하나와 이어지게 -->
+  <p class="chart-title">학습할수록 오르는 검증 정확도</p>
+  <svg class="chart" viewBox="0 0 560 324" aria-hidden="true">
+    <g stroke="#D3DFE6" stroke-width="2"><line x1="0" y1="20" x2="560" y2="20"/><line x1="0" y1="110" x2="560" y2="110"/>
+      <line x1="0" y1="200" x2="560" y2="200"/><line x1="0" y1="290" x2="560" y2="290"/></g>
+    <path d="M0 250 C 120 200, 220 120, 330 70 S 480 32, 560 30 L 560 324 L 0 324 Z" fill="var(--soft)"/>
+    <path d="M0 250 C 120 200, 220 120, 330 70 S 480 32, 560 30" fill="none" stroke="var(--main)" stroke-width="6" stroke-linecap="round"/>
+    <g stroke="var(--accent)" stroke-width="3" stroke-dasharray="10 8"><line x1="0" y1="62" x2="352" y2="62"/><line x1="352" y1="62" x2="352" y2="324"/></g>
+    <circle cx="352" cy="62" r="13" fill="var(--accent)" stroke="#fff" stroke-width="5"/>
+  </svg>
+  <p class="note">검증 정확도 87%<span>→ 이후 거의 오르지 않음</span></p>
+  <p class="chart-axis">학습 횟수 10회 → 200회</p>
+
+  <!-- 4. 소재 아이콘: 주제 사물을 평면 2색(남색 몸체 + 주색·옅은 주색 포인트)으로, 기준선 위에 -->
+  <div class="base"></div>
+  <svg class="icon" viewBox="0 0 220 82" aria-hidden="true">
+    <rect x="34" y="0" width="152" height="70" rx="8" fill="var(--ink)"/>
+    <rect x="44" y="9" width="132" height="52" rx="3" fill="#A6D5D3"/>
+    <polyline points="52,52 80,40 104,44 130,24 166,16" fill="none" stroke="var(--main)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="10" y="70" width="200" height="10" rx="5" fill="var(--ink)"/>
+  </svg>
+
+  <!-- 5b. 시리즈·맥락 한 줄 (왼쪽 아래) -->
+  <p class="foot">예시 시리즈 · 데이터로 보는 머신러닝 3편</p>
+</body>
+</html>

@@ -11,7 +11,7 @@
 | 단계 | 볼트 | Studio | 하는 일 |
 |---|---|---|---|
 | 1 아이디어 | `Wiki/<분야>/*.md`, `Raw/work/LectureStudio/*.md` | — | 기존 Wiki 페이지를 고르거나, 기획 메모를 쓴다(`_기획-템플릿.md` 복사) |
-| 2 원문 묶음 | 읽기 | 1 원문 'Obsidian에서 가져오기' | Wiki `sources`의 원문을 그대로 모아 `source/source.md`, 출처 sha1은 `source/vault.json` |
+| 2 원문 묶음 | 읽기 | 1 원문 'Obsidian에서 가져오기' | Wiki `sources`의 원문, 또는 직접 고른 Raw·AppleNotes 노트를 그대로 모아 `source/source.md`, 출처 sha1은 `source/vault.json` |
 | 3 제작 | — | 2~6단계 | 기획 메모의 '핵심 아이디어·대상·목표 길이·강조' 줄이 2단계 빈칸을 채운다. 대본은 3단계 그대로 |
 | 4 게시 기록 | `Wiki/videos/` 쓰기 | 7 게시 승인 (URL 필수) | 영상 페이지, 원래 페이지 `## 영상` 절, 출처 Raw `wiki-updated`, 허브·index·log |
 | 5 되돌림 | `Wiki/videos/영상-허브.md` | 7 게시 '영상 허브 갱신' | 원문이 바뀐 영상 → 다시 만들 후보, 영상 없는 페이지 → 다음 편 후보 |
@@ -55,9 +55,10 @@ Wiki는 원문을 줄인 정리본이다. 2026-11-30 볼트에서 잰 값:
 
 ## 쓰는 법
 
-1. Studio 상단 **프로젝트 · 설정 → 이 PC 설정 → Obsidian 볼트 폴더**에 `Wiki/`가 있는 폴더를 넣고 저장.
+1. Studio 상단 **프로젝트 · 설정 → 이 PC 설정 → Obsidian 볼트 폴더**에 `Wiki/`가 있는 폴더를 넣고 저장. 노트·하위 폴더 경로를 넣어도 볼트 폴더로 고치고 그 폴더를 **Raw 노트 기본 폴더**로 옮긴다.
 2. (선택) 볼트에서 `Raw/work/LectureStudio/_기획-템플릿.md`를 복사해 기획 메모를 쓴다. `- 참고 Wiki: [[페이지]]` 줄로 함께 읽을 Wiki를 정한다.
-3. 새 프로젝트 → 1 원문 **후보 불러오기** → 기획 메모·추천·분야별 목록에서 고르기 → 필요하면 관련 페이지·보강 선택 → **이 노트로 원문 만들기**.
+3. 시리즈 폴더의 노트를 편마다 쓸 때: 새 프로젝트 → 1 원문 **Raw 노트 고르기** → 노트 체크 → **선택한 노트로 원문 만들기**. 처음 여는 폴더는 이 PC 설정 **Raw 노트 기본 폴더**(예: `Raw/learning/머신러닝`). Wiki 페이지가 없어도 된다. 게시 기록은 영상 페이지 `raw-note:`와 그 노트의 `wiki-updated`에 남는다.
+   Wiki를 기준으로 할 때: 새 프로젝트 → 1 원문 **Wiki·기획 메모 후보 불러오기** → 기획 메모·추천·분야별 목록에서 고르기 → 필요하면 관련 페이지·보강 선택 → **이 노트로 원문 만들기**.
 4. 2~6단계는 평소대로.
 5. 7 게시에서 URL을 넣고 승인하면 Wiki 기록이 자동으로 된다. 다시 쓰려면 **Wiki에 다시 기록**, 후보 목록만 새로 고치려면 **영상 허브 갱신**.
 6. 볼트에서 변경을 확인하고 커밋한다.
@@ -66,6 +67,8 @@ Wiki는 원문을 줄인 정리본이다. 2026-11-30 볼트에서 잰 값:
 
 ```bash
 python tools/vault_source.py candidates --vault ~/Obsidian
+python tools/vault_source.py browse --vault ~/Obsidian --folder Raw/learning/머신러닝
+python tools/vault_source.py bundle --vault ~/Obsidian --notes "Raw/learning/머신러닝/①머신러닝 - 선형회귀(LinearRegression).md" --project lectures/<이름>
 python tools/vault_source.py bundle --vault ~/Obsidian --page Wiki/work/부품수명분석-시스템.md --project lectures/<이름>
 python tools/vault_source.py publish --vault ~/Obsidian --project lectures/<이름>
 python tools/vault_source.py hub --vault ~/Obsidian --lectures lectures
