@@ -38,6 +38,7 @@
 | [23. 장면 검수·부분 제작·승인 기록](#23-장면-검수부분-제작승인-기록-2026-11-19) | 구현 · 실제 렌더와 Chrome에서 검증 | `studio/app.py`, `studio/index.html`, `tools/qa_render.py`, `tools/scene_timeline.py` |
 | [25. Lecture Studio 화면별 사용법 영상](#25-lecture-studio-화면별-사용법-영상-2026-11-19) | 장면 제작·검수 완료 | `lectures/Lecture_Studio_화면별사용법/` |
 | [Lecture Studio 아이콘·상단 주황 계열로 분리](#lecture-studio-아이콘상단-주황-계열로-분리-2026-11-30) | 완료 (Chrome 캡처로 밝은·어두운 모드 확인) | `studio/assets/lecture-studio-icon.svg`, `lecture-studio-link-logo.svg`, `tools/render_brand.mjs`, `index.html` 상단 |
+| [유튜브 프로필 PNG · 파란 배경](#유튜브-프로필-png--파란-배경-2026-12-01) | 완료 (렌더·원형 축소 미리보기 확인, 업로드는 직접) | `studio/assets/youtube-profile-sielain.svg`·`.png`, `tools/render_brand.mjs` |
 | [유튜브 프로필도 주황 계열로](#유튜브-프로필도-주황-계열로-2026-11-30) | 완료 (렌더 확인, 원형 크롭 여유 계산) | `studio/assets/youtube-profile-sielain.svg`·`.jpg`, `tools/render_brand.mjs` |
 | [나레이션 화자 다양화: 말투 묶음 · 목소리 만들기](#나레이션-화자-다양화-말투-묶음--목소리-만들기-2026-11-30) | 완료 (실제 생성·음높이·되읽기 측정, 화면 캡처) | `tools/voice_design.py`, `tools/narrate.py` `parse_speaker`·`STYLES`, `app.py` `voice_action`·`SPEAKER_RE`, `index.html` `designCard()`·`speakerOptions()` |
 | [나레이션 생성 중 화자 표시 · 재시작 안내](#나레이션-생성-중-화자-표시--재시작-안내-2026-11-30) | 완료 (시험 서버로 재현·수정 확인, 음높이 144→101Hz) | `app.py` 나레이션 작업 `scenes`·`made`, `code_stamp()`, `index.html` `narrJob`·`restartNote()` |
@@ -506,6 +507,17 @@ YouTube에 자료를 올릴 때 영상마다 제목·설명·태그를 다시 �
 **검증**: 렌더 결과를 눈으로 확인했다. 1254×1254px, 88KB라 유튜브 조건(98×98px 이상·4MB 이하)을 만족한다.
 
 **남은 일**: 유튜브 스튜디오 → 맞춤설정 → 브랜딩에서 사진을 직접 바꿔야 한다(업로드는 하지 않았다).
+
+## 유튜브 프로필 PNG · 파란 배경 (2026-12-01)
+
+**왜**: 유튜브 프로필 사진은 PNG 또는 정적 GIF만 받는다(98×98px 이상, 4MB 이하). 기존 파일은 JPEG였다. 사용자가 Lecture Studio 링크 이미지(파란 배경·흰 그래프·주황 점)로 바꾸기를 원했다.
+
+- `studio/assets/youtube-profile-sielain.svg`를 800×800으로 새로 그렸다. 배경 `#0C2456`→`#2A6DB2` 대각 그라데이션과 오른쪽 위의 옅은 빛, 흰 축·감소 곡선(선 굵기 22px), 곡선 위 주황 점 `#E8771F`(흰 테두리)이다. 원형으로 잘리고 40~98px로 작게 보이므로 글자는 뺐다.
+- `tools/render_brand.mjs`가 800×800 PNG(`youtube-profile-sielain.png`)를 만든다. JPEG 파일은 지웠다.
+
+**검증**: Chrome으로 렌더한 결과 PNG 800×800, 635KB이다. 원형으로 잘라 400·98·40px로 줄인 미리보기에서 곡선·점이 보이고 화살표 끝이 원 안에 든다.
+
+**남은 일**: 유튜브 스튜디오 → 맞춤설정 → 브랜딩에서 직접 올린다.
 
 ## 나레이션 화자 다양화: 말투 묶음 · 목소리 만들기 (2026-11-30)
 

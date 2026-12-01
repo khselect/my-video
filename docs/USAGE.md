@@ -219,9 +219,9 @@ Studio는 서버 환경변수 또는 프로젝트·상위 폴더·인접 OpenMon
 
 설명 끝에는 `[![시엘아인 로고](https://sielain.com/static/logo.svg)시엘아인sielain.com](https://sielain.com/)` 링크가 기본으로 항상 포함됩니다. 설명을 비워 저장해도 이 링크는 유지되며, 앞쪽의 영상 설명만 자유롭게 수정할 수 있습니다.
 
-유튜브 채널 프로필에는 [시엘아인 프로필 이미지](../studio/assets/youtube-profile-sielain.jpg)를 사용합니다. Lecture Studio 아이콘과 같은 앰버→오렌지 배경에 흰 신뢰도 곡선과 짙은 남색 교체 시점 표시를 넣은 1:1 JPEG이며(원본 `youtube-profile-sielain.svg`, 다시 만들기는 `node tools/render_brand.mjs` 후 `sips`로 JPEG 변환), 1254×1254px·88KB라 유튜브 업로드 조건(98×98px 이상·4MB 이하)을 만족합니다. 원형으로 잘려도 곡선과 포인트가 보이도록 중앙에 배치했습니다.
+유튜브 채널 프로필에는 [시엘아인 프로필 이미지](../studio/assets/youtube-profile-sielain.png)를 사용합니다. Lecture Studio 링크 이미지와 같은 파란 그라데이션 배경에 흰 축·감소 곡선과 주황 점을 크게 넣은 800×800px PNG(635KB)입니다. 유튜브 조건(PNG 또는 정적 GIF, 98×98px 이상, 4MB 이하)을 만족합니다. 원형으로 잘리고 40~98px로 작게 보이므로 글자는 넣지 않았습니다. 원본은 `youtube-profile-sielain.svg`, 다시 만들기는 `node tools/render_brand.mjs`입니다.
 
-Lecture Studio는 시엘아인 사이트(파랑)와 구별되도록 **앰버→오렌지** 색을 씁니다. 앱 상단 왼쪽과 브라우저 탭에는 [Lecture Studio 아이콘](../studio/assets/lecture-studio-icon.svg)이 보이고, 상단 아래에 주황 강조선이 있습니다. 링크 미리보기(`og:image`·Twitter 카드)에는 [링크 로고](../studio/assets/lecture-studio-link-logo.jpg)(1734×907px·136KB)를 씁니다. 유튜브 채널 프로필 이미지는 시엘아인 브랜드라 파란색을 그대로 유지합니다.
+Lecture Studio는 시엘아인 사이트(파랑)와 구별되도록 **앰버→오렌지** 색을 씁니다. 앱 상단 왼쪽과 브라우저 탭에는 [Lecture Studio 아이콘](../studio/assets/lecture-studio-icon.svg)이 보이고, 상단 아래에 주황 강조선이 있습니다. 링크 미리보기(`og:image`·Twitter 카드)에는 [링크 로고](../studio/assets/lecture-studio-link-logo.jpg)(1734×907px·136KB)를 씁니다. 유튜브 채널 프로필 이미지는 파란 배경에 주황 점을 씁니다(2026-12-01).
 
 자동 생성은 원문에 없는 사실·숫자·URL·채널 멘션을 만들지 않도록 제한되어 있지만, 게시 전 제목·설명·태그·해시태그와 AI 합성 표시를 사람이 최종 확인해야 합니다.
 
