@@ -91,6 +91,7 @@ DEFAULT_CONFIG = {
     "build_batch": 8,                    # 한 번의 Claude 실행이 만들 장면 수. 0 = 나누지 않음
     # Codex 는 묶음마다 새 세션 고정 비용(실측 약 29k)이 커서 크게 나눈다 (전동차 강의 75장면 실측, docs/TOKEN_SAVING.md 4절)
     "codex_build_batch": 25,             # 한 번의 Codex 실행이 만들 장면 수. 0 = 나누지 않음
+    "ref_images_every_batch": False,     # True = 견본·시리즈 그림을 모든 묶음에 첨부 (품질이 흔들릴 때 되돌리는 스위치, 묶음당 수천 토큰 더)
     "vault_dir": "",                     # Obsidian 볼트 폴더 (tools/vault_source.py). 비우면 'Obsidian에서 가져오기'를 숨긴다
     "vault_folder": "",                  # 'Raw 노트 고르기'가 처음 여는 폴더 (볼트 기준, 예: Raw/learning/머신러닝)
 }
@@ -919,11 +920,29 @@ def partial_note(ids: list[str], total: int) -> str:
             "check 는 이 상태로 error 0 을 맞추고, 최종 렌더·output 파일은 만들지 않는다(렌더는 Studio 6단계).")
 
 
-def batch_note(kit: Path, ids: list[str], i: int, n: int, kit_ready: bool, feedback: bool, partial: bool = False) -> str:
+def plan_forms(plan: dict, first: list[str]) -> tuple[list[str], list[str]]:
+    """구성표의 장면 형태(shape)·배치(layout) 조합 → (전체 조합, 첫 묶음에 없는 조합 + 처음 나오는 장면)."""
+    keys = [c["key"] for c in plan.get("columns", []) if c["key"] in ("shape", "layout")]
+    if not keys:
+        return [], []
+    seen: dict[str, str] = {}
+    for r in plan["rows"]:
+        form = " · ".join(str(r["values"].get(k, r["defaults"].get(k, ""))) for k in keys)
+        if form.strip(" ·"):
+            seen.setdefault(form, r["id"])
+    in_first = {" · ".join(str(r["values"].get(k, r["defaults"].get(k, ""))) for k in keys) for r in plan["rows"] if r["id"] in first}
+    return list(seen), [f"{f} (처음: {sid})" for f, sid in seen.items() if f not in in_first]
+
+
+def batch_note(kit: Path, ids: list[str], i: int, n: int, kit_ready: bool, feedback: bool, partial: bool = False,
+               forms: tuple[list[str], list[str]] = ([], []), every_images: bool = False) -> str:
     """Instructions that split one scene build into several short Claude runs (docs/TOKEN_SAVING.md)."""
     scope = ", ".join(ids)
+    pics = ("참고 스타일 메모는 이미 이 요약에 반영돼 있으니 통째로 다시 읽지 않는다. 견본·시리즈 그림은 이번에도 첨부했으니 모양을 맞출 때 본다. "
+            if every_images else
+            "참고 스타일 메모·견본 그림·시리즈 그림은 이미 이 요약에 반영돼 있으니 다시 읽거나 열지 않는다(지시문이 '직접 본다'고 해도 이번 실행은 요약으로 대신한다). ")
     reuse = (f"\n공통 키트와 규칙 요약은 {kit} 에 있다. 먼저 이 파일을 읽고 키트를 재사용한다. 위 지시문에서 '먼저 읽는다'고 한 스킬 문서·모션 규칙·"
-             "참고 스타일 메모·견본 그림·시리즈 그림은 이미 이 요약에 반영돼 있으니 다시 읽거나 열지 않는다(지시문이 '직접 본다'고 해도 이번 실행은 요약으로 대신한다). 요약으로 판단이 안 될 때만 Grep 으로 필요한 절만 찾아 읽는다. "
+             + pics + "요약으로 판단이 안 될 때만 Grep 으로 필요한 절만 찾아 읽는다. "
              "형식 참고가 필요하면 이미 만든 장면 파일 하나만 연다. 대상이 아닌 장면 파일은 고치지 않고, .hyperframes/ 아래 검사 결과 JSON·로그는 열지 않는다. "
              f"키트에 새 함수가 필요하면 추가하고 {kit} 목록에 한 줄 적는다. 끝나면 {kit} 의 '만든 장면' 목록을 갱신한다.")
     make_kit = (f"\n작업 전에 기존 장면 파일에서 공통 요소(색·글꼴·관통 요소·반복 구조)를 찾아 {kit} 를 써 둔다 ({KIT_SPEC}). "
@@ -942,6 +961,10 @@ def batch_note(kit: Path, ids: list[str], i: int, n: int, kit_ready: bool, feedb
     if i == 1 and not feedback and not kit_ready:
         return (head + "\n1) 모든 장면이 함께 쓸 공통 키트를 먼저 만든다 — 색·글꼴·여백·이징 상수, 관통 요소, 구성표의 장면 형태별로 재사용할 함수·CSS 클래스를 "
                 "공통 파일 한두 개에 모은다(스킬이 정한 폴더 구조를 따른다). 장면 파일은 키트를 불러 쓰고 그 장면 고유의 내용만 담는다."
+                + (f"\n   키트는 이번 대상만이 아니라 구성표 전체의 장면 형태·배치 조합({', '.join(forms[0])})을 모두 그릴 수 있게 만든다. "
+                   "견본 그림을 보는 실행은 이번뿐이므로, 이번 대상에 없는 조합"
+                   + (f"({'; '.join(forms[1])})" if forms[1] else "") +
+                   "도 키트 함수와 한 줄 사용 예를 지금 만들어 BUILD_KIT.md 에 적는다(장면 파일은 대상 장면만)." if forms[0] else "")
                 + ("\n2) 루트 타임라인은 아래 [선택 제작] 규칙대로 만든다." if partial else "\n2) 루트 타임라인(루트 index.html 등)은 구성표의 모든 장면 기준으로 완성한다.")
                 + f"\n3) 장면 파일은 대상 장면만 만든다. 나머지 장면은 다음 실행이 같은 키트로 만든다."
                 f"\n4) {kit} 를 쓴다 ({KIT_SPEC})." + last)
@@ -2792,11 +2815,13 @@ def do_action(slug: str, action: str, body: dict) -> dict:
         kit = (d if edu else Path(v["work"])) / KIT_FILE
         kit_ready = kit.exists() and mode != "full"
         n = len(groups)
+        forms = plan_forms(plan, groups[0]) if can_batch and n > 1 else ([], [])
+        every_images = bool(cfg.get("ref_images_every_batch"))
         steps = []
         for i, ids in enumerate(groups, 1):
             sub_fb = {k: t for k, t in fb.items() if k in ids} if fb else None
             only = set(ids) if partial_ids or (n > 1 and (i > 1 or fb)) else None
-            note = batch_note(kit, ids, i, n, kit_ready, bool(fb), bool(partial_ids)) if can_batch else ""
+            note = batch_note(kit, ids, i, n, kit_ready, bool(fb), bool(partial_ids), forms, every_images) if can_batch else ""
             if partial_ids:
                 note += partial_note(ids, len(plan["rows"]))
             # 첫 묶음 = 설계 모델, 나머지·수정 = 구현 모델. 이번 작업 도구(Claude/Codex)의 설정을 쓴다.
@@ -2804,7 +2829,7 @@ def do_action(slug: str, action: str, body: dict) -> dict:
             design = i == 1 and not fb and not (partial_ids and kit_ready)
             # 견본·시리즈 그림은 키트를 만드는 실행에서만 본다. 이후 묶음·수정은 BUILD_KIT.md 의 화면 요점으로 대신한다
             # (Codex 는 그림을 묶음마다 --image 로 첨부해 고정 비용이 컸다)
-            see = not kit_ready and i == 1
+            see = (not kit_ready and i == 1) or every_images
             model = cfg.get(f"{tool}_plan_model" if design else f"{tool}_build_model", "")
             if edu:
                 cmd = generation_cmd(cfg, edu_prompt(slug, st, style, opts, sub_fb, only) + note,
@@ -3212,7 +3237,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(voice_action(parts[2], self.body()))
             if parts == ["api", "config"]:
                 cfg = load_config()
-                cfg.update({k: v for k, v in self.body().items() if k in DEFAULT_CONFIG})
+                cfg.update({k: (bool(v) if isinstance(DEFAULT_CONFIG[k], bool) else v) for k, v in self.body().items() if k in DEFAULT_CONFIG})
                 provider_name(cfg["provider"])
                 note = normalize_vault(cfg)
                 save_config(cfg)

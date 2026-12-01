@@ -224,6 +224,7 @@ main {min-width:0}
       <label>Claude Code 명령</label><input id="cfg_claude_cmd" />
       <label for="cfg_build_batch">장면 묶음 크기 (한 번의 실행이 만들 장면 수 · 0 = 나누지 않음)</label><input id="cfg_build_batch" type="number" min="0" max="40" placeholder="8" oninput="batchWarnLine()">
       <label for="cfg_codex_build_batch">장면 묶음 크기 · Codex (Codex 는 묶음마다 새 세션 비용이 커서 크게 · 0 = 나누지 않음)</label><input id="cfg_codex_build_batch" type="number" min="0" max="80" placeholder="25" oninput="batchWarnLine()">
+      <label style="display:flex;gap:8px;color:var(--ink)"><input type="checkbox" id="cfg_ref_images_every_batch" style="width:auto"> 견본·시리즈 그림을 모든 묶음에 첨부 (기본 끔: 첫 묶음만 보고 BUILD_KIT.md 요점으로 대신 · 뒤 묶음 장면 모양이 흔들리면 켜기, 묶음당 토큰 조금 더)</label>
       <label for="cfg_claude_plan_model">첫 묶음 모델 (공통 키트·설계, Claude)</label><select id="cfg_claude_plan_model"><option value="">Claude Code 기본값</option><option value="opus">opus</option><option value="sonnet">sonnet</option></select>
       <label for="cfg_claude_build_model">나머지 묶음·수정 모델 (Claude)</label><select id="cfg_claude_build_model"><option value="">Claude Code 기본값</option><option value="opus">opus</option><option value="sonnet">sonnet</option><option value="haiku">haiku</option></select>
       <label for="cfg_codex_plan_model">첫 묶음 모델 (Codex)</label><select id="cfg_codex_plan_model" class="codexModel"></select>
@@ -340,7 +341,7 @@ async function loadList() {
   restartNote(j.restart_needed);
   $("cfg_speaker").innerHTML = speakerOptions(j.config.speaker);
   fillCodexModels(j.codex_models || [], j.config);
-  for (const k of Object.keys(j.config)) if ($("cfg_" + k)) $("cfg_" + k).value = j.config[k];
+  for (const k of Object.keys(j.config)) { const el = $("cfg_" + k); if (!el) continue; if (el.type === "checkbox") el.checked = !!j.config[k]; else el.value = j.config[k]; }
   cfgSaved = cfgValues();
   batchWarnLine();
   return j.lectures;
@@ -385,10 +386,11 @@ async function tokenDefaults() {
   batchWarnLine();
   await saveConfig();
 }
-const CFG_KEYS = ["qwen_python", "narrate_backend", "speaker", "voice", "provider", "codex_cmd", "claude_cmd", "image_python", "claude_plan_model", "claude_build_model", "codex_plan_model", "codex_build_model", "build_batch", "codex_build_batch", "vault_dir", "vault_folder"];
+const CFG_KEYS = ["qwen_python", "narrate_backend", "speaker", "voice", "provider", "codex_cmd", "claude_cmd", "image_python", "claude_plan_model", "claude_build_model", "codex_plan_model", "codex_build_model", "build_batch", "codex_build_batch", "ref_images_every_batch", "vault_dir", "vault_folder"];
 let cfgSaved = null;   // 마지막으로 불러오거나 저장한 칸 값 — 닫을 때 저장 안 한 변경 확인용
-const cfgValues = () => Object.fromEntries(CFG_KEYS.map((k) => [k, $("cfg_" + k)?.value ?? ""]));
-const cfgDirty = () => cfgSaved !== null && CFG_KEYS.some((k) => ($("cfg_" + k)?.value ?? "") !== cfgSaved[k]);
+const cfgVal = (k) => { const el = $("cfg_" + k); return !el ? "" : el.type === "checkbox" ? el.checked : el.value; };
+const cfgValues = () => Object.fromEntries(CFG_KEYS.map((k) => [k, cfgVal(k)]));
+const cfgDirty = () => cfgSaved !== null && CFG_KEYS.some((k) => cfgVal(k) !== cfgSaved[k]);
 async function closeSettings(save) {
   if (save) await saveConfig();
   else if (cfgDirty() && !confirm("저장하지 않은 설정 변경이 있습니다. 저장하지 않고 닫을까요?")) return;
@@ -398,7 +400,7 @@ async function closeSettings(save) {
   setTimeout(() => { if (!window.closed) location.assign("/"); }, 200);
 }
 async function saveConfig() {
-  const body = {}; for (const k of CFG_KEYS) body[k] = $("cfg_" + k).value;
+  const body = {}; for (const k of CFG_KEYS) body[k] = cfgVal(k);
   const batch = parseInt(body.build_batch, 10);   // 빈 칸은 0(나누지 않음)이 아니라 권장값
   body.build_batch = Number.isNaN(batch) ? (CONFIG?.token_defaults?.build_batch ?? 8) : Math.max(0, batch);
   const cbatch = parseInt(body.codex_build_batch, 10);
