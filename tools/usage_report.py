@@ -129,14 +129,14 @@ def report(lecture: Path) -> str:
                    f"{fmt(r['weighted'])} | {fmt(r['usd'], 'usd')} | {r['state']} |")
     out += ["", "`*` 묶음 없이 한 세션으로 만든 '전체' 작업은 대본 장면 수만큼 만들었다고 가정했다. "
                 "'수정'은 피드백으로 일부 장면만 고친 작업(장면 = 피드백에 적힌 장면 수). '즉시 종료'는 30초 안에 끝나고 사용량 기록이 없는 작업."]
-    last = jobs[-1]
-    if len(last["batches"]) > 1 or last["batches"][0]["seconds"] is not None:
-        out += ["", f"### 마지막 작업 묶음별 ({last['file']})", "",
-                "| 묶음 | 모델 | 장면 | 실행 시간 | 턴 | 입력 | 캐시 생성 | 캐시 읽기 | 출력 | 가중 토큰 | 환산 $ |",
-                "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for last in [j for j in jobs if len(j["batches"]) > 1 or j["batches"][0]["seconds"] is not None]:
+        out += ["", f"### 묶음별 ({last['file']})", "",
+                "| 묶음 | 모델 | 장면 | 실행 시간 | 턴 | 입력 | 캐시 생성 | 캐시 읽기 | 출력 | 합계 토큰 | 가중 토큰 | 환산 $ |",
+                "|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for b in last["batches"]:
             out.append(f"| {b['label']} | {b['model']} | {b['scenes'] or '—'} | {fmt(b['seconds'] / 60 if b['seconds'] is not None else None, 'min')} | "
-                       f"{b['turns'] or '—'} | {fmt(b['input'])} | {fmt(b['cache_creation'])} | {fmt(b['cache_read'])} | {fmt(b['output'])} | "
+                       f"{b['turns'] or '—'} | {fmt(b['input'] if b['seconds'] is not None else None)} | {fmt(b['cache_creation'] if b['seconds'] is not None else None)} | "
+                       f"{fmt(b['cache_read'] if b['seconds'] is not None else None)} | {fmt(b['output'] if b['seconds'] is not None else None)} | {fmt(b['total'])} | "
                        f"{fmt(weighted(b)) if b['seconds'] is not None else '—'} | {fmt(b['usd'], 'usd')} |")
         secs = [b["seconds"] for b in last["batches"] if b["seconds"]]
         if secs:
