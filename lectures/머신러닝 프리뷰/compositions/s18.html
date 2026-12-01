@@ -1,0 +1,40 @@
+<template>
+  <style>#root { position:absolute; inset:0; }</style>
+  <div id="root" data-composition-id="s18" data-width="1920" data-height="1080">
+    <div class="stage">
+      <h1 class="headline">배정 → 중심 이동</h1>
+      <div id="s18-cam" class="cam">
+        <svg class="diagram" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="점들이 중심에 연결되고 중심이 이동한 뒤 연결을 갱신한다.">
+          <path class="" d="M 422 350 V 780 H 1500" pathLength="1"/><text x="425" y="313" text-anchor="middle" font-size="32" font-weight="700" fill="var(--ink)">주행거리</text><text x="1480" y="829" text-anchor="middle" font-size="32" font-weight="700" fill="var(--ink)">연식</text><line class="trend l00" x1="614" y1="495" x2="540" y2="420" pathLength="1"/><line class="trend l01" x1="685" y1="438" x2="540" y2="420" pathLength="1"/><line class="trend l02" x1="741" y1="501" x2="540" y2="420" pathLength="1"/><line class="trend l03" x1="704" y1="550" x2="540" y2="420" pathLength="1"/><g class="center0"><rect x="530" y="410" width="20" height="20" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="2"/></g><line class="trend l10" x1="1120" y1="622" x2="1060" y2="570" pathLength="1"/><line class="trend l11" x1="1248" y1="635" x2="1060" y2="570" pathLength="1"/><line class="trend l12" x1="1330" y1="710" x2="1060" y2="570" pathLength="1"/><line class="trend l13" x1="1250" y1="732" x2="1060" y2="570" pathLength="1"/><g class="center1"><rect x="1050" y="560" width="20" height="20" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="2"/></g><g class="p0"><circle cx="614" cy="495" r="11" fill="var(--ink)"/></g><g class="p1"><circle cx="685" cy="438" r="11" fill="var(--ink)"/></g><g class="p2"><circle cx="741" cy="501" r="11" fill="var(--ink)"/></g><g class="p3"><circle cx="704" cy="550" r="11" fill="var(--ink)"/></g><g class="p4"><circle cx="1120" cy="622" r="11" fill="var(--ink)"/></g><g class="p5"><circle cx="1248" cy="635" r="11" fill="var(--ink)"/></g><g class="p6"><circle cx="1330" cy="710" r="11" fill="var(--ink)"/></g><g class="p7"><circle cx="1250" cy="732" r="11" fill="var(--ink)"/></g>
+        </svg>
+      </div>
+      <p id="s18-caption-a" class="clip caption" data-start="0.3" data-duration="2.95" data-track-index="2" data-track-kind="captions">케이 평균은 가까운 중심에 매물을 모으고,</p>
+      <p id="s18-caption-b" class="clip caption" data-start="3.25" data-duration="4.19" data-track-index="2" data-track-kind="captions">모인 매물들의 평균 위치로 중심을 옮기며 반복해요.</p>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const scene = LectureKit.scene('s18');
+      scene.draw('.l00', 1.55, .44);
+      scene.move('.l00', {attr:{x2:540,y2:420}}, {attr:{x2:686.0,y2:496.0}}, 4.15, .78);
+      scene.draw('.l01', 1.62, .44);
+      scene.move('.l01', {attr:{x2:540,y2:420}}, {attr:{x2:686.0,y2:496.0}}, 4.15, .78);
+      scene.draw('.l02', 1.69, .44);
+      scene.move('.l02', {attr:{x2:540,y2:420}}, {attr:{x2:686.0,y2:496.0}}, 4.15, .78);
+      scene.draw('.l03', 1.76, .44);
+      scene.move('.l03', {attr:{x2:540,y2:420}}, {attr:{x2:686.0,y2:496.0}}, 4.15, .78);
+      scene.move('.center0', {x:0,y:0}, {x:146.0,y:76.0}, 4.15, .78);
+      scene.draw('.l10', 1.55, .44);
+      scene.move('.l10', {attr:{x2:1060,y2:570}}, {attr:{x2:1237.0,y2:674.75}}, 4.15, .78);
+      scene.draw('.l11', 1.62, .44);
+      scene.move('.l11', {attr:{x2:1060,y2:570}}, {attr:{x2:1237.0,y2:674.75}}, 4.15, .78);
+      scene.draw('.l12', 1.69, .44);
+      scene.move('.l12', {attr:{x2:1060,y2:570}}, {attr:{x2:1237.0,y2:674.75}}, 4.15, .78);
+      scene.draw('.l13', 1.76, .44);
+      scene.move('.l13', {attr:{x2:1060,y2:570}}, {attr:{x2:1237.0,y2:674.75}}, 4.15, .78);
+      scene.move('.center1', {x:0,y:0}, {x:177.0,y:104.75}, 4.15, .78);
+      scene.camera('pan', 3.95, .76, {to:{x:-35}});
+      scene.finish();
+    })();
+  </script>
+</template>

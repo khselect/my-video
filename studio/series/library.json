@@ -86,7 +86,8 @@
           "rule": "측정 스펙 시트와 함께 스타일 일관성을 유지한다.",
           "image": "library/measured-95ccb39c48/contact.jpg"
         }
-      ]
+      ],
+      "removed": true
     }
   ]
 }

@@ -1,0 +1,24 @@
+<template>
+  <style>#root { position:absolute; inset:0; }</style>
+  <div id="root" data-composition-id="s23" data-width="1920" data-height="1080">
+    <div class="stage">
+      <h1 class="headline">최종 시험</h1>
+      <div id="s23-cam" class="cam">
+        <svg class="diagram" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="모델 선택에 체크가 뜨면 가려 둔 마지막 거래 구간이 열린다.">
+          <rect x="390" y="345" width="1130" height="104" fill="var(--panel)" stroke="var(--rule)" stroke-width="2"/><text x="955.0" y="413" text-anchor="middle" font-size="42" font-weight="700" fill="var(--ink)">모델 선택</text><g class="tick"><text x="1380" y="417" text-anchor="middle" font-size="58" font-weight="700" fill="var(--ink)">✓</text></g><rect x="390" y="535" width="1130" height="104" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="2"/><text x="955.0" y="603" text-anchor="middle" font-size="42" font-weight="700" fill="var(--ink)">11–12월 거래   ·   최종 시험</text><g class="cover"><rect x="390" y="535" width="1130" height="104" fill="var(--panel)" stroke="var(--rule)" stroke-width="2"/><text x="955" y="603" text-anchor="middle" font-size="42" font-weight="700" fill="var(--ink)">보관 중</text></g>
+        </svg>
+      </div>
+      <p id="s23-caption-a" class="clip caption" data-start="0.3" data-duration="3.58" data-track-index="2" data-track-kind="captions">모델을 고른 뒤에야 십일월과 십이월 거래를 열어 봅니다.</p>
+      <p id="s23-caption-b" class="clip caption" data-start="3.88" data-duration="2.84" data-track-index="2" data-track-kind="captions">마지막 시험 문제를 따로 둔 셈이죠.</p>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const scene = LectureKit.scene('s23');
+      scene.show('.tick', .48);
+      scene.move('.cover', {scaleX:1}, {scaleX:0, transformOrigin:'right center'}, 1.72, .65);
+      scene.camera('pan', 1.72, .76, {to:{x:-32}});
+      scene.finish();
+    })();
+  </script>
+</template>

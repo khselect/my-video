@@ -1,0 +1,41 @@
+<template>
+  <style>#root { position:absolute; inset:0; }</style>
+  <div id="root" data-composition-id="s15" data-width="1920" data-height="1080">
+    <div class="stage">
+      <h1 class="headline">랜덤 포레스트 · 평균</h1>
+      <div id="s15-cam" class="cam">
+        <svg class="diagram" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="나무마다 매긴 가격이 한 매물의 가격표로 모인다.">
+          <line class="" x1="806" y1="395" x2="1340" y2="552" pathLength="1"/>
+          <g class="tree0"><rect x="255" y="345" width="550" height="100" rx="4" fill="var(--panel)" stroke="var(--faint)" stroke-width="2"/><text x="530" y="409" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">나무 1　 1,400만 원</text></g>
+          <g class="token0"><circle cx="806" cy="395" r="12" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="4"/></g>
+          <line class="" x1="806" y1="545" x2="1340" y2="552" pathLength="1"/>
+          <g class="tree1"><rect x="255" y="495" width="550" height="100" rx="4" fill="var(--panel)" stroke="var(--faint)" stroke-width="2"/><text x="530" y="559" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">나무 2　 1,500만 원</text></g>
+          <g class="token1"><circle cx="806" cy="545" r="12" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="4"/></g>
+          <line class="" x1="806" y1="695" x2="1340" y2="552" pathLength="1"/>
+          <g class="tree2"><rect x="255" y="645" width="550" height="100" rx="4" fill="var(--panel)" stroke="var(--faint)" stroke-width="2"/><text x="530" y="709" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">나무 3　 1,600만 원</text></g>
+          <g class="token2"><circle cx="806" cy="695" r="12" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="4"/></g>
+          <g class="mean"><rect x="1232.5" y="481" width="415" height="142" rx="4" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="2"/><text x="1440" y="566" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">1,500만 원</text><text x="1440" y="686" text-anchor="middle" font-size="34" font-weight="700" fill="var(--ink)">세 예측의 평균</text></g>
+        </svg>
+      </div>
+      <p id="s15-caption-a" class="clip caption" data-start="0.3" data-duration="3.25" data-track-index="2" data-track-kind="captions">랜덤 포레스트는 조금씩 다른 거래 기록과 특성으로</p>
+      <p id="s15-caption-b" class="clip caption" data-start="3.55" data-duration="3.41" data-track-index="2" data-track-kind="captions">여러 나무를 키워 예측한 가격을 평균냅니다.</p>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const scene = LectureKit.scene('s15');
+      scene.show('.tree0', 0.7);
+      scene.show('.token0', 3.8);
+      scene.move('.token0', {x:0,y:0}, {x:534,y:157}, 4.12, .60);
+      scene.show('.tree1', 1.38);
+      scene.show('.token1', 3.8);
+      scene.move('.token1', {x:0,y:0}, {x:534,y:7}, 4.22, .60);
+      scene.show('.tree2', 2.06);
+      scene.show('.token2', 3.8);
+      scene.move('.token2', {x:0,y:0}, {x:534,y:-143}, 4.32, .60);
+      scene.show('.mean', 4.98);
+      scene.camera('tilt', 4.18, .72);
+      scene.finish();
+    })();
+  </script>
+</template>

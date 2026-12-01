@@ -1,0 +1,52 @@
+@font-face { font-family: Pretendard; font-weight: 400; src: url('../fonts/Pretendard-Regular.woff2') format('woff2'); }
+@font-face { font-family: Pretendard; font-weight: 700; src: url('../fonts/Pretendard-Bold.woff2') format('woff2'); }
+@font-face { font-family: Pretendard; font-weight: 900; src: url('../fonts/Pretendard-Black.woff2') format('woff2'); }
+
+:root {
+  --ground: #181a1c;
+  --middle: #1f2225;
+  --panel: #292c2f;
+  --rule: #45494b;
+  --faint: #696a71;
+  --muted: #afb4b6;
+  --ink: #f4f1ea;
+  --accent: #22261e;
+  --accent-edge: #aab394;
+  --gutter: 200px;
+  --top: 128px;
+  --font: Pretendard, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+#film, .scene-host, .thread-track, .stage, .cam, .depth { position: absolute; inset: 0; }
+#film { font-family: var(--font); color: var(--ink); }
+.stage { background: radial-gradient(ellipse at 54% 38%, var(--panel), var(--middle) 58%, var(--ground) 100%); }
+.cam { transform-origin: 960px 540px; }
+.headline { position: absolute; top: var(--top); left: var(--gutter); margin: 0; font-size: 76px; font-weight: 900; line-height: 1.1; letter-spacing: -.045em; }
+.hero { font-size: 110px; }
+.caption { position: absolute; z-index: 3; left: 192px; right: 192px; top: 935px; margin: 0; text-align: center; font-size: 32px; line-height: 1.25; font-weight: 700; color: var(--ink); text-shadow: 0 2px 7px #000; }
+.panel, .cell { background: var(--panel); border: 1px solid var(--rule); }
+.emphasis { background-color: var(--accent); border-color: var(--accent-edge); color: var(--ink); }
+.label { color: var(--muted); font-size: 32px; font-weight: 700; }
+.value { color: var(--ink); font-size: 55px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.value.large { font-size: 78px; }
+.pos { position: absolute; left: var(--x); top: var(--y); }
+.cell { display: flex; align-items: center; justify-content: space-between; gap: 22px; padding: 0 30px; height: 104px; }
+.stack { position: absolute; display: grid; gap: 12px; }
+.stack .cell { min-width: 0; }
+.checklist { display: grid; }
+.checklist .cell { border-width: 0 0 1px; background: transparent; }
+.check { color: var(--accent-edge); font-size: 42px; font-weight: 900; }
+.fold { overflow: hidden; transform-origin: right center; }
+.fold img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.diagram { position: absolute; inset: 0; pointer-events: none; }
+.diagram line, .diagram path, .diagram polyline { fill: none; stroke: var(--rule); stroke-width: 2; }
+.diagram .guide { stroke: var(--faint); stroke-dasharray: 7 8; }
+.diagram .trend { stroke: var(--accent-edge); stroke-width: 5; }
+.pin { position: absolute; left: calc(var(--x) - 12px); top: calc(var(--y) - 12px); width: 24px; height: 24px; border-radius: 50%; background: var(--accent); border: 3px solid var(--accent-edge); }
+.dot-label { width: 220px; text-align: center; }
+.cycle-node { min-height: 90px; border-color: var(--faint); }
+.cycle-link { stroke: var(--accent-edge); stroke-width: 3; fill: none; }
+.source-figure { display: block; object-fit: contain; max-width: 1520px; max-height: 560px; }
+.thread-track { z-index: 10; pointer-events: none; }
+#price-tab { position: absolute; left: 0; top: 0; width: 52px; height: 14px; border: 1px solid var(--accent-edge); border-radius: 2px; background: var(--accent); }

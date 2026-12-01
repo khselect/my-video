@@ -1,0 +1,35 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #root .blank { width: 110px; height: 4px; background: var(--faint); }
+    #root .table-head { height: 80px; background: transparent; border-width: 0 0 1px; }
+    #root .today { height: 83px; }
+  </style>
+  <div id="root" data-composition-id="s02" data-width="1920" data-height="1080">
+    <div class="stage">
+      <div id="s02-cam" class="cam">
+        <h1 class="headline ">주행거리 · 실제 거래가</h1>
+        <div class="pos stack" style="--x:220px;--y:306px;width:1383px">
+          <div class="cell table-head"><span class="label distance-heading">주행거리</span><span class="label">지난 거래</span></div>
+          <div class="cell record r1"><i class="blank"></i><i class="blank"></i></div>
+          <div class="cell record r2"><i class="blank"></i><i class="blank"></i></div>
+          <div class="cell record r3"><i class="blank"></i><i class="blank"></i></div>
+          <div class="cell emphasis today"><span class="label">새 매물</span><strong class="value">?</strong></div>
+        </div>
+      </div>
+      <p id="s02-caption-a" class="clip caption" data-start="0.12" data-duration="2.98" data-track-index="2" data-track-kind="captions">차종과 연식이 같은 차들만 모아 볼까요?</p>
+      <p id="s02-caption-b" class="clip caption" data-start="3.1" data-duration="3.06" data-track-index="2" data-track-kind="captions">가상의 거래표에 차마다 달린 거리를 적습니다.</p>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const scene = LectureKit.scene('s02');
+      scene.stack('.r1', 1.39);
+      scene.stack('.r2', 1.55);
+      scene.stack('.r3', 1.71);
+      scene.camera('key-zoom', 3.65, .72, { to: { x: -22, y: -12 } });
+      scene.show('.distance-heading', 4.72, { y: 0, duration: .24 });
+      scene.finish();
+    })();
+  </script>
+</template>

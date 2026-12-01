@@ -1,0 +1,114 @@
+{
+  "versions": [
+    {
+      "version": "v001",
+      "file": "v001_2026-11-30_0ec1c83-dirty.mp4",
+      "kind": "render",
+      "engine": "hyperframes",
+      "composition": null,
+      "created": "2026-11-30T22:46:18",
+      "render_seconds": 45.5,
+      "source": {
+        "commit": "0ec1c83",
+        "dirty": true,
+        "branch": "main",
+        "changed": [
+          "\"lectures/\\353\\250\\270\\354\\213\\240\\353\\237\\254\\353\\213\\235 \\355\\224\\204\\353\\246\\254\\353\\267\\260/\""
+        ]
+      },
+      "command": "npx hyperframes render -o renders/v001_2026-11-30_0ec1c83-dirty.mp4",
+      "note": "",
+      "bytes": 15230293,
+      "sha256": "91ace4657090b7a02a6076bab5e3b4b09137a9fea3b51a3615c332ee7b59bfaf",
+      "seconds": 218.1,
+      "resolution": "1920x1080",
+      "has_audio": true,
+      "qa": {
+        "overall": "warn",
+        "blank": "pass",
+        "freeze": "warn",
+        "loudness": "pass",
+        "readtime": "pass",
+        "messages": [
+          "멈춤: 4초 이상 멈춘 구간 1개"
+        ]
+      }
+    },
+    {
+      "version": "v002",
+      "file": "v002_2026-12-01_0ec1c83-dirty.mp4",
+      "kind": "style",
+      "derived_from": null,
+      "created": "2026-12-01T12:59:46",
+      "source": {
+        "commit": "0ec1c83",
+        "dirty": true,
+        "branch": "main",
+        "changed": [
+          "\"lectures/\\353\\250\\270\\354\\213\\240\\353\\237\\254\\353\\213\\235 \\355\\224\\204\\353\\246\\254\\353\\267\\260/\""
+        ]
+      },
+      "original_path": "/Users/sielain/video-tools/my-video/lectures/머신러닝 프리뷰/build/style-style-render.mp4",
+      "note": "[심플 블랙 대비 화면 연출] 심플 블랙대비 연출",
+      "bytes": 15872886,
+      "sha256": "897cfc0a6d934b42eab2647dc7224e96e319ec60f889577068a5fc96ba6e5536",
+      "seconds": 218.1,
+      "resolution": "1920x1080",
+      "has_audio": true,
+      "qa": {
+        "overall": "warn",
+        "blank": "pass",
+        "freeze": "warn",
+        "loudness": "pass",
+        "readtime": "pass",
+        "messages": [
+          "멈춤: 4초 이상 멈춘 구간 8개"
+        ]
+      }
+    },
+    {
+      "version": "v003",
+      "file": "v003_2026-12-01_0ec1c83-dirty.mp4",
+      "kind": "style",
+      "derived_from": null,
+      "created": "2026-12-01T13:20:47",
+      "source": {
+        "commit": "0ec1c83",
+        "dirty": true,
+        "branch": "main",
+        "changed": [
+          "\"lectures/\\353\\250\\270\\354\\213\\240\\353\\237\\254\\353\\213\\235 \\355\\224\\204\\353\\246\\254\\353\\267\\260/\""
+        ]
+      },
+      "original_path": "/Users/sielain/video-tools/my-video/lectures/머신러닝 프리뷰/build/style-style-render.mp4",
+      "note": "[심플 블랙 대비 화면 연출] 보이스 aiden 변경 및 배경음악 설정",
+      "bytes": 16409008,
+      "sha256": "61fb6c00a3e68c03b2484fc66b073eb422bcbaac148d6dbb47dfd87b7aa4b586",
+      "seconds": 218.1,
+      "resolution": "1920x1080",
+      "has_audio": true,
+      "catalog_music": {
+        "provider": "openverse",
+        "id": "2c51e4eb-dbe7-468c-ba6c-d1c85a1b71ae",
+        "title": "Piano Melody",
+        "creator": "benpm",
+        "page": "https://freesound.org/people/benpm/sounds/186942",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "license": "CC BY",
+        "preview": "https://cdn.freesound.org/previews/186/186942_2594536-hq.mp3",
+        "file": "openverse-2c51e4eb-dbe7-468c-ba6c-d1c85a1b71ae.mp3",
+        "level": 30
+      },
+      "qa": {
+        "overall": "warn",
+        "blank": "pass",
+        "freeze": "warn",
+        "loudness": "pass",
+        "readtime": "pass",
+        "messages": [
+          "멈춤: 4초 이상 멈춘 구간 8개"
+        ]
+      }
+    }
+  ]
+}

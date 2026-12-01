@@ -1,0 +1,25 @@
+<template>
+  <style>#root { position:absolute; inset:0; }</style>
+  <div id="root" data-composition-id="s19" data-width="1920" data-height="1080">
+    <div class="stage">
+      <h1 class="headline">행동 뒤의 결과</h1>
+      <div id="s19-cam" class="cam">
+        <svg class="diagram" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="가격 조정 전후를 시간축에 놓고 수익과 비용을 나중에 드러낸다.">
+          <g class="depth"><path class="" d="M 310 585 H 1590" pathLength="1"/><text x="340" y="656" text-anchor="middle" font-size="34" font-weight="700" fill="var(--ink)">이번 주</text><text x="1530" y="656" text-anchor="middle" font-size="34" font-weight="700" fill="var(--ink)">판매 후</text></g><g class="action"><rect x="350" y="427" width="370" height="104" fill="var(--panel)" stroke="var(--rule)" stroke-width="2"/><text x="535.0" y="495" text-anchor="middle" font-size="42" font-weight="700" fill="var(--ink)">가격 조정</text></g><g class="profit"><rect x="1100" y="329" width="365" height="104" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="2"/><text x="1282.5" y="397" text-anchor="middle" font-size="42" font-weight="700" fill="var(--ink)">판매 수익</text></g><g class="cost"><rect x="1100" y="476" width="365" height="104" fill="var(--panel)" stroke="var(--rule)" stroke-width="2"/><text x="1282.5" y="544" text-anchor="middle" font-size="42" font-weight="700" fill="var(--ink)">재고 비용</text></g>
+        </svg>
+      </div>
+      <p id="s19-caption-a" class="clip caption" data-start="0.3" data-duration="2.60" data-track-index="2" data-track-kind="captions">딜러가 매주 가격을 바꾼다면 어떨까요?</p>
+      <p id="s19-caption-b" class="clip caption" data-start="2.9" data-duration="3.82" data-track-index="2" data-track-kind="captions">가격을 내리면 판매 수익과 재고 비용이 달라질 수 있죠.</p>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const scene = LectureKit.scene('s19');
+      scene.show('.action', .68);
+      scene.camera('parallax', 2.96, .8);
+      scene.show('.profit', 3.65);
+      scene.show('.cost', 4.4);
+      scene.finish();
+    })();
+  </script>
+</template>

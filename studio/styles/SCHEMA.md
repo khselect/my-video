@@ -29,7 +29,8 @@ Lecture Studio 5단계(장면)에서 고를 수 있는 "영상 생성 스킬" �
   "qa":     ["node", "{skill}/scripts/qa.mjs", "{work}/film", "--out", "{work}/qa", "--per-scene", "2"],
   "qa_images": "qa/sheet-*.png",                       // {work} 기준, 5단계에 미리보기로 표시
   "render": ["node", "{skill}/scripts/render.mjs", "{work}/film", "--out", "{out}", "--resolution", "{opt.resolution}"],
-  "render_audio": ["--audio", "{audio}"]               // 오디오가 있을 때 render 뒤에 붙임. 없으면 렌더 후 ffmpeg 로 합침
+  "render_audio": ["--audio", "{audio}"]               // 오디오가 있을 때 render 뒤에 붙임. 없으면 렌더 후 ffmpeg 로 합침,
+  "images": ["{skill}/reference/look.png"]               // (선택) 장면 제작 때 함께 보여 줄 참고 그림, 최대 6장. Codex 는 --image 로 첨부, Claude 는 prompt 에서 Read 하게 쓴다
 }
 ```
 

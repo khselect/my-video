@@ -1,0 +1,37 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #root .pair-distance .label, #root .pair-price .label { white-space: nowrap; }
+    #root .pair-distance .value, #root .pair-price .value { font-size: 47px; }
+  </style>
+  <div id="root" data-composition-id="s08" data-width="1920" data-height="1080">
+    <div class="stage">
+      <div id="s08-cam" class="cam">
+        <h1 class="headline supervised">지도학습</h1>
+        <div class="pos training-frame emphasis panel" style="--x:660px;--y:436px;width:950px;height:162px"></div>
+        <div class="pos cell pair-distance" style="--x:220px;--y:465px;width:395px"><span class="label">주행거리</span><strong class="value">6만 km</strong></div>
+        <div class="pos cell pair-price" style="--x:1225px;--y:465px;width:395px"><span class="label">실제 거래가</span><strong class="value">1,400</strong></div>
+        <div class="pos label answer" style="--x:1255px;--y:621px">정답이 있는 거래 기록</div>
+        <svg class="diagram" width="1920" height="1080" viewBox="0 0 1920 1080" aria-hidden="true"><line class="guide pair-link" x1="615" y1="516" x2="1225" y2="516" pathLength="1"/></svg>
+      </div>
+      <p id="s08-caption-a" class="clip caption" data-start="0.12" data-duration="4.24" data-track-index="2" data-track-kind="captions">이미 팔린 차에는 실제 거래가라는 정답이 붙어 있어요.</p>
+      <p id="s08-caption-b" class="clip caption" data-start="4.36" data-duration="2.84" data-track-index="2" data-track-kind="captions">이런 사례로 배우는 게 지도학습입니다.</p>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const scene = LectureKit.scene('s08');
+      scene.fromTo('.pair-distance', { clipPath: 'inset(0 5% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: .36 }, 0);
+      scene.show('.pair-price', 1.24);
+      scene.show('.answer', 2.68, { duration: .25 });
+      scene.draw('.pair-link', 2.68, .55);
+      scene.camera('pan', 3.26, 1.12, { to: { x: -55 } });
+      scene.move('.pair-distance', { x: 0 }, { x: 478 }, 4.37, .76);
+      scene.fromTo('.pair-link', { attr: { x1: 615, x2: 1225 } }, { attr: { x1: 1093, x2: 1183 }, duration: .76 }, 4.37);
+      scene.move('.pair-price, .answer', { x: 0 }, { x: -42 }, 4.45, .68);
+      scene.show('.training-frame', 4.50, { y: 0, duration: .35 });
+      scene.show('.supervised', 5.76, { y: 0, duration: .22 });
+      scene.finish();
+    })();
+  </script>
+</template>

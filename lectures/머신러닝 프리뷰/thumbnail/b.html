@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>중고차는 얼마에 팔릴까? 지난 거래에서 답을 찾다</title><style>
+:root {--main:#0e7c7b;--ink:#14213d;--accent:#ca5524;--bg:#f3f6f8}
+html,body {width:1280px;height:720px;margin:0;overflow:hidden}
+body {background:var(--bg);color:var(--ink);font-family:Pretendard,sans-serif;position:relative}
+body::before {content:"";position:absolute;inset:0 auto 0 0;width:22px;background:var(--main)}
+footer {position:absolute;left:40px;right:40px;top:610px;border-top:4px solid #94a3b8;padding:25px 44px;color:#4a5568;font-size:21px}
+h1,p,.tags,svg {position:absolute;margin:0}
+h1,p,.tags {left:84px}
+h1 {font-weight:900;font-size:58px;letter-spacing:-.045em;line-height:1.14;white-space:nowrap}
+h1 span {display:block;color:var(--accent)}
+.stat {color:var(--main);font-size:196px;line-height:1;font-weight:900;letter-spacing:-.055em}
+.stat small {font-size:.37em;letter-spacing:-.05em}
+.cap {font-size:27px;font-weight:700;color:#49566a}
+.tags {display:flex;gap:10px;top:522px}
+.tags b {border-radius:24px;background:var(--ink);color:white;padding:11px 22px;font-size:22px}
+.tags b:last-child {background:var(--main)}
+svg text {font-family:inherit;fill:#49566a;font-size:20px}
+svg .focus {fill:var(--accent);font-size:25px;font-weight:700}
+@font-face {font-family:Pretendard;src:url("fonts/Pretendard-Regular.woff2") format("woff2");font-weight:400}
+@font-face {font-family:Pretendard;src:url("fonts/Pretendard-Bold.woff2") format("woff2");font-weight:700}
+@font-face {font-family:Pretendard;src:url("fonts/Pretendard-Black.woff2") format("woff2");font-weight:900}
+</style></head>
+<body><p class="stat" style="top:344px;font-size:60px;background:#dbeaec;padding:6px 22px;border-radius:18px">1,500<small style="font-size:.64em">만 원</small></p><p class="cap" style="top:438px">5만 km 달린 중고차의 예측 가격</p><h1 style="top:70px;font-size:92px">중고차는 얼마에 팔릴까?<span>지난 거래에서 답을 찾다</span></h1>
+<div class="tags"><b>중고차</b><b>선형 회귀</b><b>머신러닝</b></div>
+<svg style="left:727px;top:305px;width:478px;height:290px" viewBox="0 0 560 340" role="img" aria-label="세 거래에서 얻은 가격 예측선"><text x="12" y="23">가상 거래 기록 · 거래가(만 원)</text>
+<path d="M60 70H543 M60 155H543 M60 240H543" fill="none" stroke="#cedae1" stroke-width="2"/>
+<path d="M68 70L528 240V272H68Z" fill="#0e7c7b" opacity=".09"/>
+<path d="M68 70L528 240" stroke="#0e7c7b" stroke-width="6"/>
+<g fill="#0e7c7b"><circle cx="68" cy="70" r="7"/><circle cx="298" cy="155" r="7"/><circle cx="528" cy="240" r="7"/></g>
+<text x="6" y="76">1,800</text><text x="6" y="161">1,600</text><text x="6" y="246">1,400</text>
+<path d="M413 272V197.5L452 140H530" fill="none" stroke="#ca5524" stroke-width="2.5" stroke-dasharray="7 5"/>
+<circle cx="413" cy="197.5" r="11" fill="#ca5524" stroke="white" stroke-width="4"/>
+<text class="focus" x="526" y="127" text-anchor="end">예측 1,500만 원</text>
+<g text-anchor="middle"><text x="68" y="298">2</text><text x="298" y="298">4</text><text x="413" y="298">5</text><text x="528" y="298">6</text></g>
+<text x="12" y="332">주행거리(만 km)</text></svg><svg style="left:508px;top:548px;width:159px;height:62px" viewBox="0 0 220 86" role="img" aria-label="중고차"><path fill="#14213d" d="M9 56Q12 46 34 44L61 18Q67 12 86 12H128Q138 12 149 21L174 41L204 48Q213 50 215 62V72H6V61Z"/>
+<path fill="#0e7c7b" d="M44 43L68 22Q71 20 82 20H94V42ZM102 20H128Q134 20 141 26L159 41H102Z M15 56H40L35 61H14Z"/>
+<g fill="#14213d" stroke="#f3f6f8" stroke-width="3"><circle cx="48" cy="70" r="15"/><circle cx="173" cy="70" r="15"/></g><g fill="#0e7c7b"><circle cx="48" cy="70" r="6"/><circle cx="173" cy="70" r="6"/></g></svg>
+<footer>한 번에 훑어보는 머신러닝 · 가상 거래 사례</footer></body></html>

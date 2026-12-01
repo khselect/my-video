@@ -1,0 +1,44 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    
+  </style>
+  <div id="root" data-composition-id="s04" data-width="1920" data-height="1080">
+    <div class="stage">
+      <div id="s04-cam" class="cam">
+        <h1 class="headline"><span>6만 km</span><span class="last-price"> → 1,400만 원</span></h1>
+        <div class="depth"><svg class="diagram" width="1920" height="1080" viewBox="0 0 1920 1080" aria-hidden="true"><line class="" x1="260" y1="350" x2="260" y2="805" pathLength="1"/><line class="" x1="260" y1="805" x2="1570" y2="805" pathLength="1"/><line class="guide projection-2" x1="490" y1="390" x2="490" y2="805" pathLength="1"/><line class="guide projection-4" x1="950" y1="530" x2="950" y2="805" pathLength="1"/><line class="guide projection-6" x1="1410" y1="670" x2="1410" y2="805" pathLength="1"/></svg>
+        <div class="pos label" style="--x:260px;--y:266px;">거래가 (만 원)</div>
+        <div class="pos label" style="--x:1520px;--y:824px;">주행거리</div>
+        <i class="pos pin point-2" style="--x:490px;--y:390px;"></i>
+        <div class="pos value dot-label price-2" style="--x:380px;--y:308px;">1,800</div>
+        <div class="pos label dot-label km-2" style="--x:380px;--y:824px;">2만 km</div>
+        <i class="pos pin point-4" style="--x:950px;--y:530px;"></i>
+        <div class="pos value dot-label price-4" style="--x:840px;--y:448px;">1,600</div>
+        <div class="pos label dot-label km-4" style="--x:840px;--y:824px;">4만 km</div>
+        <i class="pos pin point-6" style="--x:1410px;--y:670px;"></i>
+        <div class="pos value dot-label price-6" style="--x:1300px;--y:588px;">1,400</div>
+        <div class="pos label dot-label km-6" style="--x:1300px;--y:824px;">6만 km</div></div>
+        <div class="pos stack records" style="--x:220px;--y:313px;width:470px"><div class="cell row-1"><span class="label">2만 km</span><strong class="value">1,800</strong></div><div class="cell row-2"><span class="label">4만 km</span><strong class="value">1,600</strong></div><div class="cell row-3"><span class="label">6만 km</span><strong class="value row-final-price">1,400</strong></div></div>
+      </div>
+      <p id="s04-caption-a" class="clip caption" data-start="0.12" data-duration="3.4" data-track-index="2" data-track-kind="captions">6만 km를 달린 차는 1,400만 원이네요.</p>
+      <p id="s04-caption-b" class="clip caption" data-start="3.52" data-duration="3.28" data-track-index="2" data-track-kind="captions">거래 기록에 어떤 규칙이 보이나요?</p>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const scene = LectureKit.scene('s04');
+      scene.fromTo('.depth', { opacity: .18 }, { opacity: 1, duration: .65 }, 4.03);
+      scene.show('.last-price', 2.12, { y: 0 });
+      scene.show('.row-final-price', 2.19, { y: 0 });
+      scene.fromTo('.records', { clipPath: 'inset(0 5% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: .36 }, 0);
+      scene.show('.point-6, .projection-6, .price-6', 2.12, { y: 0, stagger: .07 });
+      scene.show('.km-6', .30);
+      scene.move('.row-1', { x: 0, y: 0, scale: 1, opacity: 1 }, { x: 56, y: 26, scale: .14, opacity: 0 }, 4.03);
+      scene.move('.row-2', { x: 0, y: 0, scale: 1, opacity: 1 }, { x: 507, y: 50, scale: .14, opacity: 0 }, 4.11);
+      scene.move('.row-3', { x: 0, y: 0, scale: 1, opacity: 1 }, { x: 964, y: 74, scale: .14, opacity: 0 }, 4.19);
+      scene.camera('parallax', 3.89, .98);
+      scene.finish();
+    })();
+  </script>
+</template>

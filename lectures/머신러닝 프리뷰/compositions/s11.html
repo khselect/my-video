@@ -1,0 +1,26 @@
+<template>
+  <style>#root { position:absolute; inset:0; }</style>
+  <div id="root" data-composition-id="s11" data-width="1920" data-height="1080">
+    <div class="stage">
+      <h1 class="headline">0 미판매 / 1 판매</h1>
+      <div id="s11-cam" class="cam">
+        <svg class="diagram" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="일주일 동안의 결과를 모아 판매 기록에 표시한다.">
+          <g class="context"><text x="490" y="379" text-anchor="middle" font-size="32" font-weight="700" fill="var(--ink)">매물</text><text x="967" y="379" text-anchor="middle" font-size="32" font-weight="700" fill="var(--ink)">등록 후 7일</text><text x="1440" y="379" text-anchor="middle" font-size="32" font-weight="700" fill="var(--ink)">판매 기록</text><line class="" x1="310" y1="412" x2="1610" y2="412" pathLength="1"/></g>
+          <g class="record"><text x="490" y="512" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">A</text><text x="967" y="512" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">구매자 없음</text><rect x="1295" y="458" width="290" height="82" rx="4" fill="var(--panel)" stroke="var(--faint)" stroke-width="2"/><text x="1440" y="513" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">0 미판매</text></g>
+          <g class="record"><text x="490" y="625" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">B</text><text x="967" y="625" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">4일째 거래</text><rect x="1295" y="571" width="290" height="82" rx="4" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="2"/><text x="1440" y="626" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">1 판매</text></g>
+          <g class="record"><text x="490" y="738" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">C</text><text x="967" y="738" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">6일째 거래</text><rect x="1295" y="684" width="290" height="82" rx="4" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="2"/><text x="1440" y="739" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">1 판매</text></g>
+        </svg>
+      </div>
+      <p id="s11-caption-a" class="clip caption" data-start="0.3" data-duration="2.68" data-track-index="2" data-track-kind="captions">판매 여부를 영과 일로 적어도 마찬가지예요.</p>
+      <p id="s11-caption-b" class="clip caption" data-start="2.98" data-duration="3.34" data-track-index="2" data-track-kind="captions">여기서 일은 일주일 안에 팔렸다는 표시죠.</p>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const scene = LectureKit.scene('s11');
+      scene.stack('.record', .85);
+      scene.camera('focus', 3.1, .72, {subject:'.context',to:{scale:1.015}});
+      scene.finish();
+    })();
+  </script>
+</template>

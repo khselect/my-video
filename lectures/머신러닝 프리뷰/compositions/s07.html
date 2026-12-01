@@ -1,0 +1,31 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #root .cell { height: 156px; display: grid; grid-template-columns: 350px 1fr 60px; }
+  </style>
+  <div id="root" data-composition-id="s07" data-width="1920" data-height="1080">
+    <div class="stage">
+      <div id="s07-cam" class="cam">
+        <h1 class="headline"><span class="feature-title">특성</span><span class="target-title"> / 목표값</span></h1>
+        <div class="pos checklist" style="--x:220px;--y:338px;width:1383px">
+          <div class="cell"><span class="label">등록할 때</span><strong class="value feature">주행거리</strong><span class="check feature-check">✓</span></div>
+          <div class="cell"><span class="label">판매 뒤</span><strong class="value target">실제 거래가</strong><span class="check target-check">✓</span></div>
+        </div>
+      </div>
+      <p id="s07-caption-a" class="clip caption" data-start="0.12" data-duration="3.15" data-track-index="2" data-track-kind="captions">등록할 때 이미 아는 주행거리가 특성이고,</p>
+      <p id="s07-caption-b" class="clip caption" data-start="3.27" data-duration="3.29" data-track-index="2" data-track-kind="captions">나중에 확인할 실제 거래가가 목표값이에요.</p>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const scene = LectureKit.scene('s07');
+      scene.fromTo('.checklist', { scale: 1.065, opacity: .52 }, { scale: 1, opacity: 1, duration: .36 }, 0);
+      scene.show('.feature', 2.14);
+      scene.show('.feature-title, .feature-check', 2.74, { stagger: .08 });
+      scene.camera('key-zoom', 1.22, .72, { to: { x: -25, y: 0 } });
+      scene.show('.target', 4.52, { duration: .28 });
+      scene.show('.target-title, .target-check', 5.28, { duration: .24, stagger: .06 });
+      scene.finish();
+    })();
+  </script>
+</template>

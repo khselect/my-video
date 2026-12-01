@@ -1,0 +1,1240 @@
+{
+  "slug": "머신러닝 프리뷰",
+  "title": "한 번에 훑어보는 머신러닝",
+  "source": "❶머신러닝 - 프리뷰.md",
+  "brief": {
+    "one_idea": "비전공자를 위한 머신러닝 개념 정리",
+    "audience": "입문자",
+    "emphasis": "",
+    "target_seconds": "240"
+  },
+  "stages": {
+    "source": {
+      "status": "approved",
+      "approved_at": "2026-11-30T22:01:28",
+      "note": "",
+      "artifact": "dbb56e124dbeee9fd3cc7f041f51cddb94f1314b2afe11a4b1e6b248d5b899b3"
+    },
+    "brief": {
+      "status": "approved",
+      "approved_at": "2026-11-30T22:02:33",
+      "note": "",
+      "artifact": "d950e6ddb29dbce44e4ad216e0d582e422681e38f1324dbe7d12d3d0b3641184"
+    },
+    "script": {
+      "status": "approved",
+      "approved_at": "2026-11-30T22:10:22",
+      "note": "",
+      "artifact": "ac2cf3e04c065f7186ec3777873ebcac9ff4635ee20287caf81e8fc57ec9bcb1"
+    },
+    "narration": {
+      "status": "approved",
+      "approved_at": "2026-12-01T13:19:25",
+      "note": "",
+      "artifact": "60331013f2d0a51cc05f311588e0932bad796ae6f0f56862ab67145427d1f247"
+    },
+    "visuals": {
+      "status": "approved",
+      "approved_at": "2026-12-01T13:19:33",
+      "note": "",
+      "artifact": "6df98b67bd518fcdb6ce8860cb90ecf863555590d3d3ef24ad50ec76a23887fc"
+    },
+    "render": {
+      "status": "approved",
+      "approved_at": "2026-12-01T13:21:09",
+      "note": "",
+      "version": "v003",
+      "artifact": "293bda310ebcce870bac88384713d937c96ed0fd75bbe9a16811a42afb94bd15"
+    },
+    "publish": {
+      "status": "approved",
+      "approved_at": "2026-12-01T14:52:37",
+      "note": "",
+      "version": "v003",
+      "artifact": "f2dc7be3261316aa09a95c95330d492919d770d8691e9fc297e4e3552a7e5659"
+    }
+  },
+  "series_guide": "",
+  "visual_plan_built": {
+    "edu-video": {
+      "s01": {
+        "series_frame": "",
+        "shape": "transform",
+        "camera": "push-in",
+        "transition": "match-cut",
+        "text": "내일의 거래가",
+        "visual": "매물 사진이 거래표의 빈 가격 칸으로 접힌다.",
+        "note": ""
+      },
+      "s02": {
+        "series_frame": "",
+        "shape": "stack",
+        "camera": "key-zoom",
+        "transition": "zoom-through",
+        "text": "주행거리 · 실제 거래가",
+        "visual": "빈칸 위로 지난 거래 행이 쌓인다.",
+        "note": ""
+      },
+      "s03": {
+        "series_frame": "",
+        "shape": "axis",
+        "camera": "pan",
+        "transition": "wipe",
+        "text": "2만 km → 1,800만 원",
+        "visual": "거리 축의 두 점에 각 거래가를 붙인다.",
+        "note": ""
+      },
+      "s04": {
+        "series_frame": "",
+        "shape": "converge",
+        "camera": "parallax",
+        "transition": "mask-reveal",
+        "text": "6만 km → 1,400만 원",
+        "visual": "세 거래 행이 그래프의 세 점으로 모인다.",
+        "note": ""
+      },
+      "s05": {
+        "series_frame": "",
+        "shape": "axis",
+        "camera": "tilt",
+        "transition": "match-cut",
+        "text": "거리와 가격의 관계",
+        "visual": "점을 잇는 직선을 따라 오른쪽 아래로 이동한다.",
+        "note": ""
+      },
+      "s06": {
+        "series_frame": "",
+        "shape": "transform",
+        "camera": "focus",
+        "transition": "zoom-through",
+        "text": "5만 km → 예측 1,500만 원",
+        "visual": "빈칸의 물음표가 직선에서 읽은 가격으로 바뀐다.",
+        "note": ""
+      },
+      "s07": {
+        "series_frame": "",
+        "shape": "checklist-terminal",
+        "camera": "key-zoom",
+        "transition": "wipe",
+        "text": "특성 / 목표값",
+        "visual": "거리 칸을 먼저 체크하고 거래가 칸은 판매 뒤에 연다.",
+        "note": ""
+      },
+      "s08": {
+        "series_frame": "",
+        "shape": "converge",
+        "camera": "pan",
+        "transition": "mask-reveal",
+        "text": "지도학습",
+        "visual": "거리와 실제 가격을 한 쌍으로 묶어 학습 표에 넣는다.",
+        "note": ""
+      },
+      "s09": {
+        "series_frame": "",
+        "shape": "axis",
+        "camera": "parallax",
+        "transition": "match-cut",
+        "text": "회귀 · 얼마일까?",
+        "visual": "예측 가격에 맞춰 가격 축 위에 핀이 내려온다.",
+        "note": ""
+      },
+      "s10": {
+        "series_frame": "",
+        "shape": "transform",
+        "camera": "tilt",
+        "transition": "zoom-through",
+        "text": "분류 · 팔릴까?",
+        "visual": "가격 눈금이 판매 여부를 표시하는 두 칸으로 바뀐다.",
+        "note": ""
+      },
+      "s11": {
+        "series_frame": "",
+        "shape": "stack",
+        "camera": "focus",
+        "transition": "wipe",
+        "text": "0 미판매 / 1 판매",
+        "visual": "일주일 동안의 결과를 모아 판매 기록에 표시한다.",
+        "note": ""
+      },
+      "s12": {
+        "series_frame": "",
+        "shape": "axis",
+        "camera": "key-zoom",
+        "transition": "mask-reveal",
+        "text": "확률 → 분류",
+        "visual": "확률 축의 기준선을 사이에 두고 두 결과를 표시한다.",
+        "note": ""
+      },
+      "s13": {
+        "series_frame": "",
+        "shape": "converge",
+        "camera": "pan",
+        "transition": "match-cut",
+        "text": "최근접 이웃 · 다수결",
+        "visual": "새 매물 주위 가까운 점들의 표가 결과 칸으로 모인다.",
+        "note": ""
+      },
+      "s14": {
+        "series_frame": "",
+        "shape": "cycle",
+        "camera": "parallax",
+        "transition": "zoom-through",
+        "text": "결정 트리",
+        "visual": "질문에서 답으로 내려가는 동작을 다음 갈림길에서 되풀이한다.",
+        "note": ""
+      },
+      "s15": {
+        "series_frame": "",
+        "shape": "converge",
+        "camera": "tilt",
+        "transition": "wipe",
+        "text": "랜덤 포레스트 · 평균",
+        "visual": "나무마다 매긴 가격이 한 매물의 가격표로 모인다.",
+        "note": ""
+      },
+      "s16": {
+        "series_frame": "",
+        "shape": "cycle",
+        "camera": "focus",
+        "transition": "mask-reveal",
+        "text": "부스팅 · 남은 오차",
+        "visual": "예측과 실제 가격 사이의 틈이 다음 나무를 지날 때 줄어든다.",
+        "note": ""
+      },
+      "s17": {
+        "series_frame": "",
+        "shape": "transform",
+        "camera": "key-zoom",
+        "transition": "match-cut",
+        "text": "비지도학습 · 군집화",
+        "visual": "가격표가 접히고 연식과 거리 좌표에 매물이 모인다.",
+        "note": ""
+      },
+      "s18": {
+        "series_frame": "",
+        "shape": "cycle",
+        "camera": "pan",
+        "transition": "zoom-through",
+        "text": "배정 → 중심 이동",
+        "visual": "점들이 중심에 연결되고 중심이 이동한 뒤 연결을 갱신한다.",
+        "note": ""
+      },
+      "s19": {
+        "series_frame": "",
+        "shape": "axis",
+        "camera": "parallax",
+        "transition": "wipe",
+        "text": "행동 뒤의 결과",
+        "visual": "가격 조정 전후를 시간축에 놓고 수익과 비용을 나중에 드러낸다.",
+        "note": ""
+      },
+      "s20": {
+        "series_frame": "",
+        "shape": "cycle",
+        "camera": "tilt",
+        "transition": "mask-reveal",
+        "text": "상황 → 행동 → 보상",
+        "visual": "매물에서 가격 조정으로, 판매 결과에서 다음 결정으로 선을 잇는다.",
+        "note": ""
+      },
+      "s21": {
+        "series_frame": "",
+        "shape": "source-figure",
+        "camera": "focus",
+        "transition": "match-cut",
+        "text": "과거에서 미래로",
+        "visual": "원문 데이터 분리 단원 도판을 보여 주고 하단에 거래 시간축을 펼친다.",
+        "note": ""
+      },
+      "s22": {
+        "series_frame": "",
+        "shape": "stack",
+        "camera": "key-zoom",
+        "transition": "zoom-through",
+        "text": "학습 → 검증",
+        "visual": "학습 기록 위에 검증 기록을 겹치지 않게 쌓는다.",
+        "note": ""
+      },
+      "s23": {
+        "series_frame": "",
+        "shape": "checklist-terminal",
+        "camera": "pan",
+        "transition": "wipe",
+        "text": "최종 시험",
+        "visual": "모델 선택에 체크가 뜨면 가려 둔 마지막 거래 구간이 열린다.",
+        "note": ""
+      },
+      "s24": {
+        "series_frame": "",
+        "shape": "transform",
+        "camera": "parallax",
+        "transition": "mask-reveal",
+        "text": "수수료에 숨은 정답",
+        "visual": "수수료 칸에서 실제 거래가 칸으로 화살표를 거꾸로 그린다.",
+        "note": ""
+      },
+      "s25": {
+        "series_frame": "",
+        "shape": "checklist-terminal",
+        "camera": "tilt",
+        "transition": "match-cut",
+        "text": "등록 시점에 아는가?",
+        "visual": "등록 시점에서 주행거리에 체크하고 최종 수수료를 지운다.",
+        "note": ""
+      },
+      "s26": {
+        "series_frame": "",
+        "shape": "axis",
+        "camera": "focus",
+        "transition": "zoom-through",
+        "text": "학습 오차 / 검증 오차",
+        "visual": "같은 눈금에 학습 오차와 검증 오차를 나란히 놓는다.",
+        "note": ""
+      },
+      "s27": {
+        "series_frame": "",
+        "shape": "stack",
+        "camera": "key-zoom",
+        "transition": "wipe",
+        "text": "실제 거래가 · 1,550 / 1,250만 원",
+        "visual": "5만 km와 7만 km 거래에 실제 가격표를 차례로 붙인다.",
+        "note": ""
+      },
+      "s28": {
+        "series_frame": "",
+        "shape": "axis",
+        "camera": "pan",
+        "transition": "mask-reveal",
+        "text": "평균값으로 예측",
+        "visual": "실제 가격에서 같은 예측 가격까지의 거리를 나란히 표시한다.",
+        "note": ""
+      },
+      "s29": {
+        "series_frame": "",
+        "shape": "transform",
+        "camera": "parallax",
+        "transition": "match-cut",
+        "text": "직선으로 예측",
+        "visual": "예측 핀이 각각 직선의 값으로 이동하고 남은 간격을 강조한다.",
+        "note": ""
+      },
+      "s30": {
+        "series_frame": "",
+        "shape": "converge",
+        "camera": "tilt",
+        "transition": "zoom-through",
+        "text": "평균 절대 오차 · 200 → 50만 원",
+        "visual": "두 방법별로 오차 막대를 모아 평균 길이를 비교한다.",
+        "note": ""
+      },
+      "s31": {
+        "series_frame": "",
+        "shape": "axis",
+        "camera": "focus",
+        "transition": "wipe",
+        "text": "적용할 조건",
+        "visual": "시험한 매물 옆에 다른 차종의 빈 평가 칸을 펼친다.",
+        "note": ""
+      },
+      "s32": {
+        "series_frame": "",
+        "shape": "converge",
+        "camera": "pull-out",
+        "transition": "end",
+        "text": "과거에서 배우고 새 사례로 확인하기",
+        "visual": "거래표와 예측선을 첫 장면의 매물 가격표로 모은다.",
+        "note": ""
+      }
+    },
+    "style": {
+      "s01": {
+        "shape": "transform",
+        "camera": "push-in",
+        "transition": "wipe",
+        "headline": "내일의 거래가",
+        "visual": "매물 사진이 거래표의 빈 가격 칸으로 접힌다.",
+        "cues": "",
+        "note": ""
+      },
+      "s02": {
+        "shape": "stack",
+        "camera": "parallax",
+        "transition": "wipe",
+        "headline": "주행거리 · 실제 거래가",
+        "visual": "빈칸 위로 지난 거래 행이 쌓인다.",
+        "cues": "",
+        "note": ""
+      },
+      "s03": {
+        "shape": "axis",
+        "camera": "pan",
+        "transition": "wipe",
+        "headline": "2만 km → 1,800만 원",
+        "visual": "거리 축의 두 점에 각 거래가를 붙인다.",
+        "cues": "",
+        "note": ""
+      },
+      "s04": {
+        "shape": "converge",
+        "camera": "key-zoom",
+        "transition": "zoom-through",
+        "headline": "6만 km → 1,400만 원",
+        "visual": "세 거래 행이 그래프의 세 점으로 모인다.",
+        "cues": "",
+        "note": ""
+      },
+      "s05": {
+        "shape": "axis",
+        "camera": "pan",
+        "transition": "wipe",
+        "headline": "거리와 가격의 관계",
+        "visual": "점을 잇는 직선을 따라 오른쪽 아래로 이동한다.",
+        "cues": "",
+        "note": ""
+      },
+      "s06": {
+        "shape": "transform",
+        "camera": "pan",
+        "transition": "match-cut",
+        "headline": "5만 km → 예측 1,500만 원",
+        "visual": "빈칸의 물음표가 직선에서 읽은 가격으로 바뀐다.",
+        "cues": "",
+        "note": ""
+      },
+      "s07": {
+        "shape": "checklist-terminal",
+        "camera": "key-zoom",
+        "transition": "match-cut",
+        "headline": "특성 / 목표값",
+        "visual": "거리 칸을 먼저 체크하고 거래가 칸은 판매 뒤에 연다.",
+        "cues": "",
+        "note": ""
+      },
+      "s08": {
+        "shape": "converge",
+        "camera": "key-zoom",
+        "transition": "zoom-through",
+        "headline": "지도학습",
+        "visual": "거리와 실제 가격을 한 쌍으로 묶어 학습 표에 넣는다.",
+        "cues": "",
+        "note": ""
+      },
+      "s09": {
+        "shape": "axis",
+        "camera": "pan",
+        "transition": "wipe",
+        "headline": "회귀 · 얼마일까?",
+        "visual": "예측 가격에 맞춰 가격 축 위에 핀이 내려온다.",
+        "cues": "",
+        "note": ""
+      },
+      "s10": {
+        "shape": "transform",
+        "camera": "pan",
+        "transition": "match-cut",
+        "headline": "분류 · 팔릴까?",
+        "visual": "가격 눈금이 판매 여부를 표시하는 두 칸으로 바뀐다.",
+        "cues": "",
+        "note": ""
+      },
+      "s11": {
+        "shape": "stack",
+        "camera": "parallax",
+        "transition": "wipe",
+        "headline": "0 미판매 / 1 판매",
+        "visual": "일주일 동안의 결과를 모아 판매 기록에 표시한다.",
+        "cues": "",
+        "note": ""
+      },
+      "s12": {
+        "shape": "axis",
+        "camera": "pan",
+        "transition": "wipe",
+        "headline": "확률 → 분류",
+        "visual": "확률 축의 기준선을 사이에 두고 두 결과를 표시한다.",
+        "cues": "",
+        "note": ""
+      },
+      "s13": {
+        "shape": "converge",
+        "camera": "key-zoom",
+        "transition": "zoom-through",
+        "headline": "최근접 이웃 · 다수결",
+        "visual": "새 매물 주위 가까운 점들의 표가 결과 칸으로 모인다.",
+        "cues": "",
+        "note": ""
+      },
+      "s14": {
+        "shape": "cycle",
+        "camera": "parallax",
+        "transition": "match-cut",
+        "headline": "결정 트리",
+        "visual": "질문에서 답으로 내려가는 동작을 다음 갈림길에서 되풀이한다.",
+        "cues": "",
+        "note": ""
+      },
+      "s15": {
+        "shape": "converge",
+        "camera": "key-zoom",
+        "transition": "zoom-through",
+        "headline": "랜덤 포레스트 · 평균",
+        "visual": "나무마다 매긴 가격이 한 매물의 가격표로 모인다.",
+        "cues": "",
+        "note": ""
+      },
+      "s16": {
+        "shape": "cycle",
+        "camera": "parallax",
+        "transition": "match-cut",
+        "headline": "부스팅 · 남은 오차",
+        "visual": "예측과 실제 가격 사이의 틈이 다음 나무를 지날 때 줄어든다.",
+        "cues": "",
+        "note": ""
+      },
+      "s17": {
+        "shape": "transform",
+        "camera": "pan",
+        "transition": "match-cut",
+        "headline": "비지도학습 · 군집화",
+        "visual": "가격표가 접히고 연식과 거리 좌표에 매물이 모인다.",
+        "cues": "",
+        "note": ""
+      },
+      "s18": {
+        "shape": "cycle",
+        "camera": "parallax",
+        "transition": "match-cut",
+        "headline": "배정 → 중심 이동",
+        "visual": "점들이 중심에 연결되고 중심이 이동한 뒤 연결을 갱신한다.",
+        "cues": "",
+        "note": ""
+      },
+      "s19": {
+        "shape": "axis",
+        "camera": "pan",
+        "transition": "wipe",
+        "headline": "행동 뒤의 결과",
+        "visual": "가격 조정 전후를 시간축에 놓고 수익과 비용을 나중에 드러낸다.",
+        "cues": "",
+        "note": ""
+      },
+      "s20": {
+        "shape": "cycle",
+        "camera": "parallax",
+        "transition": "match-cut",
+        "headline": "상황 → 행동 → 보상",
+        "visual": "매물에서 가격 조정으로, 판매 결과에서 다음 결정으로 선을 잇는다.",
+        "cues": "",
+        "note": ""
+      },
+      "s21": {
+        "shape": "source-figure",
+        "camera": "key-zoom",
+        "transition": "wipe",
+        "headline": "과거에서 미래로",
+        "visual": "원문 데이터 분리 단원 도판을 보여 주고 하단에 거래 시간축을 펼친다.",
+        "cues": "",
+        "note": ""
+      },
+      "s22": {
+        "shape": "stack",
+        "camera": "parallax",
+        "transition": "wipe",
+        "headline": "학습 → 검증",
+        "visual": "학습 기록 위에 검증 기록을 겹치지 않게 쌓는다.",
+        "cues": "",
+        "note": ""
+      },
+      "s23": {
+        "shape": "checklist-terminal",
+        "camera": "key-zoom",
+        "transition": "match-cut",
+        "headline": "최종 시험",
+        "visual": "모델 선택에 체크가 뜨면 가려 둔 마지막 거래 구간이 열린다.",
+        "cues": "",
+        "note": ""
+      },
+      "s24": {
+        "shape": "transform",
+        "camera": "pan",
+        "transition": "match-cut",
+        "headline": "수수료에 숨은 정답",
+        "visual": "수수료 칸에서 실제 거래가 칸으로 화살표를 거꾸로 그린다.",
+        "cues": "",
+        "note": ""
+      },
+      "s25": {
+        "shape": "checklist-terminal",
+        "camera": "key-zoom",
+        "transition": "match-cut",
+        "headline": "등록 시점에 아는가?",
+        "visual": "등록 시점에서 주행거리에 체크하고 최종 수수료를 지운다.",
+        "cues": "",
+        "note": ""
+      },
+      "s26": {
+        "shape": "axis",
+        "camera": "pan",
+        "transition": "wipe",
+        "headline": "학습 오차 / 검증 오차",
+        "visual": "같은 눈금에 학습 오차와 검증 오차를 나란히 놓는다.",
+        "cues": "",
+        "note": ""
+      },
+      "s27": {
+        "shape": "stack",
+        "camera": "parallax",
+        "transition": "wipe",
+        "headline": "실제 거래가 · 1,550 / 1,250만 원",
+        "visual": "5만 km와 7만 km 거래에 실제 가격표를 차례로 붙인다.",
+        "cues": "",
+        "note": ""
+      },
+      "s28": {
+        "shape": "axis",
+        "camera": "pan",
+        "transition": "wipe",
+        "headline": "평균값으로 예측",
+        "visual": "실제 가격에서 같은 예측 가격까지의 거리를 나란히 표시한다.",
+        "cues": "",
+        "note": ""
+      },
+      "s29": {
+        "shape": "transform",
+        "camera": "pan",
+        "transition": "match-cut",
+        "headline": "직선으로 예측",
+        "visual": "예측 핀이 각각 직선의 값으로 이동하고 남은 간격을 강조한다.",
+        "cues": "",
+        "note": ""
+      },
+      "s30": {
+        "shape": "converge",
+        "camera": "key-zoom",
+        "transition": "zoom-through",
+        "headline": "평균 절대 오차 · 200 → 50만 원",
+        "visual": "두 방법별로 오차 막대를 모아 평균 길이를 비교한다.",
+        "cues": "",
+        "note": ""
+      },
+      "s31": {
+        "shape": "axis",
+        "camera": "pan",
+        "transition": "wipe",
+        "headline": "적용할 조건",
+        "visual": "시험한 매물 옆에 다른 차종의 빈 평가 칸을 펼친다.",
+        "cues": "",
+        "note": ""
+      },
+      "s32": {
+        "shape": "converge",
+        "camera": "key-zoom",
+        "transition": "zoom-through",
+        "headline": "과거에서 배우고 새 사례로 확인하기",
+        "visual": "거래표와 예측선을 첫 장면의 매물 가격표로 모은다.",
+        "cues": "",
+        "note": ""
+      }
+    }
+  },
+  "visual_inputs_built": {
+    "edu-video": {
+      "options": {
+        "theme": "dark",
+        "accent": "#ffb547",
+        "captions": "on"
+      },
+      "series_guide": "measured-95ccb39c48",
+      "html_source": null,
+      "rows": {
+        "s01": {
+          "say": "내일 주차장에 들어올 중고차의 가격을 오늘 미리 짐작하려면 무엇부터 봐야 할까요?",
+          "timing": {
+            "start": 0.0,
+            "duration": 5.28
+          }
+        },
+        "s02": {
+          "say": "차종과 연식이 같은 차들만 모아 볼까요? 가상의 거래표에 차마다 달린 거리를 적습니다.",
+          "timing": {
+            "start": 5.28,
+            "duration": 6.16
+          }
+        },
+        "s03": {
+          "say": "이만 킬로미터를 달린 차는 천팔백만 원에, 사만 킬로미터를 달린 차는 천육백만 원에 팔렸어요.",
+          "timing": {
+            "start": 11.44,
+            "duration": 7.36
+          }
+        },
+        "s04": {
+          "say": "육만 킬로미터를 달린 차는 천사백만 원이네요. 거래 기록에 어떤 규칙이 보이나요?",
+          "timing": {
+            "start": 18.8,
+            "duration": 6.8
+          }
+        },
+        "s05": {
+          "say": "이 표에서는 주행거리가 일만 킬로미터 늘 때마다 거래가가 백만 원씩 낮아집니다.",
+          "timing": {
+            "start": 25.6,
+            "duration": 6.64
+          }
+        },
+        "s06": {
+          "say": "그렇다면 오만 킬로미터를 달린 차는 어떨까요? 직선을 따라가면 천오백만 원입니다.",
+          "timing": {
+            "start": 32.24,
+            "duration": 6.08
+          }
+        },
+        "s07": {
+          "say": "차를 등록할 때 이미 아는 주행거리가 특성이고, 나중에 확인할 실제 거래가가 목표값이에요.",
+          "timing": {
+            "start": 38.32,
+            "duration": 6.56
+          }
+        },
+        "s08": {
+          "say": "이미 팔린 차에는 실제 거래가라는 정답이 붙어 있어요. 이런 사례로 배우는 게 지도학습입니다.",
+          "timing": {
+            "start": 44.88,
+            "duration": 7.2
+          }
+        },
+        "s09": {
+          "say": "가격처럼 얼마인지를 묻는 문제를 회귀라고 해요. 답을 금액의 눈금 위에 찍을 수 있죠.",
+          "timing": {
+            "start": 52.08,
+            "duration": 5.68
+          }
+        },
+        "s10": {
+          "say": "같은 매물이라도 일주일 안에 팔릴지를 물으면, 답은 예와 아니오로 갈리는 분류가 됩니다.",
+          "timing": {
+            "start": 57.76,
+            "duration": 6.08
+          }
+        },
+        "s11": {
+          "say": "판매 여부를 영과 일로 적어도 마찬가지예요. 여기서 일은 일주일 안에 팔렸다는 표시죠.",
+          "timing": {
+            "start": 63.84,
+            "duration": 6.32
+          }
+        },
+        "s12": {
+          "say": "로지스틱 회귀는 팔릴 확률처럼 가능성을 구한 뒤, 정해 둔 기준을 넘는지 보고 답을 골라요.",
+          "timing": {
+            "start": 70.16,
+            "duration": 6.88
+          }
+        },
+        "s13": {
+          "say": "가까운 이웃에게 묻는 방법도 있어요. 비슷한 매물들의 판매 여부를 모아 다수결로 정하죠.",
+          "timing": {
+            "start": 77.04,
+            "duration": 6.64
+          }
+        },
+        "s14": {
+          "say": "결정 트리는 스무고개와 닮았어요. 매물의 특성에 대해 묻고 답하며 가지를 따라갑니다.",
+          "timing": {
+            "start": 83.68,
+            "duration": 7.28
+          }
+        },
+        "s15": {
+          "say": "랜덤 포레스트는 조금씩 다른 거래 기록과 특성으로 여러 나무를 키워 예측한 가격을 평균냅니다.",
+          "timing": {
+            "start": 90.96,
+            "duration": 6.96
+          }
+        },
+        "s16": {
+          "say": "부스팅에서는 나무들이 차례로 일해요. 앞선 예측에 남은 오차를 다음 나무가 조금씩 메웁니다.",
+          "timing": {
+            "start": 97.92,
+            "duration": 6.64
+          }
+        },
+        "s17": {
+          "say": "아직 정답이 없는 매물도 살펴볼 수 있어요. 연식과 주행거리가 비슷한 차끼리 모아 볼까요?",
+          "timing": {
+            "start": 104.56,
+            "duration": 6.96
+          }
+        },
+        "s18": {
+          "say": "케이 평균은 가까운 중심에 매물을 모으고, 모인 매물들의 평균 위치로 중심을 옮기며 반복해요.",
+          "timing": {
+            "start": 111.52,
+            "duration": 7.44
+          }
+        },
+        "s19": {
+          "say": "딜러가 매주 가격을 바꾼다면 어떨까요? 가격을 내리면 판매 수익과 재고 비용이 달라질 수 있죠.",
+          "timing": {
+            "start": 118.96,
+            "duration": 6.72
+          }
+        },
+        "s20": {
+          "say": "강화학습에서는 그런 행동의 결과를 보상으로 받아, 어떤 상황에서 가격을 어떻게 바꿀지 배워요.",
+          "timing": {
+            "start": 125.68,
+            "duration": 6.8
+          }
+        },
+        "s21": {
+          "say": "이제 가격 예측을 시험해 볼까요? 내일의 매물을 예측할 때처럼 거래 기록을 날짜순으로 나눕니다.",
+          "timing": {
+            "start": 132.48,
+            "duration": 7.12
+          }
+        },
+        "s22": {
+          "say": "먼저 일월부터 팔월까지 거래로 규칙을 배워요. 구월과 시월 거래로는 어느 모델을 쓸지 고릅니다.",
+          "timing": {
+            "start": 139.6,
+            "duration": 7.44
+          }
+        },
+        "s23": {
+          "say": "모델을 고른 뒤에야 십일월과 십이월 거래를 열어 봅니다. 마지막 시험 문제를 따로 둔 셈이죠.",
+          "timing": {
+            "start": 147.04,
+            "duration": 6.72
+          }
+        },
+        "s24": {
+          "say": "거래표에 중개 수수료가 있다면 어떨까요? 최종 거래가의 일부라서 거꾸로 가격을 알아낼 수 있죠.",
+          "timing": {
+            "start": 153.76,
+            "duration": 7.04
+          }
+        },
+        "s25": {
+          "say": "차를 등록할 때는 그 수수료를 모르죠. 미래의 정답이 입력에 섞이는 데이터 누수를 막아야 해요.",
+          "timing": {
+            "start": 160.8,
+            "duration": 7.84
+          }
+        },
+        "s26": {
+          "say": "연습한 거래에서는 잘 맞는데 새 거래에서 크게 빗나가면, 과거 사례만 외운 과대적합을 의심해요.",
+          "timing": {
+            "start": 168.64,
+            "duration": 6.96
+          }
+        },
+        "s27": {
+          "say": "이제 새 거래 두 건을 열어 봅시다. 실제로는 천오백오십만 원과 천이백오십만 원에 팔렸어요.",
+          "timing": {
+            "start": 175.6,
+            "duration": 6.32
+          }
+        },
+        "s28": {
+          "say": "모든 차에 과거 평균인 천육백만 원을 붙이면, 각각 오십만 원과 삼백오십만 원씩 빗나가요.",
+          "timing": {
+            "start": 181.92,
+            "duration": 7.28
+          }
+        },
+        "s29": {
+          "say": "주행거리로 그은 직선은 천오백만 원과 천삼백만 원을 예측해요. 둘 다 오십만 원 차이예요.",
+          "timing": {
+            "start": 189.2,
+            "duration": 6.8
+          }
+        },
+        "s30": {
+          "say": "빗나간 금액의 크기를 평균내면 이백만 원에서 오십만 원으로 줄었죠. 이게 평균 절대 오차예요.",
+          "timing": {
+            "start": 196.0,
+            "duration": 7.28
+          }
+        },
+        "s31": {
+          "say": "이번 거래에서는 주행거리가 도움이 됐어요. 다른 차종이나 시기에도 통할지는 다시 확인해야겠죠.",
+          "timing": {
+            "start": 203.28,
+            "duration": 7.12
+          }
+        },
+        "s32": {
+          "say": "머신러닝은 지난 거래에서 규칙을 배우고, 그 규칙이 처음 보는 차에도 통하는지 확인하는 일이에요.",
+          "timing": {
+            "start": 210.4,
+            "duration": 7.68
+          }
+        }
+      }
+    },
+    "style": {
+      "options": {
+        "accent": "#3EE07C",
+        "series_label": "",
+        "captions": "on",
+        "bg_chart": "on",
+        "objects": "svg",
+        "word_timing": "transcribe",
+        "music_file": ""
+      },
+      "series_guide": "",
+      "html_source": null,
+      "rows": {
+        "s01": {
+          "say": "내일 주차장에 들어올 중고차의 가격을 오늘 미리 짐작하려면 무엇부터 봐야 할까요?",
+          "timing": {
+            "start": 0.0,
+            "duration": 5.28
+          }
+        },
+        "s02": {
+          "say": "차종과 연식이 같은 차들만 모아 볼까요? 가상의 거래표에 차마다 달린 거리를 적습니다.",
+          "timing": {
+            "start": 5.28,
+            "duration": 6.16
+          }
+        },
+        "s03": {
+          "say": "이만 킬로미터를 달린 차는 천팔백만 원에, 사만 킬로미터를 달린 차는 천육백만 원에 팔렸어요.",
+          "timing": {
+            "start": 11.44,
+            "duration": 7.36
+          }
+        },
+        "s04": {
+          "say": "육만 킬로미터를 달린 차는 천사백만 원이네요. 거래 기록에 어떤 규칙이 보이나요?",
+          "timing": {
+            "start": 18.8,
+            "duration": 6.8
+          }
+        },
+        "s05": {
+          "say": "이 표에서는 주행거리가 일만 킬로미터 늘 때마다 거래가가 백만 원씩 낮아집니다.",
+          "timing": {
+            "start": 25.6,
+            "duration": 6.64
+          }
+        },
+        "s06": {
+          "say": "그렇다면 오만 킬로미터를 달린 차는 어떨까요? 직선을 따라가면 천오백만 원입니다.",
+          "timing": {
+            "start": 32.24,
+            "duration": 6.08
+          }
+        },
+        "s07": {
+          "say": "차를 등록할 때 이미 아는 주행거리가 특성이고, 나중에 확인할 실제 거래가가 목표값이에요.",
+          "timing": {
+            "start": 38.32,
+            "duration": 6.56
+          }
+        },
+        "s08": {
+          "say": "이미 팔린 차에는 실제 거래가라는 정답이 붙어 있어요. 이런 사례로 배우는 게 지도학습입니다.",
+          "timing": {
+            "start": 44.88,
+            "duration": 7.2
+          }
+        },
+        "s09": {
+          "say": "가격처럼 얼마인지를 묻는 문제를 회귀라고 해요. 답을 금액의 눈금 위에 찍을 수 있죠.",
+          "timing": {
+            "start": 52.08,
+            "duration": 5.68
+          }
+        },
+        "s10": {
+          "say": "같은 매물이라도 일주일 안에 팔릴지를 물으면, 답은 예와 아니오로 갈리는 분류가 됩니다.",
+          "timing": {
+            "start": 57.76,
+            "duration": 6.08
+          }
+        },
+        "s11": {
+          "say": "판매 여부를 영과 일로 적어도 마찬가지예요. 여기서 일은 일주일 안에 팔렸다는 표시죠.",
+          "timing": {
+            "start": 63.84,
+            "duration": 6.32
+          }
+        },
+        "s12": {
+          "say": "로지스틱 회귀는 팔릴 확률처럼 가능성을 구한 뒤, 정해 둔 기준을 넘는지 보고 답을 골라요.",
+          "timing": {
+            "start": 70.16,
+            "duration": 6.88
+          }
+        },
+        "s13": {
+          "say": "가까운 이웃에게 묻는 방법도 있어요. 비슷한 매물들의 판매 여부를 모아 다수결로 정하죠.",
+          "timing": {
+            "start": 77.04,
+            "duration": 6.64
+          }
+        },
+        "s14": {
+          "say": "결정 트리는 스무고개와 닮았어요. 매물의 특성에 대해 묻고 답하며 가지를 따라갑니다.",
+          "timing": {
+            "start": 83.68,
+            "duration": 7.28
+          }
+        },
+        "s15": {
+          "say": "랜덤 포레스트는 조금씩 다른 거래 기록과 특성으로 여러 나무를 키워 예측한 가격을 평균냅니다.",
+          "timing": {
+            "start": 90.96,
+            "duration": 6.96
+          }
+        },
+        "s16": {
+          "say": "부스팅에서는 나무들이 차례로 일해요. 앞선 예측에 남은 오차를 다음 나무가 조금씩 메웁니다.",
+          "timing": {
+            "start": 97.92,
+            "duration": 6.64
+          }
+        },
+        "s17": {
+          "say": "아직 정답이 없는 매물도 살펴볼 수 있어요. 연식과 주행거리가 비슷한 차끼리 모아 볼까요?",
+          "timing": {
+            "start": 104.56,
+            "duration": 6.96
+          }
+        },
+        "s18": {
+          "say": "케이 평균은 가까운 중심에 매물을 모으고, 모인 매물들의 평균 위치로 중심을 옮기며 반복해요.",
+          "timing": {
+            "start": 111.52,
+            "duration": 7.44
+          }
+        },
+        "s19": {
+          "say": "딜러가 매주 가격을 바꾼다면 어떨까요? 가격을 내리면 판매 수익과 재고 비용이 달라질 수 있죠.",
+          "timing": {
+            "start": 118.96,
+            "duration": 6.72
+          }
+        },
+        "s20": {
+          "say": "강화학습에서는 그런 행동의 결과를 보상으로 받아, 어떤 상황에서 가격을 어떻게 바꿀지 배워요.",
+          "timing": {
+            "start": 125.68,
+            "duration": 6.8
+          }
+        },
+        "s21": {
+          "say": "이제 가격 예측을 시험해 볼까요? 내일의 매물을 예측할 때처럼 거래 기록을 날짜순으로 나눕니다.",
+          "timing": {
+            "start": 132.48,
+            "duration": 7.12
+          }
+        },
+        "s22": {
+          "say": "먼저 일월부터 팔월까지 거래로 규칙을 배워요. 구월과 시월 거래로는 어느 모델을 쓸지 고릅니다.",
+          "timing": {
+            "start": 139.6,
+            "duration": 7.44
+          }
+        },
+        "s23": {
+          "say": "모델을 고른 뒤에야 십일월과 십이월 거래를 열어 봅니다. 마지막 시험 문제를 따로 둔 셈이죠.",
+          "timing": {
+            "start": 147.04,
+            "duration": 6.72
+          }
+        },
+        "s24": {
+          "say": "거래표에 중개 수수료가 있다면 어떨까요? 최종 거래가의 일부라서 거꾸로 가격을 알아낼 수 있죠.",
+          "timing": {
+            "start": 153.76,
+            "duration": 7.04
+          }
+        },
+        "s25": {
+          "say": "차를 등록할 때는 그 수수료를 모르죠. 미래의 정답이 입력에 섞이는 데이터 누수를 막아야 해요.",
+          "timing": {
+            "start": 160.8,
+            "duration": 7.84
+          }
+        },
+        "s26": {
+          "say": "연습한 거래에서는 잘 맞는데 새 거래에서 크게 빗나가면, 과거 사례만 외운 과대적합을 의심해요.",
+          "timing": {
+            "start": 168.64,
+            "duration": 6.96
+          }
+        },
+        "s27": {
+          "say": "이제 새 거래 두 건을 열어 봅시다. 실제로는 천오백오십만 원과 천이백오십만 원에 팔렸어요.",
+          "timing": {
+            "start": 175.6,
+            "duration": 6.32
+          }
+        },
+        "s28": {
+          "say": "모든 차에 과거 평균인 천육백만 원을 붙이면, 각각 오십만 원과 삼백오십만 원씩 빗나가요.",
+          "timing": {
+            "start": 181.92,
+            "duration": 7.28
+          }
+        },
+        "s29": {
+          "say": "주행거리로 그은 직선은 천오백만 원과 천삼백만 원을 예측해요. 둘 다 오십만 원 차이예요.",
+          "timing": {
+            "start": 189.2,
+            "duration": 6.8
+          }
+        },
+        "s30": {
+          "say": "빗나간 금액의 크기를 평균내면 이백만 원에서 오십만 원으로 줄었죠. 이게 평균 절대 오차예요.",
+          "timing": {
+            "start": 196.0,
+            "duration": 7.28
+          }
+        },
+        "s31": {
+          "say": "이번 거래에서는 주행거리가 도움이 됐어요. 다른 차종이나 시기에도 통할지는 다시 확인해야겠죠.",
+          "timing": {
+            "start": 203.28,
+            "duration": 7.12
+          }
+        },
+        "s32": {
+          "say": "머신러닝은 지난 거래에서 규칙을 배우고, 그 규칙이 처음 보는 차에도 통하는지 확인하는 일이에요.",
+          "timing": {
+            "start": 210.4,
+            "duration": 7.68
+          }
+        }
+      }
+    }
+  },
+  "visual_style": {
+    "id": "style",
+    "options": {
+      "accent": "#3EE07C",
+      "series_label": "",
+      "captions": "on",
+      "bg_chart": "on",
+      "objects": "svg",
+      "word_timing": "transcribe",
+      "music_file": ""
+    }
+  },
+  "feedback": [
+    {
+      "at": "2026-12-01T12:54:34",
+      "style": "style",
+      "items": {
+        "s25": "아직 만들지 않은 장면 — 구성표 행대로 새로 만든다",
+        "s26": "아직 만들지 않은 장면 — 구성표 행대로 새로 만든다",
+        "s27": "아직 만들지 않은 장면 — 구성표 행대로 새로 만든다",
+        "s28": "아직 만들지 않은 장면 — 구성표 행대로 새로 만든다",
+        "s29": "아직 만들지 않은 장면 — 구성표 행대로 새로 만든다",
+        "s30": "아직 만들지 않은 장면 — 구성표 행대로 새로 만든다",
+        "s31": "아직 만들지 않은 장면 — 구성표 행대로 새로 만든다",
+        "s32": "아직 만들지 않은 장면 — 구성표 행대로 새로 만든다"
+      }
+    }
+  ],
+  "scene_speakers": {},
+  "catalog_music": {
+    "provider": "openverse",
+    "id": "2c51e4eb-dbe7-468c-ba6c-d1c85a1b71ae",
+    "title": "Piano Melody",
+    "creator": "benpm",
+    "page": "https://freesound.org/people/benpm/sounds/186942",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "license": "CC BY",
+    "preview": "https://cdn.freesound.org/previews/186/186942_2594536-hq.mp3",
+    "file": "openverse-2c51e4eb-dbe7-468c-ba6c-d1c85a1b71ae.mp3",
+    "level": 30
+  },
+  "publish_meta": {
+    "title": "머신러닝 입문 | 중고차 가격을 예측하고 오차를 확인하는 법",
+    "description": "5만 km를 달린 중고차는 얼마에 팔릴까요? 지난 거래의 주행거리와 가격을 그래프에 찍고, 점들 사이에 그은 직선으로 새 매물의 가격을 예측합니다.\n그 예측이 얼마나 쓸 만한지, 모든 차에 과거 평균 가격을 붙인 경우와 비교해 봅니다.\n\n같은 거래표라도 ‘얼마에 팔릴까?’라고 물으면 회귀, ‘팔릴까?’라고 물으면 분류 문제가 됩니다. 비슷한 매물을 묶는 비지도학습과 가격을 조정한 뒤 판매 결과로 배우는 강화학습도 살펴봅니다.\n\n머신러닝을 처음 접하는 비전공자를 위해, 거래 기록을 날짜순으로 나누는 이유와 최종 거래가가 반영된 중개 수수료를 입력에 쓰면 왜 데이터 누수가 생기는지를 예로 설명합니다.\n\n배경음악은 benpm의 ‘Piano Melody’입니다.\nhttps://freesound.org/people/benpm/sounds/186942\n이용 조건은 CC BY 4.0입니다. https://creativecommons.org/licenses/by/4.0/\n\n[![시엘아인 로고](https://sielain.com/static/logo.svg)시엘아인sielain.com](https://sielain.com/)",
+    "tags": [
+      "머신러닝 입문",
+      "중고차 가격 예측",
+      "선형 회귀",
+      "회귀와 분류",
+      "지도학습",
+      "비지도학습",
+      "강화학습",
+      "데이터 누수",
+      "과대적합",
+      "평균 절대 오차"
+    ],
+    "hashtags": [
+      "#머신러닝입문",
+      "#중고차가격예측",
+      "#지도학습",
+      "#선형회귀"
+    ],
+    "generated_at": "2026-12-01T13:21:50"
+  },
+  "thumbnail": {
+    "style": "",
+    "text": "",
+    "frames_from": "v003",
+    "made_at": "2026-12-01T13:42:40",
+    "chosen": "a",
+    "chosen_at": "2026-12-01T13:43:15"
+  },
+  "publish": {
+    "version": "v003",
+    "url": "https://youtu.be/lGpzGGhNP3k",
+    "at": "2026-12-01T14:52:37"
+  },
+  "vault": {
+    "page": "Raw/learning/머신러닝/❶머신러닝 - 프리뷰.md",
+    "kind": "raw",
+    "title": "한 장으로 보는 머신러닝 — 비전공자를 위한 지도",
+    "notes": [
+      "Raw/learning/머신러닝/❶머신러닝 - 프리뷰.md"
+    ],
+    "wiki": [],
+    "related": [],
+    "with_boost": false,
+    "sources": [
+      {
+        "path": "Raw/learning/머신러닝/❶머신러닝 - 프리뷰.md",
+        "sha1": "c4818bf50b637856ed9c31081c9557f61b8984de"
+      }
+    ],
+    "wiki_sha1": {},
+    "images": [
+      "Raw/learning/머신러닝/attachments/로지스틱-시그모이드.png",
+      "Raw/learning/머신러닝/attachments/KNN-이웃-다수결.png",
+      "Raw/learning/머신러닝/attachments/랜덤포레스트-여러-나무.png",
+      "Raw/learning/머신러닝/attachments/부스팅-오차-메우기.png",
+      "AppleNotes/Python 학습/attachments/⑨머신러닝 - K-평균 군집화-002.png"
+    ],
+    "raw_bytes": 21176,
+    "bundle_bytes": 0,
+    "vault_commit": "2ab724c",
+    "made_at": "2026-12-01T14:28:12",
+    "brief": {
+      "title": "한 장으로 보는 머신러닝 — 비전공자를 위한 지도",
+      "one_idea": "머신러닝을 한 문장으로: 과거 사례(데이터)에서 규칙을 스스로 찾아내고, 그 규칙이 처음 보는 사례에도 통하는지 시험하는 일이다"
+    },
+    "warnings": [],
+    "linked": true,
+    "linked_at": "2026-12-01T14:28:12"
+  },
+  "vault_publish": {
+    "page": "Wiki/videos/video-머신러닝-프리뷰.md",
+    "at": "2026-12-01T14:52:37",
+    "url": "https://youtu.be/lGpzGGhNP3k",
+    "changed": [
+      "Wiki/videos/video-머신러닝-프리뷰.md",
+      "Raw/learning/머신러닝/❶머신러닝 - 프리뷰.md",
+      "Wiki/index.md",
+      "Wiki/log.md"
+    ]
+  }
+}

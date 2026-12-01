@@ -1,0 +1,39 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    
+  </style>
+  <div id="root" data-composition-id="s05" data-width="1920" data-height="1080">
+    <div class="stage">
+      <div id="s05-cam" class="cam">
+        <h1 class="headline ">거리와 가격의 관계</h1><svg class="diagram" width="1920" height="1080" viewBox="0 0 1920 1080" aria-hidden="true"><line class="" x1="260" y1="350" x2="260" y2="805" pathLength="1"/><line class="" x1="260" y1="805" x2="1570" y2="805" pathLength="1"/><line class="guide projection-2" x1="490" y1="390" x2="490" y2="805" pathLength="1"/><line class="guide projection-4" x1="950" y1="530" x2="950" y2="805" pathLength="1"/><line class="guide projection-6" x1="1410" y1="670" x2="1410" y2="805" pathLength="1"/><line class="trend relation" x1="490" y1="390" x2="1410" y2="670" pathLength="1"/></svg>
+        <div class="pos label" style="--x:260px;--y:266px;">거래가 (만 원)</div>
+        <div class="pos label" style="--x:1520px;--y:824px;">주행거리</div>
+        <i class="pos pin point-2" style="--x:490px;--y:390px;"></i>
+        <div class="pos value dot-label price-2" style="--x:380px;--y:308px;">1,800</div>
+        <div class="pos label dot-label km-2" style="--x:380px;--y:824px;">2만 km</div>
+        <i class="pos pin point-4" style="--x:950px;--y:530px;"></i>
+        <div class="pos value dot-label price-4" style="--x:840px;--y:448px;">1,600</div>
+        <div class="pos label dot-label km-4" style="--x:840px;--y:824px;">4만 km</div>
+        <i class="pos pin point-6" style="--x:1410px;--y:670px;"></i>
+        <div class="pos value dot-label price-6" style="--x:1300px;--y:588px;">1,400</div>
+        <div class="pos label dot-label km-6" style="--x:1300px;--y:824px;">6만 km</div><div class="pos label delta cell emphasis" style="--x:1040px;--y:288px;">거리 +1만 km<span class="decline">가격 −100만 원</span></div><i class="pos pin traveler" style="--x:490px;--y:390px;"></i>
+      </div>
+      <p id="s05-caption-a" class="clip caption" data-start="0.12" data-duration="3.71" data-track-index="2" data-track-kind="captions">이 표에서는 주행거리가 1만 km 늘 때마다</p>
+      <p id="s05-caption-b" class="clip caption" data-start="3.83" data-duration="2.81" data-track-index="2" data-track-kind="captions">거래가가 100만 원씩 낮아집니다.</p>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const scene = LectureKit.scene('s05');
+      scene.fromTo('.diagram', { clipPath: 'inset(0 12% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: .38 }, 0);
+      scene.draw('.relation', 1.38, 1.13);
+      scene.show('.traveler', 1.38, { y: 0, duration: .24 });
+      scene.move('.traveler', { x: 0, y: 0 }, { x: 920, y: 280 }, 2.36, 2.26);
+      scene.camera('tilt', 2.36, 2.26);
+      scene.show('.delta', 2.34, { y: 0 });
+      scene.show('.decline', 4.96, { y: 0, duration: .22 });
+      scene.finish();
+    })();
+  </script>
+</template>

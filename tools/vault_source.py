@@ -8,11 +8,17 @@ usage:
   vault_source.py candidates --vault V [--lectures L]           후보 목록(JSON)
   vault_source.py bundle --vault V --page REL --project DIR      source/source.md + source/vault.json
                          [--related REL ...] [--with-boost]
+  vault_source.py bundle --vault V --notes REL ... --project DIR Raw·AppleNotes 노트를 직접 골라 묶기 (Wiki 없이)
+  vault_source.py browse --vault V [--folder Raw/learning/머신러닝]  폴더 안 하위 폴더·노트 목록(JSON)
+  vault_source.py link --vault V (--notes REL ... | --page REL)    파일 업로드로 만든 프로젝트에 출처만 연결(JSON, 파일 안 씀)
+  vault_source.py find --vault V --name "<파일 이름>.md"          같은 이름의 Raw·AppleNotes 노트
   vault_source.py publish --vault V --project DIR                Wiki/videos/<영상>.md, 허브·index·log·역링크
   vault_source.py status --vault V --project DIR                 원문이 바뀌었는지(JSON)
   vault_source.py hub --vault V --lectures L                     Wiki/videos/영상-허브.md 자동 영역 갱신
 
 REL 은 볼트 기준 경로: Wiki/work/부품수명분석-시스템.md 또는 Raw/work/LectureStudio/<기획>.md
+
+--vault 에 볼트 안의 하위 폴더나 노트 경로를 줘도 Wiki/ 가 있는 상위 폴더를 찾아 볼트로 쓴다.
 """
 import argparse
 import hashlib
@@ -21,6 +27,7 @@ import re
 import subprocess
 import sys
 import time
+import unicodedata
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -32,6 +39,7 @@ PUBLIC_DOMAINS = ("work", "ai-tech", "learning", "culture")   # 추천 대상. p
 THIN, LARGE = 8_000, 30_000          # 원문 묶음 권장 범위(바이트)
 CODE_KEEP = 5                        # 이 줄 수 이하의 코드 블록만 남긴다
 AUTO_START, AUTO_END = "<!-- lecture-studio:start -->", "<!-- lecture-studio:end -->"
+NOTE_ROOTS = ("Raw", "AppleNotes")   # 직접 고를 수 있는 원문 폴더
 
 
 # ---------------- frontmatter (PyYAML 없이: key: value / [a, b] / 블록 목록) ----------------
@@ -101,9 +109,20 @@ def today() -> str:
 
 # ---------------- vault index ----------------
 
+def find_root(path: Path) -> tuple[Path, str] | None:
+    """볼트 안의 아무 경로(노트·하위 폴더) → (Wiki/ 가 있는 볼트 폴더, 그 안의 폴더 상대 경로)."""
+    p = Path(path).expanduser().resolve()
+    start = p.parent if p.suffix.lower() == ".md" or p.is_file() else p
+    for d in [start, *start.parents]:
+        if (d / "Wiki").is_dir():
+            return d, ("" if d == start else start.relative_to(d).as_posix())
+    return None
+
+
 class Vault:
     def __init__(self, root: Path):
-        self.root = root.resolve()
+        found = find_root(root)
+        self.root = found[0] if found else Path(root).resolve()
         if not (self.root / "Wiki").is_dir():
             sys.exit(f"Obsidian 볼트가 아닙니다 (Wiki/ 없음): {self.root}")
         self.pages = {p.stem: p for p in sorted((self.root / "Wiki").rglob("*.md"))}
@@ -194,7 +213,7 @@ def first_paragraph(body: str) -> str:
     body = re.sub(r"^#.*$", "", body, flags=re.M)
     for para in re.split(r"\n\s*\n", body):
         t = para.strip()
-        if t and not t.startswith((">", "-", "|", "!", "```", "<")):
+        if t and not t.startswith((">", "-", "|", "!", "```", "<", "#")) and len(re.findall(r"[가-힣A-Za-z]", t)) >= 8:
             return re.sub(r"\*\*|__|`", "", re.sub(r"\[\[([^\]|]+\|)?([^\]]+)\]\]", r"\2", t))
     return ""
 
@@ -203,7 +222,7 @@ def video_index(v: Vault) -> dict[str, list[dict]]:
     """원래 Wiki 페이지·기획 메모 경로 → 그 페이지로 만든 영상들."""
     out: dict[str, list[dict]] = {}
     for vid in v.videos():
-        for key in ("wiki-page", "idea"):
+        for key in ("wiki-page", "idea", "raw-note"):
             t = link_target(vid.get(key) or "")
             p = v.resolve_link(t) if t else None
             if p:
@@ -240,6 +259,47 @@ def candidates(v: Vault) -> dict:
                       "in_idea": rel in idea_linked, "videos": [x["_name"] for x in vids.get(rel, [])],
                       "summary": first_paragraph(body)[:160]})
     return {"vault": str(v.root), "ideas": ideas, "pages": pages}
+
+
+def note_title(fm: dict, body: str, path: Path) -> str:
+    """노트 제목: frontmatter title → 본문 첫 # 제목 → 파일 이름(앞의 ①·❶ 같은 번호 제거)."""
+    if fm.get("title"):
+        return str(fm["title"])
+    first = next((l for l in body.splitlines() if l.strip()), "")   # 본문 첫 줄이 # 제목일 때만 (중간의 # 는 출력·소제목)
+    m = re.match(r"^#[ \t]+(.+)$", first)
+    if m:
+        return re.sub(r"\*\*|__|`", "", m[1]).strip()
+    return re.sub(r"^[\u2460-\u24ff\u2776-\u2793\d.\s_-]+", "", path.stem).strip() or path.stem
+
+
+def browse(v: Vault, folder: str) -> dict:
+    """Raw·AppleNotes 폴더 한 단계: 하위 폴더(노트 수)와 노트(크기·제목·첫 문단·이 노트로 만든 영상)."""
+    folder = folder.strip("/") or NOTE_ROOTS[0]
+    if folder.split("/")[0] not in NOTE_ROOTS:
+        sys.exit(f"Raw·AppleNotes 안의 폴더만 고를 수 있습니다: {folder}")
+    d = v.path(folder) if folder not in NOTE_ROOTS else (v.root / folder).resolve()
+    if not d.is_dir():
+        sys.exit(f"없는 폴더: {folder}")
+    vids = video_index(v)
+    folders = [{"path": v.rel(x), "name": x.name, "notes": sum(1 for _ in x.rglob("*.md"))}
+               for x in sorted(d.iterdir()) if x.is_dir() and not x.name.startswith(".") and x.name != "attachments"]
+    notes = []
+    def order(x: Path):   # ⓪ ① ❶ ② … 처럼 앞 번호 기호를 숫자로 정렬
+        try:
+            return (unicodedata.numeric(x.name[0]), x.name)
+        except (TypeError, ValueError):
+            return (float("inf"), x.name)
+    for x in sorted(d.glob("*.md"), key=order):
+        if x.name.startswith((".", "_")):
+            continue
+        fm, body = read_note(x)
+        size = x.stat().st_size
+        notes.append({"path": v.rel(x), "name": x.stem, "title": note_title(fm, body, x), "bytes": size,
+                      "size": size_note(size), "summary": first_paragraph(body)[:160],
+                      "videos": [y["_name"] for y in vids.get(v.rel(x), [])]})
+    parent = "/".join(folder.split("/")[:-1])
+    return {"folder": folder, "parent": parent, "roots": [r for r in NOTE_ROOTS if (v.root / r).is_dir()],
+            "folders": [f for f in folders if f["notes"]], "notes": notes}
 
 
 def recommend(pages: list[dict], vids: list[dict], limit: int = 12) -> list[dict]:
@@ -316,18 +376,28 @@ def demote(md: str) -> str:
     return re.sub(r"\[\[([^\]|]+\|)?([^\]]+)\]\]", r"\2", md)
 
 
-def bundle(v: Vault, page_rel: str, project: Path, related: list[str], with_boost: bool) -> dict:
-    page = v.path(page_rel)
+def bundle(v: Vault, page_rel: str, project: Path | None, related: list[str], with_boost: bool,
+           notes: list[str] | None = None, link_only: bool = False) -> dict:
+    """page_rel(Wiki 페이지·기획 메모)의 출처를 묶는다. notes 를 주면 그 Raw·AppleNotes 노트들을 그대로 묶는다(Wiki 없음)."""
+    picked = []
+    for n in notes or []:
+        q = v.path(n)
+        if n.split("/")[0] not in NOTE_ROOTS or q.suffix != ".md" or not q.is_file():
+            sys.exit(f"Raw·AppleNotes 노트가 아닙니다: {n}")
+        if q not in picked:
+            picked.append(q)
+    page = picked[0] if picked else v.path(page_rel)
     if not page.is_file():
         sys.exit(f"없는 노트: {page_rel}")
-    is_idea = v.rel(page).startswith(IDEA_DIR + "/")
+    is_idea = not picked and v.rel(page).startswith(IDEA_DIR + "/")
     fm, body = read_note(page)
-    wiki = idea_pages(v, page) if is_idea else [page]
+    wiki = [] if picked else (idea_pages(v, page) if is_idea else [page])
     wiki += [p for p in (v.path(r) for r in related) if p.is_file() and p not in wiki]
 
-    title = fm.get("title") or idea_fields(body).get("title") or page.stem
+    title = note_title(fm, body, page) if picked else (fm.get("title") or idea_fields(body).get("title") or page.stem)
+    origin = ", ".join(f"`{v.rel(q)}`" for q in picked) if picked else f"`{v.rel(page)}`"
     out = [f"# {title}", "",
-           f"> 출처: Obsidian `{v.rel(page)}` · 볼트 커밋 {git_head(v.root) or '없음'} · {today()} 묶음 (Lecture Studio)",
+           f"> 출처: Obsidian {origin} · 볼트 커밋 {git_head(v.root) or '없음'} · {today()} 묶음 (Lecture Studio)",
            "> 대본의 근거는 '원문' 절과 '기획 메모' 절만 쓴다. '구성 안내'는 원문을 정리한 것이고, '참고' 절은 근거로 쓰지 않는다.", ""]
     sources, images, missing, warnings, seen = [], [], [], [], set()
 
@@ -337,6 +407,11 @@ def bundle(v: Vault, page_rel: str, project: Path, related: list[str], with_boos
         seen.add(page)
 
     n = 0
+    for q in picked:   # 직접 고른 노트: 고른 순서대로 원문 절
+        seen.add(q)
+        n += 1
+        sources.append(q)
+        out += [f"## 원문 {n}: {q.stem}", "", clean_raw(q.read_text(encoding="utf-8", errors="replace"), q, v.root, q.stem[:40], images), ""]
     for w in wiki:
         wfm, wbody = read_note(w)
         srcs, miss = page_sources(v, w)
@@ -372,26 +447,46 @@ def bundle(v: Vault, page_rel: str, project: Path, related: list[str], with_boos
                         + (f" 후보: {', '.join(sugg)}" if sugg else ""))
     if len(md.encode()) > LARGE + 10_000:
         warnings.append(f"묶음이 {len(md.encode()):,}B 입니다. 영상 한 편에 비해 많으니 Wiki 페이지를 나눠 두 편으로 만드는 것을 검토하세요.")
-    private = sorted({w.split("/")[1] for w in (v.rel(x) for x in wiki)} & {"personal", "investment"})
+    private = sorted({w.split("/")[1] for w in (v.rel(x) for x in wiki + picked) if w.count("/") > 1} & {"personal", "investment"})
     if private:
         warnings.append(f"{', '.join(private)} 분야 노트입니다. 가족·계좌·개인 기록이 영상에 나가지 않는지 게시 전에 확인하세요.")
     if missing:
         warnings.append(f"찾지 못한 출처 {len(missing)}개: {', '.join(missing[:5])}")
 
-    src_dir = project / "source"
-    src_dir.mkdir(parents=True, exist_ok=True)
-    (src_dir / "source.md").write_text(md, encoding="utf-8")
-    brief = {"title": title, "one_idea": first_paragraph(read_note(wiki[0])[1]).split(". ")[0][:200] if wiki and not is_idea else ""}
+    if not link_only:
+        src_dir = project / "source"
+        src_dir.mkdir(parents=True, exist_ok=True)
+        (src_dir / "source.md").write_text(md, encoding="utf-8")
+    lead = read_note(picked[0])[1] if picked else (read_note(wiki[0])[1] if wiki and not is_idea else "")
+    brief = {"title": title, "one_idea": first_paragraph(lead).split(". ")[0][:200] if lead else ""}
     if is_idea:
         brief.update(idea_fields(body))
-    info = {"page": v.rel(page), "kind": "idea" if is_idea else "wiki", "title": title,
+    info = {"page": v.rel(page), "kind": "raw" if picked else ("idea" if is_idea else "wiki"), "title": title,
+            "notes": [v.rel(q) for q in picked],
             "wiki": [v.rel(w) for w in wiki], "related": related, "with_boost": with_boost,
             "sources": [{"path": v.rel(s), "sha1": sha1(s)} for s in sources],
             "wiki_sha1": {v.rel(w): sha1(w) for w in wiki}, "images": list(dict.fromkeys(images)),
             "raw_bytes": raw, "bundle_bytes": len(md.encode()), "vault_commit": git_head(v.root),
             "made_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "brief": brief, "warnings": warnings}
+    if link_only:   # 원문(source.md)은 그대로 두고 출처만 연결 — 게시 기록·원문 변경 감시용
+        info.update(linked=True, bundle_bytes=0, warnings=[w for w in warnings if not w.startswith(("원문이", "묶음이"))])
+        return info
     (src_dir / "vault.json").write_text(json.dumps(info, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return info
+
+
+def find_notes(v: Vault, name: str) -> list[str]:
+    """업로드한 원문 파일 이름과 같은 Raw·AppleNotes 노트 (노트 연결 추천)."""
+    nfc = lambda x: unicodedata.normalize("NFC", x)   # noqa: E731 — 업로드 파일 이름은 macOS 에서 NFD(풀어 쓴 한글)로 올 수 있다
+    name = nfc(Path(name).name)
+    if not name.lower().endswith(".md"):
+        return []
+    out = []
+    for r in NOTE_ROOTS:
+        d = v.root / r
+        if d.is_dir():
+            out += [v.rel(p) for p in d.rglob("*.md") if nfc(p.name) == name]
+    return sorted(out)[:10]
 
 
 # ---------------- status ----------------
@@ -484,6 +579,7 @@ def publish(v: Vault, project: Path) -> dict:
     wiki = info.get("wiki") or []
     origin = info["page"]
     is_idea = info.get("kind") == "idea"
+    is_raw = info.get("kind") == "raw"
     first_wiki = Path(wiki[0]).stem if wiki else ""
     series = (read_note(v.root / wiki[0])[0].get("hub") if wiki and (v.root / wiki[0]).is_file() else "") or "none"
     title = meta.get("title") or st.get("title") or slug
@@ -498,6 +594,7 @@ def publish(v: Vault, project: Path) -> dict:
           f"related: [{', '.join(related)}]", f"hub: {HUB}", f"series: {series}",
           "wiki-page: " + (wl(first_wiki) if first_wiki else '""'),
           *( [f"idea: {wl(origin)}"] if is_idea else [] ),
+          *( [f"raw-note: {wl(origin)}"] if is_raw else [] ),
           f"lecture: {json.dumps(slug, ensure_ascii=False)}", f"url: {pub['url']}", f"published: {published}",
           f"render: {pub.get('version') or ''}", f"duration: {round(duration, 1) if duration else ''}",
           f"scenes: {len(scenes)}", f"tokens: {use['tokens']}",
@@ -508,8 +605,11 @@ def publish(v: Vault, project: Path) -> dict:
             f"- 링크: {pub['url']}", f"- 게시일: {published} · 렌더 {pub.get('version') or '—'}"
             + (f" · 길이 {ts(duration)}" if duration else "") + f" · 장면 {len(scenes)}개",
             f"- 시리즈: [[{series}]]" if series != "none" else "- 시리즈: 없음",
-            f"- 만든 곳: Wiki [[{first_wiki}]]" if first_wiki and not is_idea else f"- 만든 곳: 기획 메모 [[{origin}|{Path(origin).stem}]]",
-            f"- 제작 프로젝트: `lectures/{slug}` · 원문 묶음 {info.get('bundle_bytes', 0):,}B (볼트 커밋 {info.get('vault_commit') or '—'})", ""]
+            f"- 만든 곳: Wiki [[{first_wiki}]]" if first_wiki and not is_idea
+            else f"- 만든 곳: {'Raw 노트' if is_raw else '기획 메모'} [[{origin}|{Path(origin).stem}]]",
+            f"- 제작 프로젝트: `lectures/{slug}` · "
+            + ("원문은 올린 파일, 출처 노트만 나중에 연결" if info.get("linked") else f"원문 묶음 {info.get('bundle_bytes', 0):,}B")
+            + f" (볼트 커밋 {info.get('vault_commit') or '—'})", ""]
     if meta.get("description"):
         body += ["## 설명", "", meta["description"].strip(), ""]
     if scenes:
@@ -555,7 +655,8 @@ def publish(v: Vault, project: Path) -> dict:
     changed += update_index(v, name, title, published, len(info.get("sources", [])))
     changed += append_log(v, f"video | 영상 게시 기록: {title}",
                           f"Lecture Studio에서 게시한 영상을 [[{name}]]로 기록했다. 근거 원문 {len(info.get('sources', []))}개, "
-                          + (f"원래 Wiki [[{first_wiki}]]에 '영상' 절을 더했다." if first_wiki else "기획 메모에서 만들었다."))
+                          + (f"원래 Wiki [[{first_wiki}]]에 '영상' 절을 더했다." if first_wiki
+                             else f"Raw 노트 [[{origin}|{Path(origin).stem}]]에서 만들었다." if is_raw else "기획 메모에서 만들었다."))
     return {"page": v.rel(page), "changed": changed, "stale": chk["stale"]}
 
 
@@ -666,22 +767,33 @@ updated: {today}
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["candidates", "bundle", "publish", "status", "hub"])
+    ap.add_argument("cmd", choices=["candidates", "bundle", "link", "find", "publish", "status", "hub", "browse"])
     ap.add_argument("--vault", type=Path, required=True)
     ap.add_argument("--project", type=Path)
     ap.add_argument("--lectures", type=Path)
     ap.add_argument("--page")
     ap.add_argument("--related", nargs="*", default=[])
     ap.add_argument("--with-boost", action="store_true")
+    ap.add_argument("--notes", nargs="*", default=[], help="bundle: Raw·AppleNotes 노트를 직접 골라 묶기")
+    ap.add_argument("--folder", default="", help="browse: 볼트 기준 폴더 (기본 Raw)")
+    ap.add_argument("--name", default="", help="find: 같은 이름의 노트 찾기")
     a = ap.parse_args()
     v = Vault(a.vault)
     if a.cmd == "candidates":
         out = candidates(v)
         out["recommend"] = [p["path"] for p in recommend(out["pages"], v.videos())]
+    elif a.cmd == "browse":
+        out = browse(v, a.folder)
+    elif a.cmd == "find":
+        out = {"matches": find_notes(v, a.name)}
+    elif a.cmd == "link":   # 원문 파일은 그대로, 출처 정보(JSON)만 출력
+        if not (a.page or a.notes):
+            sys.exit("--page 또는 --notes 가 필요합니다")
+        out = bundle(v, a.page or "", None, a.related, False, a.notes, link_only=True)
     elif a.cmd == "bundle":
-        if not (a.page and a.project):
-            sys.exit("--page 와 --project 가 필요합니다")
-        out = bundle(v, a.page, a.project, a.related, a.with_boost)
+        if not ((a.page or a.notes) and a.project):
+            sys.exit("--page(또는 --notes) 와 --project 가 필요합니다")
+        out = bundle(v, a.page or "", a.project, a.related, a.with_boost, a.notes)
         print(f"source.md: {out['bundle_bytes']:,}B · 원문 {len(out['sources'])}개 {out['raw_bytes']:,}B · 그림 {len(out['images'])}개",
               file=sys.stderr)
         for w in out["warnings"]:

@@ -1,0 +1,26 @@
+<template>
+  <style>#root { position:absolute; inset:0; }</style>
+  <div id="root" data-composition-id="s24" data-width="1920" data-height="1080">
+    <div class="stage">
+      <h1 class="headline">수수료에 숨은 정답</h1>
+      <div id="s24-cam" class="cam">
+        <svg class="diagram" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="수수료 칸에서 실제 거래가 칸으로 화살표를 거꾸로 그린다.">
+          <g class="depth"><path class="" d="M 300 355 H 1620 M 300 685 H 1620" pathLength="1"/></g><g class="target"><rect x="310" y="470" width="460" height="104" fill="var(--panel)" stroke="var(--rule)" stroke-width="2"/><text x="540.0" y="538" text-anchor="middle" font-size="42" font-weight="700" fill="var(--ink)">실제 거래가</text></g><g class="fee"><rect x="1135" y="470" width="460" height="104" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="2"/><text x="1365.0" y="538" text-anchor="middle" font-size="42" font-weight="700" fill="var(--ink)">중개 수수료</text></g><path class="reverse trend" d="M 1120 523 H 786 M 805 507 l -19 16 19 16" pathLength="1"/><g class="math"><text x="955" y="465" text-anchor="middle" font-size="46" font-weight="700" fill="var(--ink)">÷ 2%</text></g>
+        </svg>
+      </div>
+      <p id="s24-caption-a" class="clip caption" data-start="0.3" data-duration="2.55" data-track-index="2" data-track-kind="captions">거래표에 중개 수수료가 있다면 어떨까요?</p>
+      <p id="s24-caption-b" class="clip caption" data-start="2.85" data-duration="4.19" data-track-index="2" data-track-kind="captions">최종 거래가의 일부라서 거꾸로 가격을 알아낼 수 있죠.</p>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const scene = LectureKit.scene('s24');
+      scene.show('.fee', .68);
+      scene.show('.target', 2.87);
+      scene.draw('.reverse', 3.56, .78);
+      scene.show('.math', 3.56);
+      scene.camera('parallax', 3.55, .8, {to:{x:34}});
+      scene.finish();
+    })();
+  </script>
+</template>

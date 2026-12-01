@@ -1,0 +1,19 @@
+<template>
+<style>#root { position:absolute; inset:0 }</style>
+<div id="root" data-composition-id="s27" data-width="1920" data-height="1080"><div class="stage">
+<h1 class="headline">실제 거래가</h1>
+<div class="cam" id="s27-cam"><svg class="diagram" width="1920" height="1080" role="img" aria-label="5만 km와 7만 km 거래에 실제 가격표를 차례로 붙인다.">
+<g class="a"><rect x="320" y="355" width="1240" height="120" fill="var(--panel)" stroke="var(--rule)" stroke-width="3"/><text x="380" y="432" fill="var(--ink)" font-size="44" font-weight="700">5만 km</text><text x="1120" y="432" fill="var(--ink)" font-size="54" font-weight="700"></text></g><g class="b"><rect x="320" y="515" width="1240" height="120" fill="var(--panel)" stroke="var(--rule)" stroke-width="3"/><text x="380" y="592" fill="var(--ink)" font-size="44" font-weight="700">7만 km</text><text x="1120" y="592" fill="var(--ink)" font-size="54" font-weight="700"></text></g><g class="p"><text x="1060" y="436" fill="var(--ink)" font-size="59" font-weight="700">1,550만 원</text></g><g class="q"><text x="1060" y="596" fill="var(--ink)" font-size="59" font-weight="700">1,250만 원</text></g>
+</svg></div>
+<p class="clip caption" id="s27-cap0" data-start="0.3" data-duration="2.00" data-track-index="2">이제 새 거래 두 건을 열어 봅시다.</p>
+<p class="clip caption" id="s27-cap1" data-start="2.3" data-duration="4.02" data-track-index="2">실제로는 천오백오십만 원과 천이백오십만 원에 팔렸어요.</p>
+</div></div>
+<script>
+(() => {
+ const scene = LectureKit.scene('s27');
+ scene.stack('.a', .32); scene.stack('.b', .65); scene.show('.p', 2.65); scene.show('.q', 3.9);
+ scene.camera('key-zoom', 2.15, .7);
+ scene.finish();
+})();
+</script>
+</template>
