@@ -60,6 +60,7 @@ Wiki는 원문을 줄인 정리본이다. 2026-11-30 볼트에서 잰 값:
 3. 시리즈 폴더의 노트를 편마다 쓸 때: 새 프로젝트 → 1 원문 **Raw 노트 고르기** → 노트 체크 → **선택한 노트로 원문 만들기**. 처음 여는 폴더는 이 PC 설정 **Raw 노트 기본 폴더**(예: `Raw/learning/머신러닝`). Wiki 페이지가 없어도 된다. 게시 기록은 영상 페이지 `raw-note:`와 그 노트의 `wiki-updated`에 남는다.
    Wiki를 기준으로 할 때: 새 프로젝트 → 1 원문 **Wiki·기획 메모 후보 불러오기** → 기획 메모·추천·분야별 목록에서 고르기 → 필요하면 관련 페이지·보강 선택 → **이 노트로 원문 만들기**.
 4. 2~6단계는 평소대로.
+   - 노트를 파일 업로드로 넣어 만든 프로젝트는 7 게시 **Obsidian Wiki 기록** 카드의 **노트 연결**로 출처만 나중에 연결한다(같은 이름의 노트 추천, 원문·승인 유지). 연결하지 않으면 게시해도 기록되지 않는다.
 5. 7 게시에서 URL을 넣고 승인하면 Wiki 기록이 자동으로 된다. 다시 쓰려면 **Wiki에 다시 기록**, 후보 목록만 새로 고치려면 **영상 허브 갱신**.
 6. 볼트에서 변경을 확인하고 커밋한다.
 
@@ -68,6 +69,8 @@ Wiki는 원문을 줄인 정리본이다. 2026-11-30 볼트에서 잰 값:
 ```bash
 python tools/vault_source.py candidates --vault ~/Obsidian
 python tools/vault_source.py browse --vault ~/Obsidian --folder Raw/learning/머신러닝
+python tools/vault_source.py find --vault ~/Obsidian --name "❶머신러닝 - 프리뷰.md"
+python tools/vault_source.py link --vault ~/Obsidian --notes "Raw/learning/머신러닝/❶머신러닝 - 프리뷰.md"   # 파일을 쓰지 않고 출처 정보만 출력
 python tools/vault_source.py bundle --vault ~/Obsidian --notes "Raw/learning/머신러닝/①머신러닝 - 선형회귀(LinearRegression).md" --project lectures/<이름>
 python tools/vault_source.py bundle --vault ~/Obsidian --page Wiki/work/부품수명분석-시스템.md --project lectures/<이름>
 python tools/vault_source.py publish --vault ~/Obsidian --project lectures/<이름>

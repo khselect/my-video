@@ -1,0 +1,19 @@
+<template>
+<style>#root { position:absolute; inset:0 }</style>
+<div id="root" data-composition-id="s25" data-width="1920" data-height="1080"><div class="stage">
+<h1 class="headline">등록 시점에 아는가?</h1>
+<div class="cam" id="s25-cam"><svg class="diagram" width="1920" height="1080" role="img" aria-label="등록 시점에서 주행거리에 체크하고 최종 수수료를 지운다.">
+<rect x="320" y="360" width="1240" height="120" fill="var(--panel)" stroke="var(--rule)" stroke-width="3"/><text x="380" y="437" fill="var(--ink)" font-size="44" font-weight="700">주행거리</text><text x="1120" y="437" fill="var(--ink)" font-size="54" font-weight="700"></text><rect x="320" y="520" width="1240" height="120" fill="var(--panel)" stroke="var(--rule)" stroke-width="3"/><text x="380" y="597" fill="var(--ink)" font-size="44" font-weight="700">최종 수수료</text><text x="1120" y="597" fill="var(--ink)" font-size="54" font-weight="700"></text><g class="yes"><text x="1150" y="435" fill="var(--ink)" font-size="44" font-weight="700">✓ 사용</text></g><g class="no"><text x="1150" y="597" fill="var(--ink)" font-size="44" font-weight="700">제외</text></g><path class="trend strike" d="M 367 581 H 628" pathLength="1"/>
+</svg></div>
+<p class="clip caption" id="s25-cap0" data-start="0.3" data-duration="2.70" data-track-index="2">차를 등록할 때는 그 수수료를 모르죠.</p>
+<p class="clip caption" id="s25-cap1" data-start="3" data-duration="4.84" data-track-index="2">미래의 정답이 입력에 섞이는 데이터 누수를 막아야 해요.</p>
+</div></div>
+<script>
+(() => {
+ const scene = LectureKit.scene('s25');
+ scene.show('.yes', .35); scene.draw('.strike', 1.5); scene.show('.no', 1.5);
+ scene.camera('tilt', 1.45, .7);
+ scene.finish();
+})();
+</script>
+</template>

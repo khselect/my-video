@@ -1,0 +1,37 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    
+  </style>
+  <div id="root" data-composition-id="s03" data-width="1920" data-height="1080">
+    <div class="stage">
+      <div id="s03-cam" class="cam">
+        <h1 class="headline"><span>2만 km</span><span class="first-price"> → 1,800만 원</span></h1>
+        <svg class="diagram" width="1920" height="1080" viewBox="0 0 1920 1080" aria-hidden="true"><line class="" x1="260" y1="350" x2="260" y2="805" pathLength="1"/><line class="" x1="260" y1="805" x2="1570" y2="805" pathLength="1"/><line class="guide projection-2" x1="490" y1="390" x2="490" y2="805" pathLength="1"/><line class="guide projection-4" x1="950" y1="530" x2="950" y2="805" pathLength="1"/></svg>
+        <div class="pos label" style="--x:260px;--y:266px;">거래가 (만 원)</div>
+        <div class="pos label" style="--x:1520px;--y:824px;">주행거리</div>
+        <i class="pos pin point-2" style="--x:490px;--y:390px;"></i>
+        <div class="pos value dot-label price-2" style="--x:380px;--y:308px;">1,800</div>
+        <div class="pos label dot-label km-2" style="--x:380px;--y:824px;">2만 km</div>
+        <i class="pos pin point-4" style="--x:950px;--y:530px;"></i>
+        <div class="pos value dot-label price-4" style="--x:840px;--y:448px;">1,600</div>
+        <div class="pos label dot-label km-4" style="--x:840px;--y:824px;">4만 km</div>
+      </div>
+      <p id="s03-caption-a" class="clip caption" data-start="0.12" data-duration="3.22" data-track-index="2" data-track-kind="captions">2만 km를 달린 차는 1,800만 원에,</p>
+      <p id="s03-caption-b" class="clip caption" data-start="3.34" data-duration="4.02" data-track-index="2" data-track-kind="captions">4만 km를 달린 차는 1,600만 원에 팔렸어요.</p>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const scene = LectureKit.scene('s03');
+      scene.fromTo('.diagram', { scale: 1.065, opacity: .42 }, { scale: 1, opacity: 1, duration: .37 }, 0);
+      scene.show('.first-price', 1.84, { y: 0, duration: .24 });
+      scene.show('.km-2', .30);
+      scene.show('.point-2, .projection-2, .price-2', 1.84, { y: 0, stagger: .07 });
+      scene.camera('pan', 2.76, 1.30);
+      scene.show('.km-4', 3.40);
+      scene.show('.point-4, .projection-4, .price-4', 5.10, { y: 0, stagger: .07 });
+      scene.finish();
+    })();
+  </script>
+</template>

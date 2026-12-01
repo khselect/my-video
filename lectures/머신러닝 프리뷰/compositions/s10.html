@@ -1,0 +1,29 @@
+<template>
+  <style>#root { position:absolute; inset:0; }</style>
+  <div id="root" data-composition-id="s10" data-width="1920" data-height="1080">
+    <div class="stage">
+      <h1 class="headline">분류 · 팔릴까?</h1>
+      <div id="s10-cam" class="cam">
+        <svg class="diagram" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="가격 눈금이 판매 여부를 표시하는 두 칸으로 바뀐다.">
+          <g class="ruler"><line class="" x1="380" y1="570" x2="1580" y2="570" pathLength="1"/><line class="" x1="380" y1="570" x2="380" y2="594" pathLength="1"/><line class="" x1="440" y1="570" x2="440" y2="582" pathLength="1"/><line class="" x1="500" y1="570" x2="500" y2="582" pathLength="1"/><line class="" x1="560" y1="570" x2="560" y2="582" pathLength="1"/><line class="" x1="620" y1="570" x2="620" y2="582" pathLength="1"/><line class="" x1="680" y1="570" x2="680" y2="594" pathLength="1"/><line class="" x1="740" y1="570" x2="740" y2="582" pathLength="1"/><line class="" x1="800" y1="570" x2="800" y2="582" pathLength="1"/><line class="" x1="860" y1="570" x2="860" y2="582" pathLength="1"/><line class="" x1="920" y1="570" x2="920" y2="582" pathLength="1"/><line class="" x1="980" y1="570" x2="980" y2="594" pathLength="1"/><line class="" x1="1040" y1="570" x2="1040" y2="582" pathLength="1"/><line class="" x1="1100" y1="570" x2="1100" y2="582" pathLength="1"/><line class="" x1="1160" y1="570" x2="1160" y2="582" pathLength="1"/><line class="" x1="1220" y1="570" x2="1220" y2="582" pathLength="1"/><line class="" x1="1280" y1="570" x2="1280" y2="594" pathLength="1"/><line class="" x1="1340" y1="570" x2="1340" y2="582" pathLength="1"/><line class="" x1="1400" y1="570" x2="1400" y2="582" pathLength="1"/><line class="" x1="1460" y1="570" x2="1460" y2="582" pathLength="1"/><line class="" x1="1520" y1="570" x2="1520" y2="582" pathLength="1"/><line class="" x1="1580" y1="570" x2="1580" y2="594" pathLength="1"/><text x="380" y="655" text-anchor="middle" font-size="34" font-weight="700" fill="var(--ink)">1,400만 원</text><text x="980" y="655" text-anchor="middle" font-size="34" font-weight="700" fill="var(--ink)">1,500만 원</text><text x="1580" y="655" text-anchor="middle" font-size="34" font-weight="700" fill="var(--ink)">1,600만 원</text></g>
+          <g class="question"><text x="960" y="410" text-anchor="middle" font-size="47" font-weight="700" fill="var(--ink)">등록 후 7일 안에 팔릴까?</text></g>
+          <g class="yes"><rect x="415" y="487" width="528" height="150" rx="4" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="2"/><text x="679" y="576" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">예 · 판매</text></g>
+          <g class="no"><rect x="977" y="487" width="528" height="150" rx="4" fill="var(--panel)" stroke="var(--faint)" stroke-width="2"/><text x="1241" y="576" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">아니오 · 미판매</text></g>
+        </svg>
+      </div>
+      <p id="s10-caption-a" class="clip caption" data-start="0.3" data-duration="2.74" data-track-index="2" data-track-kind="captions">같은 매물이라도 일주일 안에 팔릴지를 물으면,</p>
+      <p id="s10-caption-b" class="clip caption" data-start="3.04" data-duration="3.04" data-track-index="2" data-track-kind="captions">답은 예와 아니오로 갈리는 분류가 됩니다.</p>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const scene = LectureKit.scene('s10');
+      scene.move('.ruler', {opacity:1, scaleY:1,transformOrigin:"center center"}, {opacity:0,scaleY:.05}, 1.5, .60);
+      scene.show('.question', 0.95);
+      scene.show('.yes', 2.96);
+      scene.show('.no', 3.27);
+      scene.camera('tilt', 2, .72);
+      scene.finish();
+    })();
+  </script>
+</template>

@@ -1,0 +1,19 @@
+<template>
+<style>#root { position:absolute; inset:0 }</style>
+<div id="root" data-composition-id="s32" data-width="1920" data-height="1080"><div class="stage">
+<h1 class="headline">과거에서 배우고 새 사례로 확인하기</h1>
+<div class="cam" id="s32-cam"><svg class="diagram" width="1920" height="1080" role="img" aria-label="거래표와 예측선을 첫 장면의 매물 가격표로 모은다.">
+<g class="table"><rect x="245" y="380" width="510" height="155" fill="var(--panel)" stroke="var(--rule)" stroke-width="3"/><text x="300" y="472" fill="var(--ink)" font-size="44" font-weight="700">과거 거래표</text></g><g class="line"><path class="trend" d="M 270 715 L 725 580" pathLength="1"/><text x="320" y="720" fill="var(--ink)" font-size="38" font-weight="700">예측선</text></g><g class="listing"><rect x="980" y="310" width="630" height="495" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="3"/><image href="assets/images/used-car.jpg" x="1002" y="332" width="586" height="320" preserveAspectRatio="xMidYMid slice"/><text x="1025" y="744" fill="var(--ink)" font-size="54" font-weight="700">예상  1,500만 원</text></g>
+</svg></div>
+<p class="clip caption" id="s32-cap0" data-start="0.3" data-duration="2.94" data-track-index="2">머신러닝은 지난 거래에서 규칙을 배우고,</p>
+<p class="clip caption" id="s32-cap1" data-start="3.24" data-duration="4.44" data-track-index="2">그 규칙이 처음 보는 차에도 통하는지 확인하는 일이에요.</p>
+</div></div>
+<script>
+(() => {
+ const scene = LectureKit.scene('s32');
+ scene.show('.line', 1.4); scene.move('.table', {x:0}, {x:760,opacity:0}, 3.25); scene.move('.line', {x:0}, {x:760,opacity:0}, 3.25); scene.show('.listing', 3.3);
+ scene.camera('pull-out', 3.28, .7);
+ scene.finish();
+})();
+</script>
+</template>

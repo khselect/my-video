@@ -434,7 +434,7 @@ async function deleteLecture(slug) {
   loadList();
 }
 async function openLecture(slug) {
-  if (slug !== cur) { optionsOpen = musicOpen = false; nextProvider = ""; styleDraft = null; planDraft = null; renderVersion = null; reviewScene = null; vaultList = vaultRaw = null; vaultNotes = []; vaultPick = ""; }
+  if (slug !== cur) { optionsOpen = musicOpen = false; nextProvider = ""; styleDraft = null; planDraft = null; renderVersion = null; reviewScene = null; vaultList = vaultRaw = vaultMatches = null; vaultNotes = []; vaultPick = ""; vaultLinkMode = false; }
   cur = slug; view = await api(`/api/lectures/${encodeURIComponent(slug)}`);
   try { localStorage.setItem("studio_last_lecture", slug); } catch (e) {}
   if (!openLecture.keepStage) {
@@ -471,10 +471,12 @@ function render() {
 }
 
 /* 1 source */
-let vaultList = null, vaultPick = "", vaultRaw = null, vaultNotes = [];
+let vaultList = null, vaultPick = "", vaultRaw = null, vaultNotes = [], vaultLinkMode = false, vaultMatches = null;
 function vaultInfoLine(vt) {
   const i = vt.info; if (!i) return "";
   const st = vt.status || {};
+  if (i.linked) return `<div class="warnbox" style="margin-top:8px"><b>출처 연결:</b> ${esc(i.page)}${i.sources.length > 1 ? ` 외 ${i.sources.length - 1}개` : ""} · ${esc((i.linked_at || i.made_at).slice(0, 16).replace("T", " "))} — 원문은 올린 파일 그대로이고, 게시 후 Wiki 기록·원문 변경 감시에만 씁니다.
+    ${st.stale ? `<br><b>볼트 원문이 바뀌었습니다:</b> ${st.changed.map(esc).join(", ")}` : ""}</div>`;
   return `<div class="warnbox" style="margin-top:8px"><b>지금 원문:</b> ${esc(i.page)} · 원문 ${i.sources.length}개 ${i.raw_bytes.toLocaleString()}B → 묶음 ${i.bundle_bytes.toLocaleString()}B · 그림 ${i.images.length}개 · ${esc(i.made_at.slice(0, 16).replace("T", " "))}
     ${st.stale ? `<br><b>볼트 원문이 바뀌었습니다:</b> ${st.changed.map(esc).join(", ")} — 다시 가져오면 1단계부터 다시 승인합니다.` : ""}
     ${(i.warnings || []).map((w) => `<br>⚠ ${esc(w)}`).join("")}</div>`;
@@ -482,8 +484,8 @@ function vaultInfoLine(vt) {
 function vaultCard() {
   const vt = view.vault || {};
   if (!vt.configured) return `<div class="card"><h3 style="margin-top:0">Obsidian에서 가져오기</h3><p class="muted">이 PC 설정에서 'Obsidian 볼트 폴더'를 지정하면 Raw 노트나 Wiki 페이지·기획 메모(Raw/work/LectureStudio)를 골라 원문을 만들 수 있습니다.</p></div>`;
-  let pickUi = `<div class="row"><button onclick="browseRaw()">Raw 노트 고르기</button><button onclick="loadVault()">Wiki·기획 메모 후보 불러오기</button></div>`;
-  if (vaultRaw) pickUi += rawBrowser();
+  let pickUi = `<div class="row"><button onclick="browseRaw(undefined, false)">Raw 노트 고르기</button><button onclick="loadVault()">Wiki·기획 메모 후보 불러오기</button></div>`;
+  if (vaultRaw && !vaultLinkMode) pickUi += rawBrowser();
   else if (vaultList) {
     const rec = new Set(vaultList.recommend), all = [...vaultList.ideas, ...vaultList.pages];
     const opt = (x) => `<option value="${esc(x.path)}" ${x.path === vaultPick ? "selected" : ""}>${esc(x.title)} — ${esc(x.size)} ${Math.round(x.raw_bytes / 1000)}KB${x.videos.length ? " · 영상 있음" : ""}</option>`;
@@ -511,7 +513,8 @@ async function loadVault() {
   vaultRaw = null; vaultPick = view.vault?.info?.page || ""; render();
 }
 // Raw·AppleNotes 노트를 직접 고르기 — 시리즈 폴더(예: Raw/learning/머신러닝)에서 편마다 한 노트씩
-async function browseRaw(folder) {
+async function browseRaw(folder, linkMode) {
+  if (linkMode !== undefined) vaultLinkMode = linkMode;
   const info = view.vault?.info;
   if (folder === undefined && info?.kind === "raw" && info.notes?.length) folder = info.notes[0].split("/").slice(0, -1).join("/");
   if (!vaultRaw) vaultNotes = info?.kind === "raw" ? [...(info.notes || [])] : [];
@@ -540,8 +543,11 @@ function rawBrowser() {
     ${folders ? `<div style="margin-top:6px">${folders}</div>` : ""}
     ${notes || `<p class="muted">이 폴더에는 노트가 없습니다.</p>`}</div>
     ${outside.length ? `<p class="muted">다른 폴더에서 고른 노트 ${outside.length}개도 함께 묶습니다: ${outside.map((p) => esc(p.split("/").pop())).join(", ")}</p>` : ""}
-    <div class="row" style="margin-top:8px"><button class="primary" onclick="bundleRaw()" ${vaultNotes.length ? "" : "disabled"}>선택한 노트로 원문 만들기 (${vaultNotes.length}개${bytes ? ` · ${Math.round(bytes / 1000)}KB` : ""})</button>
-      <span class="muted">영상 한 편 = 보통 노트 하나. 고른 순서대로 묶습니다.</span></div>`;
+    ${vaultLinkMode
+      ? `<div class="row" style="margin-top:8px"><button class="primary" onclick="linkNotes(vaultNotes)" ${vaultNotes.length ? "" : "disabled"}>선택한 노트를 출처로 연결 (${vaultNotes.length}개)</button>
+          <button onclick="vaultRaw=null;render()">취소</button><span class="muted">원문·앞 단계 승인은 그대로입니다.</span></div>`
+      : `<div class="row" style="margin-top:8px"><button class="primary" onclick="bundleRaw()" ${vaultNotes.length ? "" : "disabled"}>선택한 노트로 원문 만들기 (${vaultNotes.length}개${bytes ? ` · ${Math.round(bytes / 1000)}KB` : ""})</button>
+          <span class="muted">영상 한 편 = 보통 노트 하나. 고른 순서대로 묶습니다.</span></div>`}`;
 }
 async function bundleRaw() {
   if (!vaultNotes.length) return;
@@ -1004,13 +1010,14 @@ async function downloadRules(id) {
 }
 async function deleteStyle(id) {
   const s = styleById(id);
-  if (!s || !s.deletable) return toast("기본 제공 스타일 카드는 삭제할 수 없습니다");
-  if (!confirm(`스타일 카드 "${s.name}"와 가져온 스킬 파일을 삭제할까요?\n\n사용 중인 강의가 있으면 삭제할 수 없습니다.`)) return;
+  if (!s) return;
+  const note = s.engine === "skill" ? "이 카드만 쓰는 스킬 폴더(video-skills/)도 함께 삭제합니다." : "공용 스킬(.claude/skills/edu-video)은 다른 카드가 쓰므로 남겨 둡니다.";
+  if (!confirm(`스타일 카드 "${s.name}"를 삭제할까요?\n\n${note}${s.builtin ? "\n기본 제공 카드는 git 으로 되살릴 수 있습니다 (git checkout -- studio/styles/" + s.id + ".json)." : ""}\n사용 중인 강의(스타일을 고르지 않아 기본 카드를 쓰는 강의 포함)가 있으면 삭제할 수 없습니다.`)) return;
   try {
-    await api(`/api/styles/${encodeURIComponent(id)}/delete`, {});
+    const r = await api(`/api/styles/${encodeURIComponent(id)}/delete`, {});
     styleDraft = null; planDraft = null;
     await refresh();
-    toast("스타일 카드와 스킬 파일을 삭제했습니다");
+    toast(r.skill_removed ? "스타일 카드와 스킬 파일을 삭제했습니다" : "스타일 카드를 삭제했습니다 (스킬 파일은 남김)");
   } catch (err) { /* api()가 오류 토스트를 표시합니다. */ }
 }
 let importOpen = false;  // "+ 스타일 추가" panel inside the style card
@@ -1621,9 +1628,9 @@ function publishMetaBox() {
     <p class="muted">제목·기획·원문·대본·장면·나레이션을 읽어 이 영상에 맞는 업로드 문구를 제안합니다. 자동 생성 후 사실·링크·멘션을 꼭 확인하세요.</p>
     <label>유튜브 제목 <span class="muted">(100자 이내)</span></label>
     <input id="pTitle" maxlength="100" value="${esc(p.title || view.state.title)}" placeholder="검색 가능하면서 영상 내용을 정확히 보여 주는 제목">
-    <label>동영상 설명 <span class="muted">(5,000자 이내)</span></label>
+    <label>동영상 설명 <span class="muted">(5,000자 이내 · 자동 생성 시 영상 챕터 포함)</span></label>
     <textarea id="pDesc" rows="13" maxlength="5000" placeholder="첫 2~3줄에 영상의 핵심과 시청 이유를 적으세요. 채널을 멘션하려면 @ 입력">${esc(p.description || "")}</textarea>
-    <p class="muted" style="margin:4px 0 8px">YouTube Studio 설명 입력란에서 채널을 멘션하려면 <b>@</b>를 입력한 뒤 채널을 선택하세요. 자동 생성은 채널명·URL을 임의로 만들지 않으며, 설명에는 시엘아인 기본 링크가 항상 포함됩니다.</p>
+    <p class="muted" style="margin:4px 0 8px">자동 생성은 실제 나레이션 타임라인을 바탕으로 YouTube용 <b>영상 챕터</b>를 덧붙입니다. YouTube Studio 설명 입력란에서 채널을 멘션하려면 <b>@</b>를 입력한 뒤 채널을 선택하세요. 자동 생성은 채널명·URL을 임의로 만들지 않으며, 설명에는 시엘아인 기본 링크가 항상 포함됩니다.</p>
     <div class="grid2"><div><label>태그 <span class="muted">(쉼표로 구분)</span></label><input id="pTags" value="${esc(tags)}" placeholder="예: 철도 유지보수, RAMS, 데이터 기반 의사결정"></div>
       <div><label>해시태그 <span class="muted">(공백으로 구분)</span></label><input id="pHashtags" value="${esc(hashtags)}" placeholder="#철도 #유지보수"></div></div>
     <div class="row" style="margin-top:10px"><button class="primary" onclick="makePublishMeta()">동영상에 맞게 자동 생성</button>
@@ -1711,15 +1718,42 @@ async function uploadThumbRef(files) {
 
 function vaultPublishBox() {
   const vt = view.vault || {};
-  if (!vt.info) return "";
-  const pub = vt.published, st = vt.status || {};
-  return `<div class="card"><h3 style="margin-top:0">Obsidian Wiki 기록</h3>
-    <p class="muted">게시를 승인하면 볼트 <code>Wiki/videos/</code>에 영상 페이지를 만들고, 원래 Wiki 페이지에 '영상' 절, 영상 허브·index·log 를 갱신합니다. 커밋은 볼트에서 직접 하세요.</p>
-    ${!vt.configured ? `<p>이 PC 설정에서 Obsidian 볼트 폴더를 지정하세요.</p>` : ""}
-    ${pub ? `<p>기록됨: <b>${esc(pub.page)}</b> · ${esc(pub.at.slice(0, 16).replace("T", " "))}</p>` : `<p class="muted">아직 기록하지 않았습니다.</p>`}
+  if (!vt.configured) return "";
+  const head = `<div class="card"><h3 style="margin-top:0">Obsidian Wiki 기록</h3>
+    <p class="muted">게시를 승인하면 볼트 <code>Wiki/videos/</code>에 영상 페이지를 만들고, 원래 Wiki 페이지에 '영상' 절, 영상 허브·index·log 를 갱신합니다. 커밋은 볼트에서 직접 하세요.</p>`;
+  if (!vt.info) {   // 파일 업로드 등으로 만든 원문 — 기록 대상 아님. 노트만 나중에 연결할 수 있다
+    const m = vaultMatches;
+    return head + `<div class="warnbox"><b>기록 안 됨 — 원문이 Obsidian 노트와 연결되어 있지 않습니다.</b> 파일을 올려 만든 원문은 어느 노트인지 알 수 없어서 게시해도 Wiki 기록을 건너뜁니다.
+      아래에서 노트를 연결하면 원문과 앞 단계 승인은 그대로 두고 기록만 켭니다.</div>
+      ${m === null ? `<div class="row" style="margin-top:8px"><button class="primary" onclick="findVaultNote()">노트 연결</button></div>`
+        : `${m.length ? `<p style="margin:8px 0 4px">올린 파일 <code>${esc((view.state.source || "").split("/").pop())}</code>과 같은 이름의 노트:</p>
+            ${m.map((x) => `<div class="row" style="margin:4px 0"><button class="primary" onclick="linkNotes([${esc(JSON.stringify(x))}])">이 노트로 연결</button><code>${esc(x)}</code></div>`).join("")}`
+          : `<p class="muted" style="margin:8px 0 4px">같은 이름의 노트가 없습니다.</p>`}
+          <div class="row" style="margin-top:6px"><button onclick="browseRaw(undefined, true)">Raw 노트에서 직접 고르기</button></div>`}
+      ${vaultRaw && vaultLinkMode ? rawBrowser() : ""}</div>`;
+  }
+  const pub = vt.published, st = vt.status || {}, url = view.state.publish?.url;
+  return head + `
+    <p>출처: <b>${esc(vt.info.page)}</b>${vt.info.sources.length > 1 ? ` 외 ${vt.info.sources.length - 1}개` : ""}${vt.info.linked ? ` <span class="muted">(나중에 연결 · 원문은 올린 파일)</span>` : ""}
+      <button class="mini" onclick="vaultMatches=[];browseRaw(undefined, true)">연결 바꾸기</button></p>
+    ${vaultRaw && vaultLinkMode ? rawBrowser() : ""}
+    ${pub ? `<p>기록됨: <b>${esc(pub.page)}</b> · ${esc(pub.at.slice(0, 16).replace("T", " "))}</p>`
+      : url ? `<p class="muted">아직 기록하지 않았습니다. 게시를 승인하면 기록합니다.</p>`
+      : `<div class="warnbox"><b>기록 안 됨 — 게시 URL 이 없습니다.</b> 아래 게시 칸에 YouTube URL 을 넣고 다시 승인하면 기록합니다.</div>`}
     ${st.stale ? `<div class="warnbox"><b>게시 뒤 볼트 원문이 바뀌었습니다:</b> ${st.changed.map(esc).join(", ")}<br>영상 허브의 '다시 만들 후보'에 올라갑니다.</div>` : ""}
-    <div class="row"><button onclick="vaultAct('vault_publish')" ${vt.configured && view.state.publish?.url ? "" : "disabled"}>Wiki에 다시 기록</button>
+    <div class="row"><button onclick="vaultAct('vault_publish')" ${vt.configured && view.state.publish?.url ? "" : "disabled"}>${vt.published ? "Wiki에 다시 기록" : "Wiki에 기록"}</button>
     <button onclick="vaultAct('vault_hub')" ${vt.configured ? "" : "disabled"}>영상 허브 갱신</button></div></div>`;
+}
+async function findVaultNote() {
+  vaultMatches = (await api(`/api/lectures/${encodeURIComponent(cur)}/vault_find`, {})).matches || [];
+  render();
+}
+async function linkNotes(notes) {
+  if (!notes?.length) return;
+  const r = await api(`/api/lectures/${encodeURIComponent(cur)}/vault_link`, { notes });
+  vaultRaw = null; vaultMatches = null; vaultLinkMode = false;
+  toast(`출처 연결: ${r.vault.page} — 앞 단계 승인은 그대로입니다`);
+  await refresh();
 }
 async function vaultAct(action) {
   const j = await api(`/api/lectures/${encodeURIComponent(cur)}/${action}`, {});

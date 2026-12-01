@@ -1,0 +1,32 @@
+<template>
+  <style>#root { position:absolute; inset:0; }</style>
+  <div id="root" data-composition-id="s17" data-width="1920" data-height="1080">
+    <div class="stage">
+      <h1 class="headline">비지도학습 · 군집화</h1>
+      <div id="s17-cam" class="cam">
+        <svg class="diagram" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="가격표가 접히고 연식과 거리 좌표에 매물이 모인다.">
+          <g class="axes"><path class="" d="M 422 350 V 780 H 1500" pathLength="1"/><text x="425" y="313" text-anchor="middle" font-size="32" font-weight="700" fill="var(--ink)">주행거리</text><text x="1480" y="829" text-anchor="middle" font-size="32" font-weight="700" fill="var(--ink)">연식</text></g><g class="p0"><circle cx="614" cy="495" r="11" fill="var(--ink)"/></g><g class="p1"><circle cx="685" cy="438" r="11" fill="var(--ink)"/></g><g class="p2"><circle cx="741" cy="501" r="11" fill="var(--ink)"/></g><g class="p3"><circle cx="704" cy="550" r="11" fill="var(--ink)"/></g><g class="p4"><circle cx="1120" cy="622" r="11" fill="var(--ink)"/></g><g class="p5"><circle cx="1248" cy="635" r="11" fill="var(--ink)"/></g><g class="p6"><circle cx="1330" cy="710" r="11" fill="var(--ink)"/></g><g class="p7"><circle cx="1250" cy="732" r="11" fill="var(--ink)"/></g><g class="price"><rect x="794" y="400" width="360" height="104" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="2"/><text x="974.0" y="468" text-anchor="middle" font-size="42" font-weight="700" fill="var(--ink)">거래가  ?</text></g>
+        </svg>
+      </div>
+      <p id="s17-caption-a" class="clip caption" data-start="0.3" data-duration="2.85" data-track-index="2" data-track-kind="captions">아직 정답이 없는 매물도 살펴볼 수 있어요.</p>
+      <p id="s17-caption-b" class="clip caption" data-start="3.15" data-duration="3.81" data-track-index="2" data-track-kind="captions">연식과 주행거리가 비슷한 차끼리 모아 볼까요?</p>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const scene = LectureKit.scene('s17');
+      scene.move('.price', {scaleX:1}, {scaleX:0, transformOrigin:'right center'}, 1.35);
+      scene.show('.axes', 2.7);
+      scene.move('.p0', {x:350, y:-43, opacity:0}, {x:0, y:0, opacity:1}, 3.00, .74);
+      scene.move('.p1', {x:279, y:14, opacity:0}, {x:0, y:0, opacity:1}, 3.05, .74);
+      scene.move('.p2', {x:223, y:-49, opacity:0}, {x:0, y:0, opacity:1}, 3.10, .74);
+      scene.move('.p3', {x:260, y:-98, opacity:0}, {x:0, y:0, opacity:1}, 3.15, .74);
+      scene.move('.p4', {x:-156, y:-170, opacity:0}, {x:0, y:0, opacity:1}, 3.20, .74);
+      scene.move('.p5', {x:-284, y:-183, opacity:0}, {x:0, y:0, opacity:1}, 3.25, .74);
+      scene.move('.p6', {x:-366, y:-258, opacity:0}, {x:0, y:0, opacity:1}, 3.30, .74);
+      scene.move('.p7', {x:-286, y:-280, opacity:0}, {x:0, y:0, opacity:1}, 3.35, .74);
+      scene.camera('key-zoom', 3.1, .72, {to:{scale:1.025}});
+      scene.finish();
+    })();
+  </script>
+</template>

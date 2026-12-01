@@ -1,0 +1,28 @@
+<template>
+  <style>#root { position:absolute; inset:0; }</style>
+  <div id="root" data-composition-id="s12" data-width="1920" data-height="1080">
+    <div class="stage">
+      <h1 class="headline">확률 → 분류</h1>
+      <div id="s12-cam" class="cam">
+        <svg class="diagram" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="확률 축의 기준선을 사이에 두고 두 결과를 표시한다.">
+          <line class="" x1="395" y1="576" x2="1545" y2="576" pathLength="1"/><text x="395" y="650" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">0%</text><text x="1545" y="650" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">100%</text>
+          <g class="chance"><circle cx="1260" cy="576" r="12" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="4"/><text x="1260" y="525" text-anchor="middle" font-size="36" font-weight="700" fill="var(--ink)">판매 확률</text></g>
+          <g class="threshold"><line class="trend" x1="970" y1="462" x2="970" y2="653" pathLength="1"/><text x="970" y="710" text-anchor="middle" font-size="36" font-weight="700" fill="var(--ink)">예시 기준 50%</text></g>
+          <g class="classes"><text x="680" y="790" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">미판매</text><text x="1260" y="790" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">판매</text></g>
+        </svg>
+      </div>
+      <p id="s12-caption-a" class="clip caption" data-start="0.3" data-duration="3.18" data-track-index="2" data-track-kind="captions">로지스틱 회귀는 팔릴 확률처럼 가능성을 구한 뒤,</p>
+      <p id="s12-caption-b" class="clip caption" data-start="3.48" data-duration="3.40" data-track-index="2" data-track-kind="captions">정해 둔 기준을 넘는지 보고 답을 골라요.</p>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const scene = LectureKit.scene('s12');
+      scene.show('.chance', 1.42);
+      scene.show('.threshold', 3.48);
+      scene.show('.classes', 4.68);
+      scene.camera('key-zoom', 3.5, .72, {to:{scale:1.035}});
+      scene.finish();
+    })();
+  </script>
+</template>

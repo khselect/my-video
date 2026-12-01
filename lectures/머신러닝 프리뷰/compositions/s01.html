@@ -1,0 +1,28 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    
+  </style>
+  <div id="root" data-composition-id="s01" data-width="1920" data-height="1080">
+    <div class="stage">
+      <div id="s01-cam" class="cam">
+        <h1 class="headline hero">내일의 거래가</h1>
+        <div class="fold panel pos" style="--x:220px;--y:331px;width:870px;height:470px">
+          <img src="assets/images/used-car.jpg" alt="주차장에 세워진 은색 중고차">
+        </div>
+        <div class="pos listing" style="--x:1135px;--y:452px;width:468px"><div class="cell emphasis"><span class="label">예상 거래가</span><strong class="value">?</strong></div></div>
+      </div>
+      <p id="s01-caption-a" class="clip caption" data-start="0.12" data-duration="2.24" data-track-index="2" data-track-kind="captions">내일 주차장에 들어올 중고차의 가격을</p>
+      <p id="s01-caption-b" class="clip caption" data-start="2.36" data-duration="2.92" data-track-index="2" data-track-kind="captions">오늘 미리 짐작하려면 무엇부터 봐야 할까요?</p>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const scene = LectureKit.scene('s01');
+      scene.camera('push-in', .32, 2.15, { to: { x: -18 } });
+      scene.show('.listing', 1.88);
+      scene.move('.fold', { x: 0, scaleX: 1, scaleY: 1, opacity: 1 }, { x: 258, y: -64, scaleX: .08, scaleY: .14, opacity: 0 }, 3.03, .77);
+      scene.finish();
+    })();
+  </script>
+</template>

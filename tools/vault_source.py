@@ -10,6 +10,8 @@ usage:
                          [--related REL ...] [--with-boost]
   vault_source.py bundle --vault V --notes REL ... --project DIR Raw·AppleNotes 노트를 직접 골라 묶기 (Wiki 없이)
   vault_source.py browse --vault V [--folder Raw/learning/머신러닝]  폴더 안 하위 폴더·노트 목록(JSON)
+  vault_source.py link --vault V (--notes REL ... | --page REL)    파일 업로드로 만든 프로젝트에 출처만 연결(JSON, 파일 안 씀)
+  vault_source.py find --vault V --name "<파일 이름>.md"          같은 이름의 Raw·AppleNotes 노트
   vault_source.py publish --vault V --project DIR                Wiki/videos/<영상>.md, 허브·index·log·역링크
   vault_source.py status --vault V --project DIR                 원문이 바뀌었는지(JSON)
   vault_source.py hub --vault V --lectures L                     Wiki/videos/영상-허브.md 자동 영역 갱신
@@ -374,8 +376,8 @@ def demote(md: str) -> str:
     return re.sub(r"\[\[([^\]|]+\|)?([^\]]+)\]\]", r"\2", md)
 
 
-def bundle(v: Vault, page_rel: str, project: Path, related: list[str], with_boost: bool,
-           notes: list[str] | None = None) -> dict:
+def bundle(v: Vault, page_rel: str, project: Path | None, related: list[str], with_boost: bool,
+           notes: list[str] | None = None, link_only: bool = False) -> dict:
     """page_rel(Wiki 페이지·기획 메모)의 출처를 묶는다. notes 를 주면 그 Raw·AppleNotes 노트들을 그대로 묶는다(Wiki 없음)."""
     picked = []
     for n in notes or []:
@@ -451,9 +453,10 @@ def bundle(v: Vault, page_rel: str, project: Path, related: list[str], with_boos
     if missing:
         warnings.append(f"찾지 못한 출처 {len(missing)}개: {', '.join(missing[:5])}")
 
-    src_dir = project / "source"
-    src_dir.mkdir(parents=True, exist_ok=True)
-    (src_dir / "source.md").write_text(md, encoding="utf-8")
+    if not link_only:
+        src_dir = project / "source"
+        src_dir.mkdir(parents=True, exist_ok=True)
+        (src_dir / "source.md").write_text(md, encoding="utf-8")
     lead = read_note(picked[0])[1] if picked else (read_note(wiki[0])[1] if wiki and not is_idea else "")
     brief = {"title": title, "one_idea": first_paragraph(lead).split(". ")[0][:200] if lead else ""}
     if is_idea:
@@ -465,8 +468,25 @@ def bundle(v: Vault, page_rel: str, project: Path, related: list[str], with_boos
             "wiki_sha1": {v.rel(w): sha1(w) for w in wiki}, "images": list(dict.fromkeys(images)),
             "raw_bytes": raw, "bundle_bytes": len(md.encode()), "vault_commit": git_head(v.root),
             "made_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "brief": brief, "warnings": warnings}
+    if link_only:   # 원문(source.md)은 그대로 두고 출처만 연결 — 게시 기록·원문 변경 감시용
+        info.update(linked=True, bundle_bytes=0, warnings=[w for w in warnings if not w.startswith(("원문이", "묶음이"))])
+        return info
     (src_dir / "vault.json").write_text(json.dumps(info, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return info
+
+
+def find_notes(v: Vault, name: str) -> list[str]:
+    """업로드한 원문 파일 이름과 같은 Raw·AppleNotes 노트 (노트 연결 추천)."""
+    nfc = lambda x: unicodedata.normalize("NFC", x)   # noqa: E731 — 업로드 파일 이름은 macOS 에서 NFD(풀어 쓴 한글)로 올 수 있다
+    name = nfc(Path(name).name)
+    if not name.lower().endswith(".md"):
+        return []
+    out = []
+    for r in NOTE_ROOTS:
+        d = v.root / r
+        if d.is_dir():
+            out += [v.rel(p) for p in d.rglob("*.md") if nfc(p.name) == name]
+    return sorted(out)[:10]
 
 
 # ---------------- status ----------------
@@ -587,7 +607,9 @@ def publish(v: Vault, project: Path) -> dict:
             f"- 시리즈: [[{series}]]" if series != "none" else "- 시리즈: 없음",
             f"- 만든 곳: Wiki [[{first_wiki}]]" if first_wiki and not is_idea
             else f"- 만든 곳: {'Raw 노트' if is_raw else '기획 메모'} [[{origin}|{Path(origin).stem}]]",
-            f"- 제작 프로젝트: `lectures/{slug}` · 원문 묶음 {info.get('bundle_bytes', 0):,}B (볼트 커밋 {info.get('vault_commit') or '—'})", ""]
+            f"- 제작 프로젝트: `lectures/{slug}` · "
+            + ("원문은 올린 파일, 출처 노트만 나중에 연결" if info.get("linked") else f"원문 묶음 {info.get('bundle_bytes', 0):,}B")
+            + f" (볼트 커밋 {info.get('vault_commit') or '—'})", ""]
     if meta.get("description"):
         body += ["## 설명", "", meta["description"].strip(), ""]
     if scenes:
@@ -745,7 +767,7 @@ updated: {today}
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["candidates", "bundle", "publish", "status", "hub", "browse"])
+    ap.add_argument("cmd", choices=["candidates", "bundle", "link", "find", "publish", "status", "hub", "browse"])
     ap.add_argument("--vault", type=Path, required=True)
     ap.add_argument("--project", type=Path)
     ap.add_argument("--lectures", type=Path)
@@ -754,6 +776,7 @@ def main() -> None:
     ap.add_argument("--with-boost", action="store_true")
     ap.add_argument("--notes", nargs="*", default=[], help="bundle: Raw·AppleNotes 노트를 직접 골라 묶기")
     ap.add_argument("--folder", default="", help="browse: 볼트 기준 폴더 (기본 Raw)")
+    ap.add_argument("--name", default="", help="find: 같은 이름의 노트 찾기")
     a = ap.parse_args()
     v = Vault(a.vault)
     if a.cmd == "candidates":
@@ -761,6 +784,12 @@ def main() -> None:
         out["recommend"] = [p["path"] for p in recommend(out["pages"], v.videos())]
     elif a.cmd == "browse":
         out = browse(v, a.folder)
+    elif a.cmd == "find":
+        out = {"matches": find_notes(v, a.name)}
+    elif a.cmd == "link":   # 원문 파일은 그대로, 출처 정보(JSON)만 출력
+        if not (a.page or a.notes):
+            sys.exit("--page 또는 --notes 가 필요합니다")
+        out = bundle(v, a.page or "", None, a.related, False, a.notes, link_only=True)
     elif a.cmd == "bundle":
         if not ((a.page or a.notes) and a.project):
             sys.exit("--page(또는 --notes) 와 --project 가 필요합니다")

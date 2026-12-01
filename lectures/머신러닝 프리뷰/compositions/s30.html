@@ -1,0 +1,19 @@
+<template>
+<style>#root { position:absolute; inset:0 }</style>
+<div id="root" data-composition-id="s30" data-width="1920" data-height="1080"><div class="stage">
+<h1 class="headline">평균 절대 오차</h1>
+<div class="cam" id="s30-cam"><svg class="diagram" width="1920" height="1080" role="img" aria-label="두 방법별로 오차 막대를 모아 평균 길이를 비교한다.">
+<text x="250" y="435" fill="var(--ink)" font-size="44" font-weight="700">평균값</text><g class="r0"><rect x="590" y="360" width="100" height="34" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="3"/><rect x="590" y="450" width="700" height="34" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="3"/></g><g class="m0"><rect x="590" y="405" width="400" height="34" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="3"/><text x="1350" y="435" fill="var(--ink)" font-size="52" font-weight="700">200만 원</text></g><text x="250" y="665" fill="var(--ink)" font-size="44" font-weight="700">직선</text><g class="r1"><rect x="590" y="590" width="100" height="34" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="3"/><rect x="590" y="680" width="100" height="34" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="3"/></g><g class="m1"><rect x="590" y="635" width="100" height="34" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="3"/><text x="1350" y="665" fill="var(--ink)" font-size="52" font-weight="700">50만 원</text></g>
+</svg></div>
+<p class="clip caption" id="s30-cap0" data-start="0.3" data-duration="4.30" data-track-index="2">빗나간 금액의 크기를 평균내면 이백만 원에서 오십만 원으로 줄었죠.</p>
+<p class="clip caption" id="s30-cap1" data-start="4.6" data-duration="2.68" data-track-index="2">이게 평균 절대 오차예요.</p>
+</div></div>
+<script>
+(() => {
+ const scene = LectureKit.scene('s30');
+ scene.move('.r0', {scaleY:1,opacity:1}, {scaleY:.05,opacity:0,svgOrigin:'590 435'}, 1.9); scene.show('.m0', 2.3); scene.move('.r1', {scaleY:1,opacity:1}, {scaleY:.05,opacity:0,svgOrigin:'590 665'}, 2.8); scene.show('.m1', 3.1999999999999997); 
+ scene.camera('tilt', 2.5, .7);
+ scene.finish();
+})();
+</script>
+</template>

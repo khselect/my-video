@@ -1,0 +1,19 @@
+<template>
+<style>#root { position:absolute; inset:0 }</style>
+<div id="root" data-composition-id="s26" data-width="1920" data-height="1080"><div class="stage">
+<h1 class="headline">학습 오차 / 검증 오차</h1>
+<div class="cam" id="s26-cam"><svg class="diagram" width="1920" height="1080" role="img" aria-label="같은 눈금에 학습 오차와 검증 오차를 나란히 놓는다.">
+<g class="context"><path class="" d="M 680 330 V 730" pathLength="1"/><path class="" d="M 830 330 V 730" pathLength="1"/><path class="" d="M 980 330 V 730" pathLength="1"/><path class="" d="M 1130 330 V 730" pathLength="1"/><path class="" d="M 1280 330 V 730" pathLength="1"/><path class="" d="M 1430 330 V 730" pathLength="1"/><path class="" d="M 1580 330 V 730" pathLength="1"/></g><text x="320" y="475" fill="var(--ink)" font-size="44" font-weight="700">학습 오차</text><text x="320" y="645" fill="var(--ink)" font-size="44" font-weight="700">검증 오차</text><g class="train"><rect x="680" y="430" width="160" height="34" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="3"/></g><g class="valid"><rect x="680" y="600" width="740" height="34" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="3"/></g><g class="result"><text x="1050" y="755" fill="var(--ink)" font-size="42" font-weight="700">과대적합 의심</text></g>
+</svg></div>
+<p class="clip caption" id="s26-cap0" data-start="0.3" data-duration="3.37" data-track-index="2">연습한 거래에서는 잘 맞는데 새 거래에서 크게 빗나가면,</p>
+<p class="clip caption" id="s26-cap1" data-start="3.67" data-duration="3.29" data-track-index="2">과거 사례만 외운 과대적합을 의심해요.</p>
+</div></div>
+<script>
+(() => {
+ const scene = LectureKit.scene('s26');
+ scene.show('.train', .35); scene.show('.valid', 1.9); scene.show('.result', 4.4);
+ scene.camera('focus', 1.8, .7, {subject: '.context'});
+ scene.finish();
+})();
+</script>
+</template>

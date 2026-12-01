@@ -1,0 +1,19 @@
+<template>
+<style>#root { position:absolute; inset:0 }</style>
+<div id="root" data-composition-id="s29" data-width="1920" data-height="1080"><div class="stage">
+<h1 class="headline">직선으로 예측</h1>
+<div class="cam" id="s29-cam"><svg class="diagram" width="1920" height="1080" role="img" aria-label="예측 핀이 각각 직선의 값으로 이동하고 남은 간격을 강조한다.">
+<g class="depth"><path class="" d="M 470 450 H 1510 M 470 665 H 1510" pathLength="1"/></g><text x="254" y="463" fill="var(--ink)" font-size="44" font-weight="700">5만 km</text><text x="254" y="678" fill="var(--ink)" font-size="44" font-weight="700">7만 km</text><circle cx="1310" cy="450" r="13" fill="var(--accent-edge)"/><text x="1266" y="520" fill="var(--ink)" font-size="38" font-weight="700">1,550</text><g class="p0"><circle cx="1410" cy="450" r="13" fill="var(--accent-edge)"/><text x="1350" y="415" fill="var(--ink)" font-size="40" font-weight="700">1,500</text></g><path class="trend gap0" d="M 1310 450 H 1210" pathLength="1"/><g class="e0"><text x="1520" y="462" fill="var(--ink)" font-size="36" font-weight="700">50만 원</text></g><circle cx="710" cy="665" r="13" fill="var(--accent-edge)"/><text x="666" y="735" fill="var(--ink)" font-size="38" font-weight="700">1,250</text><g class="p1"><circle cx="1410" cy="665" r="13" fill="var(--accent-edge)"/><text x="1350" y="630" fill="var(--ink)" font-size="40" font-weight="700">1,300</text></g><path class="trend gap1" d="M 710 665 H 810" pathLength="1"/><g class="e1"><text x="1520" y="677" fill="var(--ink)" font-size="36" font-weight="700">50만 원</text></g>
+</svg></div>
+<p class="clip caption" id="s29-cap0" data-start="0.3" data-duration="3.88" data-track-index="2">주행거리로 그은 직선은 천오백만 원과 천삼백만 원을 예측해요.</p>
+<p class="clip caption" id="s29-cap1" data-start="4.18" data-duration="2.62" data-track-index="2">둘 다 오십만 원 차이예요.</p>
+</div></div>
+<script>
+(() => {
+ const scene = LectureKit.scene('s29');
+ scene.show('.p0 text', 2.0); scene.move('.p0', {x:0}, {x:-200}, 1.6); scene.draw('.gap0', 3.7); scene.show('.e0', 3.7); scene.show('.p1 text', 3.1999999999999997); scene.move('.p1', {x:0}, {x:-600}, 2.8); scene.draw('.gap1', 4.3); scene.show('.e1', 4.3); 
+ scene.camera('parallax', 1.55, .7);
+ scene.finish();
+})();
+</script>
+</template>

@@ -1,0 +1,28 @@
+<template>
+  <style>#root { position:absolute; inset:0; }</style>
+  <div id="root" data-composition-id="s16" data-width="1920" data-height="1080">
+    <div class="stage">
+      <h1 class="headline">부스팅 · 남은 오차</h1>
+      <div id="s16-cam" class="cam">
+        <svg class="diagram" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="예측과 실제 가격 사이의 틈이 다음 나무를 지날 때 줄어든다.">
+          <g class="context"><line class="" x1="550" y1="397" x2="550" y2="779" pathLength="1"/><line class="trend" x1="1440" y1="397" x2="1440" y2="779" pathLength="1"/><text x="1440" y="359" text-anchor="middle" font-size="42" font-weight="700" fill="var(--ink)">실제 거래가</text></g>
+          <g class="step0"><text x="356" y="501" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">첫 예측</text><rect x="550" y="474" width="335" height="30" fill="var(--faint)"/><line class="trend" x1="885" y1="489" x2="1440" y2="489" pathLength="1"/><circle cx="885" cy="489" r="12" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="4"/></g>
+          <g class="step1"><text x="356" y="624" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">한 번 보정</text><rect x="550" y="597" width="595" height="30" fill="var(--faint)"/><line class="trend" x1="1145" y1="612" x2="1440" y2="612" pathLength="1"/><circle cx="1145" cy="612" r="12" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="4"/></g>
+          <g class="step2"><text x="356" y="747" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">다시 보정</text><rect x="550" y="720" width="770" height="30" fill="var(--faint)"/><line class="trend" x1="1320" y1="735" x2="1440" y2="735" pathLength="1"/><circle cx="1320" cy="735" r="12" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="4"/></g>
+        </svg>
+      </div>
+      <p id="s16-caption-a" class="clip caption" data-start="0.3" data-duration="2.45" data-track-index="2" data-track-kind="captions">부스팅에서는 나무들이 차례로 일해요.</p>
+      <p id="s16-caption-b" class="clip caption" data-start="2.75" data-duration="3.89" data-track-index="2" data-track-kind="captions">앞선 예측에 남은 오차를 다음 나무가 조금씩 메웁니다.</p>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const scene = LectureKit.scene('s16');
+      scene.show('.step0', 0.5);
+      scene.show('.step1', 2.86);
+      scene.show('.step2', 4.25);
+      scene.camera('focus', 3.73, .72, {subject:'.context',to:{scale:1.018}});
+      scene.finish();
+    })();
+  </script>
+</template>

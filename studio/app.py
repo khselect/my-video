@@ -727,7 +727,8 @@ def load_styles() -> dict[str, dict]:
         sd = ROOT / s.get("skill_dir", "")
         s["installed"] = (sd / "SKILL.md").exists()
         s["scan"] = scan_skill(sd) if s["engine"] == "skill" else {"hosts": [], "env": []}
-        s["deletable"] = s["engine"] == "skill" and s["id"] not in BUILTIN_STYLE_IDS
+        s["deletable"] = True   # 2026-12-01: 기본 제공 카드도 삭제 가능 (git 추적 파일은 git 으로 복구)
+        s["builtin"] = s["id"] in BUILTIN_STYLE_IDS
         out[s["id"]] = s
     return out
 
@@ -736,7 +737,9 @@ def lecture_style(st: dict, styles: dict | None = None) -> tuple[dict, dict]:
     """(style manifest, options with defaults filled) chosen for this lecture."""
     styles = styles or load_styles()
     sel = st.get("visual_style") or {}
-    style = styles.get(sel.get("id")) or styles.get(DEFAULT_STYLE) or {"id": DEFAULT_STYLE, "engine": "edu-video",
+    # 기본 카드(edu-video)도 지울 수 있으므로: 고른 카드 → 기본 카드 → 남은 강의 카드 → 남은 아무 카드 → 최소 기본값
+    rest = sorted(styles.values(), key=lambda x: (x.get("category") != "lecture", x["id"]))
+    style = styles.get(sel.get("id")) or styles.get(DEFAULT_STYLE) or (rest[0] if rest else None) or {"id": DEFAULT_STYLE, "engine": "edu-video",
                                                                          "narration": "sync", "options": [], "name": "edu-video"}
     opts = {o["key"]: o.get("default", "") for o in style["options"]}
     if sel.get("id") == style["id"]:
@@ -811,6 +814,12 @@ def series_id(body):
     if value not in ("", *(g["id"] for g in load_series_library())):
         raise ValueError("등록된 시리즈 가이드를 선택하세요")
     return value
+
+
+def style_images(style: dict, v: dict) -> list[Path]:
+    """카드 manifest 의 images (예: {skill}/reference/*.png) — Codex 에 그림으로 첨부 (Claude 는 프롬프트대로 Read)."""
+    out = [Path(fill(x, v)) for x in style.get("images", []) if isinstance(x, str)]
+    return [x for x in out if x.is_file() and x.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}][:6]
 
 
 def series_images(st):
@@ -1034,10 +1043,10 @@ def _plan_default(spec, i: int, n: int, scene: dict, row: dict, opts: dict) -> s
     if isinstance(spec, dict):
         if i == 0 and "first" in spec:
             return str(spec["first"])
+        if i == n - 1 and n > 2 and "last" in spec:   # 마지막 장면 고정값이 map 보다 먼저 (예: pull-out)
+            return str(spec["last"])
         if "map" in spec:
             return str(spec["map"].get(row.get(spec.get("from", "")), spec.get("else", "")))
-        if i == n - 1 and n > 2 and "last" in spec:
-            return str(spec["last"])
         cyc = spec.get("cycle") or [""]
         return str(cyc[(i - (1 if "first" in spec else 0)) % len(cyc)])
     if isinstance(spec, str) and spec.startswith("scene."):
@@ -1424,6 +1433,104 @@ def _meta_list(value, *, hashtags=False, limit=20) -> list[str]:
     return out[:limit]
 
 
+def _chapter_time(seconds: float) -> str:
+    """Format a YouTube chapter timestamp without rounding into the next minute."""
+    total = max(0, int(seconds))
+    hours, remainder = divmod(total, 3600)
+    minutes, secs = divmod(remainder, 60)
+    if hours:
+        return f"{hours}:{minutes:02d}:{secs:02d}"
+    return f"{minutes:02d}:{secs:02d}"
+
+
+def _chapter_label(scene: dict) -> str:
+    """Choose a factual, short chapter label from the scene plan."""
+    source_ref = str(scene.get("source_ref") or "").strip()
+    label = re.sub(r"^장면\s*\d+\s*[·•:]\s*", "", source_ref).strip()
+    if label:
+        return label[:100]
+    on_screen = scene.get("on_screen") or []
+    if isinstance(on_screen, list):
+        label = " · ".join(str(v).strip() for v in on_screen if str(v).strip())
+    else:
+        label = str(on_screen).strip()
+    if label:
+        return label[:100]
+    narration = re.sub(r"\s+", " ", str(scene.get("narration") or "").strip())
+    return (narration[:97].rstrip() + "…") if len(narration) > 100 else narration
+
+
+def publish_chapter_rows(slug: str, minimum_seconds: float = 10.0) -> list[dict]:
+    """Group timed scenes into YouTube-compatible chapters.
+
+    Scene audio is the source of truth. Consecutive scenes with the same source
+    reference are grouped first; short groups are then merged so every chapter
+    starts at least ten seconds after the previous one.
+    """
+    d = lecture_dir(slug)
+    scenes = (read_json(d / "scenes.json", {}) or {}).get("scenes", [])
+    audio = {str(a.get("id")): a for a in
+             (read_json(d / "build" / "audio" / "manifest.json", {}) or {}).get("scenes", [])}
+    rows: list[dict] = []
+    for scene in scenes:
+        timing = audio.get(str(scene.get("id")))
+        if not timing:
+            continue
+        try:
+            start = float(timing["start"])
+            duration = float(timing["duration"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if start < 0 or duration <= 0:
+            continue
+        label = _chapter_label(scene) or str(scene.get("id") or "장면")
+        if rows and rows[-1]["label"] == label and start <= rows[-1]["end"] + 0.05:
+            rows[-1]["end"] = max(rows[-1]["end"], start + duration)
+        else:
+            rows.append({"start": start, "end": start + duration, "label": label})
+
+    # YouTube requires each chapter to be at least 10 seconds. Merge a short
+    # first/inner/last group with its neighbour while retaining the real start.
+    while len(rows) > 1:
+        short = next((i for i, row in enumerate(rows)
+                      if row["end"] - row["start"] < minimum_seconds - 0.05), None)
+        if short is None:
+            break
+        if short == 0:
+            rows[1]["start"] = rows[0]["start"]
+            rows[1]["end"] = max(rows[1]["end"], rows[0]["end"])
+            rows.pop(0)
+        else:
+            rows[short - 1]["end"] = max(rows[short - 1]["end"], rows[short]["end"])
+            rows.pop(short)
+    return rows
+
+
+def publish_chapter_block(slug: str) -> str:
+    """Return a factual chapter section, or nothing when YouTube cannot use it."""
+    rows = publish_chapter_rows(slug)
+    if len(rows) < 3 or rows[0]["start"] > 0.05:
+        return ""
+    if any(rows[i + 1]["start"] - rows[i]["start"] < 9.95 for i in range(len(rows) - 1)):
+        return ""
+    return "## 영상 챕터\n" + "\n".join(
+        f"{_chapter_time(row['start'])} {row['label']}" for row in rows
+    )
+
+
+def add_publish_chapters(slug: str, description: str) -> str:
+    """Insert the manifest-based chapter block before the fixed brand link."""
+    block = publish_chapter_block(slug)
+    body = description.replace(DEFAULT_PUBLISH_LINK, "").strip()
+    # The model is told not to write chapters, but remove a non-compliant
+    # section if it does so and replace it with the manifest-derived values.
+    if "## 영상 챕터" in body:
+        body = body.split("## 영상 챕터", 1)[0].rstrip()
+    if not block:
+        return f"{body}\n\n{DEFAULT_PUBLISH_LINK}".strip()
+    return f"{body}\n\n{block}\n\n{DEFAULT_PUBLISH_LINK}".strip()
+
+
 def normalize_publish_meta(value: dict | None, fallback_title: str = "") -> dict:
     value = value or {}
     title = str(value.get("title") or fallback_title).strip()
@@ -1453,6 +1560,7 @@ def prompt_publish_meta(slug: str, st: dict, draft_path: Path) -> str:
     meta = publish_meta_view(slug, st)
     render = (read_json(d / "renders" / "manifest.json", {}) or {}).get("versions", [])
     selected = st.get("stages", {}).get("render", {}).get("version") or (render[-1].get("version") if render else "")
+    chapters = publish_chapter_block(slug)
     return f"""유튜브 업로드용 메타데이터를 한국어 JSON 하나로 작성한다.
 결과 파일은 {draft_path} 하나뿐이다. 다른 파일은 쓰거나 고치지 않는다.
 
@@ -1462,10 +1570,13 @@ def prompt_publish_meta(slug: str, st: dict, draft_path: Path) -> str:
 - {d / 'scenes.json'}: 실제 나레이션·화면 글자·장면 순서
 - {d / 'build' / 'audio' / 'manifest.json'} (있으면): 실제 나레이션 길이
 - {d / 'renders' / 'manifest.json'} (있으면): 선택 렌더 {selected or '(없음)'}
+- Studio가 실제 오디오 manifest로 확정한 챕터(있을 때만 설명에 삽입):
+{chapters or '(세 구간 이상의 10초 챕터를 만들 수 있는 타임라인이 아직 없음)'}
 
 작성 기준:
 - title: 100자 이내. 영상 내용을 정확히 말하면서 검색 가능한 핵심어 1~2개를 앞쪽에 두고, 시청자가 얻을 것을 보여 주는 매력적인 제목으로 쓴다. 낚시·과장·원문에 없는 수치는 금지한다.
-- description: 5,000자 이내. 첫 2~3줄만 읽어도 영상 주제와 시청 이유를 알 수 있게 한다. 이후 핵심 내용·대상·장면별 챕터(실제 manifest 시각을 확인할 수 있을 때만)·참고 정보 순으로 자연스럽게 쓴다. 키워드 나열이나 근거 없는 링크는 쓰지 않는다.
+- description: 4,500자 안쪽을 목표로 한다(Studio가 실제 시각의 챕터와 기본 링크를 뒤에 붙인다). 첫 2~3줄만 읽어도 영상 주제와 시청 이유를 알 수 있게 하고, 이후 핵심 내용·대상·참고 정보 순으로 자연스럽게 쓴다. 키워드 나열이나 근거 없는 링크는 쓰지 않는다.
+- description에는 `## 영상 챕터`와 타임스탬프를 직접 만들지 않는다. 위의 확정 블록을 Studio가 생성 결과에 한 번 삽입한다. 챕터가 없다고 안내하는 문장도 쓰지 않는다.
 - description 끝에는 다음 기본 링크를 반드시 한 번 그대로 넣는다: {DEFAULT_PUBLISH_LINK}
 - tags: 검색에 쓸 수 있는 구체적인 단어·구문 5~15개. # 기호는 붙이지 않는다.
 - hashtags: 관련 해시태그 3~5개. 각 항목은 #으로 시작한다.
@@ -1809,17 +1920,17 @@ def register_style_file(filename: str, content: bytes, requested_category: str |
 
 
 def delete_style(style_id: str) -> dict:
-    """Delete an imported style manifest and its skill folder after safety checks."""
-    style = load_styles().get(style_id)
+    """Delete a style card (manifest) after safety checks. Its skill folder goes too, but only when it lives under
+    video-skills/ and no other card uses it (edu-video·edu-html·ai-motion share .claude/skills/edu-video — kept)."""
+    styles = load_styles()
+    style = styles.get(style_id)
     if not style:
         raise ValueError("스타일 카드를 찾을 수 없습니다")
-    if not style.get("deletable"):
-        raise ValueError("기본 제공 스타일 카드는 삭제할 수 없습니다")
     used = []
     if LECTURES.exists():
         for p in LECTURES.glob("*/lecture.json"):
             state = read_json(p, {}) or {}
-            if (state.get("visual_style") or {}).get("id") == style_id:
+            if lecture_style(state, styles)[0]["id"] == style_id:   # 스타일을 고르지 않은 강의는 기본 카드를 쓴다
                 used.append(p.parent.name)
     if used:
         shown = ", ".join(used[:5])
@@ -1828,14 +1939,16 @@ def delete_style(style_id: str) -> dict:
 
     manifest = STYLES_DIR / f"{style_id}.json"
     skill_dir = style.get("skill_dir", "")
-    skill_path = (ROOT / skill_dir).resolve()
+    skill_path = (ROOT / skill_dir).resolve() if skill_dir else None
     skills_root = SKILLS_DIR.resolve()
-    if not skill_path.is_relative_to(skills_root) or skill_path == skills_root:
-        raise ValueError("안전하지 않은 스킬 경로라 삭제할 수 없습니다")
+    shared = [s["id"] for s in styles.values() if s["id"] != style_id and skill_dir
+              and (ROOT / s.get("skill_dir", "")).resolve() == skill_path]
+    remove_skill = bool(skill_path and style.get("engine") == "skill" and not shared
+                        and skill_path.is_relative_to(skills_root) and skill_path != skills_root)
     manifest.unlink(missing_ok=True)
-    if skill_path.exists():
+    if remove_skill and skill_path.exists():
         shutil.rmtree(skill_path)
-    return {"ok": True, "id": style_id}
+    return {"ok": True, "id": style_id, "skill_removed": remove_skill, "builtin": style_id in BUILTIN_STYLE_IDS}
 
 
 def prompt_analyze(style: dict) -> str:
@@ -2157,6 +2270,27 @@ def do_action(slug: str, action: str, body: dict) -> dict:
         for n in res["notes"]:
             n["projects"] = [x for x in used.get(n["path"], []) if x != slug]
         return res
+
+    if action == "vault_find":   # 업로드한 원문 파일과 같은 이름의 볼트 노트 (노트 연결 추천)
+        return vault_run(cfg, "find", "--name", Path(str(st.get("source") or "")).name or "-")
+
+    if action == "vault_link":
+        # 원문(source.md)·앞 단계 승인은 그대로 두고 볼트 출처만 연결한다 → 게시 후 Wiki 기록·원문 변경 감시가 동작
+        notes = [n for n in body.get("notes") or [] if isinstance(n, str)]
+        page = str(body.get("page") or "").strip()
+        if notes:
+            if len(notes) > 20 or any(not re.fullmatch(r"(Raw|AppleNotes)/[^\x00]+\.md", n) or ".." in n.split("/") for n in notes):
+                raise ValueError("Raw·AppleNotes 노트를 1~20개 고르세요")
+            info = vault_run(cfg, "link", "--notes", *notes)
+        elif re.fullmatch(r"(Wiki|Raw)/[^\x00]+\.md", page) and ".." not in page:
+            info = vault_run(cfg, "link", "--page", page)
+        else:
+            raise ValueError("연결할 노트를 고르세요")
+        info["linked_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+        st["vault"] = info
+        st.pop("vault_publish", None)
+        save_state(slug, st)   # mark_changed 를 부르지 않는다 — 승인 유지
+        return {"ok": True, "vault": info}
 
     if action == "vault_bundle":
         notes = [n for n in body.get("notes") or [] if isinstance(n, str)]
@@ -2639,7 +2773,8 @@ def do_action(slug: str, action: str, body: dict) -> dict:
                                      images=[] if html_mode(style) else series_images(st), bash=["npx hyperframes:*", "npx --yes hyperframes:*", *fill(style.get("bash", []), v)],
                                      tools=",".join(["Read", "Write", "Edit", "Glob", "Grep", *(["ToolSearch", *mcp] if mcp else [])]), model=model, no_mcp=True)
             else:
-                cmd = generation_cmd(cfg, prompt_style(slug, st, style, opts, sub_fb, only) + note, images=series_images(st), bash=fill(style.get("bash", []), v),
+                cmd = generation_cmd(cfg, prompt_style(slug, st, style, opts, sub_fb, only) + note, images=series_images(st) + style_images(style, v),
+                                     bash=fill(style.get("bash", []), v),
                                      add_dirs=[Path(v["skill"]), d, MOTION_RULES.parent], model=model, no_mcp=True)
             label = f"{ids[0]}–{ids[-1]} ({len(ids)}장면)" if ids else "전체"
             reset = i == 1 and mode == "full"
@@ -2816,6 +2951,8 @@ def do_action(slug: str, action: str, body: dict) -> dict:
 
         def validate_publish_meta():
             generated = normalize_publish_meta(read_json(draft, {}), st.get("title", slug))
+            generated["description"] = add_publish_chapters(slug, generated["description"])
+            generated = normalize_publish_meta(generated, st.get("title", slug))
             if not generated["title"] or not generated["description"]:
                 raise ValueError("제목과 설명이 비어 있습니다")
             saved = load_state(slug)
@@ -2851,11 +2988,13 @@ def do_action(slug: str, action: str, body: dict) -> dict:
         if stage == "publish" and st.get("vault") and str(cfg.get("vault_dir") or "").strip():
             # 게시 기록을 볼트 Wiki/videos/ 에 남긴다. 실패해도 게시 승인은 유지하고 화면에 알린다.
             if not st["publish"].get("url"):
-                return {"ok": True, "vault": "게시 URL 이 없어 Wiki 기록을 건너뛰었습니다. URL 을 넣고 다시 승인하거나 'Wiki에 기록'을 누르세요."}
+                return {"ok": True, "vault": "게시 URL 이 없어 Wiki 기록을 건너뛰었습니다. YouTube URL 을 넣고 다시 승인하면 기록합니다."}
             try:
                 return {"ok": True, "vault": f"Wiki 기록: {vault_publish(slug, cfg)['page']}"}
             except (OSError, ValueError, subprocess.SubprocessError) as e:
                 return {"ok": True, "vault": f"Wiki 기록 실패: {e}"}
+        if stage == "publish" and str(cfg.get("vault_dir") or "").strip():
+            return {"ok": True, "vault": "Obsidian 노트와 연결되지 않은 원문이라 Wiki 기록을 건너뛰었습니다 — 아래 'Obsidian Wiki 기록'에서 노트를 연결하세요"}
         return {"ok": True}
 
     raise ValueError(f"unknown action {action}")

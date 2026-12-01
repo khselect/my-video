@@ -1,0 +1,28 @@
+<template>
+  <style>#root { position:absolute; inset:0; }</style>
+  <div id="root" data-composition-id="s20" data-width="1920" data-height="1080">
+    <div class="stage">
+      <h1 class="headline">상황 → 행동 → 보상</h1>
+      <div id="s20-cam" class="cam">
+        <svg class="diagram" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="매물에서 가격 조정으로, 판매 결과에서 다음 결정으로 선을 잇는다.">
+          <g class="listing"><rect x="335" y="365" width="335" height="104" fill="var(--panel)" stroke="var(--rule)" stroke-width="2"/><text x="502.5" y="433" text-anchor="middle" font-size="42" font-weight="700" fill="var(--ink)">매물 상태</text></g><g class="act"><rect x="795" y="365" width="330" height="104" fill="var(--panel)" stroke="var(--rule)" stroke-width="2"/><text x="960.0" y="433" text-anchor="middle" font-size="42" font-weight="700" fill="var(--ink)">가격 조정</text></g><g class="reward"><rect x="1230" y="365" width="360" height="104" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="2"/><text x="1410.0" y="433" text-anchor="middle" font-size="42" font-weight="700" fill="var(--ink)">판매 결과</text></g><path class="arrow1 trend" d="M 670 417 H 786 M 775 408 l 11 9 -11 9" pathLength="1"/><path class="arrow2 trend" d="M 1125 417 H 1220 M 1209 408 l 11 9 -11 9" pathLength="1"/><path class="return trend" d="M 1410 469 V 648 H 510 V 479 M 500 492 l 10 -13 10 13" pathLength="1"/><g class="next"><text x="960" y="713" text-anchor="middle" font-size="42" font-weight="700" fill="var(--ink)">다음 가격 결정</text></g>
+        </svg>
+      </div>
+      <p id="s20-caption-a" class="clip caption" data-start="0.3" data-duration="3.00" data-track-index="2" data-track-kind="captions">강화학습에서는 그런 행동의 결과를 보상으로 받아,</p>
+      <p id="s20-caption-b" class="clip caption" data-start="3.3" data-duration="3.50" data-track-index="2" data-track-kind="captions">어떤 상황에서 가격을 어떻게 바꿀지 배워요.</p>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const scene = LectureKit.scene('s20');
+      scene.show('.act', .88);
+      scene.draw('.arrow1', .88);
+      scene.show('.reward', 1.65);
+      scene.draw('.arrow2', 1.65);
+      scene.draw('.return', 3.58, .83);
+      scene.show('.next', 3.58);
+      scene.camera('tilt', 3.58, .78);
+      scene.finish();
+    })();
+  </script>
+</template>

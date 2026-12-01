@@ -1,0 +1,33 @@
+<template>
+  <style>#root { position:absolute; inset:0; }</style>
+  <div id="root" data-composition-id="s13" data-width="1920" data-height="1080">
+    <div class="stage">
+      <h1 class="headline">최근접 이웃 · 다수결</h1>
+      <div id="s13-cam" class="cam">
+        <svg class="diagram" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="새 매물 주위 가까운 점들의 표가 결과 칸으로 모인다.">
+          <circle cx="620" cy="560" r="22" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="4"/><text x="620" y="640" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">새 매물</text><circle cx="265" cy="390" r="5" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="4"/><circle cx="885" cy="760" r="5" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="4"/><circle cx="1000" cy="325" r="5" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="4"/>
+          <g class="vote0"><rect x="451" y="433" width="128" height="64" rx="4" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="2"/><text x="515" y="479" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">판매</text></g>
+          <g class="vote1"><rect x="683" y="458" width="128" height="64" rx="4" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="2"/><text x="747" y="504" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">판매</text></g>
+          <g class="vote2"><rect x="412" y="596" width="128" height="64" rx="4" fill="var(--panel)" stroke="var(--faint)" stroke-width="2"/><text x="476" y="642" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">미판매</text></g>
+          <g class="verdict"><rect x="1338" y="484" width="284" height="112" rx="4" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="2"/><text x="1480" y="554" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">판매  2 / 3</text></g>
+        </svg>
+      </div>
+      <p id="s13-caption-a" class="clip caption" data-start="0.3" data-duration="2.46" data-track-index="2" data-track-kind="captions">가까운 이웃에게 묻는 방법도 있어요.</p>
+      <p id="s13-caption-b" class="clip caption" data-start="2.76" data-duration="3.88" data-track-index="2" data-track-kind="captions">비슷한 매물들의 판매 여부를 모아 다수결로 정하죠.</p>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const scene = LectureKit.scene('s13');
+      scene.show('.vote0', 0.62);
+      scene.move('.vote0', {x:0,y:0}, {x:645,y:-39}, 3.67, .60);
+      scene.show('.vote1', 0.8);
+      scene.move('.vote1', {x:0,y:0}, {x:413,y:44}, 3.77, .60);
+      scene.show('.vote2', 0.98);
+      scene.move('.vote2', {x:0,y:0}, {x:684,y:14}, 3.87, .60);
+      scene.show('.verdict', 4.5);
+      scene.camera('pan', 3.62, .72);
+      scene.finish();
+    })();
+  </script>
+</template>

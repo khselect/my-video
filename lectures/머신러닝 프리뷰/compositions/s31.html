@@ -1,0 +1,19 @@
+<template>
+<style>#root { position:absolute; inset:0 }</style>
+<div id="root" data-composition-id="s31" data-width="1920" data-height="1080"><div class="stage">
+<h1 class="headline">적용할 조건</h1>
+<div class="cam" id="s31-cam"><svg class="diagram" width="1920" height="1080" role="img" aria-label="시험한 매물 옆에 다른 차종의 빈 평가 칸을 펼친다.">
+<g class="context"><rect x="300" y="375" width="580" height="285" fill="var(--panel)" stroke="var(--rule)" stroke-width="3"/><text x="365" y="471" fill="var(--ink)" font-size="44" font-weight="700">시험한 매물</text><text x="365" y="580" fill="var(--ink)" font-size="56" font-weight="700">오차 50만 원</text></g><path class="" d="M 880 516 H 1030" pathLength="1"/><g class="next"><rect x="1030" y="375" width="580" height="285" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="3"/><text x="1095" y="471" fill="var(--ink)" font-size="44" font-weight="700">다른 차종 · 시기</text><text x="1095" y="580" fill="var(--ink)" font-size="56" font-weight="700">오차  ?</text></g>
+</svg></div>
+<p class="clip caption" id="s31-cap0" data-start="0.3" data-duration="2.82" data-track-index="2">이번 거래에서는 주행거리가 도움이 됐어요.</p>
+<p class="clip caption" id="s31-cap1" data-start="3.12" data-duration="4.00" data-track-index="2">다른 차종이나 시기에도 통할지는 다시 확인해야겠죠.</p>
+</div></div>
+<script>
+(() => {
+ const scene = LectureKit.scene('s31');
+ scene.fromTo('.next', {scaleX:0,svgOrigin:'1030 516'}, {scaleX:1,duration:.48}, 3.15);
+ scene.camera('focus', 3.15, .7, {subject: '.context'});
+ scene.finish();
+})();
+</script>
+</template>

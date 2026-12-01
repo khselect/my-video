@@ -1,0 +1,28 @@
+<template>
+  <style>#root { position:absolute; inset:0; }</style>
+  <div id="root" data-composition-id="s14" data-width="1920" data-height="1080">
+    <div class="stage">
+      <h1 class="headline">결정 트리</h1>
+      <div id="s14-cam" class="cam">
+        <svg class="diagram" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="질문에서 답으로 내려가는 동작을 다음 갈림길에서 되풀이한다.">
+          <g class="depth"><line class="" x1="950" y1="397" x2="660" y2="535" pathLength="1"/><line class="" x1="950" y1="397" x2="1280" y2="535" pathLength="1"/><line class="" x1="660" y1="578" x2="470" y2="732" pathLength="1"/><line class="" x1="660" y1="578" x2="855" y2="732" pathLength="1"/></g>
+          <g class="first"><rect x="715" y="309" width="470" height="94" rx="4" fill="var(--panel)" stroke="var(--faint)" stroke-width="2"/><text x="950" y="370" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">주행거리 ≤ 5만 km?</text></g>
+          <g class="fork"><rect x="462" y="496" width="396" height="88" rx="4" fill="var(--panel)" stroke="var(--faint)" stroke-width="2"/><text x="660" y="554" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">무사고인가?</text><rect x="1150" y="496" width="260" height="88" rx="4" fill="var(--panel)" stroke="var(--faint)" stroke-width="2"/><text x="1280" y="554" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">가격 C</text><text x="778" y="447" text-anchor="middle" font-size="30" font-weight="700" fill="var(--ink)">예</text><text x="1165" y="447" text-anchor="middle" font-size="30" font-weight="700" fill="var(--ink)">아니오</text></g>
+          <g class="leaves"><rect x="348" y="708" width="244" height="84" rx="4" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="2"/><text x="470" y="764" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">가격 A</text><rect x="733" y="708" width="244" height="84" rx="4" fill="var(--panel)" stroke="var(--faint)" stroke-width="2"/><text x="855" y="764" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">가격 B</text><text x="526" y="658" text-anchor="middle" font-size="30" font-weight="700" fill="var(--ink)">예</text><text x="816" y="658" text-anchor="middle" font-size="30" font-weight="700" fill="var(--ink)">아니오</text></g>
+        </svg>
+      </div>
+      <p id="s14-caption-a" class="clip caption" data-start="0.3" data-duration="2.64" data-track-index="2" data-track-kind="captions">결정 트리는 스무고개와 닮았어요.</p>
+      <p id="s14-caption-b" class="clip caption" data-start="2.94" data-duration="4.34" data-track-index="2" data-track-kind="captions">매물의 특성에 대해 묻고 답하며 가지를 따라갑니다.</p>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const scene = LectureKit.scene('s14');
+      scene.show('.first', 0.31);
+      scene.show('.fork', 2.9);
+      scene.show('.leaves', 4.32);
+      scene.camera('parallax', 3.86, .72);
+      scene.finish();
+    })();
+  </script>
+</template>

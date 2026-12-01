@@ -1,0 +1,24 @@
+<template>
+  <style>#root { position:absolute; inset:0; }</style>
+  <div id="root" data-composition-id="s22" data-width="1920" data-height="1080">
+    <div class="stage">
+      <h1 class="headline">학습 → 검증</h1>
+      <div id="s22-cam" class="cam">
+        <svg class="diagram" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="학습 기록 위에 검증 기록을 겹치지 않게 쌓는다.">
+          <g class="train"><rect x="370" y="540" width="1160" height="104" fill="var(--panel)" stroke="var(--rule)" stroke-width="2"/><text x="950.0" y="608" text-anchor="middle" font-size="42" font-weight="700" fill="var(--ink)">1–8월 거래     ·     규칙 학습</text></g><g class="valid"><rect x="370" y="385" width="1160" height="104" fill="var(--accent)" stroke="var(--accent-edge)" stroke-width="2"/><text x="950.0" y="453" text-anchor="middle" font-size="42" font-weight="700" fill="var(--ink)">9–10월 거래     ·     모델 선택</text></g>
+        </svg>
+      </div>
+      <p id="s22-caption-a" class="clip caption" data-start="0.3" data-duration="3.40" data-track-index="2" data-track-kind="captions">먼저 일월부터 팔월까지 거래로 규칙을 배워요.</p>
+      <p id="s22-caption-b" class="clip caption" data-start="3.7" data-duration="3.74" data-track-index="2" data-track-kind="captions">구월과 시월 거래로는 어느 모델을 쓸지 고릅니다.</p>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const scene = LectureKit.scene('s22');
+      scene.stack('.train', .42);
+      scene.stack('.valid', 3.65);
+      scene.camera('key-zoom', 3.65, .74, {to:{scale:1.04}});
+      scene.finish();
+    })();
+  </script>
+</template>
