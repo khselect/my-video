@@ -908,7 +908,15 @@ KIT_SPEC = ("150줄 이내: 키트 파일 경로, 함수·CSS 클래스 목록�
             "지켜야 할 스킬·모션·참고 스타일 규칙 요약(다음 실행은 스킬 원문 대신 이 파일을 읽는다), 만든 장면 목록")
 
 
-def batch_note(kit: Path, ids: list[str], i: int, n: int, kit_ready: bool, feedback: bool) -> str:
+def partial_note(ids: list[str], total: int) -> str:
+    """선택 제작(샘플·나머지 채우기): 고른 장면만 만들고, 루트 타임라인은 파일이 있는 장면만으로 맞춘다."""
+    return (f"\n\n[선택 제작] 이번에는 구성표 {total}개 장면 중 고른 장면 {', '.join(ids)} 만 만든다 (스타일 샘플이나 나머지 채우기). "
+            "대상이 아닌 장면 파일은 새로 만들거나 고치지 않는다. 루트 타임라인(루트 index.html 등)에는 이미 장면 파일이 있는 장면과 이번 대상 장면만 넣고, "
+            "아직 없는 장면 자리는 비워 둔다 — 임시 화면·자리표시 장면을 만들지 않는다(나중 실행이 같은 키트로 채운다). "
+            "check 는 이 상태로 error 0 을 맞추고, 최종 렌더·output 파일은 만들지 않는다(렌더는 Studio 6단계).")
+
+
+def batch_note(kit: Path, ids: list[str], i: int, n: int, kit_ready: bool, feedback: bool, partial: bool = False) -> str:
     """Instructions that split one scene build into several short Claude runs (docs/TOKEN_SAVING.md)."""
     scope = ", ".join(ids)
     reuse = (f"\n공통 키트와 규칙 요약은 {kit} 에 있다. 먼저 이 파일을 읽고 키트를 재사용한다. 위 지시문에서 '먼저 읽는다'고 한 스킬 문서·모션 규칙·"
@@ -918,17 +926,21 @@ def batch_note(kit: Path, ids: list[str], i: int, n: int, kit_ready: bool, feedb
     make_kit = (f"\n작업 전에 기존 장면 파일에서 공통 요소(색·글꼴·관통 요소·반복 구조)를 찾아 {kit} 를 써 둔다 ({KIT_SPEC}). "
                 "이후 수정 실행은 이 파일을 읽고 시작한다.")
     if n == 1:
+        if partial:   # 키트가 있으면 재사용(읽기만, 구현 모델), 없으면 이번 장면으로 키트를 만들어 둔다
+            return "\n\n" + (reuse if kit_ready else f"끝나면 다음 실행(나머지 장면·수정)을 위해 {kit} 를 쓴다 ({KIT_SPEC}).")
         return "\n\n" + (reuse if kit_ready else make_kit) if feedback else \
             f"\n\n끝나면 다음 수정 실행을 위해 {kit} 를 쓴다 ({KIT_SPEC})."
     head = f"\n\n[묶음 제작 {i}/{n}] 사용량을 줄이려고 장면을 여러 번의 짧은 실행으로 나눠 만든다. 이번 실행의 대상 장면: {scope}."
     last = ("\n이번이 마지막 묶음이다. 대상 장면을 만든 뒤 위 지시대로 check(와 스킬이 정한 마무리·렌더)를 실행해 error 를 0개로 만든다. "
             "check 출력은 error 요약만 보고 고친다." if i == n else
             "\ncheck·최종 렌더·output 파일은 마지막 묶음에서 한다. 이번에는 대상 장면 파일만 만들고 멈춘다.")
-    if i == 1 and not feedback:
+    if partial and i == n:
+        last = "\n이번이 마지막 묶음이다. 대상 장면을 만든 뒤 check 로 error 를 0개로 만든다(렌더·output 파일은 만들지 않는다)."
+    if i == 1 and not feedback and not kit_ready:
         return (head + "\n1) 모든 장면이 함께 쓸 공통 키트를 먼저 만든다 — 색·글꼴·여백·이징 상수, 관통 요소, 구성표의 장면 형태별로 재사용할 함수·CSS 클래스를 "
                 "공통 파일 한두 개에 모은다(스킬이 정한 폴더 구조를 따른다). 장면 파일은 키트를 불러 쓰고 그 장면 고유의 내용만 담는다."
-                "\n2) 루트 타임라인(루트 index.html 등)은 구성표의 모든 장면 기준으로 완성한다."
-                f"\n3) 장면 파일은 대상 장면만 만든다. 나머지 장면은 다음 실행이 같은 키트로 만든다."
+                + ("\n2) 루트 타임라인은 아래 [선택 제작] 규칙대로 만든다." if partial else "\n2) 루트 타임라인(루트 index.html 등)은 구성표의 모든 장면 기준으로 완성한다.")
+                + f"\n3) 장면 파일은 대상 장면만 만든다. 나머지 장면은 다음 실행이 같은 키트로 만든다."
                 f"\n4) {kit} 를 쓴다 ({KIT_SPEC})." + last)
     return head + (reuse if kit_ready or i > 1 else make_kit + reuse) + last
 
@@ -2694,6 +2706,22 @@ def do_action(slug: str, action: str, body: dict) -> dict:
             fb = plan_content_diff(plan)
             if not fb:
                 raise ValueError("수정 요청이 있는 장면이 없습니다")
+        # 선택 제작: 고른 장면만(스타일 샘플), 또는 이 스타일로 아직 안 만든 장면만(샘플 뒤 나머지 채우기)
+        partial_ids = None
+        if mode == "selected":
+            want = {str(x) for x in body.get("scenes") or []}
+            partial_ids = [r["id"] for r in plan["rows"] if r["id"] in want]
+            if not partial_ids:
+                raise ValueError("만들 장면을 구성표에서 체크하세요")
+        elif mode == "unbuilt":
+            if plan["full_reason"]:   # 옵션·시리즈가 바뀌었으면 이미 만든 장면과 섞이지 않게 전체 제작으로
+                raise ValueError(plan["full_reason"])
+            done = set(plan.get("built_rows") or {})
+            partial_ids = [r["id"] for r in plan["rows"] if r["id"] not in done]
+            if not partial_ids:
+                raise ValueError("이 스타일로 아직 만들지 않은 장면이 없습니다")
+        elif mode not in ("full", "changed", "content"):
+            raise ValueError(f"알 수 없는 제작 방식: {mode}")
 
         def remember_plan(sid=style["id"], ids=None, reset=False):
             # Record the inputs submitted with the job. Edits made while it ran are still pending.
@@ -2753,7 +2781,7 @@ def do_action(slug: str, action: str, body: dict) -> dict:
 
         # 묶음 제작 (docs/TOKEN_SAVING.md): 대상 장면을 build_batch 개씩 나눠 짧은 실행 여러 번으로 만든다.
         # 1 묶음(전체 제작일 때)은 공통 키트·루트 타임라인·BUILD_KIT.md 를 만들고 설계 모델을, 나머지는 구현 모델을 쓴다.
-        targets = [r["id"] for r in plan["rows"] if not fb or r["id"] in fb or r["label"] in fb]
+        targets = partial_ids or [r["id"] for r in plan["rows"] if not fb or r["id"] in fb or r["label"] in fb]
         size = max(0, int(cfg.get("build_batch") or 0))
         can_batch = not html_mode(style) and plan["rows_from"] == "scenes"
         groups = [targets[i:i + size] for i in range(0, len(targets), size)] if can_batch and size and len(targets) > size else [targets]
@@ -2763,11 +2791,15 @@ def do_action(slug: str, action: str, body: dict) -> dict:
         steps = []
         for i, ids in enumerate(groups, 1):
             sub_fb = {k: t for k, t in fb.items() if k in ids} if fb else None
-            only = set(ids) if n > 1 and (i > 1 or fb) else None
-            note = batch_note(kit, ids, i, n, kit_ready, bool(fb)) if can_batch else ""
+            only = set(ids) if partial_ids or (n > 1 and (i > 1 or fb)) else None
+            note = batch_note(kit, ids, i, n, kit_ready, bool(fb), bool(partial_ids)) if can_batch else ""
+            if partial_ids:
+                note += partial_note(ids, len(plan["rows"]))
             # 첫 묶음 = 설계 모델, 나머지·수정 = 구현 모델. 이번 작업 도구(Claude/Codex)의 설정을 쓴다.
+            # 선택 제작에서 키트가 이미 있으면 설계할 것이 없으므로 첫 묶음도 구현 모델 (토큰 절감)
             tool = "codex" if provider_name(cfg["provider"]) == "codex" else "claude"
-            model = cfg.get(f"{tool}_plan_model" if (i == 1 and not fb) else f"{tool}_build_model", "")
+            design = i == 1 and not fb and not (partial_ids and kit_ready)
+            model = cfg.get(f"{tool}_plan_model" if design else f"{tool}_build_model", "")
             if edu:
                 cmd = generation_cmd(cfg, edu_prompt(slug, st, style, opts, sub_fb, only) + note,
                                      images=[] if html_mode(style) else series_images(st), bash=["npx hyperframes:*", "npx --yes hyperframes:*", *fill(style.get("bash", []), v)],
@@ -2779,7 +2811,7 @@ def do_action(slug: str, action: str, body: dict) -> dict:
             label = f"{ids[0]}–{ids[-1]} ({len(ids)}장면)" if ids else "전체"
             reset = i == 1 and mode == "full"
             steps.append({"label": label, "cmd": cmd, "after": (lambda ids=ids, reset=reset: remember_plan(ids=set(ids), reset=reset)) if n > 1 else None})
-        after = None if n > 1 else remember_plan
+        after = None if n > 1 else ((lambda: remember_plan(ids=set(targets))) if partial_ids else remember_plan)
         if edu:
             return {"job": run_job(slug, "claude-visuals", steps[0]["cmd"], ROOT, after=after, steps=steps)}
         return {"job": run_job(slug, "claude-visuals", steps[0]["cmd"], Path(v["work"]), after=after, meta={"style": style["id"]}, steps=steps)}

@@ -251,6 +251,54 @@
           "멈춤: 4초 이상 멈춘 구간 24개"
         ]
       }
+    },
+    {
+      "version": "v007",
+      "file": "v007_2026-12-01_0d66c29-dirty.mp4",
+      "kind": "simple-green",
+      "derived_from": null,
+      "created": "2026-12-01T23:10:39",
+      "source": {
+        "commit": "0d66c29",
+        "dirty": true,
+        "branch": "main",
+        "changed": [
+          "\"lectures/\\354\\240\\204\\353\\217\\231\\354\\260\\250 \\353\\266\\200\\355\\222\\210 \\354\\234\\240\\354\\247\\200\\352\\264\\200\\353\\246\\254 \\355\\232\\250\\354\\234\\250\\355\\231\\224/scenes.json\"",
+          "\"lectures/\\354\\240\\204\\353\\217\\231\\354\\260\\250 \\353\\266\\200\\355\\222\\210 \\354\\234\\240\\354\\247\\200\\352\\264\\200\\353\\246\\254 \\355\\232\\250\\354\\234\\250\\355\\231\\224/source/original.html\"",
+          "\"lectures/\\354\\240\\204\\353\\217\\231\\354\\260\\250 \\353\\266\\200\\355\\222\\210 \\354\\234\\240\\354\\247\\200\\352\\264\\200\\353\\246\\254 \\355\\232\\250\\354\\234\\250\\355\\231\\224/source/source.md\"",
+          "\"lectures/\\354\\240\\204\\353\\217\\231\\354\\260\\250 \\353\\266\\200\\355\\222\\210 \\354\\234\\240\\354\\247\\200\\352\\264\\200\\353\\246\\254 \\355\\232\\250\\354\\234\\250\\355\\231\\224/storyboard.md\"",
+          "\"lectures/\\354\\240\\204\\353\\217\\231\\354\\260\\250 \\353\\266\\200\\355\\222\\210 \\354\\234\\240\\354\\247\\200\\352\\264\\200\\353\\246\\254 \\355\\232\\250\\354\\234\\250\\355\\231\\224/style-simple-green/\""
+        ]
+      },
+      "original_path": "/Users/sielain/video-tools/my-video/lectures/전동차 부품 유지관리 효율화/build/style-simple-green-render.mp4",
+      "note": "[심플 그린 화면 연출] 그린 화면 연출 적용",
+      "bytes": 59809769,
+      "sha256": "240c2d4fd5932956637df3166b6058a829b8adbec561c52c6e5d028c74d896f6",
+      "seconds": 634.0,
+      "resolution": "1920x1080",
+      "has_audio": true,
+      "catalog_music": {
+        "provider": "openverse",
+        "id": "0b2b8bcb-35f4-4a8e-852b-92a50f7c91e8",
+        "title": "Piano Remix.mp3",
+        "creator": "cheesepuff",
+        "page": "https://freesound.org/people/cheesepuff/sounds/112071",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license": "CC0",
+        "preview": "https://cdn.freesound.org/previews/112/112071_682033-hq.mp3",
+        "file": "openverse-0b2b8bcb-35f4-4a8e-852b-92a50f7c91e8.mp3",
+        "level": 12
+      },
+      "qa": {
+        "overall": "warn",
+        "blank": "pass",
+        "freeze": "warn",
+        "loudness": "pass",
+        "readtime": "pass",
+        "messages": [
+          "멈춤: 4초 이상 멈춘 구간 10개"
+        ]
+      }
     }
   ]
 }

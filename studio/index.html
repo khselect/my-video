@@ -434,7 +434,7 @@ async function deleteLecture(slug) {
   loadList();
 }
 async function openLecture(slug) {
-  if (slug !== cur) { optionsOpen = musicOpen = false; nextProvider = ""; styleDraft = null; planDraft = null; renderVersion = null; reviewScene = null; vaultList = vaultRaw = vaultMatches = null; vaultNotes = []; vaultPick = ""; vaultLinkMode = false; }
+  if (slug !== cur) { optionsOpen = musicOpen = false; nextProvider = ""; styleDraft = null; planDraft = null; renderVersion = null; reviewScene = null; sceneSel = new Set(); vaultList = vaultRaw = vaultMatches = null; vaultNotes = []; vaultPick = ""; vaultLinkMode = false; }
   cur = slug; view = await api(`/api/lectures/${encodeURIComponent(slug)}`);
   try { localStorage.setItem("studio_last_lecture", slug); } catch (e) {}
   if (!openLecture.keepStage) {
@@ -1077,19 +1077,44 @@ function planInput(r,c,v) {
         oninput="setCell('${esc(r.id)}','${esc(c.key)}',this.value)">${esc(val)}</textarea>`;
 }
 
+// 선택 제작: 구성표에서 체크한 장면만 만든다 (스타일 샘플 → 카드 바꿔 비교 → 나머지 채우기). 프로젝트를 바꾸면 비운다.
+let sceneSel = new Set();
+const builtRow = (r) => !!view.plan.built_rows?.[r.id];
+function toggleScene(id, on) { on ? sceneSel.add(id) : sceneSel.delete(id); updateSelButtons(); }
+function pickScenes(kind) {
+  const rows = view.plan.rows;
+  if (kind === "none") sceneSel = new Set();
+  else if (kind === "unbuilt") sceneSel = new Set(rows.filter((r) => !builtRow(r)).map((r) => r.id));
+  else {   // 형태별 1개씩: 장면 형태(없으면 배치) 칸의 값마다 첫 장면 — 스타일 샘플로 모든 화면 유형을 한 번씩 본다
+    const key = ["shape", "layout"].find((k) => view.plan.columns.some((c) => c.key === k));
+    const seen = new Set(); sceneSel = new Set();
+    for (const r of rows) {
+      const v = key ? cellVal(r, key) : r.id;
+      if (!seen.has(v) && (key || sceneSel.size < 3)) { seen.add(v); sceneSel.add(r.id); }
+    }
+  }
+  render();
+}
+function updateSelButtons() {
+  const b = $("planSelected"); if (!b) return;
+  b.textContent = `선택한 장면만 제작 (${sceneSel.size})`;
+  b.disabled = !sceneSel.size || !!styleDirty();
+}
 function planTable(p) {
   if (!p.rows.length) return `<p class="muted">${p.rows_from === "scenes" ? "3단계 대본이 있어야 장면별 구성표가 채워집니다." : "구성표 없음"}</p>`;
+  const selectable = stage === "visuals";
   const head = p.columns.map((c) => `<th>${esc(c.label)}</th>`).join("");
   const body = p.rows.map((r) => {
     const v = planVals()[r.id] || {};
     const cells = p.columns.map(c => `<td>${planInput(r,c,v)}</td>`).join("");
     return `<tr data-row="${esc(r.id)}" class="${rowChanged(r) ? "changed" : ""} ${r.id === reviewScene ? "review-target" : ""}">
-      <th class="rowhead"><b>${esc(r.label)}</b>${r.time ? `<span class="muted"> ${esc(r.time)}</span>` : ""}
+      ${selectable ? `<td><input type="checkbox" style="width:auto" aria-label="${esc(r.label)} 선택" ${sceneSel.has(r.id) ? "checked" : ""} onchange="toggleScene('${esc(r.id)}', this.checked)"></td>` : ""}
+      <th class="rowhead"><b>${esc(r.label)}</b>${r.time ? `<span class="muted"> ${esc(r.time)}</span>` : ""}${builtRow(r) ? ` <span class="badge approved" title="이 스타일로 만든 장면">만듦</span>` : ""}
         ${r.reasons?.length ? `<div class="muted">${esc(r.reasons.join(" · "))}</div>` : ""}
         ${r.say ? `<div class="say" title="${esc(r.say)}">${esc(r.say)}</div>` : ""}</th>${cells}
       <td><button class="mini" title="이 행을 기본안으로" onclick="resetRow('${esc(r.id)}')">↺</button></td></tr>`;
   }).join("");
-  return `<div class="tablewrap"><table class="plan"><tr><th>장면</th>${head}<th></th></tr>${body}</table></div>`;
+  return `<div class="tablewrap"><table class="plan"><tr>${selectable ? `<th title="선택 제작">선택</th>` : ""}<th>장면</th>${head}<th></th></tr>${body}</table></div>`;
 }
 
 const openMeasurements = new Set();
@@ -1169,6 +1194,7 @@ function pVisuals() {
   const edu = s.engine === "edu-video", sDirty = styleDirty(), p = view.plan;
   const nChanged = p.rows.filter(rowChanged).length;
   const nContentChanged = p.rows.filter(contentChanged).length;
+  const nUnbuilt = p.rows.filter((r) => !builtRow(r)).length;
   const cats = Object.entries(view.categories).map(([c, label]) => {
     const list = view.styles.filter((x) => x.category === c);
     if(c==="lecture"){
@@ -1219,9 +1245,16 @@ function pVisuals() {
     <p class="muted">${esc(p.note || "")} <b class="legend userset">★ 굵은 칸</b> = 직접 고친 값(그대로 반영) · 나머지 = 스타일 기본안 · <span class="legend changed">왼쪽 선</span> = 마지막 제작 이후 바뀐 행</p>
     ${s.id === "edu-html" && sDirty ? "" : s.id === "edu-html" ? `<details><summary>장면별 수정 요청 (선택)</summary>${planTable(p)}</details>` : planTable(p)}
     ${p.full_reason ? `<p class="muted">${esc(p.full_reason)}</p>` : ""}
+    ${p.rows.length && p.rows_from === "scenes" ? `<div class="row" style="margin-top:6px"><span class="muted">선택 제작:</span>
+      <button class="mini" onclick="pickScenes('shape')" title="장면 형태마다 첫 장면 — 스타일 샘플용">형태별 1개씩</button>
+      <button class="mini" onclick="pickScenes('unbuilt')">안 만든 장면</button><button class="mini" onclick="pickScenes('none')">해제</button>
+      <span class="muted">샘플 몇 장면을 먼저 만들어 보고, 카드를 바꿔 같은 장면으로 비교한 뒤 마음에 드는 스타일로 나머지를 채우면 사용량을 아낍니다.
+      ${nUnbuilt && nUnbuilt < p.rows.length ? ` <b style="color:var(--warn)">이 스타일로 ${p.rows.length - nUnbuilt}/${p.rows.length}개 장면만 만들었습니다 — 렌더 전에 나머지를 만드세요.</b>` : ""}</span></div>` : ""}
     ${storyboardBox(s)}
     <div class="row" style="margin-top:10px">
       <button class="primary" onclick="buildPlan('full')" ${sDirty ? "disabled" : ""}>이 구성으로 장면 제작</button>
+      <button id="planSelected" onclick="buildPlan('selected')" ${!sceneSel.size || sDirty ? "disabled" : ""}>선택한 장면만 제작 (${sceneSel.size})</button>
+      <button onclick="buildPlan('unbuilt')" ${!nUnbuilt || nUnbuilt === p.rows.length || sDirty ? "disabled" : ""} title="이 스타일로 아직 만들지 않은 장면을 같은 공통 키트로">아직 안 만든 장면 제작 (${nUnbuilt})</button>
       <button id="planChanged" onclick="buildPlan('changed')" ${!p.built || !nChanged || sDirty || p.full_reason ? "disabled" : ""}>바뀐 행만 반영${p.built ? ` (${nChanged})` : ""}</button>
       <button id="planContent" onclick="buildPlan('content')" ${!p.built || !nContentChanged || sDirty || p.full_reason ? "disabled" : ""}>내용 수정만 반영${p.built ? ` (${nContentChanged})` : ""}</button>
       <button onclick="savePlan()">구성표만 저장</button>
@@ -1372,8 +1405,10 @@ async function buildPlan(mode) {
   if (styleDirty()) return toast("①에서 스타일을 먼저 적용하세요");
   if (view.paid?.length && !confirm("이번 장면 제작은 유료 크레딧을 씁니다:\n\n- " + view.paid.join("\n- ") +
     "\n\n제작 전에 잔액을 확인하고, 모자라면 가능한 만큼만 만들고 나머지는 무료 방식으로 대신합니다. 진행할까요?")) return;
+  const scenes = mode === "selected" ? view.plan.rows.filter((r) => sceneSel.has(r.id)).map((r) => r.id) : undefined;
+  if (mode === "selected" && !scenes.length) return toast("만들 장면을 구성표에서 체크하세요");
   await savePlan(true);
-  await act("build_visuals", { mode, paid_ok: true });
+  await act("build_visuals", { mode, scenes, paid_ok: true });
 }
 async function saveStyle() {
   const s = styleById(selStyle().id);
@@ -1634,7 +1669,7 @@ function publishMetaBox() {
     <div class="grid2"><div><label>태그 <span class="muted">(쉼표로 구분)</span></label><input id="pTags" value="${esc(tags)}" placeholder="예: 철도 유지보수, RAMS, 데이터 기반 의사결정"></div>
       <div><label>해시태그 <span class="muted">(공백으로 구분)</span></label><input id="pHashtags" value="${esc(hashtags)}" placeholder="#철도 #유지보수"></div></div>
     <div class="row" style="margin-top:10px"><button class="primary" onclick="makePublishMeta()">동영상에 맞게 자동 생성</button>
-      <button onclick="savePublishMeta()">입력 저장</button><button onclick="copyPublishDescription()">설명 복사</button>
+      <button onclick="savePublishMeta()">입력 저장</button><button onclick="copyPublishDescription()">설명 복사</button><button onclick="copyPublishMarkdown()">마크다운복사</button>
       ${p.generated_at ? `<span class="muted">${esc(p.generated_at.replace("T", " "))} 자동 생성</span>` : ""}</div></div>`;
 }
 function publishMetaInputs() {
@@ -1647,6 +1682,63 @@ async function copyPublishDescription() {
   if (!p.description.trim()) return toast("먼저 설명을 입력하거나 자동 생성하세요");
   await navigator.clipboard.writeText(p.description.trim());
   toast("설명 복사됨 — YouTube Studio에 붙여넣으세요");
+}
+function publishMarkdownText(description) {
+  const brand = "[![시엘아인 로고](https://sielain.com/static/logo.svg)시엘아인sielain.com](https://sielain.com/)";
+  const raw = String(description || "").replace(/\r\n?/g, "\n").trim();
+  if (!raw) return "";
+  const lines = raw.replaceAll(brand, "").trim().split("\n");
+  const isChapterHeading = (line) => /^\s*#{0,6}\s*영상 챕터\s*$/i.test(line);
+  const isReferenceHeading = (line) => /^\s*#{0,6}\s*(참고|참고 자료)\s*:?\s*$/i.test(line);
+  const isReferenceLine = (line) => /^\s*(?:[-*]\s*)?(참고 자료|배경음악|참고\s*:)/i.test(line);
+  const isTimestamp = (line) => /^\s*(?:\d{1,2}:)?\d{1,3}:\d{2}\s+\S/.test(line);
+  const firstChapter = lines.findIndex(isChapterHeading);
+  let chapterStart = firstChapter;
+  if (chapterStart < 0) chapterStart = lines.findIndex(isTimestamp);
+  let refStart = lines.findIndex(isReferenceHeading);
+  if (refStart < 0) refStart = lines.findIndex(isReferenceLine);
+  if (refStart >= 0 && chapterStart >= 0 && refStart < chapterStart) refStart = -1;
+
+  const introEnd = [chapterStart, refStart].filter((i) => i >= 0).sort((a, b) => a - b)[0] ?? lines.length;
+  let intro = lines.slice(0, introEnd).filter((line) => !/^\s*#{1,6}\s*강의 소개\s*$/i.test(line));
+  let chapters = [];
+  if (chapterStart >= 0) {
+    const chapterEnd = [refStart, lines.findIndex((line, i) => i > chapterStart && /^\s*#{1,6}\s+(?!영상 챕터)/.test(line))]
+      .filter((i) => i > chapterStart).sort((a, b) => a - b)[0] ?? lines.length;
+    chapters = lines.slice(firstChapter >= 0 ? chapterStart + 1 : chapterStart, chapterEnd)
+      .filter((line) => isTimestamp(line) || !line.trim() && chapters.length === 0)
+      .map((line) => line.trim()).filter(Boolean);
+    if (firstChapter < 0) {
+      const timestampLines = lines.slice(chapterStart, chapterEnd).filter(isTimestamp).map((line) => line.trim());
+      chapters = timestampLines;
+    }
+  }
+  if (chapterStart < 0) {
+    const timestampLines = lines.filter(isTimestamp).map((line) => line.trim());
+    chapters = timestampLines;
+  }
+
+  let references = [];
+  if (refStart >= 0) {
+    references = lines.slice(refStart + (isReferenceHeading(lines[refStart]) ? 1 : 0))
+      .map((line) => line.trim()).filter(Boolean);
+  }
+  const formatUrl = (line) => line.replace(/https?:\/\/[^\s)]+/g, (url) => `[${url}](${url})`);
+  const boldTerms = (text) => text.replace(/(?<!\*)\b(MTBF|MKBF|MTTR|RAMS)\b(?!\*)/g, "**$1**");
+  const formatReference = (line) => {
+    const value = formatUrl(line);
+    return /^[-*]\s/.test(value) ? value.replace(/^\*\s/, "- ") : `- ${value}`;
+  };
+  const out = ["## 강의 소개", "", boldTerms(intro.join("\n").trim())];
+  if (chapters.length) out.push("", "## 영상 챕터", "", chapters.join("\n"));
+  if (references.length) out.push("", "## 참고", "", references.map(formatReference).join("\n"));
+  return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+async function copyPublishMarkdown() {
+  const p = publishMetaInputs();
+  if (!p.description.trim()) return toast("먼저 설명을 입력하거나 자동 생성하세요");
+  await navigator.clipboard.writeText(publishMarkdownText(p.description));
+  toast("마크다운 설명 복사됨");
 }
 function thumbBox() {
   const t = view.thumb, s = styleById(view.style.id) || {}, vs = view.renders, m = (p) => `/media/${encodeURIComponent(cur)}/${p}`;
