@@ -89,6 +89,8 @@ DEFAULT_CONFIG = {
     "codex_plan_model": "gpt-6.2-sol",   # Codex 첫 묶음. "" = ~/.codex/config.toml 의 model
     "codex_build_model": "",             # Codex 나머지 묶음·수정 (기본: config.toml, 2026-11-30 기준 gpt-6.2-astra)
     "build_batch": 8,                    # 한 번의 Claude 실행이 만들 장면 수. 0 = 나누지 않음
+    # Codex 는 묶음마다 새 세션 고정 비용(실측 약 29k)이 커서 크게 나눈다 (전동차 강의 75장면 실측, docs/TOKEN_SAVING.md 4절)
+    "codex_build_batch": 25,             # 한 번의 Codex 실행이 만들 장면 수. 0 = 나누지 않음
     "vault_dir": "",                     # Obsidian 볼트 폴더 (tools/vault_source.py). 비우면 'Obsidian에서 가져오기'를 숨긴다
     "vault_folder": "",                  # 'Raw 노트 고르기'가 처음 여는 폴더 (볼트 기준, 예: Raw/learning/머신러닝)
 }
@@ -98,7 +100,7 @@ SLUG_RE = re.compile(r"(?!\.{1,2}\Z)(?! )(?!.* \Z)[A-Za-z0-9가-힣 ._-]{1,80}")
 # ---------------- config / state ----------------
 
 # 장면 제작 토큰 절감 권장값 (docs/TOKEN_SAVING.md). 이 PC 설정의 '권장값으로' 버튼과 설정 이전에 쓴다.
-TOKEN_DEFAULTS = {k: DEFAULT_CONFIG[k] for k in ("build_batch", "claude_plan_model", "claude_build_model",
+TOKEN_DEFAULTS = {k: DEFAULT_CONFIG[k] for k in ("build_batch", "codex_build_batch", "claude_plan_model", "claude_build_model",
                                                  "codex_plan_model", "codex_build_model")}
 CONFIG_VERSION = 2   # 2: 토큰 절감 칸이 비어 있거나 0 으로 저장된 옛 설정을 권장값으로 되돌림 (2026-11-30)
 
@@ -905,7 +907,8 @@ def html_mode(style):
 
 KIT_FILE = "BUILD_KIT.md"
 KIT_SPEC = ("150줄 이내: 키트 파일 경로, 함수·CSS 클래스 목록과 한 줄 사용 예, 관통 요소, 색·글꼴·여백·이징 값, 장면 파일 구조 규칙, "
-            "지켜야 할 스킬·모션·참고 스타일 규칙 요약(다음 실행은 스킬 원문 대신 이 파일을 읽는다), 만든 장면 목록")
+            "지켜야 할 스킬·모션·참고 스타일 규칙 요약(다음 실행은 스킬 원문 대신 이 파일을 읽는다), "
+            "견본·시리즈 그림에서 본 화면 요점(배치·구역 좌표·글자 크기·색 쓰임 몇 줄 — 다음 실행은 그림을 다시 보지 않는다), 만든 장면 목록")
 
 
 def partial_note(ids: list[str], total: int) -> str:
@@ -920,7 +923,7 @@ def batch_note(kit: Path, ids: list[str], i: int, n: int, kit_ready: bool, feedb
     """Instructions that split one scene build into several short Claude runs (docs/TOKEN_SAVING.md)."""
     scope = ", ".join(ids)
     reuse = (f"\n공통 키트와 규칙 요약은 {kit} 에 있다. 먼저 이 파일을 읽고 키트를 재사용한다. 위 지시문에서 '먼저 읽는다'고 한 스킬 문서·모션 규칙·"
-             "참고 스타일 메모는 이미 이 요약에 반영돼 있으니 통째로 다시 읽지 않는다. 요약으로 판단이 안 될 때만 Grep 으로 필요한 절만 찾아 읽는다. "
+             "참고 스타일 메모·견본 그림·시리즈 그림은 이미 이 요약에 반영돼 있으니 다시 읽거나 열지 않는다(지시문이 '직접 본다'고 해도 이번 실행은 요약으로 대신한다). 요약으로 판단이 안 될 때만 Grep 으로 필요한 절만 찾아 읽는다. "
              "형식 참고가 필요하면 이미 만든 장면 파일 하나만 연다. 대상이 아닌 장면 파일은 고치지 않고, .hyperframes/ 아래 검사 결과 JSON·로그는 열지 않는다. "
              f"키트에 새 함수가 필요하면 추가하고 {kit} 목록에 한 줄 적는다. 끝나면 {kit} 의 '만든 장면' 목록을 갱신한다.")
     make_kit = (f"\n작업 전에 기존 장면 파일에서 공통 요소(색·글꼴·관통 요소·반복 구조)를 찾아 {kit} 를 써 둔다 ({KIT_SPEC}). "
@@ -2782,7 +2785,8 @@ def do_action(slug: str, action: str, body: dict) -> dict:
         # 묶음 제작 (docs/TOKEN_SAVING.md): 대상 장면을 build_batch 개씩 나눠 짧은 실행 여러 번으로 만든다.
         # 1 묶음(전체 제작일 때)은 공통 키트·루트 타임라인·BUILD_KIT.md 를 만들고 설계 모델을, 나머지는 구현 모델을 쓴다.
         targets = partial_ids or [r["id"] for r in plan["rows"] if not fb or r["id"] in fb or r["label"] in fb]
-        size = max(0, int(cfg.get("build_batch") or 0))
+        tool = "codex" if provider_name(cfg["provider"]) == "codex" else "claude"
+        size = max(0, int(cfg.get("codex_build_batch" if tool == "codex" else "build_batch") or 0))   # 도구별 묶음 크기
         can_batch = not html_mode(style) and plan["rows_from"] == "scenes"
         groups = [targets[i:i + size] for i in range(0, len(targets), size)] if can_batch and size and len(targets) > size else [targets]
         kit = (d if edu else Path(v["work"])) / KIT_FILE
@@ -2797,15 +2801,17 @@ def do_action(slug: str, action: str, body: dict) -> dict:
                 note += partial_note(ids, len(plan["rows"]))
             # 첫 묶음 = 설계 모델, 나머지·수정 = 구현 모델. 이번 작업 도구(Claude/Codex)의 설정을 쓴다.
             # 선택 제작에서 키트가 이미 있으면 설계할 것이 없으므로 첫 묶음도 구현 모델 (토큰 절감)
-            tool = "codex" if provider_name(cfg["provider"]) == "codex" else "claude"
             design = i == 1 and not fb and not (partial_ids and kit_ready)
+            # 견본·시리즈 그림은 키트를 만드는 실행에서만 본다. 이후 묶음·수정은 BUILD_KIT.md 의 화면 요점으로 대신한다
+            # (Codex 는 그림을 묶음마다 --image 로 첨부해 고정 비용이 컸다)
+            see = not kit_ready and i == 1
             model = cfg.get(f"{tool}_plan_model" if design else f"{tool}_build_model", "")
             if edu:
                 cmd = generation_cmd(cfg, edu_prompt(slug, st, style, opts, sub_fb, only) + note,
-                                     images=[] if html_mode(style) else series_images(st), bash=["npx hyperframes:*", "npx --yes hyperframes:*", *fill(style.get("bash", []), v)],
+                                     images=[] if html_mode(style) or not see else series_images(st), bash=["npx hyperframes:*", "npx --yes hyperframes:*", *fill(style.get("bash", []), v)],
                                      tools=",".join(["Read", "Write", "Edit", "Glob", "Grep", *(["ToolSearch", *mcp] if mcp else [])]), model=model, no_mcp=True)
             else:
-                cmd = generation_cmd(cfg, prompt_style(slug, st, style, opts, sub_fb, only) + note, images=series_images(st) + style_images(style, v),
+                cmd = generation_cmd(cfg, prompt_style(slug, st, style, opts, sub_fb, only) + note, images=(series_images(st) + style_images(style, v)) if see else [],
                                      bash=fill(style.get("bash", []), v),
                                      add_dirs=[Path(v["skill"]), d, MOTION_RULES.parent], model=model, no_mcp=True)
             label = f"{ids[0]}–{ids[-1]} ({len(ids)}장면)" if ids else "전체"
