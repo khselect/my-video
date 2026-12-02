@@ -89,9 +89,10 @@ DEFAULT_CONFIG = {
     "codex_plan_model": "gpt-6.2-sol",   # Codex 첫 묶음. "" = ~/.codex/config.toml 의 model
     "codex_build_model": "",             # Codex 나머지 묶음·수정 (기본: config.toml, 2026-11-30 기준 gpt-6.2-astra)
     "build_batch": 8,                    # 한 번의 Claude 실행이 만들 장면 수. 0 = 나누지 않음
-    # Codex 는 묶음마다 새 세션 고정 비용(실측 약 29k)이 커서 크게 나눈다 (전동차 강의 75장면 실측, docs/TOKEN_SAVING.md 4절)
-    "codex_build_batch": 25,             # 한 번의 Codex 실행이 만들 장면 수. 0 = 나누지 않음
-    "ref_images_every_batch": False,     # True = 견본·시리즈 그림을 모든 묶음에 첨부 (품질이 흔들릴 때 되돌리는 스위치, 묶음당 수천 토큰 더)
+    # 품질 우선 (2026-12-02): 25장면 묶음 + 그림 첫 묶음만은 토큰을 줄였지만 v007(8장면 · 그림 매 묶음) 대비 정밀도가 떨어졌다.
+    # 묶음이 작을수록 한 실행이 장면 하나에 쓰는 주의가 크다. 토큰을 줄이려면 25 로 올린다 (docs/TOKEN_SAVING.md 4절).
+    "codex_build_batch": 8,              # 한 번의 Codex 실행이 만들 장면 수. 0 = 나누지 않음
+    "ref_images_every_batch": True,      # 견본·시리즈 그림을 모든 묶음에 첨부 (품질 우선 기본). 끄면 첫 묶음만 보고 BUILD_KIT.md 요점으로 대신
     "vault_dir": "",                     # Obsidian 볼트 폴더 (tools/vault_source.py). 비우면 'Obsidian에서 가져오기'를 숨긴다
     "vault_folder": "",                  # 'Raw 노트 고르기'가 처음 여는 폴더 (볼트 기준, 예: Raw/learning/머신러닝)
 }
@@ -101,9 +102,10 @@ SLUG_RE = re.compile(r"(?!\.{1,2}\Z)(?! )(?!.* \Z)[A-Za-z0-9가-힣 ._-]{1,80}")
 # ---------------- config / state ----------------
 
 # 장면 제작 토큰 절감 권장값 (docs/TOKEN_SAVING.md). 이 PC 설정의 '권장값으로' 버튼과 설정 이전에 쓴다.
-TOKEN_DEFAULTS = {k: DEFAULT_CONFIG[k] for k in ("build_batch", "codex_build_batch", "claude_plan_model", "claude_build_model",
-                                                 "codex_plan_model", "codex_build_model")}
-CONFIG_VERSION = 2   # 2: 토큰 절감 칸이 비어 있거나 0 으로 저장된 옛 설정을 권장값으로 되돌림 (2026-11-30)
+TOKEN_DEFAULTS = {k: DEFAULT_CONFIG[k] for k in ("build_batch", "codex_build_batch", "ref_images_every_batch", "claude_plan_model",
+                                                 "claude_build_model", "codex_plan_model", "codex_build_model")}
+CONFIG_VERSION = 3   # 2: 비어 있거나 0 인 절감 칸을 권장값으로 (2026-11-30) · 3: 품질 우선 기본값으로 (2026-12-02)
+QUALITY_MIGRATION = {"codex_build_batch": 25, "ref_images_every_batch": False}   # v3: 옛 기본값으로 저장된 칸만 새 기본값으로
 
 
 def load_config() -> dict:
@@ -113,8 +115,12 @@ def load_config() -> dict:
         if int(saved.get("config_version") or 1) < CONFIG_VERSION:
             # 칸이 추가되기 전 열어 둔 설정 창에서 저장하면 빈 값·0 이 남아 절감이 꺼진다 → 한 번만 권장값으로.
             # 이후 사용자가 직접 0·기본값을 고르면 그대로 둔다.
-            for k in TOKEN_DEFAULTS:
-                if saved.get(k) in ("", 0, None):
+            if int(saved.get("config_version") or 1) < 2:
+                for k in TOKEN_DEFAULTS:
+                    if saved.get(k) in ("", 0, None) and not isinstance(DEFAULT_CONFIG[k], bool):
+                        saved.pop(k, None)
+            for k, old in QUALITY_MIGRATION.items():   # 옛 기본값(25 · 그림 첫 묶음만)이 그대로면 품질 우선 기본값을 쓴다
+                if saved.get(k) == old:
                     saved.pop(k, None)
             saved["config_version"] = CONFIG_VERSION
             CONFIG.write_text(json.dumps(saved, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
