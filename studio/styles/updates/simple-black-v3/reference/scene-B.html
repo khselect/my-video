@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- 심플 블랙 v.3 · 배치 B (제목 위 + 넓은 그림) 정지 견본 — axis 비교, L3 직전. 수치는 '신뢰성 공학 기초자료' s18(가정 계산 · 예방 100만 원 / 고장 600만 원).
+     사각 판 두 장: 왼쪽 기존(흰·회색), 오른쪽 권장(초록 테두리). 주황은 지금 말하는 값 하나(오른쪽 값의 점·설명). -->
+<html lang="ko"><head><meta charset="utf-8"><title>심플 블랙 v.3 · 배치 B</title>
+<style>
+@font-face { font-family: Pretendard; src: url("../fonts/Pretendard-Regular.woff2") format("woff2"); font-weight: 400 600; }
+@font-face { font-family: Pretendard; src: url("../fonts/Pretendard-Bold.woff2") format("woff2"); font-weight: 700 800; }
+@font-face { font-family: Pretendard; src: url("../fonts/Pretendard-Black.woff2") format("woff2"); font-weight: 900; }
+:root { --bg:#07090B; --main:#3EE07C; --hi:#FF8C42; --ink:#FFFFFF; --sub:#A7B1BB; --panel:#161F24; --edge:#2A363E; --soft:#0F2A1C; --axis:#56646F; }
+html,body { width:1920px; height:1080px; margin:0; overflow:hidden; }
+body { position:relative; background:var(--bg); font-family:Pretendard,'Apple SD Gothic Neo',sans-serif; color:var(--ink); }
+.band { position:absolute; left:0; top:0; width:32px; height:1080px; background:var(--main); }
+.series { position:absolute; right:64px; top:48px; margin:0; font-size:26px; font-weight:600; color:var(--sub); }
+.head { position:absolute; left:120px; top:104px; margin:0; font-size:100px; font-weight:900; line-height:1.12; letter-spacing:-.035em; }
+.head .turn { color:var(--hi); }
+.badge { position:absolute; left:120px; top:352px; display:flex; align-items:baseline; gap:16px; padding:12px 30px; border-radius:18px; background:var(--soft); }
+.badge b { font-size:42px; font-weight:900; color:var(--main); }
+.badge span { font-size:30px; font-weight:700; color:var(--sub); }
+.card { position:absolute; top:470px; width:780px; height:410px; border-radius:16px; background:var(--panel); border:2px solid var(--edge); box-sizing:border-box; padding:36px 40px; }
+.card.left { left:120px; }
+.card.right { left:1020px; border-color:var(--main); }
+.card .lab { font-size:34px; font-weight:800; color:var(--sub); margin:0; }
+.card .val { font-size:120px; font-weight:900; letter-spacing:-.04em; line-height:1; margin:18px 0 0; }
+.card .val small { font-size:.36em; margin-left:8px; color:var(--sub); }
+.card.right .val { color:var(--main); }
+.card .bar { position:absolute; left:40px; right:40px; bottom:56px; height:24px; border-radius:12px; background:#1E282E; }
+.card .fill { position:absolute; left:0; top:0; height:24px; border-radius:12px; }
+.card .scale { position:absolute; left:40px; right:40px; bottom:16px; display:flex; justify-content:space-between; font-size:24px; font-weight:600; color:var(--sub); }
+.note { position:absolute; left:1240px; top:688px; margin:0; color:var(--hi); font-size:40px; font-weight:800; line-height:1.15; }
+.note span { display:block; font-size:28px; font-weight:600; }
+.base { position:absolute; left:60px; right:60px; top:960px; height:6px; border-radius:3px; background:var(--axis); }
+</style></head>
+<body>
+  <div class="band"></div>
+  <p class="series">신뢰성공학과 AI · 노후 자산 유지관리</p>
+  <h1 class="head">같은 부품, 두 가지 비용<br><span class="turn">미리 바꾸면 덜 든다</span></h1>
+  <div class="badge"><b>가정 계산</b><span>교육용 예시 값 · 같은 부품 한 개 기준</span></div>
+
+  <div class="card left">
+    <p class="lab">고장 난 뒤 교체</p>
+    <p class="val">600<small>만 원</small></p>
+    <div class="bar"><div class="fill" style="width:100%;background:#A7B1BB"></div></div>
+    <div class="scale"><span>0</span><span>600만 원</span></div>
+  </div>
+  <div class="card right">
+    <p class="lab" style="color:#3EE07C">계획한 예방 교체</p>
+    <p class="val">100<small>만 원</small></p>
+    <div class="bar"><div class="fill" style="width:16.7%;background:#3EE07C"></div></div>
+    <div class="scale"><span>0</span><span>600만 원</span></div>
+  </div>
+  <svg style="position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible" viewBox="0 0 1920 1080" aria-hidden="true">
+    <g stroke="#FF8C42" stroke-width="4" stroke-dasharray="15 12" fill="none"><polyline points="1178,810 1178,748 1226,748"/></g>
+    <circle cx="1178" cy="810" r="18" fill="#FF8C42" stroke="#161F24" stroke-width="7"/>
+  </svg>
+  <p class="note">지금 비교하는 값<span>예방 교체 100만 원 · 같은 눈금</span></p>
+
+  <div class="base"></div>
+</body></html>

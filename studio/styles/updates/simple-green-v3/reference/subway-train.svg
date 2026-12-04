@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="간결한 평면 지하철 전동차">
+  <path fill="#14213D" d="M92 128q0-30 34-42h930q46 0 54 42v128H92z"/>
+  <path fill="#0E7C7B" d="M92 160h1018v16H92zM92 238h1018v12H92z"/>
+  <path fill="#A6D5D3" d="M132 112h214v56H132zM374 112h214v56H374zM616 112h214v56H616zM858 112h120v56H858z"/>
+  <path fill="#FFFFFF" d="M148 124h182v10H148zM390 124h182v10H390zM632 124h182v10H632zM874 124h88v10H874z" opacity=".72"/>
+  <path fill="#0E7C7B" d="M250 176h82v62h-82zM710 176h82v62h-82z"/>
+  <path fill="#A6D5D3" d="M264 187h54v38h-54zM724 187h54v38h-54z"/>
+  <path fill="#14213D" d="M1002 112h54q20 0 26 20v36h-80z"/>
+  <path fill="#A6D5D3" d="M1016 124h42q10 0 12 10v22h-54z"/>
+  <path fill="#0E7C7B" d="M488 72h190v20H488z"/>
+  <path fill="#14213D" d="M118 256h960v12H118z"/>
+  <circle fill="#14213D" cx="270" cy="284" r="34"/><circle fill="#0E7C7B" cx="270" cy="284" r="15"/>
+  <circle fill="#14213D" cx="420" cy="284" r="34"/><circle fill="#0E7C7B" cx="420" cy="284" r="15"/>
+  <circle fill="#14213D" cx="780" cy="284" r="34"/><circle fill="#0E7C7B" cx="780" cy="284" r="15"/>
+  <circle fill="#14213D" cx="930" cy="284" r="34"/><circle fill="#0E7C7B" cx="930" cy="284" r="15"/>
+</svg>

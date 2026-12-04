@@ -57,10 +57,12 @@ def fetch(url, *, headers=None, data=None, limit=2 << 20):
     return content
 
 
-def query(provider, term=None, track=None):
+def query(provider, term=None, track=None, min_seconds=0):
     keys = credentials()
     if track and not re.fullmatch(r"[a-zA-Z0-9-]{1,64}", track):
         raise ValueError("잘못된 곡 번호입니다")
+    if type(min_seconds) is not int or not 0 <= min_seconds <= 3600:
+        raise ValueError("최소 음원 길이는 0~3600초 사이여야 합니다")
     if provider == "openverse":
         headers = {}
         ident, secret = keys.get("OPENVERSE_CLIENT_ID"), keys.get("OPENVERSE_CLIENT_SECRET")
@@ -97,9 +99,17 @@ def query(provider, term=None, track=None):
         page = row.get("foreign_landing_url") or row["url"]
         if urlsplit(page).scheme not in {"http","https"}:
             continue
+        duration = row.get("duration")
+        if min_seconds:
+            try:
+                if duration is None or float(duration) < min_seconds:
+                    continue
+            except (TypeError, ValueError):
+                continue
         result.append(dict(provider=provider,id=str(row["id"]),title=row.get("title") or row.get("name"),
                            creator=row.get("creator") or row.get("username"),page=page,license_url=license_url,
-                           license="CC0" if "/zero/" in license_url else "CC BY",preview=media))
+                           license="CC0" if "/zero/" in license_url else "CC BY",preview=media,
+                           duration=float(duration) if duration is not None else None))
     return result
 
 

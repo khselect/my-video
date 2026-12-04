@@ -781,6 +781,51 @@ def style_vars(slug: str, st: dict, style: dict, opts: dict, **extra) -> dict:
     return v
 
 
+def enforce_simple_green_captions(work: Path, captions: str) -> None:
+    """Keep generated simple-green output aligned with the saved captions option.
+
+    The generator is instructed not to create captions when the option is off, but
+    an old or interrupted batch can leave a caption node behind. A final CSS guard
+    makes the option deterministic without changing the composition layout.
+    """
+    css = work / "film" / "assets" / "green.css"
+    if not css.is_file():
+        return
+    marker = "/* studio: simple-green captions off */"
+    text = css.read_text(encoding="utf-8")
+    start = text.find(marker)
+    if captions == "off":
+        if start >= 0:
+            return
+        css.write_text(text.rstrip() + f"\n\n{marker}\n.caption{{display:none !important}}\n", encoding="utf-8")
+        return
+    if start < 0:
+        return
+    css.write_text(text[:start].rstrip() + "\n", encoding="utf-8")
+
+
+def enforce_simple_black_captions(work: Path, captions: str) -> None:
+    """Keep the new dark card's caption option deterministic after each batch.
+
+    The v2 card leaves the caption band available to the visual composition when
+    captions are off. A generator may still leave a .caption rule in one of the
+    CSS files, so add a small reversible guard to every generated stylesheet.
+    """
+    assets = work / "film" / "assets"
+    if not assets.is_dir():
+        return
+    marker = "/* studio: simple-black-v2 captions off */"
+    for css in sorted(assets.glob("*.css")):
+        text = css.read_text(encoding="utf-8")
+        start = text.find(marker)
+        if captions == "off":
+            if start >= 0:
+                continue
+            css.write_text(text.rstrip() + f"\n\n{marker}\n.caption{{display:none !important}}\n", encoding="utf-8")
+        elif start >= 0:
+            css.write_text(text[:start].rstrip() + "\n", encoding="utf-8")
+
+
 def option_lines(style: dict, opts: dict) -> str:
     rows = []
     for o in style["options"]:
@@ -2234,7 +2279,10 @@ def do_action(slug: str, action: str, body: dict) -> dict:
         term = str(body.get("q", "")).strip()
         if not 1 <= len(term) <= 120:
             raise ValueError("검색어를 1~120자로 입력하세요")
-        return {"tracks": music_catalog.query(body.get("service"), term)}
+        min_seconds = body.get("min_seconds", 0)
+        if type(min_seconds) is not int or not 0 <= min_seconds <= 3600:
+            raise ValueError("최소 음원 길이는 0~3600초 사이여야 합니다")
+        return {"tracks": music_catalog.query(body.get("service"), term, min_seconds=min_seconds)}
 
     if action == "catalog_music":
         level = body.get("level", 30)
@@ -2791,6 +2839,14 @@ def do_action(slug: str, action: str, body: dict) -> dict:
                 if vals.get("note") == row["values"].get("note"):
                     vals.pop("note", None)
             save_state(slug, s2)
+
+        def remember_batch(ids=None, reset=False):
+            remember_plan(ids=ids, reset=reset)
+            if not edu and style["id"] == "simple-green":
+                enforce_simple_green_captions(Path(v["work"]), opts.get("captions", "on"))
+            elif not edu and style["id"] == "simple-black-v2":
+                enforce_simple_black_captions(Path(v["work"]), opts.get("captions", "on"))
+
         if not edu:
             if not style.get("installed"):
                 raise ValueError(f"스킬 파일이 없습니다: {style.get('skill_dir')} — 5단계 '스타일 추가'로 다시 가져오세요")
@@ -2847,8 +2903,8 @@ def do_action(slug: str, action: str, body: dict) -> dict:
                                      add_dirs=[Path(v["skill"]), d, MOTION_RULES.parent], model=model, no_mcp=True)
             label = f"{ids[0]}–{ids[-1]} ({len(ids)}장면)" if ids else "전체"
             reset = i == 1 and mode == "full"
-            steps.append({"label": label, "cmd": cmd, "after": (lambda ids=ids, reset=reset: remember_plan(ids=set(ids), reset=reset)) if n > 1 else None})
-        after = None if n > 1 else ((lambda: remember_plan(ids=set(targets))) if partial_ids else remember_plan)
+            steps.append({"label": label, "cmd": cmd, "after": (lambda ids=ids, reset=reset: remember_batch(ids=set(ids), reset=reset)) if n > 1 else None})
+        after = None if n > 1 else ((lambda: remember_batch(ids=set(targets))) if partial_ids else remember_batch)
         if edu:
             return {"job": run_job(slug, "claude-visuals", steps[0]["cmd"], ROOT, after=after, steps=steps)}
         return {"job": run_job(slug, "claude-visuals", steps[0]["cmd"], Path(v["work"]), after=after, meta={"style": style["id"]}, steps=steps)}

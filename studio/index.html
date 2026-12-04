@@ -697,16 +697,21 @@ function creditLine(m) {
   return m ? [m.title, m.creator, m.license, m.license_url, m.page].join(" · ") : "";
 }
 const CATALOG_KEYWORDS = [
-  "piano",
-  "lofi",
-  "acoustic",
-  "study",
-  "electronic",
-  "corporate",
+  { label: "잔잔한 피아노 · 반복형 (10초+)", query: "gentle piano instrumental loop", minSeconds: 10 },
+  { label: "밝은 피아노 · 멜로디형 (10초+)", query: "bright piano instrumental", minSeconds: 10 },
+  { label: "미니멀 피아노 · 지속형 (10초+)", query: "minimal piano ambient", minSeconds: 10 },
+  { label: "따뜻한 피아노 · 배경형 (10초+)", query: "soft piano background", minSeconds: 10 },
 ];
-function chooseCatalogKeyword(keyword) {
+let catalogMinSeconds = 10;
+function chooseCatalogKeyword(keyword, minSeconds) {
   $("catalogQuery").value = keyword;
+  catalogMinSeconds = minSeconds;
   searchCatalog();
+}
+function formatTrackDuration(seconds) {
+  if (!Number.isFinite(Number(seconds))) return "길이 미상";
+  const total = Math.max(0, Math.round(Number(seconds))), minutes = Math.floor(total / 60), secs = total % 60;
+  return `${minutes}:${String(secs).padStart(2, "0")}`;
 }
 function catalogPanel(){
   const m=view.state.catalog_music, keys=view.music_providers, voice=view.audio?.scenes?.find(s=>s.file);
@@ -714,10 +719,10 @@ function catalogPanel(){
     <div class="row"><select id="catalogService" aria-label="음원 서비스">
     <option value="openverse">Openverse · ${keys.openverse?"등록 키":"공개 검색"}</option>
     <option value="freesound" ${keys.freesound?"selected":"disabled"}>Freesound · ${keys.freesound?"등록 키":"키 필요"}</option></select>
-    <input id="catalogQuery" aria-label="음악 검색어" value="piano" maxlength="120" onkeydown="if(event.key==='Enter') searchCatalog()">
+    <input id="catalogQuery" aria-label="음악 검색어" value="gentle piano instrumental loop" maxlength="120" onkeydown="if(event.key==='Enter') searchCatalog()">
     <button onclick="searchCatalog()">음악 검색</button></div>
-    <div class="keyword-list" aria-label="추천 음악 검색어">${CATALOG_KEYWORDS.map((keyword) => `<button class="mini" type="button" onclick="chooseCatalogKeyword('${keyword}')">${keyword}</button>`).join("")}</div>
-    <small>CC0·CC BY 음원 · Freesound API의 무료 이용은 비상업용입니다.</small>
+    <div class="keyword-list" aria-label="추천 음악 검색어">${CATALOG_KEYWORDS.map((item) => `<button class="mini" type="button" onclick="chooseCatalogKeyword('${item.query}',${item.minSeconds})">${item.label}</button>`).join("")}</div>
+    <small>추천 버튼은 잔잔하고 반복적인 피아노 중심 검색어와 ${catalogMinSeconds}초 이상 길이 필터를 함께 사용합니다. CC0·CC BY 음원 · Freesound API의 무료 이용은 비상업용입니다.</small>
     <div id="catalogHits" aria-live="polite"></div>
     <label>나레이션 뒤 음악 음량 <output id="catalogGain">${m?.level||30}%</output>
     <input type="range" id="catalogLevel" min="1" max="30" value="${m?.level||30}" oninput="catalogVolume()"></label>
@@ -737,15 +742,15 @@ async function searchCatalog(){
   hits.textContent="검색 중…";
   let rows;
   try{
-    rows=(await api("/api/lectures/"+encodeURIComponent(cur)+"/search_music",{service,q:$("catalogQuery").value})).tracks;
+    rows=(await api("/api/lectures/"+encodeURIComponent(cur)+"/search_music",{service,q:$("catalogQuery").value,min_seconds:catalogMinSeconds})).tracks;
   }catch(e){if(hits.dataset.request===request)hits.textContent=e.message;return;}
   if(!hits.isConnected || hits.dataset.request!==request)return;
   hits.replaceChildren();
-  if(!rows.length)hits.textContent="검색 결과가 없습니다. piano, ambient처럼 다른 검색어를 입력하세요.";
+  if(!rows.length)hits.textContent=`${catalogMinSeconds}초 이상 조건에 맞는 음원이 없습니다. 검색어를 바꾸거나 직접 입력해 보세요.`;
   for(const track of rows){
     const row=document.createElement("div");row.className="row";
     const source=document.createElement("a");source.href=track.page;source.target="_blank";source.rel="noopener";
-    source.textContent=track.title+" · "+track.creator+" · "+track.license;
+    source.textContent=track.title+" · "+track.creator+" · "+track.license+" · "+formatTrackDuration(track.duration);
     const preview=document.createElement("button");preview.textContent="미리 듣기";
     preview.onclick=()=>{const player=$("catalogPreview");player.src=track.preview;player.play().catch(()=>toast("미리듣기를 열 수 없습니다"));};
     const use=document.createElement("button");use.textContent="이 곡 적용";

@@ -541,7 +541,10 @@
 - **평면(flat)**. 그라데이션·그림자·glow·질감·3D 없음. 면과 선과 글자로만.
 - 왼쪽 가장자리에 청록 세로 띠 하나. 화면을 나누는 다른 선·카드·테두리 없음.
 - 데이터 그림: 청록 선(두께 굵게) + 선 아래 `soft` 면 + 옅은 가로 눈금선. 핵심 점은 **주황 원 + 흰 테두리**, 주황 점선이 축까지, 옆에 주황 설명 2줄.
-- 사물(전동차·자동차·노트북): **평면 2색** — 남색 몸체 + 청록·`tint` 포인트, 바퀴는 남색 원 안 청록 원. 외곽선 없음. 화면 아래 **기준선**(`line`, 6px) 위에 선다.
+- 사물(특히 철도 자료의 차량): **평면 2색** — 남색 몸체 + 청록·`tint` 포인트, 외곽선 없음. 화면 아래 **기준선**(`line`, 6px) 위에 선다.
+- 자료의 차량이 전동차·철도 차량이면 자동차·버스·트램으로 바꾸지 말고 **현대식 지하철 전동차**로 그린다. 한 편성의 연결된 차체, 전면 운전실 창, 반복되는 출입문·창문, 지붕 설비(팬터그래프 또는 냉방기)를 최소한의 면으로 보여 주어야 한다. 철도 차량임을 한눈에 알아볼 수 있어야 하며 사람·역·선로 배경·문자·로고는 넣지 않는다.
+- SVG 방식은 제공된 `reference/subway-train.svg`를 먼저 읽고 `film/assets/subway-train.svg`로 복사해 첫 키트에서 한 번 등록한 뒤 모든 장면이 재사용한다. local 방식도 지하철 전동차 PNG를 **한 번만** 생성하고 `BUILD_KIT.md`에 경로·비율·정면 방향을 기록한다. 장면마다 새 차량을 만들거나 차종·색·방향을 바꾸지 않는다.
+- 차량은 얇은 선만으로 만들지 않는다. 차체·창·문·지붕 설비를 평면으로 채우고, 바퀴·연결부·전면 창의 크기 대비를 유지해 작은 화면에서도 차량 실루엣이 읽히게 한다.
 - 태그: 남색 알약(마지막 하나 청록), 흰 굵은 글자.
 - 사물과 설명을 잇는 **주황 점선 설명선**(꺾인 선, 끝에 주황 점).
 
@@ -624,7 +627,7 @@
 1. **원문 수치가 주인공.** 장면에 원문·대본의 숫자가 있으면 배치 A 로 크게(L2 카운트업). 없는 숫자는 만들지 않는다 — 그때는 핵심 낱말을 같은 자리에 둔다.
 2. **그래프는 실제 데이터로.** 원문·대본에 있는 값(점·막대·구간)만 그리고, 눈금 값도 그 범위에서. 핵심 값 하나를 주황 점·점선·설명으로 가리킨다. 값이 없는 개념은 데이터 모양을 흉내 내지 말고 도식(흐름·비교·사물)으로.
 3. **제목은 상황 → 결론 두 줄.** 1줄은 무엇을 보는지(남색), 2줄은 그래서 무엇인지(L3 순간 주황).
-4. **주제 사물 하나를 영상 내내.** 강의의 대상(예: 차량·부품·매물)을 평면 2색 SVG 로 한 번 그리고 장면마다 다시 쓴다. 기준선 위에 세운다.
+4. **주제 사물 하나를 영상 내내.** 강의의 대상이 차량이면 지하철 전동차 한 편성을 평면 2색 SVG로 첫 키트에서 한 번 그리고 장면마다 같은 자산을 다시 쓴다. local 옵션도 생성은 한 번만 한다. 기준선 위에 세우고 장면마다 새 차량을 재생성하지 않는다.
 5. **분야 태그 2~3개**로 이 장면이 어떤 개념인지 표시 (예: `머신러닝` `선형 회귀` `지도학습`). 말할 때 L1 로 그 알약이 청록이 된다.
 
 ## 8. 강조 문법 — 화면과 나레이션이 같은 곳을 가리킨다 (설계)
@@ -763,7 +766,16 @@ const FX = {
 
 Studio 기본 썸네일(정보형, `studio/thumb/template-info.html`)과 같은 디자인이다. 첫 장면(0초) 화면이 썸네일의 수치·제목·그래프·사물 배치와 이어지게 만든다.
 
-IMAGE_STYLE: flat vector illustration of a single object, two-tone: deep navy (#14213D) body with teal (#0E7C7B) and light teal (#A6D5D3) accents, plain light grey-blue background (#F3F6F8), no gradients, no shadows, no outlines, no texture, simple rounded geometric shapes, no people, no text, no letters
+## v.3 보강 — 나레이션 대상 추적 포인터 (2026-12-04)
+
+심플 블랙 v.2의 관통 점 안무를 그린 v.3에도 동일하게 적용한다. 바탕 데이터 선은 장면 사이를 연결하는 경로이고, 장면 안에서는 **CUES의 `target`이 우선**이다.
+
+- 장면 파일 맨 위 CUES는 `{text, start, end, level, target, to?}` 형식으로 쓴다. `target`은 `#s02-stat`, `#s02-graph-key`, `#s02-object`, `#s02-callout`, `#s02-tag`, `#s02-conclusion`처럼 실제 DOM ID 또는 `data-dot-target` 이름이어야 한다.
+- 해당 대상의 `getBoundingClientRect()` 중심을 1920×1080 루트 좌표로 환산한다. 카메라 층 밖 루트 트랙의 주황 점이 단어 시작 −0.3~+0.1초 안에 그 중심으로 이동하고, `end`까지 머문다. 다음 큐가 있으면 이전 위치로 돌아가지 않고 `DOT_MOVE = 0.6s power2.inOut`으로 이어서 이동한다.
+- 점의 경로가 글자·수치·설명선을 가리면 한두 개의 빈 공간 경유점을 둔다. 장면 시작의 고정 좌표, CUES에 없는 임의 좌표, 바탕 선 꼭짓점만 따라가는 구현은 불합격이다.
+- 합격 조건: `target` ID가 모두 존재하고, 큐 중간 점 중심과 대상 중심의 거리가 24px 이하이며, 대상이 2개 이상인 장면에서 점의 좌표가 실제로 1회 이상 바뀐다. 주황은 기존처럼 관통 점 + 현재 대상 1개까지만 동시에 사용한다.
+
+IMAGE_STYLE: flat vector illustration of one simplified modern Korean metro subway electric car in a clean side view, one recognizable cab front window, three large windows, two sliding doors, one low roof equipment block, deep navy (#14213D) body with teal (#0E7C7B) and light teal (#A6D5D3) accents, plain light grey-blue background (#F3F6F8), filled geometric shapes with crisp separation, no gradients, no shadows, no outlines, no texture, no road car, no bus, no tram, no people, no station, no track, no text, no letters, no logo
 
 
 ## 규칙 원본 · .claude/skills/edu-video/references/motion-rules.md

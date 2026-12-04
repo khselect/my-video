@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- 심플 블랙 v.3 · 배치 A (정보 열 + 오른쪽 그래프) 정지 견본 — L2 순간. 수치는 '신뢰성 공학 기초자료' s20(가정 계산 약 4,600시간).
+     초록 = 구조·진행(띠·큰 수치·데이터 선·마지막 태그), 주황 = 지금 말하는 핵심(핵심 점·점선·설명). 자막 끔 → 기준선 y 960. -->
+<html lang="ko"><head><meta charset="utf-8"><title>심플 블랙 v.3 · 배치 A</title>
+<style>
+@font-face { font-family: Pretendard; src: url("../fonts/Pretendard-Regular.woff2") format("woff2"); font-weight: 400 600; }
+@font-face { font-family: Pretendard; src: url("../fonts/Pretendard-Bold.woff2") format("woff2"); font-weight: 700 800; }
+@font-face { font-family: Pretendard; src: url("../fonts/Pretendard-Black.woff2") format("woff2"); font-weight: 900; }
+:root { --bg:#07090B; --main:#3EE07C; --hi:#FF8C42; --ink:#FFFFFF; --sub:#A7B1BB; --panel:#161F24; --edge:#2A363E; --soft:#0F2A1C; --grid:#1E282E; --axis:#56646F; }
+html,body { width:1920px; height:1080px; margin:0; overflow:hidden; }
+body { position:relative; background:var(--bg); font-family:Pretendard,'Apple SD Gothic Neo',sans-serif; color:var(--ink); }
+.band { position:absolute; left:0; top:0; width:32px; height:1080px; background:var(--main); }
+.series { position:absolute; right:64px; top:48px; margin:0; font-size:26px; font-weight:600; color:var(--sub); }
+.bgline { position:absolute; left:32px; top:24px; width:1420px; height:110px; }
+.kicker { position:absolute; left:120px; top:150px; margin:0; font-size:34px; font-weight:700; color:var(--sub); }
+.stat { position:absolute; left:116px; top:204px; margin:0; font-size:206px; font-weight:900; line-height:.9; letter-spacing:-.045em; color:var(--main); }
+.stat small { font-size:.4em; letter-spacing:-.02em; margin-left:12px; }
+.cap { position:absolute; left:122px; top:430px; margin:0; font-size:40px; font-weight:700; color:var(--sub); }
+.head { position:absolute; left:120px; top:540px; margin:0; font-size:90px; font-weight:900; line-height:1.14; letter-spacing:-.035em; }
+.pills { position:absolute; left:120px; top:820px; display:flex; gap:16px; }
+.pills b { height:72px; padding:0 32px; border-radius:36px; background:var(--panel); border:2px solid var(--edge); color:var(--ink); font-size:33px; font-weight:800; display:flex; align-items:center; box-sizing:border-box; }
+.pills b:last-child { background:var(--main); border-color:var(--main); color:var(--bg); }
+.panel { position:absolute; left:960px; top:150px; width:840px; height:640px; background:var(--panel); border:2px solid var(--edge); border-radius:16px; box-sizing:border-box; }
+.ctitle { position:absolute; left:1004px; top:182px; margin:0; font-size:32px; font-weight:700; color:var(--ink); }
+.cnote { position:absolute; left:1004px; top:228px; margin:0; font-size:26px; font-weight:600; color:var(--sub); }
+.chart { position:absolute; left:1004px; top:290px; width:752px; height:420px; overflow:visible; }
+.chart text { font-family:Pretendard,sans-serif; font-size:28px; font-weight:600; fill:var(--sub); }
+.note { position:absolute; left:1392px; top:276px; margin:0; color:var(--hi); font-size:44px; font-weight:800; line-height:1.18; }
+.note span { display:block; font-size:30px; font-weight:600; }
+.base { position:absolute; left:60px; right:60px; top:960px; height:6px; border-radius:3px; background:var(--axis); }
+.train { position:absolute; left:1440px; top:842px; width:390px; height:117px; }
+</style></head>
+<body>
+  <div class="band"></div>
+  <svg class="bgline" viewBox="0 0 1420 110"><polyline points="0,90 240,70 470,84 720,40 960,56 1200,22 1420,38" fill="none" stroke="#3EE07C" stroke-width="2" opacity=".2"/></svg>
+  <p class="series">신뢰성공학과 AI · 노후 자산 유지관리</p>
+
+  <p class="kicker">가정 계산 · 주기 교체</p>
+  <h2 class="stat">4,600<small>시간</small></h2>
+  <p class="cap">사용시간당 비용이 가장 낮은 교체 시점</p>
+  <h1 class="head">먼저 닿는 시점에<br>미리 바꾼다</h1>
+  <div class="pills"><b>예방 교체</b><b>고장 비용</b><b>와이블</b></div>
+
+  <div class="panel"></div>
+  <p class="ctitle">사용시간당 비용</p>
+  <p class="cnote">곡선은 경향을 보여 주는 모식도 · 표시한 값만 원문</p>
+  <svg class="chart" viewBox="0 0 752 420">
+    <g stroke="#1E282E" stroke-width="3"><line x1="40" y1="60" x2="752" y2="60"/><line x1="40" y1="180" x2="752" y2="180"/><line x1="40" y1="300" x2="752" y2="300"/></g>
+    <line x1="40" y1="20" x2="40" y2="360" stroke="#56646F" stroke-width="3"/><line x1="40" y1="360" x2="752" y2="360" stroke="#56646F" stroke-width="3"/>
+    <path d="M60 50 C 160 210, 250 290, 330 300 S 560 250, 740 150 L 740 360 L 60 360 Z" fill="#0F2A1C"/>
+    <path d="M60 50 C 160 210, 250 290, 330 300 S 560 250, 740 150" fill="none" stroke="#3EE07C" stroke-width="9" stroke-linecap="round"/>
+    <g stroke="#FF8C42" stroke-width="4" stroke-dasharray="15 12"><line x1="330" y1="300" x2="330" y2="360"/><line x1="330" y1="300" x2="384" y2="92"/><line x1="384" y1="92" x2="700" y2="92"/></g>
+    <circle cx="330" cy="300" r="18" fill="#FF8C42" stroke="#07090B" stroke-width="7"/>
+    <text x="300" y="402" style="fill:#FF8C42;font-weight:800">4,600</text><text x="640" y="402">사용시간</text>
+  </svg>
+  <p class="note">비용 최저점<span>약 4,600시간 · 가정 계산</span></p>
+
+  <div class="base"></div>
+  <img class="train" src="subway-train.svg" alt="">
+</body></html>
