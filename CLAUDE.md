@@ -12,7 +12,7 @@
 3. **유료 호출(Higgsfield·Fish Audio 등)은 확인 창 + 잔액 선확인 + 기록**(`credits.json`). 부족하면 로컬(FLUX·Qwen)로.
 4. 원문에 없는 숫자는 쓰지 않는다. 근거 없는 스타일 판단은 "근거 부족"으로 쓴다.
 5. 영상·음성·모델·`.env`·`video-skills/` 는 커밋하지 않는다.
-6. **코드·기능을 수정하면 관련 문서도 반드시 같은 작업에서 갱신한다** (2026-11-13): [README.md](README.md)의 사용법·기능 설명, [docs/DEVLOG.md](docs/DEVLOG.md)의 장과 맨 위 표, 기록용 Markdown을 함께 확인하고 수정한다. 막혔던 문제는 DEVLOG 11장 교훈 표에 기록하고, 화면이 바뀌면 [docs/USAGE.md](docs/USAGE.md)의 문구·캡처도 갱신한다. 공개 저장소라 캡처에 진행률 팝업·화자 ID·키가 보이지 않게.
+6. **코드·기능을 수정하면 관련 문서도 반드시 같은 작업에서 갱신한다** (2026-11-13): [README.md](README.md)의 사용법·기능 설명, [WORKFLOW.md](WORKFLOW.md)의 단계별 절차·폴더 구조·문제 해결(새 도구·단계 기능이 생기면), [docs/DEVLOG.md](docs/DEVLOG.md)의 장과 맨 위 표, 기록용 Markdown을 함께 확인하고 수정한다. 막혔던 문제는 DEVLOG 11장 교훈 표에 기록하고, 화면이 바뀌면 [docs/USAGE.md](docs/USAGE.md)의 문구·캡처도 갱신한다. 공개 저장소라 캡처에 진행률 팝업·화자 ID·키가 보이지 않게.
 
 ## 현재 상태 (2026-11-13)
 

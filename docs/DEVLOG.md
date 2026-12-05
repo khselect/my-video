@@ -61,6 +61,7 @@
 | [기본 시리즈 가이드 측정 Markdown](#기본-시리즈-가이드-측정-markdown-2026-11-30) | 완료 (재측정 일치·시험 서버로 다운로드 확인) | `studio/series/library/studio-lecture/spec.md`, `index.html` `seriesPanel()`, `app.py` `send_file()` |
 | [Lecture Studio 사용법 영상 시리즈 적용](#lecture-studio-사용법-영상-시리즈-적용-2026-11-20) | 장면 제작·검수 완료 | 강의 프로젝트의 `storyboard.md`, `REVIEW.md` |
 | [Obsidian 볼트 연결: 원문 묶음 · 게시 기록](#obsidian-볼트-연결-원문-묶음--게시-기록-2026-11-30) | 완료 (볼트 사본 + Studio 서버로 처음~게시까지 검증, 실제 영상 미제작) | `tools/vault_source.py`, `app.py` `vault_*`, `index.html` `vaultCard()`·`vaultPublishBox()`, [OBSIDIAN.md](OBSIDIAN.md) |
+| [WORKFLOW.md 갱신 · 문서 원칙 보강](#workflowmd-갱신--문서-원칙-보강-2026-12-05) | 완료 | `WORKFLOW.md`, `CLAUDE.md` 6번 |
 | [sample-30s 새 모션 규칙으로 다시 제작 · 빈 화면 검사 보정](#sample-30s-새-모션-규칙으로-다시-제작--빈-화면-검사-보정-2026-11-12) | 완료 (클라우드 세션 v005, 이후 main 에서 sample-30s 삭제 — 기록·비교 시트만 남김) | `tools/qa_render.py` `salient_pixels()`, `docs/remake/` |
 | [11. 교훈·문제 해결](#11-교훈문제-해결) | — | — |
 
@@ -1046,3 +1047,14 @@ P0~P2 개선이 실제 결과물에서 효과가 있는지 확인. 장면 길이
 - **검사기 보정**: v005 의 전환 순간(점 하나만 보이는 화면)을 처음엔 빈 화면 3곳으로 잡음 — 192×108 에서 작은 점이 평균에 묻힘. 빈 화면 후보를 480×270 에서 다시 보고, 배경과 50 넘게 다른 픽셀이 12개 이상이면 '작은 요소만'으로 분류(경고 아님). 이전 영상의 진짜 빈 화면 4곳·합성 결함 영상은 그대로 잡히는 것 확인. v005 manifest 의 검사 기록은 새 기준으로 갱신.
 - 남은 것: 실제 나레이션(Qwen/Fish)으로 다시 렌더, "27개의 점" 카운터가 원문에 없는 숫자인지(화면의 점 개수를 세는 것이라 유지했지만 확인 필요).
 - 이후 맥에서 sample-30s 예시 프로젝트가 삭제됐다(`fb48491`). 재제작한 장면 소스(커밋 `7731755`)는 main 에 넣지 않고, 이 기록·비교 시트·검사기 보정만 남긴다.
+
+## WORKFLOW.md 갱신 · 문서 원칙 보강 (2026-12-05)
+
+**왜**: WORKFLOW.md 는 2026-11-13(`1382387`) 이후 바뀌지 않아, 그 뒤 기능(Claude/Codex, 묶음 제작, 썸네일·게시 문구, Obsidian, 스타일 카드, 선택 제작, 렌더 타임라인, 목소리 만들기)과 11-12 측정·검사 도구가 절차서에 없었다. `CLAUDE.md` 6번 원칙이 함께 갱신할 문서로 README·DEVLOG·USAGE 만 들어 WORKFLOW 가 빠진 것이 원인으로 보였다.
+
+**무엇**:
+- WORKFLOW.md: 문서 지도(USAGE·TOKEN_SAVING·OBSIDIAN), 생성 도구(Claude/Codex) 안내, 1장 API(구독 CLI·음악 검색 키·yt-dlp), 2장 폴더 구조·커밋 규칙·맥 설치 명령, 4장 단계 1·2·3·4·5·6·7의 새 기능, 5장 원본 HTML 엔진·전역 스킬, 6장 설정 창·품질 우선 기본값·재시작 안내, 7장 렌더 명령, 9장 문제 해결 8줄, 10장 남은 일 교체. 장 번호·제목은 그대로(다른 문서의 'WORKFLOW n장' 링크 유지).
+- CLAUDE.md 6번: 함께 갱신할 문서에 WORKFLOW.md(단계별 절차·폴더 구조·문제 해결) 추가.
+
+**검증**: 11-13 이후 기능 이름이 문서에 나오는지 셈(Codex 8 · Obsidian 6 · 스토리보드 7 · 다시 듣기 5 · TOKEN_SAVING 5 · qa_render 3 등, 이전엔 모두 0). 각 설명은 DEVLOG·USAGE·코드(`music_catalog.py` 키 이름, README 필요 환경 표)와 대조했다.
+
