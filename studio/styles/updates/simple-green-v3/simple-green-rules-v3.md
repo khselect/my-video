@@ -1,8 +1,8 @@
-# 심플 그린 화면 연출 (v.3) 생성 규칙
+# 심플 그린 화면 연출 (v.3.1) 생성 규칙
 
 프로젝트 · 전동차 부품 유지관리 효율화
 
-> **v.3 (2026-12-02) 바뀐 점** — v.1 화면을 되살리고 하단 자막을 뺐다.
+> **v.3.1 (2026-12-05) 바뀐 점** — v.3 화면을 유지하고 CUES 텍스트 대상의 안전 앵커와 이미지·모션 충돌 검수를 추가했다.
 > ① v.1 의 왼쪽 정보 열(큰 수치·두 줄 제목·수치 설명·태그) + 오른쪽 그림 배치 그대로 (v.2 '그림 한 판 + 자막'은 폐기)
 > ② 하단 자막 기본 끔 (옵션 captions 기본값 off, 견본에서도 자막 제거)
 > ③ v.2 에서 얻은 글자 잘림 방지만 남김: 카메라 줌·팬 끝 상태에서 라벨이 자기 구역 40px 안, 합격 조건에 DOM 검사, 바탕 선은 시리즈 표기 앞에서 끝
@@ -10,7 +10,7 @@
 
 ## 현재 옵션으로 장면 제작 시 전달되는 프롬프트
 
-[Lecture Studio] 영상 스타일 "심플 그린 화면 연출 (v.3)" (강의 동영상 · 강의 모션그래픽 · 1920×1080 · 길이 = 나레이션 · 밝은 정보형) 로 이 강의의 영상을 만든다.
+[Lecture Studio] 영상 스타일 "심플 그린 화면 연출 (v.3.1)" (강의 동영상 · 강의 모션그래픽 · 1920×1080 · 길이 = 나레이션 · 밝은 정보형) 로 이 강의의 영상을 만든다.
 강의: "고장 나기 전에, 데이터로 먼저" — 폴더 /Users/sielain/video-tools/my-video/lectures/전동차 부품 유지관리 효율화
 - 원문: /Users/sielain/video-tools/my-video/lectures/전동차 부품 유지관리 효율화/source/source.md · 대본: /Users/sielain/video-tools/my-video/lectures/전동차 부품 유지관리 효율화/scenes.json · 나레이션 타이밍: /Users/sielain/video-tools/my-video/lectures/전동차 부품 유지관리 효율화/build/audio/manifest.json
 - 기획: 핵심 아이디어 "인천 도시철도 전동차 부품 유지관리 효율화", 대상 "직장인", 강조 "신뢰성(RAMS) 통계와 머신러닝의 결합", 목표 600초
@@ -138,7 +138,7 @@
 ```json
 {
   "id": "simple-green",
-  "name": "심플 그린 화면 연출 (v.3)",
+  "name": "심플 그린 화면 연출 (v.3.1)",
   "category": "lecture",
   "kind": "강의 모션그래픽 · 1920×1080 · 길이 = 나레이션 · 밝은 정보형",
   "summary": "밝은 회청색 바탕과 왼쪽 청록 띠 위에 큰 핵심 수치, 두 줄 제목(상황 → 결론), 실제 데이터 그래프, 평면 2색 사물, 분야 태그를 층층이 쌓는다. 하단 자막은 기본으로 끈다(v.3). 나레이션이 핵심을 말하는 순간에만 그 요소 하나가 켜지고(수치·결론은 주황), 주황 점 하나가 옅은 데이터 선을 따라 장면을 잇는다. 기본 썸네일(정보형)과 같은 디자인.",
@@ -770,10 +770,10 @@ Studio 기본 썸네일(정보형, `studio/thumb/template-info.html`)과 같은 
 
 심플 블랙 v.2의 관통 점 안무를 그린 v.3에도 동일하게 적용한다. 바탕 데이터 선은 장면 사이를 연결하는 경로이고, 장면 안에서는 **CUES의 `target`이 우선**이다.
 
-- 장면 파일 맨 위 CUES는 `{text, start, end, level, target, to?}` 형식으로 쓴다. `target`은 `#s02-stat`, `#s02-graph-key`, `#s02-object`, `#s02-callout`, `#s02-tag`, `#s02-conclusion`처럼 실제 DOM ID 또는 `data-dot-target` 이름이어야 한다.
-- 해당 대상의 `getBoundingClientRect()` 중심을 1920×1080 루트 좌표로 환산한다. 카메라 층 밖 루트 트랙의 주황 점이 단어 시작 −0.3~+0.1초 안에 그 중심으로 이동하고, `end`까지 머문다. 다음 큐가 있으면 이전 위치로 돌아가지 않고 `DOT_MOVE = 0.6s power2.inOut`으로 이어서 이동한다.
+- 장면 파일 맨 위 CUES는 `{text, start, end, level, target, anchor?, to?}` 형식으로 쓴다. `target`은 `#s02-stat`, `#s02-graph-key`, `#s02-object`, `#s02-callout`, `#s02-tag`, `#s02-conclusion`처럼 실제 DOM ID 또는 `data-dot-target` 이름이어야 한다. 텍스트는 `anchor: "top-left"`, 그래프 점·사물 부품은 `anchor: "center"`를 쓴다.
+- 텍스트 대상은 `getBoundingClientRect()`의 좌측 상단에서 `DOT_R + DOT_RING + DOT_TARGET_GAP`만큼 바깥으로 떨어진 안전 앵커를 1920×1080 루트 좌표로 환산한다. 카메라 층 밖 루트 트랙의 주황 점이 단어 시작 −0.3~+0.1초 안에 그 앵커로 이동하고, `end`까지 머문다. 다음 큐가 있으면 이전 위치로 돌아가지 않고 `DOT_MOVE = 0.6s power2.inOut`으로 이어서 이동한다.
 - 점의 경로가 글자·수치·설명선을 가리면 한두 개의 빈 공간 경유점을 둔다. 장면 시작의 고정 좌표, CUES에 없는 임의 좌표, 바탕 선 꼭짓점만 따라가는 구현은 불합격이다.
-- 합격 조건: `target` ID가 모두 존재하고, 큐 중간 점 중심과 대상 중심의 거리가 24px 이하이며, 대상이 2개 이상인 장면에서 점의 좌표가 실제로 1회 이상 바뀐다. 주황은 기존처럼 관통 점 + 현재 대상 1개까지만 동시에 사용한다.
+- 합격 조건: `target` ID와 `anchor`가 모두 존재하고, 텍스트 대상은 점의 흰 테두리와 글자 사이가 12px 이상이며, 대상이 2개 이상인 장면에서 점의 좌표가 실제로 1회 이상 바뀐다. 주황은 기존처럼 관통 점 + 현재 대상 1개까지만 동시에 사용한다.
 
 IMAGE_STYLE: flat vector illustration of one simplified modern Korean metro subway electric car in a clean side view, one recognizable cab front window, three large windows, two sliding doors, one low roof equipment block, deep navy (#14213D) body with teal (#0E7C7B) and light teal (#A6D5D3) accents, plain light grey-blue background (#F3F6F8), filled geometric shapes with crisp separation, no gradients, no shadows, no outlines, no texture, no road car, no bus, no tram, no people, no station, no track, no text, no letters, no logo
 
@@ -845,4 +845,13 @@ IMAGE_STYLE: flat vector illustration of one simplified modern Korean metro subw
 - [ ] 전환 구간에 빈 화면이 없다 (`npx hyperframes snapshot` 으로 전환 직전·직후 프레임 확인)
 - [ ] 글자 유지 시간 규칙을 지켰다
 - [ ] 결과 보고에 "관통 요소 / 카메라 움직임 목록 / 전환 문법"을 한 줄씩 적는다
+
+## 이미지 에셋과 모션그래픽 충돌 방지 보강 (2026-12-04)
+
+s01에서 `support-console.svg` 내부의 상담 말풍선과 장면 코드의 `customer-bubble`·`journey`·화살표가 동시에 들어가 이미지와 모션그래픽이 같은 의미를 중복했다. 화면상 한 번만 나타난 이유는 대부분의 장면은 이미지 또는 코드 도식 중 하나만 넓게 쓰지만, s01은 두 요소를 같은 장면에 함께 배치했기 때문이다.
+
+- 생성 이미지·SVG는 질감과 주제 사물만 담당한다. 말풍선·UI·버튼·화살표·축·그래프·라벨·문자·로고는 넣지 않는다. 이미지 프롬프트에는 `no text, no labels, no UI, no arrows, no diagram, no speech bubble`을 넣는다.
+- 이미지 안에 이미 내부 그래픽이 있는 원문 그림은 하나의 `source-figure`로 취급한다. 같은 영역에 새 말풍선·선·카드를 추가하지 말고, 필요하면 이미지 내부 요소 또는 코드 요소 중 하나만 남긴다.
+- `.asset-layer`와 `.motion-layer`를 분리하고 카메라·등장·이동이 적용된 뒤 각 요소의 `getBoundingClientRect()`/SVG bbox를 계산한다. 시작·중간·끝·카메라 끝 상태에서 두 영역 사이에 최소 32px 간격을 둔다. 겹치면 z-index·opacity로 감추지 말고 위치·크기·등장 시점·이미지 프롬프트를 고친다.
+- 합격 조건은 이미지와 모션그래픽의 의미 중복 0건, 화면 사각형 충돌 0건, 최소 안전 간격 32px이다. 15·50·85% 스냅샷과 카메라 끝 상태를 모두 확인한다.
 

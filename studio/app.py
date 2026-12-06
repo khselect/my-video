@@ -1532,10 +1532,37 @@ def _chapter_time(seconds: float) -> str:
     return f"{minutes:02d}:{secs:02d}"
 
 
-def _chapter_label(scene: dict) -> str:
+def _chapter_doc_titles(scenes: list[dict], extra: list[str] = ()) -> set[str]:
+    """Find document titles that prefix many source_refs ("문서 제목 · 소제목").
+
+    A chapter should name the scene's topic, not repeat the source document's
+    title on every line. A leading segment shared by at least a fifth of the
+    multi-part refs (or equal to the lecture/source H1 title) is a title.
+    """
+    titles = {re.sub(r"\s+", " ", t).strip() for t in extra if str(t or "").strip()}
+    firsts: dict[str, int] = {}
+    multi = 0
+    for scene in scenes:
+        parts = [p.strip() for p in re.split(r"\s+·\s+", str(scene.get("source_ref") or "")) if p.strip()]
+        if len(parts) > 1:
+            multi += 1
+            firsts[parts[0]] = firsts.get(parts[0], 0) + 1
+    for first, count in firsts.items():
+        if multi and count >= max(2, multi * 0.2):
+            titles.add(first)
+    return titles
+
+
+def _chapter_label(scene: dict, doc_titles: set[str] | None = None) -> str:
     """Choose a factual, short chapter label from the scene plan."""
     source_ref = str(scene.get("source_ref") or "").strip()
     label = re.sub(r"^장면\s*\d+\s*[·•:]\s*", "", source_ref).strip()
+    if doc_titles:
+        parts = [p.strip() for p in re.split(r"\s+·\s+", label) if p.strip()]
+        label = " · ".join(p for p in parts if p not in doc_titles)
+    # Drop decorative symbols and schedule times ("🔷 세션 6 | … (15:00~16:00)").
+    label = re.sub(r"^[^\w\d(\[]+", "", label)
+    label = re.sub(r"\s*\(\d{1,2}:\d{2}\s*[~–-]\s*\d{1,2}:\d{2}\)", "", label).strip()
     if label:
         return label[:100]
     on_screen = scene.get("on_screen") or []
@@ -1560,6 +1587,10 @@ def publish_chapter_rows(slug: str, minimum_seconds: float = 10.0) -> list[dict]
     scenes = (read_json(d / "scenes.json", {}) or {}).get("scenes", [])
     audio = {str(a.get("id")): a for a in
              (read_json(d / "build" / "audio" / "manifest.json", {}) or {}).get("scenes", [])}
+    lecture = read_json(d / "lecture.json", {}) or {}
+    src = d / "source" / "source.md"
+    h1 = re.findall(r"^#[ \t]+([^\n]+)$", src.read_text(encoding="utf-8"), re.M) if src.is_file() else []
+    doc_titles = _chapter_doc_titles(scenes, [lecture.get("title") or "", *h1[:1]])
     rows: list[dict] = []
     for scene in scenes:
         timing = audio.get(str(scene.get("id")))
@@ -1572,7 +1603,7 @@ def publish_chapter_rows(slug: str, minimum_seconds: float = 10.0) -> list[dict]
             continue
         if start < 0 or duration <= 0:
             continue
-        label = _chapter_label(scene) or str(scene.get("id") or "장면")
+        label = _chapter_label(scene, doc_titles) or str(scene.get("id") or "장면")
         if rows and rows[-1]["label"] == label and start <= rows[-1]["end"] + 0.05:
             rows[-1]["end"] = max(rows[-1]["end"], start + duration)
         else:

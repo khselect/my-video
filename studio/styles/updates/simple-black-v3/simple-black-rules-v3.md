@@ -1,10 +1,10 @@
-# 심플 블랙 대비 화면 연출 (v.3) 생성 규칙
+# 심플 블랙 대비 화면 연출 (v.3.1) 생성 규칙
 
 프로젝트 · 신뢰성 공학 기초자료
 
 ## 현재 옵션으로 장면 제작 시 전달되는 프롬프트
 
-[Lecture Studio] 영상 스타일 "심플 블랙 대비 화면 연출 (v.3)" (강의 동영상 · 강의 모션그래픽 · 1920×1080 · 길이 = 나레이션 · 짙은 정보형 · 초록+주황) 로 이 강의의 영상을 만든다.
+[Lecture Studio] 영상 스타일 "심플 블랙 대비 화면 연출 (v.3.1)" (강의 동영상 · 강의 모션그래픽 · 1920×1080 · 길이 = 나레이션 · 짙은 정보형 · 초록+주황) 로 이 강의의 영상을 만든다.
 강의: "신뢰성공학과 AI가 바꾸는 노후 자산 유지관리" — 폴더 /Users/sielain/video-tools/my-video/lectures/신뢰성 공학 기초자료
 - 원문: /Users/sielain/video-tools/my-video/lectures/신뢰성 공학 기초자료/source/source.md · 대본: /Users/sielain/video-tools/my-video/lectures/신뢰성 공학 기초자료/scenes.json · 나레이션 타이밍: /Users/sielain/video-tools/my-video/lectures/신뢰성 공학 기초자료/build/audio/manifest.json
 - 기획: 핵심 아이디어 "동영상 강의 제작용 기초자료 · 기준일 2026년 12월 3일
@@ -28,14 +28,15 @@
 - 장면 파일 맨 위에 메모 12절의 const FX 묶음을 복사하되 FX.MAIN = "#3EE07C", FX.HI = "#FF8C42" 로 바꾼다. 장면 코드 안에 숫자를 직접 쓰지 않는다.
 - 고정 요소(왼쪽 초록 띠·오른쪽 위 시리즈 표기·기준선)와 배치 A/B/C 구역은 메모 5절대로. 제목·큰 수치·수치 설명·태그·띠·기준선·자막은 카메라 층 바깥. 오른쪽 위 시리즈 표기 = "" (비었으면 "신뢰성공학과 AI가 바꾸는 노후 자산 유지관리").
 - 자막 = off. off 면 자막을 만들지 않고 자막 자리도 비워 두지 않는다(기준선 y 960, 판·그림은 y 900 전후까지). on 이면 기준선 y 890, 자막은 990–1060px.
-- 바탕 데이터 선 = faint. faint 면 맨 위 띠(y 20–140)에만 옅은 초록·빨강 꺾은선(축·값 없음)을 깔고, 주황 관통 점이 초록 선을 따라 다음 장면의 핵심 데이터 점 자리로 간다. off 면 검정 바탕만.
+- 바탕 데이터 선 = faint. faint 면 맨 위 띠(y 20–140)에만 옅은 초록·빨강 꺾은선(축·값 없음)을 깐다. 이 선은 장면 사이 연결 경로일 뿐이다. off 면 검정 바탕만.
+- 관통 주황 점(메모 10절): cp /Users/sielain/video-tools/my-video/video-skills/simple-black-v3/reference/dot-track.js film/assets/dot-track.js 로 복사해 고치지 않고 쓴다. 장면마다 BlackDot.register('<id>', 장면루트, CUES, tl), 루트에서 BlackDot.mount({root, dot, hosts, tl, fx: FX, waypoints}). 점은 CUES 대상의 실제 화면 위치(글자는 글자와 겹치지 않는 바깥, 도형은 anchor: "center")로 가서 발화가 끝날 때까지 머문다. 장면 호스트의 data-focus 같은 고정 좌표로 점을 옮기지 않는다.
 - 장면 형태는 구성표의 shape 를, 배치는 '배치'를 메모 9절 표대로. 카메라·전환은 구성표 값을 쓰되 메모 5·6절의 값(이징·시간)을 따른다. 마지막 장면은 pull-out, 결론 장면(L3)은 카메라 정지 1.5초 이상.
 - 색 이원화: 초록은 그리기·진행·권장(데이터 선 그리기, 막대, 판 테두리, L1 밑줄, wipe 가장자리), 주황은 도착(L2 핵심 점·점선·설명, L3 결론 줄, 관통 점). 주황은 동시에 1개 + 관통 점. 주황 면·초록 밝은 넓은 면 금지.
 - 데이터 그래프·큰 수치는 원문·대본에 있는 값만 쓴다(눈금 포함). 값이 없는 개념 곡선은 판 주석에 '모식도'라고 쓰고 축에 숫자를 붙이지 않는다.
 - 사물 그림 = svg.
   - svg: 위의 subway-train.svg 를 첫 키트에서 한 번 등록하고 모든 장면이 같은 자산을 쓴다. 다른 주제 사물이 필요하면 같은 색 체계(밝은 회색 몸체 + 초록 포인트 + 어두운 창)의 평면 SVG 로 한 번 그린다.
   - local: 주제 사물(사람·글자 없는 것)만 그림으로 만든다. objects.json 에 {"style_note": "<메모 마지막 IMAGE_STYLE 줄>", "items": [{"subject": "<영어, 사물 묘사>", "out": "film/assets/<이름>.png", "seed": N}]} 로 모아 /Users/sielain/video-tools/image-env/bin/python /Users/sielain/video-tools/my-video/tools/sticker_local.py --batch objects.json 로 한 번에 만든다. 전체 6장 이하, 전동차는 한 장. 만든 PNG 를 Read 로 보고 글자·그림자·사람이 섞였으면 그 항목만 다시 만든다. 그래프·도식은 SVG 로.
-- 강조(메모 8절): 핵심 단어·원문 수치·결론을 말하는 순간을 장면 파일 맨 위 CUES 배열(text·start·end·level·target, 장면 로컬 초)에 모으고 L1~L3 예산을 지킨다. 원문에 없는 숫자는 카운트업하지 않는다. 단어 시각 = transcribe.
+- 강조(메모 8절): 핵심 단어·원문 수치·결론을 말하는 순간을 장면 파일 맨 위 CUES 배열(text·start·end·level·target, 장면 로컬 초)에 모으고 L1~L3 예산을 지킨다. target 은 장면 안 실제 요소의 data-target 이름(또는 "#id")이고, 나레이션이 지금 말하는 그 요소(큰 수치·결론 줄·태그·표의 값·그래프 핵심 점·차량 부품)여야 한다. 원문에 없는 숫자는 카운트업하지 않는다. 단어 시각 = transcribe.
   - transcribe: npx hyperframes transcribe /Users/sielain/video-tools/my-video/lectures/신뢰성 공학 기초자료/build/audio/<id>.wav --language ko 의 단어 타임스탬프를 쓴다. 결과 파일은 /Users/sielain/video-tools/my-video/lectures/신뢰성 공학 기초자료/style-simple-black-v3 안에만 둔다. 실패하면 estimate 로 바꾼다.
   - estimate: 장면 길이 안에서 글자 수 비율로 추정하고 장면 파일에 // timing: estimated 를 남긴다.
 - 대본·나레이션 문구는 바꾸지 않는다. 고칠 점은 보고에 '대본 제안'으로만.
@@ -87,7 +88,7 @@
 - 유료 API(FAL, ElevenLabs, ChatCut 등)는 호출하지 않는다. 키도 설정되어 있지 않다.
 - 내용은 이 강의의 원문·기획·대본에서 온다. 스킬 예시의 문구·장면을 그대로 쓰지 않는다.
 - 끝나면 만든 파일과 사람이 확인할 점을 짧게 보고한다.
-배경 규칙(적용한 시리즈 가이드에서 정한 배경이 있으면 그 기준 우선): 별도 공통 배경을 덧씌우지 않는다. 선택한 스타일 '심플 블랙 대비 화면 연출 (v.3)'의 SKILL.md·manifest에 정의된 배경색·질감·조명·텍스트 대비를 모든 장면에 일관되게 적용한다. 장면 내부 이미지와 텍스트도 같은 스타일 팔레트와 질감 문법을 따른다.
+배경 규칙(적용한 시리즈 가이드에서 정한 배경이 있으면 그 기준 우선): 별도 공통 배경을 덧씌우지 않는다. 선택한 스타일 '심플 블랙 대비 화면 연출 (v.3.1)'의 SKILL.md·manifest에 정의된 배경색·질감·조명·텍스트 대비를 모든 장면에 일관되게 적용한다. 장면 내부 이미지와 텍스트도 같은 스타일 팔레트와 질감 문법을 따른다.
 
 모션 연출 규칙: 장면을 만들기 전에 /Users/sielain/video-tools/my-video/.claude/skills/edu-video/references/motion-rules.md 를 읽고 따른다. 스킬 SKILL.md 가 고정한 안무·카메라·전환은 스킬을 우선하고, 스킬이 정하지 않은 부분에만 적용한다. 핵심: 움직임마다 이징 지정(linear 금지), 내용을 따라 시선을 옮길 때만 카메라 이동·읽는 동안 고정, 영상을 관통하는 연결 요소 1개, 전환 중 빈 화면 금지, 글자는 등장 후 (글자 수÷5+1.5)초 유지. 끝나면 보고에 관통 요소·카메라 움직임 목록·전환 문법을 한 줄씩 적는다.
 
@@ -96,7 +97,7 @@
 ```json
 {
   "id": "simple-black-v3",
-  "name": "심플 블랙 대비 화면 연출 (v.3)",
+  "name": "심플 블랙 대비 화면 연출 (v.3.1)",
   "category": "lecture",
   "kind": "강의 모션그래픽 · 1920×1080 · 길이 = 나레이션 · 짙은 정보형 · 초록+주황",
   "summary": "심플 그린 v.3 의 화면 구조(왼쪽 큰 수치·두 줄 제목·태그 + 오른쪽 사각 판 위 그래프, 큰 평면 전동차와 설명선)를 거의 검정 바탕으로 옮긴 카드. 형광 초록은 구조와 움직임(띠·수치·데이터 선이 그려짐·권장 쪽), 주황은 지금 말하는 핵심 한 곳(핵심 점·점선 설명·결론 줄)을 맡는다. 하단 자막은 기본으로 끈다.",
@@ -115,7 +116,8 @@
     "전동차는 카드의 밝은 차체 SVG 를 그대로 씁니다. CSS 필터·투명도·색 변경은 금지(v.2 에서 회색 아이콘이 된 원인).",
     "그래프·수치는 원문과 대본에 있는 값만 씁니다. 값이 없는 개념 곡선은 '모식도'라고 표시하고 축에 숫자를 붙이지 않습니다.",
     "글꼴은 스킬 폴더의 Pretendard 를 작업 폴더로 복사해 씁니다(오프라인 렌더). 해상도는 1080p 고정입니다.",
-    "음성·음악은 6단계 렌더 뒤에 합쳐집니다."
+    "음성·음악은 6단계 렌더 뒤에 합쳐집니다.",
+    "관통 주황 점은 카드에 들어 있는 dot-track.js 로 CUES 대상의 실제 화면 위치를 따라갑니다(v.3.1, 그린 v.3.1 과 같은 규칙). 글자 대상은 다른 글자와 겹치지 않는 바깥 자리에 섭니다."
   ],
   "options": [
     {
@@ -213,7 +215,7 @@
       "help": "비우면 음악 없음. 렌더 때 나레이션 아래에 섞습니다."
     }
   ],
-  "prompt": "{skill}/SKILL.md 는 심플 블랙 v.3 의 고정 규칙(색·사각 판·배치·글자 크기·카메라·초록/주황 이원화·강조 문법·shape 별 적용·관통 요소·금지 패턴·효과 사양표·FX 상수·합격 조건)이다. 끝까지 읽고 그대로 이 강의의 장면을 HyperFrames 로 만든다. 메모 안의 '쓰는 법'·썸네일 문단은 이번 작업이 아니다.\n- 먼저 견본 {skill}/reference/scene-A.png(배치 A)·scene-B.png(배치 B)·scene-C.png(배치 C)를 직접 본다. 모든 장면이 이 세 장의 크기·밀도·색 배분(검정 바탕, 초록 = 구조·진행, 주황 = 지금 말하는 핵심 한 곳, 테두리 있는 사각 판, 밝은 차체 전동차)처럼 보여야 한다. 그림의 문구·수치는 베끼지 않는다.\n- 현재 디렉터리 {work} 가 작업 폴더다. HyperFrames 프로젝트를 {work}/film 에 만든다 (없으면 npx hyperframes init film). 글꼴은 cp -R {skill}/fonts film/assets/fonts 로 복사해 @font-face 로 쓴다(외부 CDN 금지). 차량은 cp {skill}/reference/subway-train.svg film/assets/subway-train.svg 로 복사해 그대로 쓴다 — CSS filter·opacity<1·색 변경 금지, 폭 360px 이상, 표 칸 안에 줄여 넣지 않는다.\n- 장면 = {lecture}/scenes.json 의 장면 1개씩 (같은 순서, 같은 id). 시작·길이는 {lecture}/build/audio/manifest.json 의 start·duration 을 그대로 쓴다. 장면 수도 manifest 와 같다. 제목·엔드카드 장면을 덧붙이지 않는다. 음성·음악은 컴포지션에 넣지 않는다 (6단계가 렌더 뒤 합친다).\n- 장면 파일 맨 위에 메모 12절의 const FX 묶음을 복사하되 FX.MAIN = \"{opt.accent}\", FX.HI = \"{opt.hi}\" 로 바꾼다. 장면 코드 안에 숫자를 직접 쓰지 않는다.\n- 고정 요소(왼쪽 초록 띠·오른쪽 위 시리즈 표기·기준선)와 배치 A/B/C 구역은 메모 5절대로. 제목·큰 수치·수치 설명·태그·띠·기준선·자막은 카메라 층 바깥. 오른쪽 위 시리즈 표기 = \"{opt.series_label}\" (비었으면 \"{title}\").\n- 자막 = {opt.captions}. off 면 자막을 만들지 않고 자막 자리도 비워 두지 않는다(기준선 y 960, 판·그림은 y 900 전후까지). on 이면 기준선 y 890, 자막은 990–1060px.\n- 바탕 데이터 선 = {opt.bg_chart}. faint 면 맨 위 띠(y 20–140)에만 옅은 초록·빨강 꺾은선(축·값 없음)을 깔고, 주황 관통 점이 초록 선을 따라 다음 장면의 핵심 데이터 점 자리로 간다. off 면 검정 바탕만.\n- 장면 형태는 구성표의 shape 를, 배치는 '배치'를 메모 9절 표대로. 카메라·전환은 구성표 값을 쓰되 메모 5·6절의 값(이징·시간)을 따른다. 마지막 장면은 pull-out, 결론 장면(L3)은 카메라 정지 1.5초 이상.\n- 색 이원화: 초록은 그리기·진행·권장(데이터 선 그리기, 막대, 판 테두리, L1 밑줄, wipe 가장자리), 주황은 도착(L2 핵심 점·점선·설명, L3 결론 줄, 관통 점). 주황은 동시에 1개 + 관통 점. 주황 면·초록 밝은 넓은 면 금지.\n- 데이터 그래프·큰 수치는 원문·대본에 있는 값만 쓴다(눈금 포함). 값이 없는 개념 곡선은 판 주석에 '모식도'라고 쓰고 축에 숫자를 붙이지 않는다.\n- 사물 그림 = {opt.objects}.\n  - svg: 위의 subway-train.svg 를 첫 키트에서 한 번 등록하고 모든 장면이 같은 자산을 쓴다. 다른 주제 사물이 필요하면 같은 색 체계(밝은 회색 몸체 + 초록 포인트 + 어두운 창)의 평면 SVG 로 한 번 그린다.\n  - local: 주제 사물(사람·글자 없는 것)만 그림으로 만든다. objects.json 에 {\"style_note\": \"<메모 마지막 IMAGE_STYLE 줄>\", \"items\": [{\"subject\": \"<영어, 사물 묘사>\", \"out\": \"film/assets/<이름>.png\", \"seed\": N}]} 로 모아 {image_python} {tools}/sticker_local.py --batch objects.json 로 한 번에 만든다. 전체 6장 이하, 전동차는 한 장. 만든 PNG 를 Read 로 보고 글자·그림자·사람이 섞였으면 그 항목만 다시 만든다. 그래프·도식은 SVG 로.\n- 강조(메모 8절): 핵심 단어·원문 수치·결론을 말하는 순간을 장면 파일 맨 위 CUES 배열(text·start·end·level·target, 장면 로컬 초)에 모으고 L1~L3 예산을 지킨다. 원문에 없는 숫자는 카운트업하지 않는다. 단어 시각 = {opt.word_timing}.\n  - transcribe: npx hyperframes transcribe {lecture}/build/audio/<id>.wav --language ko 의 단어 타임스탬프를 쓴다. 결과 파일은 {work} 안에만 둔다. 실패하면 estimate 로 바꾼다.\n  - estimate: 장면 길이 안에서 글자 수 비율로 추정하고 장면 파일에 // timing: estimated 를 남긴다.\n- 대본·나레이션 문구는 바꾸지 않는다. 고칠 점은 보고에 '대본 제안'으로만.\n- npx hyperframes check film 으로 오류를 고치고, npx hyperframes snapshot film 으로 장면마다 15·50·85% 시점을 보고 메모 11절 금지 패턴·13절 합격 조건(주황 동시 1개, 숫자 출처, 차량 필터 0건·폭, 판 테두리, 겹침, 카메라 끝 상태 글자 잘림)을 확인해 고친다. 카메라 끝 상태의 getBoundingClientRect 로 글자 상자가 화면·자기 구역 안인지 검사한다.\n- 유료 API·음악·효과음·이미지 생성 서비스는 쓰지 않는다. npx hyperframes render 는 실행하지 않는다 (렌더는 Studio 6단계가 한다).\n- 보고 끝에 메모 13절의 '강조 큐 수 (L1/L2/L3) · 추정 타이밍 장면 수 · 그래프로 그린 원문 수치 목록 · 차량을 쓴 장면 목록' 한 줄을 더한다.",
+  "prompt": "{skill}/SKILL.md 는 심플 블랙 v.3 의 고정 규칙(색·사각 판·배치·글자 크기·카메라·초록/주황 이원화·강조 문법·shape 별 적용·관통 요소·금지 패턴·효과 사양표·FX 상수·합격 조건)이다. 끝까지 읽고 그대로 이 강의의 장면을 HyperFrames 로 만든다. 메모 안의 '쓰는 법'·썸네일 문단은 이번 작업이 아니다.\n- 먼저 견본 {skill}/reference/scene-A.png(배치 A)·scene-B.png(배치 B)·scene-C.png(배치 C)를 직접 본다. 모든 장면이 이 세 장의 크기·밀도·색 배분(검정 바탕, 초록 = 구조·진행, 주황 = 지금 말하는 핵심 한 곳, 테두리 있는 사각 판, 밝은 차체 전동차)처럼 보여야 한다. 그림의 문구·수치는 베끼지 않는다.\n- 현재 디렉터리 {work} 가 작업 폴더다. HyperFrames 프로젝트를 {work}/film 에 만든다 (없으면 npx hyperframes init film). 글꼴은 cp -R {skill}/fonts film/assets/fonts 로 복사해 @font-face 로 쓴다(외부 CDN 금지). 차량은 cp {skill}/reference/subway-train.svg film/assets/subway-train.svg 로 복사해 그대로 쓴다 — CSS filter·opacity<1·색 변경 금지, 폭 360px 이상, 표 칸 안에 줄여 넣지 않는다.\n- 장면 = {lecture}/scenes.json 의 장면 1개씩 (같은 순서, 같은 id). 시작·길이는 {lecture}/build/audio/manifest.json 의 start·duration 을 그대로 쓴다. 장면 수도 manifest 와 같다. 제목·엔드카드 장면을 덧붙이지 않는다. 음성·음악은 컴포지션에 넣지 않는다 (6단계가 렌더 뒤 합친다).\n- 장면 파일 맨 위에 메모 12절의 const FX 묶음을 복사하되 FX.MAIN = \"{opt.accent}\", FX.HI = \"{opt.hi}\" 로 바꾼다. 장면 코드 안에 숫자를 직접 쓰지 않는다.\n- 고정 요소(왼쪽 초록 띠·오른쪽 위 시리즈 표기·기준선)와 배치 A/B/C 구역은 메모 5절대로. 제목·큰 수치·수치 설명·태그·띠·기준선·자막은 카메라 층 바깥. 오른쪽 위 시리즈 표기 = \"{opt.series_label}\" (비었으면 \"{title}\").\n- 자막 = {opt.captions}. off 면 자막을 만들지 않고 자막 자리도 비워 두지 않는다(기준선 y 960, 판·그림은 y 900 전후까지). on 이면 기준선 y 890, 자막은 990–1060px.\n- 바탕 데이터 선 = {opt.bg_chart}. faint 면 맨 위 띠(y 20–140)에만 옅은 초록·빨강 꺾은선(축·값 없음)을 깐다. 이 선은 장면 사이 연결 경로일 뿐이다. off 면 검정 바탕만.\n- 관통 주황 점(메모 10절): cp {skill}/reference/dot-track.js film/assets/dot-track.js 로 복사해 고치지 않고 쓴다. 장면마다 BlackDot.register('<id>', 장면루트, CUES, tl), 루트에서 BlackDot.mount({root, dot, hosts, tl, fx: FX, waypoints}). 점은 CUES 대상의 실제 화면 위치(글자는 글자와 겹치지 않는 바깥, 도형은 anchor: \"center\")로 가서 발화가 끝날 때까지 머문다. 장면 호스트의 data-focus 같은 고정 좌표로 점을 옮기지 않는다.\n- 장면 형태는 구성표의 shape 를, 배치는 '배치'를 메모 9절 표대로. 카메라·전환은 구성표 값을 쓰되 메모 5·6절의 값(이징·시간)을 따른다. 마지막 장면은 pull-out, 결론 장면(L3)은 카메라 정지 1.5초 이상.\n- 색 이원화: 초록은 그리기·진행·권장(데이터 선 그리기, 막대, 판 테두리, L1 밑줄, wipe 가장자리), 주황은 도착(L2 핵심 점·점선·설명, L3 결론 줄, 관통 점). 주황은 동시에 1개 + 관통 점. 주황 면·초록 밝은 넓은 면 금지.\n- 데이터 그래프·큰 수치는 원문·대본에 있는 값만 쓴다(눈금 포함). 값이 없는 개념 곡선은 판 주석에 '모식도'라고 쓰고 축에 숫자를 붙이지 않는다.\n- 사물 그림 = {opt.objects}.\n  - svg: 위의 subway-train.svg 를 첫 키트에서 한 번 등록하고 모든 장면이 같은 자산을 쓴다. 다른 주제 사물이 필요하면 같은 색 체계(밝은 회색 몸체 + 초록 포인트 + 어두운 창)의 평면 SVG 로 한 번 그린다.\n  - local: 주제 사물(사람·글자 없는 것)만 그림으로 만든다. objects.json 에 {\"style_note\": \"<메모 마지막 IMAGE_STYLE 줄>\", \"items\": [{\"subject\": \"<영어, 사물 묘사>\", \"out\": \"film/assets/<이름>.png\", \"seed\": N}]} 로 모아 {image_python} {tools}/sticker_local.py --batch objects.json 로 한 번에 만든다. 전체 6장 이하, 전동차는 한 장. 만든 PNG 를 Read 로 보고 글자·그림자·사람이 섞였으면 그 항목만 다시 만든다. 그래프·도식은 SVG 로.\n- 강조(메모 8절): 핵심 단어·원문 수치·결론을 말하는 순간을 장면 파일 맨 위 CUES 배열(text·start·end·level·target, 장면 로컬 초)에 모으고 L1~L3 예산을 지킨다. target 은 장면 안 실제 요소의 data-target 이름(또는 \"#id\")이고, 나레이션이 지금 말하는 그 요소(큰 수치·결론 줄·태그·표의 값·그래프 핵심 점·차량 부품)여야 한다. 원문에 없는 숫자는 카운트업하지 않는다. 단어 시각 = {opt.word_timing}.\n  - transcribe: npx hyperframes transcribe {lecture}/build/audio/<id>.wav --language ko 의 단어 타임스탬프를 쓴다. 결과 파일은 {work} 안에만 둔다. 실패하면 estimate 로 바꾼다.\n  - estimate: 장면 길이 안에서 글자 수 비율로 추정하고 장면 파일에 // timing: estimated 를 남긴다.\n- 대본·나레이션 문구는 바꾸지 않는다. 고칠 점은 보고에 '대본 제안'으로만.\n- npx hyperframes check film 으로 오류를 고치고, npx hyperframes snapshot film 으로 장면마다 15·50·85% 시점을 보고 메모 11절 금지 패턴·13절 합격 조건(주황 동시 1개, 숫자 출처, 차량 필터 0건·폭, 판 테두리, 겹침, 카메라 끝 상태 글자 잘림)을 확인해 고친다. 카메라 끝 상태의 getBoundingClientRect 로 글자 상자가 화면·자기 구역 안인지 검사한다.\n- 유료 API·음악·효과음·이미지 생성 서비스는 쓰지 않는다. npx hyperframes render 는 실행하지 않는다 (렌더는 Studio 6단계가 한다).\n- 보고 끝에 메모 13절의 '강조 큐 수 (L1/L2/L3) · 추정 타이밍 장면 수 · 그래프로 그린 원문 수치 목록 · 차량을 쓴 장면 목록' 한 줄을 더한다.",
   "bash": [
     "npx hyperframes init *",
     "npx --yes hyperframes init *",
@@ -226,7 +228,8 @@
     "ffprobe *",
     "{image_python} {tools}/sticker_local.py *",
     "cp -R {skill}/fonts *",
-    "cp {skill}/reference/subway-train.svg *"
+    "cp {skill}/reference/subway-train.svg *",
+    "cp {skill}/reference/dot-track.js *"
   ],
   "qa": [
     "npx",
@@ -429,12 +432,11 @@
     "{skill}/reference/scene-C.png"
   ]
 }
-
 ```
 
 ## 규칙 원본 · video-skills/simple-black-v3/SKILL.md
 
-# 참고 스타일 메모 — 심플 블랙 v.3 (짙은 정보형 · 형광 초록 구조·진행 · 주황 핵심 강조 · 자막 없음)
+# 참고 스타일 메모 — 심플 블랙 v.3.1 (짙은 정보형 · 형광 초록 구조·진행 · 주황 핵심 강조 · 자막 없음)
 
 > **쓰는 법.** 이 파일을 강의의 `lectures/<slug>/style-ref/brief.md` 로 복사하면 Studio 5단계(장면 제작)가 자동으로 읽는다
 > (`app.py` `ref_hint()` — `## 효과 사양표` 제목이 있으면 FX 상수 규칙까지 전달, `IMAGE_STYLE:` 줄은 이미지 style_note).
@@ -584,6 +586,8 @@
 - 타이밍: 단어 시작 0.15s 전 반응, 허용 −0.3 ~ +0.1s, 유지 = 단어 끝 + 0.6s 와 (글자 수 ÷ 5 + 1.5)초 중 긴 쪽, 복귀는 다음 강조 0.1s 전.
 - 단어 시각: `npx hyperframes transcribe <id>.wav --language ko` → 실패하면 글자 수 비율 추정 + `// timing: estimated`.
 - 장면 파일 맨 위 `CUES` 배열(`text`·`start`·`end`·`level`·`target`, L2 는 `to` = 원문 숫자만).
+- `target` 은 설명용 이름이 아니라 **그 장면 DOM 의 실제 대상**이다: 대상 요소에 `data-target="<이름>"`(또는 고유 `id` → `"#id"`)을 붙이고 같은 이름을 쓴다. 큰 수치·제목 결론 줄·태그·배지·표의 값·그래프 핵심 점·차량 부품처럼 **나레이션이 지금 말하는 그 요소**여야 한다. 없는 대상·고정 좌표는 불합격.
+- 그래프 핵심 점·사물 부품처럼 점이 그 자리에 겹쳐야 하는 도형 대상은 `"anchor": "center"` 를 적는다. 글자 대상은 생략(글자 바깥에 선다, 10절).
 - 대본은 바꾸지 않는다. 고칠 점은 '대본 제안'으로만.
 
 ## 9. 장면 형태(shape)별 적용 (설계)
@@ -600,12 +604,16 @@
 
 - 연속 두 장면이 같은 shape 이면 배치를 바꾸거나(A↔C) 좌우를 뒤집는다. **권장 = 초록, 핵심 = 주황** 규칙은 뒤집지 않는다.
 
-## 10. 관통 요소 — 초록 선 위를 가는 주황 점 (설계)
+## 10. 관통 요소 — 주황 점이 나레이션 대상까지 찾아간다 (v.3.1, 그린 v.3.1 과 같은 규칙)
 
-- 영상 전체를 잇는 요소는 **주황 점 1개**(지름 26px `hi`, 바탕색 테두리 6px, glow 없음). 루트 `index.html` 위쪽 트랙(전체 길이).
-- `bg_chart = faint` 이면 화면 맨 위 띠(y 20–140, x 32–1450)에 **옅은 초록 꺾은선**(2px, opacity 0.2)과 더 옅은 빨강 선(opacity 0.12)을 깐다(축·값 없음, blur 없음). 시리즈 표기 자리(x 1450 이후)와 글자 뒤로는 지나가지 않는다.
-- 장면 사이에서 주황 점은 초록 선의 꼭짓점을 따라(초록 = 경로, 주황 = 도착) 다음 장면의 **핵심 데이터 점 자리**로 이동한다 → 도착한 점이 그 장면 L2 핵심 점이 된다.
-- 점은 강조 예산에 들어가지 않는다. 마지막 장면은 점이 결론 줄 끝에 붙어 멈추고 pull-out.
+- 영상 전체를 잇는 요소는 **주황 점 1개**(지름 26px `hi`, 바탕색 테두리 6px, glow 없음). 루트 `index.html` 의 전체 길이 트랙에 둔다. CSS: `position:absolute; left:0; top:0; width·height = 2 × (DOT_R + DOT_RING)`(테두리 포함, `box-sizing:border-box`).
+- **구현은 `{skill}/reference/dot-track.js` 를 `film/assets/dot-track.js` 로 복사해 그대로 쓴다**(직접 다시 짜지 않는다). 루트에서 gsap 다음에 불러오고,
+  - 장면마다 타임라인을 만든 뒤 `BlackDot.register('<id>', 장면루트, CUES, tl)`,
+  - 루트 타임라인을 만든 뒤 `BlackDot.mount({root, dot, hosts, tl, fx: FX, waypoints})` 를 호출한다. `waypoints` = 바탕 초록 선 꼭짓점.
+- 동작: 장면 안에서는 CUES 의 대상이 우선이다. 점은 단어 시작 −`EMPH_LEAD` 에 대상 앵커에 도착해 `end` 까지 머물고, 다음 큐가 있으면 이어서 다음 대상으로 `DOT_MOVE` 동안 이동한다. 글자 대상은 **왼쪽 위 바깥**(대상 상자에서 `DOT_R + DOT_RING + DOT_TARGET_GAP` 떨어진 곳)에 서되, 그 자리가 다른 글자와 겹치면 왼쪽 가운데 → 오른쪽 위 → 오른쪽 가운데 → 아래 순으로 **화면의 어떤 글자와도 겹치지 않는 첫 자리**를 고른다. 도형 대상(`anchor: "center"`, SVG 원·사각형)은 중심에 겹친다.
+- `bg_chart = faint` 이면 화면 맨 위 띠(y 20–140, x 32–1450)에 **옅은 초록 꺾은선**(2px, opacity 0.2)과 더 옅은 빨강 선(opacity 0.12)을 깐다(축·값 없음, blur 없음). 이 선은 **장면 사이 연결 경로**일 뿐이다: 큐가 없는 동안과 장면 전환 직전 `WIPE/2` 동안만 점이 꼭짓점으로 간다.
+- 금지: 장면 호스트의 `data-focus` 같은 **고정 좌표**로 점을 옮기는 것(v.3 에서 좌표가 `"(1005, 233)"` 처럼 잘못 적혀 점이 왼쪽 위 선에만 머문 사고), 바탕 선 꼭짓점만 도는 것, 글자 한가운데·글자 위에 점을 두는 것.
+- 점은 강조 예산에 들어가지 않는다. 마지막 장면은 점이 결론 줄 왼쪽 위에 멈추고 pull-out.
 
 ## 11. 금지 패턴 (이 스타일)
 
@@ -639,7 +647,7 @@
 | 설명선 (초록 구조 / 주황 핵심) | `scene-C.png` (설계) | 점 → 꺾인 점선 → 라벨 | `CALLOUT_IN` 0.45s `power2.out`, 라벨 +0.1s, 초록 먼저 |
 | L1 (초록) | 설계 | 밑줄 `scaleX` 또는 태그 면 | `L1_COLOR` 0.25s, `L1_LINE` 0.35s, 밑줄 6px |
 | L3 (주황) | 설계 | 제목 2줄 `ink→hi` + dim + 정지 | `L3_DIM` 0.35, `L3_HOLD` ≥ 1.5s |
-| 관통 점 (주황, 초록 선 위) | 설계 | 루트 트랙 원 + 바탕 선 꼭짓점 tween | `DOT_R` 13, `DOT_RING` 6, `DOT_MOVE` 0.6s `power2.inOut` |
+| 관통 점 (주황, 대상 추적) | v.3.1 (그린 v.3.1 과 같음) | `reference/dot-track.js` — 루트 트랙 원, CUES 대상의 화면 상자에서 글자와 겹치지 않는 앵커 계산, 큐 없을 때만 바탕 선 꼭짓점 | `DOT_R` 13, `DOT_RING` 6, `DOT_TARGET_GAP` 12, `DOT_MOVE` 0.6s `power2.inOut` |
 | 전환 wipe | 설계 | `ground` 면 `xPercent −100→100` + 초록 앞 가장자리 | `WIPE` 0.5s `power3.inOut`, `WIPE_EDGE` 12 |
 
 ## 12. FX 상수 묶음 — 장면 파일 맨 위에 복사
@@ -664,7 +672,7 @@ const FX = {
   EMPH_LEAD: 0.15, EMPH_OUT: 0.25, L1_COLOR: 0.25, L1_LINE: 0.35,
   L2_COUNT: 0.8, L2_ZOOM: 1.12, L2_ZOOM_T: 0.7, L2_BG: 0.08, L3_DIM: 0.35, L3_HOLD: 1.5,
   // 관통 요소·카메라·전환
-  DOT_R: 13, DOT_RING: 6, DOT_MOVE: 0.6, PARALLAX_BG: 0.4, WIPE: 0.5, WIPE_EDGE: 12,
+  DOT_R: 13, DOT_RING: 6, DOT_TARGET_GAP: 12, DOT_MOVE: 0.6, PARALLAX_BG: 0.4, WIPE: 0.5, WIPE_EDGE: 12,
 };
 ```
 
@@ -683,6 +691,7 @@ const FX = {
 | 차량 | `subway-train.svg`(또는 한 번 만든 PNG)만 사용, `filter`·`opacity`<1 없음, 폭 ≥ 360 | 코드 검색(`grayscale`, `filter:` 0건) + 스냅샷 |
 | 글자 대비·크기 | 글자 색은 `ink`·`sub`·`main`·`hi`·검정(초록 태그 안)만, 최소 26px | 코드 검색 |
 | 숫자 출처 | 화면의 모든 숫자·눈금이 원문·대본에 있음 | `source.md`·`scenes.json` 대조 |
+| 관통 점 대상 추적 | `target` 이 있는 큐마다 대상 요소가 실제로 있고(`dot-track.js` 가 없으면 오류), 큐 시작 +0.1s · 중간 · 끝에 점이 그 대상 옆(글자 대상은 글자와 겹치지 않음)에 있음. `data-focus` 등 고정 좌표 0건 | 큐 시점 스냅샷 + 코드 검색 |
 | 강조 시각·예산 | −0.3 ~ +0.1s, L1 ≤ 2 · L2 ≤ 1 (장면당), L3 ≤ 분 수 + 1 | 단어 시각 vs `CUES` |
 | 글자 잘림 | 카메라 끝 상태에서 모든 글자 상자가 화면·자기 구역 안(판 안 40px) | DOM `getBoundingClientRect` |
 | 겹침 | 큰 수치 ↔ 오른쪽 판 80px 이상, 라벨이 점선·선과 겹치지 않음 | 스냅샷 |
@@ -748,6 +757,7 @@ IMAGE_STYLE: flat vector illustration of one simplified modern Korean metro subw
 ## 3. 장면 연결 — 슬라이드처럼 넘기지 않는다
 
 - **관통 요소 1개**: 영상 전체를 잇는 요소를 하나 정한다(강조색 점·선, 진행 막대, 주인공 아이콘, 종이 조각 등). 루트 `index.html` 의 위쪽 트랙(전체 길이)에 두고, 장면이 바뀔 때 다음 장면의 핵심 위치로 이동·변형한다.
+- 관통 점의 `CUES.target`이 텍스트·제목·태그·배지이면 `getBoundingClientRect()`의 중심을 쓰지 않는다. 기본 `anchor: "top-left"`로 점의 반지름·흰 테두리·안전 여백(`DOT_R + DOT_RING + DOT_TARGET_GAP`)만큼 대상의 좌측 상단 바깥에 둔다. 그래프 점·도형·사물 부품만 `anchor: "center"`를 명시하며, 점의 흰 테두리와 글자 외곽 사이를 최소 12px 확보한다.
 - **매치 컷**: 앞 장면 마지막 요소의 위치·모양·색이 다음 장면 첫 요소로 이어진다(점이 원이 되고, 막대가 축이 되는 식). 전환 전후 피사체의 위치·이동 방향·속도를 이어 시선이 끊기지 않게 한다.
 - 전환은 기본 페이드 대신 **매체 안에서**: 와이프, 마스크 리빌, 줌 스루(관통 요소로 들어가며 다음 장면), 밀어내기. 한 영상에서 전환 문법은 2~3종으로 일관되게.
 - **빈 프레임 금지**: 전환 중에도 화면에 무언가(관통 요소·배경 질감)가 보인다. 장면 끝 opacity 0 정리는 다음 장면 등장과 **겹치게**(0.2~0.35초) 한다. 0.1초 이상 아무것도 없는 화면을 만들지 않는다.
@@ -763,6 +773,9 @@ IMAGE_STYLE: flat vector illustration of one simplified modern Korean metro subw
 
 ## 5. 이미지 에셋 (그림을 생성하는 스타일)
 
+- **코드 그래픽과 역할을 나눈다.** 생성 이미지는 질감·주제 사물만 맡기고, 글자·말풍선·버튼·화살표·축·그래프·라벨·로고는 HTML/SVG 코드가 맡는다. 이미지 프롬프트에는 `no text, no labels, no UI, no arrows, no diagram, no speech bubble`을 넣는다. 원문 그림처럼 내부 그래픽이 필요한 에셋은 하나의 source figure로 취급해 같은 영역에 모션그래픽을 중복해서 놓지 않는다.
+- **화면 좌표로 충돌을 검사한다.** 이미지와 모션그래픽을 별도 레이어로 두고 카메라·등장·이동이 적용된 뒤 `getBoundingClientRect()`/SVG bbox를 얻는다. 등장 시작·중간·끝·카메라 끝 상태에서 두 사각형 사이 32px 안전 간격을 확인하며, 겹치면 z-index·투명도로 감추지 말고 위치·크기·타이밍 또는 에셋 프롬프트를 고친다.
+
 - 오려 붙이는 피사체(스티커·종이 조각)는 **배경이 분리된 이미지**로 만들고, 가장자리는 찢거나 가위로 자른 **불규칙한 테두리 + 옅은 그림자**. 직사각형 그림을 그대로 잘라 붙이지 않는다(일자로 잘린 가장자리 금지).
 - 화면 가득 까는 그림은 overscan(2절) 을 지키고, 그림 안의 주인공이 글자 판에 가리지 않는 구도로 요청한다.
 - 같은 인물·질감은 같은 외형 문장 + 같은 seed(또는 같은 기준 이미지)로 통일한다.
@@ -776,3 +789,4 @@ IMAGE_STYLE: flat vector illustration of one simplified modern Korean metro subw
 - [ ] 전환 구간에 빈 화면이 없다 (`npx hyperframes snapshot` 으로 전환 직전·직후 프레임 확인)
 - [ ] 글자 유지 시간 규칙을 지켰다
 - [ ] 결과 보고에 "관통 요소 / 카메라 움직임 목록 / 전환 문법"을 한 줄씩 적는다
+
