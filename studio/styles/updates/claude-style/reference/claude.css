@@ -71,3 +71,42 @@
 
 /* 자막 (아래 가운데, 한 줄) */
 .caption { position: absolute; left: 160px; right: 160px; top: 990px; text-align: center; font-size: 34px; font-weight: 700; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ===== rev.2 (2026-12-10) — 글 중심(T)·평면 도식(F)·도형 이름표 ===== */
+.stage.dark  { --flat-bg: var(--dark-2); --flat-line: #4A4A52; --stage-bg: var(--dark); }
+.stage.cream { --flat-bg: var(--paper);  --flat-line: var(--stone); --stage-bg: var(--cream); }
+
+/* 배치 T — 장면의 한 줄 메시지를 큰 제목으로 (도형 없음) */
+.headline { position: absolute; left: 200px; right: 200px; top: 300px; }
+.headline .lead { font-size: 32px; font-weight: 700; color: var(--fg-sub); margin-bottom: 22px; }
+.headline h1 { font-size: 92px; font-weight: 900; letter-spacing: -.03em; line-height: 1.15; color: var(--fg); margin: 0; }
+.headline h1 em { font-style: normal; color: var(--hi-text); }
+.headline .sub { margin-top: 30px; font-size: 42px; font-weight: 600; line-height: 1.45; color: var(--fg-sub); }
+.headline .sub b { color: var(--fg); font-weight: 800; }
+.headline .keys { display: flex; gap: 18px; margin-top: 44px; }
+.headline .keys .pill { position: static; }
+
+/* 배치 F — 평면 도식: 상자·범위·연결선. 그림자·그라데이션 없음 */
+.flat { position: absolute; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+  min-height: 92px; padding: 18px 34px; border-radius: 18px; border: 3px solid var(--flat-line); background: var(--flat-bg);
+  color: var(--fg); font-size: 36px; font-weight: 800; line-height: 1.25; white-space: nowrap; }
+.flat small { display: block; margin-top: 6px; font-size: 26px; font-weight: 600; color: var(--fg-sub); }
+.flat.xl { font-size: 56px; font-weight: 900; padding: 26px 48px; border-radius: 22px; letter-spacing: -.01em; }
+.flat.hi { background: var(--hi); border-color: var(--hi); color: var(--ink); }
+.flat.hi small { color: var(--ink); opacity: .75; }
+.flat.ghost { background: transparent; border-style: dashed; color: var(--fg-sub); }   /* 빠진 것·없는 것·확인 못 한 것 */
+.flat.ghost.hi { border-color: var(--hi); color: var(--hi-text); }
+.range { position: absolute; border: 3px solid var(--flat-line); border-radius: 30px; }   /* 정의의 범위(포함 관계) */
+.range > .tag { position: absolute; left: 30px; top: -24px; padding: 0 14px; background: var(--stage-bg);
+  font-size: 30px; font-weight: 800; color: var(--fg); white-space: nowrap; }
+.range > .tag small { margin-left: 10px; font-size: 24px; font-weight: 600; color: var(--fg-sub); }
+.range.hi { border-color: var(--hi); }
+.range.hi > .tag { color: var(--hi-text); }
+.group-tag { position: absolute; font-size: 30px; font-weight: 800; color: var(--fg-sub); white-space: nowrap; }   /* 상자 묶음의 머리말 */
+.flat-link { fill: none; stroke: var(--flat-line); stroke-width: 4; stroke-linecap: round; }
+.flat-link.hi { stroke: var(--hi); stroke-width: 5; }
+
+/* 도형 이름표 — 블록·타일 바로 옆에 붙는다 (Iso view.at() 으로 위치) */
+.pin { position: absolute; transform: translate(-50%, -50%); }
+.pin.pill { position: absolute; }
+.leader { stroke: var(--fg-sub); stroke-width: 2; fill: none; }

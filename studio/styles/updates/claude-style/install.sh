@@ -1,5 +1,5 @@
 #!/bin/sh
-# 클로드 스타일 화면 연출 카드 설치 (2026-12-09). my-video 폴더에서: sh studio/styles/updates/claude-style/install.sh
+# 클로드 스타일 화면 연출 카드 설치 (rev.2 · 2026-12-10). my-video 폴더에서: sh studio/styles/updates/claude-style/install.sh
 # 참고 영상 측정(source/measure.md) + 스크린샷 분석(source/style-memo.md)을 합친 카드. 기존 카드는 건드리지 않는다.
 set -e
 cd "$(dirname "$0")/../../../.."

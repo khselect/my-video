@@ -15,7 +15,7 @@
 | 레퍼런스 영상 측정 | Studio 5단계 ② 참고 영상 업로드 → '측정하기', 또는 `python tools/ref_measure.py measure <영상> [--range 0:30-1:30]` |
 | 음악 비트 분석 | Studio 5단계 ② '음악·비트', 또는 `python tools/beats.py analyze <음원>` |
 | 렌더 자동 검사 | 렌더할 때 자동 (빈 화면·멈춤·음량 −14 LUFS·읽기 시간·레퍼런스 대조·박자), 따로 돌리면 `python tools/qa_render.py <영상> --lecture lectures/<이름>` |
-| 영상 형태·스타일 고르기 | Studio 5단계 — 강의 / 스토리 애니메이션 / 홍보·짧은 클립 ([스타일 형식](studio/styles/SCHEMA.md)). 심플 그린 v.3(왼쪽 큰 글자 + 그림, 하단 자막 없음)·심플 블랙 v.2(짙은 바탕, 자막 공간까지 확장)는 카드로 고릅니다. 설치: `sh studio/styles/updates/simple-green-v3/install.sh`, `sh studio/styles/updates/simple-black-v2/install.sh` |
+| 영상 형태·스타일 고르기 | Studio 5단계 — 강의 / 스토리 애니메이션 / 홍보·짧은 클립 ([스타일 형식](studio/styles/SCHEMA.md)). 심플 그린 rev.3(왼쪽 큰 글자 + 그림, 하단 자막 없음)·심플 블랙 rev.2(짙은 바탕, 자막 공간까지 확장)는 카드로 고릅니다. 설치: `sh studio/styles/updates/simple-green-v3/install.sh`, `sh studio/styles/updates/simple-black-v2/install.sh` |
 | 장면 그림 생성 | 로컬 FLUX `tools/sticker_local.py` (무료) 또는 Higgsfield (유료, 'AI 일러스트 모션' 스타일) |
 | 장면 제작 사용량 줄이기 | Studio 이 PC 설정 '장면 묶음 크기·모델' (품질 우선 기본: Claude·Codex 8장면씩, 견본 그림 매 묶음 · 첫 묶음 opus · 나머지 sonnet · '권장값으로 (품질 우선)' 버튼), 사용량은 5단계 '제작 사용량', 이전 제작과 비교는 `python tools/usage_report.py "lectures/<이름>"` — [docs/TOKEN_SAVING.md](docs/TOKEN_SAVING.md) |
 | 버전 붙여 렌더 | `python tools/render_version.py render lectures/<이름> --note "메모"` |
@@ -28,7 +28,7 @@
 
 ### Studio 7단계
 
-`1 원문 → 2 기획 → 3 대본 → 4 나레이션 → 5 장면 → 6 렌더 → 7 게시` — 단계마다 사람이 승인하고, 앞 단계를 고치면 뒤 승인은 무효가 됩니다.
+`1 원문 진단 → 2 학습 기획 → 3 근거 연결 대본 → 4 나레이션 → 5 장면 → 6 렌더 → 7 게시` — 단계마다 사람이 승인하고, 앞 단계를 고치면 뒤 승인은 무효가 됩니다.
 **화면 캡처와 단계별 사용법은 [docs/USAGE.md](docs/USAGE.md)** 에 있습니다.
 
 <a href="docs/USAGE.md"><img src="docs/images/studio/4-narration.png" width="640" alt="Lecture Studio 4단계 나레이션 화면"></a>
@@ -41,6 +41,7 @@
 | 4 나레이션 | 장면별 화자 선택(기본 화자·말투 묶음·만든 목소리) · 목소리 만들기 · 생성 버튼에 다시 만들 장면 수·이유 표시 · 장면별 '다시 생성' · 다시 듣기 검사(걸린 장면은 '걸린 장면 다시 생성', 사람이 들어 보고 '맞게 들림') — 장면별 좋음/다시 판단 없음 |
 | 5 장면 | 모든 스타일 제작 지시에 [모션 연출 규칙](.claude/skills/edu-video/references/motion-rules.md)(이징·카메라·장면 연결) · 참고 영상 측정 → 효과 사양표 · 음악 비트 맞춤 · **스토리보드 승인 후 제작** |
 | 1 원문 · 7 게시 | Obsidian 볼트 연결 (2026-11-30): Wiki·기획 메모에서 원문 묶기, 게시 기록을 `Wiki/videos/`에, 원문이 바뀐 영상·다음 편 후보를 영상 허브에 ([docs/OBSIDIAN.md](docs/OBSIDIAN.md)) |
+| 1~3 기획 품질 | 원문 진단 → 학습 목표·범위·용어·사례·결론 기획 초안 → 목표·근거·장면 연결 점검을 수행합니다. |
 | 6 렌더 | 음량 −14 LUFS 자동 정규화 · 자동 검사 배지(통과/확인/문제) · 레퍼런스와 같은 측정 코드로 대조(±20%) · 박자 검사 |
 
 ### 필요 환경

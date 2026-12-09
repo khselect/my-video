@@ -1,0 +1,34 @@
+<!doctype html>
+<!-- 클로드 스타일 rev.2 · 3D 블록 + 이름표 — 요소가 모여 하나의 전체를 이룰 때만 3D.
+     'RAMS 용어 지도' s09 나레이션: "램스는 신뢰성, 가용성, 정비성, 안전성 네 요소와 이들의 상호작용을 가리킵니다."
+     규칙: 블록마다 윗면 글자 + 바로 옆 이름표(v.at), 같은 집합의 개념 '상호작용'은 도해 밖 작은 알약이 아니라
+     블록 사이 연결선(테라코타) + 판 가운데의 같은 크기 이름표로. -->
+<html lang="ko"><head><meta charset="utf-8"><title>클로드 스타일 · 3D 이름표</title>
+<link rel="stylesheet" href="claude.css"><script src="iso.js"></script>
+<style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden}</style></head>
+<body><div class="stage cream" id="s">
+  <div class="chapter"><span class="no">2</span><span class="name">RAMS 네 요소와 가용성</span></div>
+  <div id="iso"></div>
+  <p class="caption">네 요소와 이들의 상호작용을 가리킵니다.</p>
+</div>
+<script>
+const v = Iso.view({ox: 960, oy: 330, u: 150});
+const T = [['R', 0, 0, '신뢰성', 'n'], ['A', 2.2, 0, '가용성', 'e'], ['M', 0, 2.2, '정비성', 'w'], ['S', 2.2, 2.2, '안전성', 's']];
+let g = v.floor(-.6, -.6, 4.4, 4.4, 'cream');
+for (const [k, x, y] of T) g += v.shadow(x, y);
+// 상호작용 = 네 블록 사이 연결선 (지금 말하는 대상 → 테라코타)
+const c = ([, x, y]) => [x + .5, y + .5, .35];
+const [R, A, M, S] = T.map(c);
+for (const [a, b] of [[R, A], [A, S], [S, M], [M, R], [R, S], [A, M]]) g += v.link(a, b, 'class="flat-link hi" data-target="links"');
+for (const [k, x, y] of T) g += v.tile(x, y, k, 'paper', `data-target="${k}"`);
+document.getElementById('iso').innerHTML = Iso.svg(g);
+// 이름표: 블록의 바깥 꼭짓점 바로 옆 (40px 이내) — 위 R · 오른쪽 A · 왼쪽 M · 아래 S
+const corner = {n: [0, 0, 'translate(-50%,-125%)'], e: [1, 0, 'translate(18%,-50%)'], w: [0, 1, 'translate(-118%,-50%)'], s: [1, 1, 'translate(-50%,40%)']};
+let h = '';
+for (const [k, x, y, name, side] of T) {
+  const [dx, dy, tf] = corner[side];
+  h += `<span class="pill" data-target="${k}" style="${v.at(x + dx, y + dy, .35)};transform:${tf}">${name}</span>`;
+}
+h += `<span class="pill hi pin" data-target="links" style="${v.at(1.6, 1.6, .35)}">상호작용</span>`;
+document.getElementById('s').insertAdjacentHTML('beforeend', h);
+</script></body></html>

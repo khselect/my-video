@@ -6,6 +6,8 @@
 //   v.tile(x, y, label, tone, attrs)                   // 높이 0.35 의 납작한 번호 타일, 윗면에 글자
 //   v.shadow(x, y, w, d)                               // 크림 바탕에서 블록 발밑의 납작한 타원 그림자
 //   v.pt(x, y, z) → [sx, sy]                            // 격자 좌표 → 화면 좌표 (라벨·화살표 위치 계산)
+//   v.at(x, y, z) → 'left:…px;top:…px'                  // (rev.2) 도형 이름표 위치 — class="pill pin" 에 style 로. 블록 윗면 가운데는 v.at(x+w/2, y+d/2, h)
+//   v.link(a, b, attrs) → <path>                        // (rev.2) 두 격자점 [x,y,z] 를 잇는 연결선 (관계·상호작용). attrs 예: 'class="flat-link hi" data-target="links"'
 //   Iso.svg(innerHTML, {w: 1920, h: 1080})               // 1920×1080 SVG 문자열
 //
 // 각 함수는 SVG 문자열을 돌려준다. 윗면·왼쪽·오른쪽 면 밝기는 고정(외곽선 없음, 면 경계로 모서리를 읽음).
@@ -54,7 +56,12 @@
       const [cx, cy] = pt(x + w / 2 + .12, y + d / 2 + .12);
       return `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${(w + d) * C * u * .55}" ry="${(w + d) * S * u * .5}" fill="rgb(60 45 35 / 12%)"/>`;
     };
-    return {pt, block, tile, floor, shadow, faceText, u};
+    const at = (x, y, z = 0) => { const [a, b] = pt(x, y, z); return `left:${a.toFixed(0)}px;top:${b.toFixed(0)}px`; };
+    const link = (a, b, attrs = 'class="flat-link"') => {
+      const [x1, y1] = pt(...a), [x2, y2] = pt(...b);
+      return `<path ${attrs} d="M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}"/>`;
+    };
+    return {pt, block, tile, floor, shadow, faceText, at, link, u};
   }
 
   const svg = (inner, {w = 1920, h = 1080, cls = 'iso'} = {}) =>

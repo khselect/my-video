@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- 클로드 스타일 rev.2 · 배치 F (평면 도식) — 식·목록·범위처럼 높이·부피가 뜻이 없는 관계는 2D 상자와 연결선으로.
+     'RAMS 용어 지도' s40 나레이션: "다만 이 식에는 고장 감지와 행정 지연, 예방정비, 부품 대기 시간이 빠져 있습니다."
+     rev.1 은 이름 없는 판 세 장을 쌓고 라벨을 오른쪽 열에 따로 세웠다 → 각 항목이 자기 상자를 갖고, 식과 선으로 이어진다. -->
+<html lang="ko"><head><meta charset="utf-8"><title>클로드 스타일 · 배치 F</title>
+<link rel="stylesheet" href="claude.css">
+<style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden}
+  svg.links{position:absolute;left:0;top:0}</style></head>
+<body><div class="stage dark">
+  <div class="chapter"><span class="no">5</span><span class="name">숫자로 보는 연결</span></div>
+  <div class="flat xl" data-target="formula" style="left:50%;top:190px;transform:translateX(-50%)">A = MTBF ÷ (MTBF + MTTR)<small>고유 가용도</small></div>
+  <svg class="links" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true">
+    <path class="flat-link" stroke-dasharray="10 9" d="M960 400 V470 M450 470 H1470 M450 470 V560 M960 470 V560"/>
+    <path class="flat-link hi" stroke-dasharray="10 9" d="M1470 470 V560"/>
+  </svg>
+  <p class="group-tag" style="left:200px;top:410px">이 식에 빠진 시간</p>
+  <div class="flat ghost" data-target="delay"   style="left:450px;top:620px;transform:translate(-50%,-50%);width:420px">고장 감지·행정 지연</div>
+  <div class="flat ghost" data-target="prevent" style="left:960px;top:620px;transform:translate(-50%,-50%);width:420px">예방정비</div>
+  <div class="flat ghost hi" data-target="parts" style="left:1470px;top:620px;transform:translate(-50%,-50%);width:420px">부품 대기</div>
+  <p class="caption">예방정비, 부품 대기 시간이 빠져 있습니다.</p>
+</div></body></html>

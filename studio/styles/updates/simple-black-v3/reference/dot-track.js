@@ -1,4 +1,4 @@
-// 심플 블랙 v.3.1 — 관통 주황 점이 CUES 의 실제 화면 대상을 찾아가게 하는 공통 코드.
+// 심플 블랙 rev.3.1 — 관통 주황 점이 CUES 의 실제 화면 대상을 찾아가게 하는 공통 코드.
 // film/assets/dot-track.js 로 복사하고 루트 index.html 에서 gsap 다음에 불러온다. 고치지 않고 그대로 쓴다.
 //
 //   장면 파일:  BlackDot.register('s07', sceneRoot, CUES, tl);

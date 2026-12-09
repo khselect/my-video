@@ -1,9 +1,9 @@
 {
   "id": "claude-style",
-  "name": "클로드 스타일 화면 연출",
+  "name": "클로드 스타일 화면 연출 (rev.2)",
   "category": "lecture",
-  "kind": "강의 모션그래픽 · 1920×1080 · 길이 = 나레이션 · 먹색·크림 두 무대 · 아이소메트릭 블록",
-  "summary": "먹색과 크림 두 무대를 주제 단위로 오가며, 비스듬히 내려다본 아이소메트릭 블록(바닥 판·큐브·기둥·번호 타일)과 정면으로 읽는 인용 카드·터미널 패널·알약 라벨을 한 화면에 놓는다. 테라코타는 지금 말하는 대상 하나, 살구색은 다시 볼 구절, 연녹색은 완료 체크에만. 움직임은 적고 부드럽고(디졸브 0.4초), 왼쪽 위 장 표지와 아래 한 줄 자막이 있다. 참고 영상 측정·분석 두 문서를 합친 카드.",
+  "kind": "강의 모션그래픽 · 1920×1080 · 길이 = 나레이션 · 먹색·크림 두 무대 · 글·평면·블록 세 방식",
+  "summary": "먹색과 크림 두 무대를 주제 단위로 오가며, 장면마다 뜻을 먼저 정해(한 줄 메시지·이름 붙은 항목) 큰 제목 글(T)·평면 도식(F)·아이소메트릭 블록(B·D·E)·인용 카드(A)·터미널 패널(C) 중 하나로 그린다. 모든 도형에 이름표가 붙고, 블록은 높이·부피·위치가 뜻을 가질 때만 쓴다. 테라코타는 지금 말하는 대상 하나, 살구색은 다시 볼 구절. rev.2: 도형·라벨 분리, 뜻 없는 블록, 흩어진 3D 를 고친 판.",
   "skill_dir": "video-skills/claude-style",
   "engine": "skill",
   "narration": "overlay",
@@ -14,11 +14,12 @@
     "AI·데이터·소프트웨어 주제"
   ],
   "cautions": [
+    "rev.2 (2026-12-10): 'RAMS 용어 지도' 렌더 검토 결과를 반영했습니다 — 장면 설계 순서(뜻 먼저), 글 중심 T·평면 도식 F 배치, 모든 도형 이름표, 같은 집합 개념은 도해 안에. rev.1 로 만든 장면은 '이 구성으로 장면 제작'(전체)으로 다시 만들어야 반영됩니다.",
     "참고 영상(youtu.be/AO9IMY-7d5k)의 측정값(전환·움직임·팔레트)과 스크린샷 분석을 합친 카드입니다. 근거 문서는 studio/styles/updates/claude-style/source/ 에 있습니다.",
     "블록은 카드에 든 iso.js, 무대·카드·패널·자막은 claude.css 로 그립니다. 제작 도구가 고치지 않고 복사해 쓰므로 장면마다 모양이 같고 토큰도 줄어듭니다.",
     "테라코타(#DD805C)는 크림 바탕 대비가 2.25 : 1 이라 크림 위 글자에는 짙은 #B85A38 을 씁니다. 테라코타 알약 안 글자는 먹색입니다.",
+    "견본 그림 7장을 제작 도구에 함께 보냅니다: rev.2 scene-T(글 중심)·scene-F(평면 도식)·scene-R(3D 이름표) + rev.1 scene-A·B·C·E. 문구·수치는 예시 강의 값이라 다른 강의에서는 그 강의 원문 값으로 바뀝니다.",
     "참고 영상의 눈 달린 큐브 캐릭터·로고·인용 문장은 쓰지 않습니다. 행위자는 기호 큐브나 라벨로 그립니다.",
-    "견본 그림 4장(reference/scene-A·B·C·E.png)을 제작 도구에 함께 보냅니다. 그림의 문구·수치는 '머신러닝 기초 1강' 예시라 다른 강의에서는 그 강의 원문 값으로 바뀝니다.",
     "그래프·수치는 원문과 대본에 있는 값만 씁니다. 큰 개수는 큐브를 하나하나 그리지 않고 높이 비례 기둥과 라벨로 보여 줍니다.",
     "글꼴은 스킬 폴더의 Pretendard 를 작업 폴더로 복사해 씁니다(오프라인 렌더). 해상도는 1080p 고정입니다.",
     "음성·음악은 6단계 렌더 뒤에 합쳐집니다."
@@ -128,7 +129,7 @@
       "help": "가진 음원 파일의 절대 경로. 비우면 음악 없음. 렌더 때 나레이션 아래에 작게 깔립니다."
     }
   ],
-  "prompt": "{skill}/SKILL.md 는 '클로드 스타일'의 고정 규칙(두 무대·색·아이소메트릭 블록·배치 A~E·글자 크기·카메라·전환·등장 문법·강조·shape 별 적용·금지 패턴·효과 사양표·FX 상수·합격 조건)이다. 끝까지 읽고 그대로 이 강의의 장면을 HyperFrames 로 만든다. 메모 맨 위 '우선순위'를 따른다.\n- 먼저 견본 {skill}/reference/scene-A.png(배치 A)·scene-B.png(배치 D)·scene-C.png(배치 C)·scene-E.png(배치 E)를 직접 본다. 모든 장면이 이 네 장의 밀도·색 배분(먹색/크림 무대, 테라코타 하나, 바닥 판 위 블록, 정면 글자)처럼 보여야 한다. 견본의 문구·수치는 '머신러닝 기초 1강' 예시이니 이 강의에서는 이 강의의 원문·대본 값으로 바꾼다.\n- 강의 이해: {lecture}/scenes.json(나레이션·on_screen·visual), {lecture}/source/source.md(원문), 있으면 {lecture}/lecture.json 의 brief(기획)를 읽고 메모 7절처럼 이 강의의 대상(표본·묶음·절차·원문 수치)을 블록 조합에 대응시킨다. 장 표지 = {opt.chapters}: on 이면 대본 흐름으로 3~6장을 정하고(구성표 '장' 열이 있으면 그 값) 같은 장의 장면은 같은 표지를 쓴다.\n- 현재 디렉터리 {work} 가 작업 폴더다. HyperFrames 프로젝트를 {work}/film 에 만든다 (없으면 npx hyperframes init film). 공용 파일을 복사해 고치지 않고 쓴다: cp -R {skill}/fonts film/assets/fonts · cp {skill}/reference/claude.css film/assets/claude.css · cp {skill}/reference/iso.js film/assets/iso.js. 블록·타일·바닥 판은 iso.js 의 view().block/tile/floor/shadow 로만 그린다(다각형 직접 작성 금지). 구조·장면 파일 형식은 모션 연출 규칙(motion-rules.md)과 같은 폴더의 html-motion.md 를 참고한다.\n- 장면 = {lecture}/scenes.json 의 장면 1개씩 (같은 순서, 같은 id). 시작·길이는 {lecture}/build/audio/manifest.json 의 start·duration 을 그대로 쓴다. 장면 수도 manifest 와 같다. 제목·엔드카드 장면을 덧붙이지 않는다. 음성·음악은 컴포지션에 넣지 않는다 (6단계가 렌더 뒤 합친다).\n- 장면 파일 맨 위에 메모 11절의 const FX 묶음을 복사하되 FX.HI = \"{opt.hi}\" 로 바꾼다. 장면 코드 안에 숫자를 직접 쓰지 않는다.\n- 무대 = {opt.stage}. auto 면 구성표의 '무대' 열(dark/cream)을 따르고 같은 무대를 2~5장면 이어 쓴다. dark/cream 이면 모든 장면을 그 무대로.\n- 배치·카메라·전환은 구성표 값을 쓰되 메모 4~6절 값(이징·시간)을 따른다. 카메라는 still 기본, drift·focus 만 허용(팬·회전 금지). 전환은 디졸브 0.4초 기본, 무대가 바뀌면 반드시 디졸브, 컷은 장 첫 장면에만. 7초가 넘는 장면은 장면 안에서 단계를 한 번 이상 바꾼다(한 상태 ≤ 6초).\n- 고정 요소(장 표지·출처·자막)는 카메라 바깥. 자막 = {opt.captions}: on 이면 .caption 한 줄에 나레이션을 28자 이하 구절로 나눠 단어 시각에 맞춰 바꾼다. off 면 자막을 만들지 않고 작업 영역을 y 1000 까지 쓴다.\n- 색: 테라코타는 지금 말하는 대상 하나(+ 장 번호·화살표). 크림 위 테라코타 글자는 var(--hi-ink). 살구색은 인용·정의 카드 안 구절에만(.mark), 연녹색은 터미널의 ✓ 완료에만.\n- 데이터 수치·큰 수치는 원문·대본에 있는 값만 쓴다. 큰 개수는 높이 비례 기둥 + 라벨. 원문에 없는 숫자는 카운트업하지 않는다. 인용 카드 문장은 대본·원문 문장 그대로.\n- 사물 = {opt.objects}.\n  - blocks: 주제 사물을 블록 조합으로(표본 = 작은 큐브, 묶음 = 큐브 격자·번호 타일, 봉인 = paper 뚜껑 블록, 행위자 = 윗면 기호 큐브). 사람·얼굴·눈 있는 캐릭터는 그리지 않는다.\n  - local: 블록으로 그리기 어려운 사물만 objects.json 에 {\"style_note\": \"<메모 마지막 IMAGE_STYLE 줄>\", \"items\": [{\"subject\": \"<영어, 사물 묘사>\", \"out\": \"film/assets/<이름>.png\", \"seed\": N}]} 로 모아 {image_python} {tools}/sticker_local.py --batch objects.json 로 한 번에 만든다. 전체 4장 이하, 글자·사람 없는 것만. 블록 도해와 같은 영역에 겹치지 않는다.\n- 강조(메모 8절): 핵심 단어·원문 수치·결론을 말하는 순간을 장면 파일 맨 위 CUES 배열(text·start·end·level·target, 장면 로컬 초)에 모으고 L1~L3 예산을 지킨다. target 은 장면 안 실제 요소의 data-target 이름. 단어 시각 = {opt.word_timing}.\n  - transcribe: npx hyperframes transcribe {lecture}/build/audio/<id>.wav --language ko 의 단어 타임스탬프를 쓴다. 결과 파일은 {work} 안에만 둔다. 실패하면 estimate 로 바꾼다.\n  - estimate: 장면 길이 안에서 글자 수 비율로 추정하고 장면 파일에 // timing: estimated 를 남긴다.\n- 대본·나레이션 문구는 바꾸지 않는다. 고칠 점은 보고에 '대본 제안'으로만.\n- npx hyperframes check film 으로 오류를 고치고, npx hyperframes snapshot film 으로 장면마다 15·50·85% 시점을 보고 메모 10절 금지 패턴·12절 합격 조건(테라코타 하나, 블록은 iso.js 로만·바닥 판 위, 숫자 출처, 글자·자막 겹침, 한 상태 ≤ 6초, 무대 덩어리)을 확인해 고친다. 글자 상자는 getBoundingClientRect 로 화면 안·서로 겹치지 않는지 검사한다.\n- 유료 API·음악·효과음·이미지 생성 서비스는 쓰지 않는다. npx hyperframes render 는 실행하지 않는다 (렌더는 Studio 6단계가 한다).\n- 보고 끝에 메모 12절의 '장 표지 목록 · 무대 배분 · 강조 큐 수 (L1/L2/L3) · 추정 타이밍 장면 수 · 화면에 쓴 원문 수치 목록' 한 줄을 더한다.",
+  "prompt": "{skill}/SKILL.md 는 '클로드 스타일 rev.2'의 고정 규칙(0절 장면 설계 순서·두 무대·색·아이소메트릭 블록·평면 도식·배치 A~F·T·글자 크기·카메라·전환·등장 문법·강조·shape 별 적용·금지 패턴·효과 사양표·FX 상수·합격 조건)이다. 끝까지 읽고 그대로 이 강의의 장면을 HyperFrames 로 만든다. 메모 맨 위 '우선순위'를 따른다.\n- 먼저 견본을 직접 본다: rev.2 {skill}/reference/scene-T.png(배치 T 글 중심)·scene-F.png(배치 F 평면 도식)·scene-R.png(3D 블록 + 이름표 + 관계선), rev.1 scene-A.png(배치 A)·scene-B.png(배치 D)·scene-C.png(배치 C)·scene-E.png(배치 E). 색 배분(먹색/크림 무대, 테라코타 하나, 정면 글자)은 일곱 장 모두 같고, 이름표는 rev.2 견본(도형 바로 옆, 같은 크기)을 따른다.\n- **장면마다 메모 0절 네 단계를 먼저 한다**: 한 줄 메시지 → 이름 붙은 항목(도형 수 = 항목 수) → 방식(T 글 중심 · A 인용 · C 터미널 · F 평면 도식 · B/D/E 3D 블록) → 연결 점검(모든 도형에 40px 이내 이름표·같은 data-target, 같은 집합의 개념은 도해 안에 같은 크기로, 가림 시험). 결과를 장면 파일 맨 위 // DESIGN: 줄에 남긴다. 3D 는 높이·부피·위치가 뜻을 가질 때만 쓴다. 구성표 '배치'가 auto 면 이 판단으로 고르고, 사람이 고른 값(★)은 따른다. 견본의 문구·수치는 '머신러닝 기초 1강' 예시이니 이 강의에서는 이 강의의 원문·대본 값으로 바꾼다.\n- 강의 이해: {lecture}/scenes.json(나레이션·on_screen·visual), {lecture}/source/source.md(원문), 있으면 {lecture}/lecture.json 의 brief(기획)를 읽고 메모 7절처럼 이 강의의 대상(표본·묶음·절차·원문 수치)을 블록 조합에 대응시킨다. 장 표지 = {opt.chapters}: on 이면 대본 흐름으로 3~6장을 정하고(구성표 '장' 열이 있으면 그 값) 같은 장의 장면은 같은 표지를 쓴다.\n- 현재 디렉터리 {work} 가 작업 폴더다. HyperFrames 프로젝트를 {work}/film 에 만든다 (없으면 npx hyperframes init film). 공용 파일을 복사해 고치지 않고 쓴다: cp -R {skill}/fonts film/assets/fonts · cp {skill}/reference/claude.css film/assets/claude.css · cp {skill}/reference/iso.js film/assets/iso.js. 블록·타일·바닥 판은 iso.js 의 view().block/tile/floor/shadow 로만 그린다(다각형 직접 작성 금지). 이름표 위치는 view().at(x,y,z), 블록 사이 관계선은 view().link(a,b). 평면 도식·글 중심 제목은 claude.css rev.2 절의 .flat/.range/.flat-link/.group-tag/.headline 을 쓴다. 구조·장면 파일 형식은 모션 연출 규칙(motion-rules.md)과 같은 폴더의 html-motion.md 를 참고한다.\n- 장면 = {lecture}/scenes.json 의 장면 1개씩 (같은 순서, 같은 id). 시작·길이는 {lecture}/build/audio/manifest.json 의 start·duration 을 그대로 쓴다. 장면 수도 manifest 와 같다. 제목·엔드카드 장면을 덧붙이지 않는다. 음성·음악은 컴포지션에 넣지 않는다 (6단계가 렌더 뒤 합친다).\n- 장면 파일 맨 위에 메모 11절의 const FX 묶음을 복사하되 FX.HI = \"{opt.hi}\" 로 바꾼다. 장면 코드 안에 숫자를 직접 쓰지 않는다.\n- 무대 = {opt.stage}. auto 면 구성표의 '무대' 열(dark/cream)을 따르고 같은 무대를 2~5장면 이어 쓴다. dark/cream 이면 모든 장면을 그 무대로.\n- 배치·카메라·전환은 구성표 값을 쓰되 메모 4~6절 값(이징·시간)을 따른다. 카메라는 still 기본, drift·focus 만 허용(팬·회전 금지). 전환은 디졸브 0.4초 기본, 무대가 바뀌면 반드시 디졸브, 컷은 장 첫 장면에만. 7초가 넘는 장면은 장면 안에서 단계를 한 번 이상 바꾼다(한 상태 ≤ 6초).\n- 고정 요소(장 표지·출처·자막)는 카메라 바깥. 자막 = {opt.captions}: on 이면 .caption 한 줄에 나레이션을 28자 이하 구절로 나눠 단어 시각에 맞춰 바꾼다. off 면 자막을 만들지 않고 작업 영역을 y 1000 까지 쓴다.\n- 색: 테라코타는 지금 말하는 대상 하나(+ 장 번호·화살표). 크림 위 테라코타 글자는 var(--hi-ink). 살구색은 인용·정의 카드 안 구절에만(.mark), 연녹색은 터미널의 ✓ 완료에만.\n- 데이터 수치·큰 수치는 원문·대본에 있는 값만 쓴다. 큰 개수는 높이 비례 기둥 + 라벨. 원문에 없는 숫자는 카운트업하지 않는다. 인용 카드 문장은 대본·원문 문장 그대로.\n- 사물 = {opt.objects}.\n  - blocks: 주제 사물을 블록 조합으로(표본 = 작은 큐브, 묶음 = 큐브 격자·번호 타일, 봉인 = paper 뚜껑 블록, 행위자 = 윗면 기호 큐브). 사람·얼굴·눈 있는 캐릭터는 그리지 않는다.\n  - local: 블록으로 그리기 어려운 사물만 objects.json 에 {\"style_note\": \"<메모 마지막 IMAGE_STYLE 줄>\", \"items\": [{\"subject\": \"<영어, 사물 묘사>\", \"out\": \"film/assets/<이름>.png\", \"seed\": N}]} 로 모아 {image_python} {tools}/sticker_local.py --batch objects.json 로 한 번에 만든다. 전체 4장 이하, 글자·사람 없는 것만. 블록 도해와 같은 영역에 겹치지 않는다.\n- 강조(메모 8절): 핵심 단어·원문 수치·결론을 말하는 순간을 장면 파일 맨 위 CUES 배열(text·start·end·level·target, 장면 로컬 초)에 모으고 L1~L3 예산을 지킨다. target 은 장면 안 실제 요소의 data-target 이름. 단어 시각 = {opt.word_timing}.\n  - transcribe: npx hyperframes transcribe {lecture}/build/audio/<id>.wav --language ko 의 단어 타임스탬프를 쓴다. 결과 파일은 {work} 안에만 둔다. 실패하면 estimate 로 바꾼다.\n  - estimate: 장면 길이 안에서 글자 수 비율로 추정하고 장면 파일에 // timing: estimated 를 남긴다.\n- 대본·나레이션 문구는 바꾸지 않는다. 고칠 점은 보고에 '대본 제안'으로만.\n- npx hyperframes check film 으로 오류를 고치고, npx hyperframes snapshot film 으로 장면마다 15·50·85% 시점을 보고 메모 10절 금지 패턴·12절 합격 조건(테라코타 하나, 블록은 iso.js 로만·바닥 판 위, 숫자 출처, 글자·자막 겹침, 한 상태 ≤ 6초, 무대 덩어리, DESIGN 줄, 도형마다 40px 이내 이름표, 도형 수 ≤ 항목 수, 방식 비율)을 확인해 고친다. 글자 상자는 getBoundingClientRect 로 화면 안·서로 겹치지 않는지 검사한다.\n- 유료 API·음악·효과음·이미지 생성 서비스는 쓰지 않는다. npx hyperframes render 는 실행하지 않는다 (렌더는 Studio 6단계가 한다).\n- 보고 끝에 메모 12절의 '장 표지 목록 · 무대 배분 · 방식 배분(3D/F/T/A/C) · 구성표 기본 배치에서 바꾼 장면 · 강조 큐 수 (L1/L2/L3) · 추정 타이밍 장면 수 · 화면에 쓴 원문 수치 목록' 한 줄을 더한다.",
   "bash": [
     "npx hyperframes init *",
     "npx --yes hyperframes init *",
@@ -173,7 +174,7 @@
   ],
   "plan": {
     "rows": "scenes",
-    "note": "먹색·크림 두 무대를 주제 단위로 오가며(같은 무대 2~5장면), 배치 A 카드 + 좌우 도해 · B 좌우 블록 비교 · C 표지 + 터미널 패널 · D 블록 기둥 + 큰 수치 · E 번호 타일 줄. 테라코타는 지금 말하는 대상 하나. 카메라는 거의 고정(still·drift·focus), 전환은 디졸브 0.4초 기본·무대가 바뀌면 디졸브·컷은 장 첫 장면만. 장 열을 비우면 대본 흐름으로 3~6장을 묶습니다. 강조 큐를 비우면 나레이션에서 골라 채웁니다.",
+    "note": "장면마다 뜻을 먼저 정하고(한 줄 메시지 · 이름 붙은 항목) 방식을 고릅니다 — T 글 중심 · F 평면 도식 · A 카드 · C 터미널 · B/D/E 3D 블록. '배치'를 auto 로 두면 제작 도구가 이 기준으로 고르고, 직접 고른 값은 그대로 따릅니다. 모든 도형에 이름표가 붙습니다. 먹색·크림 두 무대를 주제 단위로 오가며(같은 무대 2~5장면), 테라코타는 지금 말하는 대상 하나. 카메라는 거의 고정(still·drift·focus), 전환은 디졸브 0.4초 기본. 장 열을 비우면 대본 흐름으로 3~6장을 묶습니다. 강조 큐를 비우면 나레이션에서 골라 채웁니다.",
     "columns": [
       {
         "key": "shape",
@@ -182,31 +183,31 @@
         "choices": [
           [
             "axis",
-            "좌우 블록 비교 (일반 회색 / 지금 테라코타)"
+            "두 대상 비교"
           ],
           [
             "transform",
-            "카드 아래 상태 A → B"
+            "상태·정의 A → B"
           ],
           [
             "converge",
-            "작은 큐브가 기둥 하나로 + 큰 수치"
+            "여럿이 하나로 (+ 원문 수치)"
           ],
           [
             "stack",
-            "번호 타일이 대각선으로 놓임"
+            "항목·단계 나열"
           ],
           [
             "cycle",
-            "타일 고리 + 테라코타 화살표"
+            "두 상태·순환"
           ],
           [
             "checklist-terminal",
-            "터미널 패널 단계 목록"
+            "확인 순서 목록"
           ],
           [
             "source-figure",
-            "인용·정의 카드 + 구절 강조"
+            "인용·정의 카드"
           ]
         ],
         "default": "scene.shape"
@@ -217,12 +218,24 @@
         "type": "select",
         "choices": [
           [
+            "auto",
+            "auto 뜻으로 고름 (기본 · 메모 0절)"
+          ],
+          [
+            "T",
+            "T 글 중심 (제목 + 알약)"
+          ],
+          [
+            "F",
+            "F 평면 도식 (상자·범위·연결선)"
+          ],
+          [
             "A",
-            "A 카드 + 좌우 도해"
+            "A 카드 + 아래 도해"
           ],
           [
             "B",
-            "B 좌우 블록 비교"
+            "B 좌우 블록 비교 (3D)"
           ],
           [
             "C",
@@ -230,26 +243,21 @@
           ],
           [
             "D",
-            "D 블록 기둥 + 큰 수치"
+            "D 블록 기둥 + 큰 수치 (3D)"
           ],
           [
             "E",
-            "E 번호 타일 줄"
+            "E 번호 타일 줄 (3D)"
           ]
         ],
         "default": {
-          "first": "A",
+          "first": "auto",
           "from": "shape",
           "map": {
-            "axis": "B",
-            "transform": "A",
-            "converge": "D",
-            "stack": "E",
-            "cycle": "E",
             "checklist-terminal": "C",
             "source-figure": "A"
           },
-          "else": "A"
+          "else": "auto"
         }
       },
       {
@@ -357,7 +365,7 @@
       },
       {
         "key": "visual",
-        "label": "블록 도해",
+        "label": "도해 (항목 · 글/평면/블록)",
         "type": "text",
         "default": "scene.visual"
       },
@@ -371,6 +379,9 @@
     ]
   },
   "images": [
+    "{skill}/reference/scene-T.png",
+    "{skill}/reference/scene-F.png",
+    "{skill}/reference/scene-R.png",
     "{skill}/reference/scene-A.png",
     "{skill}/reference/scene-B.png",
     "{skill}/reference/scene-C.png",
