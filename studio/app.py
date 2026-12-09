@@ -20,6 +20,7 @@ Binds to 127.0.0.1 only.
 import argparse
 import datetime as dt
 import hashlib
+import io
 import json
 import mimetypes
 import os
@@ -32,6 +33,7 @@ import threading
 import time
 import urllib.request
 import uuid
+import zipfile
 from functools import lru_cache
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -341,6 +343,94 @@ def read_usage(slug: str, limit: int = 30) -> list[dict]:
     return rows[-limit:]
 
 
+# ---------------- 장면 제작 기록 (5단계 '장면 제작 기록' · 로그 내려받기) ----------------
+LOG_NAME_RE = re.compile(r"^(\d{8}-\d{6})-([a-z0-9-]+)\.log$")
+SCENE_LOG_KINDS = {"visuals": "장면 제작", "storyboard": "스토리보드", "snapshot": "미리보기(QA)", "check": "규칙 검사"}
+LOG_END_RE = re.compile(r"===== 작업 끝 · (성공|실패) \(종료 코드 (-?\d+)\) · (\d+)초")
+
+
+def _log_kind(kind: str) -> tuple[str, str]:
+    """'codex-visuals' -> ('visuals', 'codex'); 'snapshot' -> ('snapshot', '')."""
+    m = re.match(r"^(claude|codex)-(.+)$", kind)
+    return (m.group(2), m.group(1)) if m else (kind, "")
+
+
+def scene_logs(slug: str) -> list[dict]:
+    """5단계 작업(장면 제작·스토리보드·미리보기·규칙 검사) 로그 목록, 최신 순. 사용량은 usage.jsonl 에서
+    그 로그의 시작~다음 작업 시작 사이 같은 kind 행을 모은다 (강의당 작업은 한 번에 하나라 겹치지 않음)."""
+    folder = lecture_dir(slug) / "build" / "logs"
+    if not folder.exists():
+        return []
+    every = sorted((m.group(1), m.group(2), p) for p in folder.glob("*.log") if (m := LOG_NAME_RE.match(p.name)))
+    usage = []
+    f = folder / USAGE_FILE
+    if f.exists():
+        for line in f.read_text(encoding="utf-8", errors="replace").splitlines():
+            try:
+                usage.append(json.loads(line))
+            except ValueError:
+                pass
+    running = {Path(j["log"]).name for j in JOBS.values() if j["slug"] == slug and j["status"] == "running"}
+    out = []
+    for i, (stamp, kind, p) in enumerate(every):
+        base, provider = _log_kind(kind)
+        if base not in SCENE_LOG_KINDS:
+            continue
+        start = dt.datetime.strptime(stamp, "%Y%m%d-%H%M%S")
+        nxt = dt.datetime.strptime(every[i + 1][0], "%Y%m%d-%H%M%S") if i + 1 < len(every) else None
+        rows = [u for u in usage if u.get("kind") == kind and u.get("at")
+                and start.isoformat() <= u["at"] and (nxt is None or u["at"] < nxt.isoformat())]
+        text = p.read_text(encoding="utf-8", errors="replace")
+        end = LOG_END_RE.search(text)
+        if p.name in running:
+            result = "진행 중"
+        elif end:
+            result = "완료" if end.group(1) == "성공" else "실패"
+        elif re.search(r"에서 멈췄습니다|후처리 실패|준비 실패|실행 파일을 찾을 수 없습니다", text) or any(u.get("rc") or u.get("error") for u in rows):
+            result = "실패"
+        elif rows:
+            result = "완료"
+        else:
+            result = "기록 없음"
+        seconds = int(end.group(3)) if end else (sum(u.get("wall_seconds") or 0 for u in rows)
+                                                 or (round(p.stat().st_mtime - start.timestamp()) if p.name not in running else None) or None)
+        models = list(dict.fromkeys(u["model"] for u in rows if u.get("model")))
+        out.append({
+            "name": p.name, "at": start.strftime("%Y-%m-%d %H:%M:%S"), "kind": kind,
+            "label": SCENE_LOG_KINDS[base], "provider": provider or ("codex" if any(u.get("provider") == "codex" for u in rows) else ""),
+            "models": models, "steps": len(re.findall(r"^===== 묶음 \d+/\d+", text, re.M)) or 1,
+            "result": result, "seconds": seconds, "bytes": p.stat().st_size,
+            "tokens": sum(u.get("total_tokens") or 0 for u in rows) or None,
+            "cost_usd": round(sum(u.get("cost_usd") or 0 for u in rows), 4) or None,
+            "usage": rows,
+        })
+    return out[::-1]
+
+
+def scene_logs_zip(slug: str) -> bytes:
+    """5단계 작업 로그 전체 + 요약표(README.md) + 해당 사용량 행(usage.jsonl) 묶음."""
+    logs = scene_logs(slug)
+    if not logs:
+        raise FileNotFoundError("장면 제작 로그가 아직 없습니다")
+    folder = lecture_dir(slug) / "build" / "logs"
+    lines = [f"# 장면 제작 기록 — {slug}", "", f"내려받은 시각: {time.strftime('%Y-%m-%d %H:%M:%S')} · 작업 {len(logs)}건", "",
+             "| 시작 | 작업 | 도구·모델 | 묶음 | 결과 | 소요 | 토큰 | 비용(USD) | 로그 파일 |",
+             "|---|---|---|---|---|---|---|---|---|"]
+    for g in logs:
+        tool = " · ".join(filter(None, [g["provider"], ", ".join(g["models"])])) or "-"
+        lines.append(f"| {g['at']} | {g['label']} | {tool} | {g['steps']} | {g['result']} | "
+                     f"{str(g['seconds']) + '초' if g['seconds'] else '-'} | {g['tokens'] or '-'} | {g['cost_usd'] or '-'} | logs/{g['name']} |")
+    lines += ["", "- 로그 파일 첫 줄은 작업 종류·시작 시각, 마지막 줄은 결과·소요 시간입니다 (2026-12-09 이전 로그엔 없음 — 소요 시간은 파일 수정 시각으로 추정).",
+              "- 묶음 제작은 `===== 묶음 i/n =====` 줄로 나뉩니다. 묶음별 토큰은 usage.jsonl 에 있습니다."]
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("README.md", "\n".join(lines) + "\n")
+        z.writestr("usage.jsonl", "".join(json.dumps(u, ensure_ascii=False) + "\n" for g in logs[::-1] for u in g["usage"]))
+        for g in logs:
+            z.write(folder / g["name"], f"logs/{g['name']}")
+    return buf.getvalue()
+
+
 def run_job(slug: str, kind: str, cmd: list[str], cwd: Path, after=None, meta: dict | None = None,
             steps: list[dict] | None = None) -> str:
     """steps: [{"label", "cmd", "after"?}] run in order in one job (묶음 제작). A step's own `after`
@@ -375,7 +465,10 @@ def run_job(slug: str, kind: str, cmd: list[str], cwd: Path, after=None, meta: d
             env.pop(k, None)
         rc = 0
         usage_log = log.parent / USAGE_FILE
+        started = time.time()
         with open(log, "w", encoding="utf-8", errors="replace") as f:
+            f.write(f"# Lecture Studio 작업 기록 · {kind} · {slug} · 시작 {time.strftime('%Y-%m-%d %H:%M:%S')}"
+                    f"{' · ' + str(len(steps)) + '개 묶음' if len(steps) > 1 else ''}\n")
             for i, step in enumerate(steps, 1):
                 JOBS[job_id].update(step=i, step_label=step["label"])
                 if callable(step["cmd"]):
@@ -431,6 +524,12 @@ def run_job(slug: str, kind: str, cmd: list[str], cwd: Path, after=None, meta: d
                 with open(log, "a", encoding="utf-8") as f:
                     f.write(f"\n후처리 실패: {e}\n")
                 rc = 1
+        try:   # 끝 줄 — 내려받은 로그만 봐도 결과·소요 시간을 알 수 있게 (scene_logs 가 읽는다)
+            with open(log, "a", encoding="utf-8") as f:
+                f.write(f"\n===== 작업 끝 · {'성공' if rc == 0 else '실패'} (종료 코드 {rc}) · "
+                        f"{round(time.time() - started)}초 · {time.strftime('%Y-%m-%d %H:%M:%S')} =====\n")
+        except OSError:
+            pass
         JOBS[job_id]["status"] = "done" if rc == 0 else "failed"
         JOBS[job_id]["ended"] = time.time()
 
@@ -2723,7 +2822,7 @@ def lecture_view(slug: str) -> dict:
         visuals_prompt = prompt_style(slug, st, style, opts)
     running = [job_view(j) for j in JOBS.values() if j["slug"] == slug and j["status"] == "running"]
     return {
-        "series": series_guide(st.get("series_guide")), "series_library": load_series_library(), "usage": read_usage(slug),
+        "series": series_guide(st.get("series_guide")), "series_library": load_series_library(), "usage": read_usage(slug), "scene_logs": [{k: v for k, v in g.items() if k != "usage"} for g in scene_logs(slug)],
         "state": st, "stages": STAGES, "publish_checks": PUBLISH_CHECKS,
         "sources": sorted(p.name for p in SOURCES.glob("*") if p.is_file() and not p.name.startswith(".")),
         "source_preview": src.read_text(encoding="utf-8")[:6000] if src.exists() else "",
@@ -3859,6 +3958,18 @@ class Handler(BaseHTTPRequestHandler):
                 self.wfile.write(chunk)
                 remaining -= len(chunk)
 
+    def send_download(self, data: bytes, filename: str, ctype: str = "application/octet-stream"):
+        """첨부 파일로 내려보낸다 — 한글 파일 이름은 RFC 5987 (filename*) 로."""
+        from urllib.parse import quote
+        ascii_name = re.sub(r"[^A-Za-z0-9._-]", "_", filename) or "download"
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Disposition", f"attachment; filename=\"{ascii_name}\"; filename*=UTF-8''{quote(filename)}")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
+
     def body(self) -> dict:
         n = int(self.headers.get("Content-Length") or 0)
         return json.loads(self.rfile.read(n).decode("utf-8")) if n else {}
@@ -3920,6 +4031,22 @@ class Handler(BaseHTTPRequestHandler):
                 if not ok:
                     raise ValueError("bad path")
                 return self.send_file(VOICES_DIR.joinpath(*[Path(x).name for x in parts[1:]]))
+            if parts[:2] == ["api", "jobs"] and len(parts) == 4 and parts[3] == "log":   # 작업 창 '로그 받기'
+                job = JOBS.get(parts[2])
+                if not job or not Path(job["log"]).exists():
+                    raise FileNotFoundError("작업 로그")
+                name = f"{job['slug'] if job['slug'] != STUDIO_SLUG else 'studio'}-{Path(job['log']).name}"
+                return self.send_download(Path(job["log"]).read_bytes(), name, "text/plain; charset=utf-8")
+            if len(parts) == 5 and parts[:2] == ["api", "lectures"] and parts[3] == "logs":   # 로그 한 건
+                if not LOG_NAME_RE.match(parts[4]):
+                    raise ValueError("bad log name")
+                f = lecture_dir(parts[2]) / "build" / "logs" / parts[4]
+                if not f.is_file():
+                    raise FileNotFoundError(parts[4])
+                return self.send_download(f.read_bytes(), f"{parts[2]}-{parts[4]}", "text/plain; charset=utf-8")
+            if len(parts) == 4 and parts[:2] == ["api", "lectures"] and parts[3] == "scene-logs.zip":
+                return self.send_download(scene_logs_zip(parts[2]), f"{parts[2]}-장면제작기록-{time.strftime('%Y%m%d-%H%M')}.zip",
+                                          "application/zip")
             if parts[:2] == ["api", "jobs"] and len(parts) == 3:
                 job = JOBS.get(parts[2])
                 return self.send_json(job_view(job) if job else {"error": "no job"},

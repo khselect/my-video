@@ -5,6 +5,7 @@
 
 | 기능 | 상태 | 핵심 파일 |
 |---|---|---|
+| [장면 제작 기록 내려받기](#장면-제작-기록-내려받기-2026-12-09) | 완료 (실제 QA 작업·브라우저 다운로드로 확인) | `studio/app.py` `scene_logs()`·`scene_logs_zip()`, `index.html` `sceneLogBox()` |
 | [참고 영상 분석 통합](#참고-영상-분석-통합--측정--해석--가이드-카드--강의-카드-초안-2026-12-09) | 완료 (Codex·Claude 실제 실행) | `tools/ref_measure.py`, `studio/app.py` `analyze_ref`·`card_draft_job` |
 | [5단계 스타일 카드 목록 3칸 배치](#5단계-스타일-카드-목록-3칸-배치-2026-12-09) | 완료 (1600·1000px 화면 확인) | `studio/index.html` `styleGroups()` |
 | [검사업무시스템 고도화 실사례 장면](#검사업무시스템-고도화-실사례-장면-2026-11-26) | 7장면 제작 · Chrome 정지 프레임 검수 | 강의 `storyboard.md`, `source/html-motion/`, `compositions/` |
@@ -207,6 +208,7 @@
 | 내장 화자만으로는 굵은 목소리가 안 나옴 (말투 지시로 223→185Hz가 한계) | VoiceDesign으로 설명→후보(116Hz 등)를 만들고, 한 후보를 Base 복제 프로필로 굳혀 장면마다 같은 목소리 유지 |
 | 같은 참고 영상을 Codex로 분석하면 스크린샷을 못 봄 (2026-12-09) | `make_brief` 가 그림을 `--image` 로 넘기지 않았고 WebFetch 도 Codex 에 없음 → 그림은 `analysis_images()` 로 두 도구에 같은 목록, 링크 정보는 Studio 가 미리 받아 파일로 |
 | 스타일 메모가 측정 숫자를 못 봄 (2026-12-09) | 메모가 측정보다 먼저 끝남 → 측정·해석을 한 작업의 연속 단계로, 늦은 단계 명령은 실행 직전에 만듦 (`run_job` 함수형 cmd), 오래된 메모는 `brief_stale` 경고 |
+| `curl localhost:8765`가 Studio가 아닌 404(`SimpleHTTP`)를 돌려줌 (2026-12-09) | 11월 30일부터 떠 있던 `python3 -m http.server 8765`가 IPv6 `*:8765`를 잡고 있고, Studio는 `127.0.0.1:8765`만 듣는다. `localhost`가 `::1`로 먼저 풀려 엉뚱한 서버로 간다 | 확인·자동화는 `127.0.0.1:8765`로 한다. 남은 http.server는 `lsof -nP -iTCP:8765 -sTCP:LISTEN`으로 찾아 끈다 |
 
 ### 남은 일
 
@@ -1086,6 +1088,34 @@ v.3 카드에 CUES 텍스트 안전 앵커와 이미지·모션 충돌 검수가
 - 프롬프트 빈칸 0개, 카드 설치 상태와 이름이 v.3.1인 것도 확인했다.
 
 **남은 일**: 6단계에서 '머신러닝 기초 1강'을 다시 렌더해야 수정이 영상에 반영된다. 다음 블랙 제작부터는 카드 규칙으로 처음부터 대상 추적이 적용된다.
+
+## 장면 제작 기록 내려받기 (2026-12-09)
+
+**왜**: 장면 제작 로그는 `build/logs/<시각>-<kind>.log`로 남았지만 Studio에서는 진행 창의 마지막 12,000자만 볼 수 있었다. 작업이 끝나면 다시 찾을 방법이 없었고, 묶음 제작이 어디서 멈췄는지나 Codex·Claude 출력을 나중에 비교하려면 폴더를 직접 열어야 했다.
+
+**무엇을**
+- `run_job`: 로그 첫 줄에 `# Lecture Studio 작업 기록 · kind · 강의 · 시작 시각 · n개 묶음`, 마지막 줄에 `===== 작업 끝 · 성공/실패 (종료 코드) · n초 · 끝난 시각 =====`을 적는다. 모든 작업에 해당한다.
+- `scene_logs(slug)`: 5단계 작업(`*-visuals`·`*-storyboard`·`snapshot`·`check`) 로그 목록을 만든다.
+  - 결과는 끝 줄로 판정한다. 이전 로그는 실패 문구와 usage 행의 rc로 판정하고, 둘 다 없으면 '기록 없음'으로 둔다.
+  - 사용량은 `usage.jsonl`에서 그 로그 시작부터 다음 작업 시작 전까지, 같은 kind인 행을 모은다. 강의당 작업이 한 번에 하나라 겹치지 않는다.
+- `lecture_view`에 `scene_logs`를 추가했다.
+- 라우트
+  - `GET /api/lectures/<slug>/logs/<name>`: 로그 한 건을 첨부로 내려보낸다. 이름은 `LOG_NAME_RE`로 검사한다.
+  - `GET /api/lectures/<slug>/scene-logs.zip`: 로그 전부와 `README.md` 요약표, 해당 `usage.jsonl` 행을 묶는다.
+  - `GET /api/jobs/<id>/log`: 진행 창의 '로그 받기'.
+  - 한글 파일 이름은 `send_download`에서 RFC 5987 `filename*`로 보낸다.
+- 화면: 5단계 '제작 사용량' 아래에 **장면 제작 기록** 접이식 표를 두고, 진행 창에 **로그 받기 (.log)** 를 추가했다.
+
+**검증**
+- '머신러닝 기초 1강'에서 미리보기(QA) 작업을 실제로 실행했다. 로그 머리 줄과 끝 줄(`성공 … 38초`)이 기록됐고, 목록에 `완료 38초`로 나왔다.
+- 이전 codex-visuals 로그(6묶음)는 usage 행으로 `완료 · 986초 · 304k 토큰 · gpt-6.2-sol, gpt-6.2-astra`로 판정됐다.
+- zip은 `README.md`·`usage.jsonl`·`logs/…`로 구성됐다. 진행 창 다운로드의 `Content-Disposition`에 한글 이름이 들어가는 것도 확인했다.
+- 경로 조작(`..%2Fx.log`)은 404로 막혔다.
+- Chromium에서 5단계 표가 보였고, '전체 받기'를 누르면 `머신러닝 기초 1강-장면제작기록-….zip`이 내려받아졌다. 콘솔 오류는 없었다.
+
+**핵심 파일**: `studio/app.py` (`scene_logs`, `scene_logs_zip`, `send_download`, `run_job` 머리·끝 줄), `studio/index.html` (`sceneLogBox`, `#jobLogDl`), `docs/USAGE.md`, `docs/images/studio/5b-scene-logs.png`
+
+**남은 일**: 4·6·7단계 작업 로그는 진행 창의 '로그 받기'로만 받을 수 있다. 단계별 목록이 필요해지면 `SCENE_LOG_KINDS`처럼 kind 묶음을 추가한다.
 
 ## 참고 영상 분석 통합 — 측정 + 해석 + 가이드 카드 + 강의 카드 초안 (2026-12-09)
 
