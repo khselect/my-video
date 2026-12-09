@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- 클로드 스타일 · 배치 E (먹색 무대: 대각선으로 이어진 번호 타일 + 오른쪽 라벨) — L1 순간.
+     '머신러닝 기초 1강' s25–s28: 다섯 폴드 중 지금 검증을 맡은 3번만 테라코타로 솟는다. 시험 몫은 따로 봉인. -->
+<html lang="ko"><head><meta charset="utf-8"><title>클로드 스타일 · 배치 E</title>
+<link rel="stylesheet" href="claude.css"><script src="iso.js"></script>
+<style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden}</style></head>
+<body><div class="stage dark" id="s">
+  <div class="chapter"><span class="no">2</span><span class="name">교차검증</span><span class="sub">다섯 폴드</span></div>
+  <div id="iso"></div>
+  <p class="axis-label" style="left:1330px;top:300px;font-size:34px;color:#F4F0ED">폴드 = 나눈 묶음</p>
+  <span class="pill hi" style="left:1150px;top:430px">지금 검증</span>
+  <span class="pill small" style="left:1330px;top:330px;display:none"></span>
+  <p class="axis-label" style="left:610px;top:760px">나머지 네 묶음 = 훈련</p>
+  <span class="pill" style="left:200px;top:830px">시험 몫 · 봉인</span>
+  <p class="caption">다음에는 다른 묶음을 빼 둡니다</p>
+</div>
+<script>
+const v = Iso.view({ox: 640, oy: 270, u: 110});
+let g = v.floor(-.6, -.6, 6.2, 2.4, 'dark');
+const steps = [[0, 1, '1'], [1.1, .9, '2'], [2.2, .8, '3'], [3.3, .7, '4'], [4.4, .6, '5']];
+steps.forEach(([x, y, n]) => { g += n === '3' ? v.block(x, y - .6, 1, 1, .9, 'terra') + v.faceText(x + .5, y - .1, .9, n, 46, '#201F1D') : v.tile(x, y, n, 'stone'); });
+const t = Iso.view({ox: 330, oy: 640, u: 110});
+g += t.floor(-.4, -.4, 1.8, 1.8, 'dark') + t.block(0, 0, 1, 1, .8, 'stone') + t.block(-.08, -.08, 1.16, 1.16, .14, 'paper').replace('<g ', '<g transform="translate(0,-88)" ');
+document.getElementById('iso').innerHTML = Iso.svg(g);
+</script></body></html>

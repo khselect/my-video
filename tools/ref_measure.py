@@ -247,6 +247,75 @@ def cuts_sheet(path: Path, out: Path, trans: list[dict], fps: float, offset: flo
                     "-frames:v", "1", str(out)], capture_output=True)
 
 
+KEY_N = 8                  # key frames handed to the analysis step (Claude·Codex see the same 8 images)
+BIG_CHANGE = 100.0         # transition strength above this = most of the screen changed (background / stage swap)
+
+
+def key_frame_times(rgb: np.ndarray, sh: list[dict], fps: float, seconds: float, n: int = KEY_N) -> list[dict]:
+    """Pick n representative moments: one candidate per shot (60% into it, after entrances settle), then
+    farthest-point sampling on the 96x54 colour frames so different looks (stages, layouts) each get a frame,
+    nudged towards longer shots. Short videos fall back to evenly spaced moments. Returns n, or fewer when
+    the remaining frames all look alike (a still video)."""
+    last = len(rgb) - 1
+    if last < 0:
+        return []
+    cands = [{"t": s["start"] + s["seconds"] * 0.6, "shot": s["seconds"]} for s in sh if s["seconds"] >= 0.8]
+    have = {round(c["t"]) for c in cands}
+    for k in range(n):
+        t = (k + 0.5) / n * seconds
+        if round(t) not in have:
+            cands.append({"t": t, "shot": 0.0})
+    for c in cands:
+        c["i"] = min(last, int(c["t"] * fps))
+    feats = np.stack([rgb[c["i"]].astype(np.float32) for c in cands])
+    weight = 1 + 0.15 * np.log1p([c["shot"] for c in cands])
+    chosen = [int(np.argmax([c["shot"] for c in cands]))]
+    gap = np.abs(feats - feats[chosen[0]]).mean(axis=(1, 2, 3))
+    while len(chosen) < min(n, len(cands)):
+        j = int(np.argmax(gap * weight))
+        if gap[j] <= 0:        # every remaining frame looks like one already picked (a still video)
+            break
+        chosen.append(j)
+        gap = np.minimum(gap, np.abs(feats - feats[j]).mean(axis=(1, 2, 3)))
+        gap[chosen] = -1
+    picked = sorted({cands[j]["t"] for j in chosen})
+    return [{"t": round(t, 2), "shot": next(c["shot"] for c in cands if c["t"] == t)} for t in picked]
+
+
+def key_frames(path: Path, out: Path, keys: list[dict], offset: float) -> list[dict]:
+    """Write frames/f01.jpg … (1280 wide) for the chosen moments; returns [{file, t, shot}]."""
+    out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob("f*.jpg"):
+        old.unlink()
+    made = []
+    for n, k in enumerate(keys, 1):
+        f = out / f"f{n:02d}.jpg"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{offset + k['t']:.3f}", "-i", str(path),
+                        "-frames:v", "1", "-vf", "scale=1280:-2", "-q:v", "3", str(f)], capture_output=True)
+        if f.is_file():
+            made.append({"file": f.name, "t": k["t"], "shot": k["shot"]})
+    (out / "frames.json").write_text(json.dumps(made, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return made
+
+
+def digest_md(s: dict) -> str:
+    """The few numbers a scene prompt needs (spec.md keeps the full tables for people and the analysis step)."""
+    a, c, m, sh = s["animation"], s.get("colour", {}), s["motion"], s["shot_seconds"]
+    big = [t for t in s["transitions"] if t["strength"] >= BIG_CHANGE]
+    kinds = ", ".join(f"{KIND_KO[k].split('(')[0]} {v}" for k, v in s["transition_kinds"].items() if v)
+    L = ["측정 요약 (tools/ref_measure.py)",
+         f"- 길이 {s['range']['seconds']:g}초 · 전환 분당 {s['transitions_per_minute']} ({kinds or '없음'}) · "
+         f"한 화면 길이 중앙값 {sh.get('median', 0)}초 · 평균 {sh.get('mean', 0)}초 · 최장 {sh.get('max', 0)}초",
+         f"- 화면 전체가 바뀌는 큰 전환(세기 {BIG_CHANGE:g} 이상) {len(big)}회" + (" — 바탕·무대 교체로 추정" if big else ""),
+         f"- 움직임: {a['note']}" + (f" · 실효 {a['effective_fps']}fps" if a.get("effective_fps") else "") +
+         f" · 움직임 양 평균 {m.get('mean')} · 상위10% {m.get('p90')} · 그레인 {s['still_jitter']['level']}",
+         f"- 엔딩: " + ("검은 화면으로 페이드" if s["ending"]["fades_to_black"] else f"마지막 밝기 {s['ending']['last_luma']}")]
+    if c:
+        L.append("- 대표 팔레트: " + " ".join(f"{p['hex']} {p['share'] * 100:.0f}%" for p in c["palette"]) +
+                 f" · 채도 {c['saturation']} · 어두운 비율 {c['dark_ratio']}")
+    return "\n".join(L) + "\n"
+
+
 def _ff(path, start, dur, vf, out):
     cmd = ["ffmpeg", "-v", "error", "-y"]
     if start is not None:
@@ -275,9 +344,10 @@ def measure(video: Path, rng: str | None = None, out: Path | None = None, sheets
     dc = np.concatenate([[np.nan], np.abs(np.diff(rgb, axis=0)).mean(axis=(1, 2, 3))])
     lag = max(2, int(round(src_fps / 4)))
     dk = np.concatenate([[np.nan] * lag, np.abs(rgb[lag:] - rgb[:-lag]).mean(axis=(1, 2, 3))])
-    del rgb
     trans = transitions(dc, luma, src_fps, dk, lag)
     sh = shots(trans, seconds)
+    keys = key_frame_times(rgb, sh, src_fps, seconds) if sheets and out else []
+    del rgb
     mt = motion_table(d, src_fps)
     tail_n = int(2 * src_fps)
     tail = np.nan_to_num(d[-tail_n:])
@@ -307,9 +377,12 @@ def measure(video: Path, rng: str | None = None, out: Path | None = None, sheets
         out.mkdir(parents=True, exist_ok=True)
         (out / "spec.json").write_text(json.dumps(spec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         (out / "spec.md").write_text(spec_md(spec), encoding="utf-8")
+        (out / "digest.md").write_text(digest_md(spec), encoding="utf-8")
         if sheets:
             contact_sheet(video, out / "contact.jpg", start, dur, seconds)
             cuts_sheet(video, out / "cuts.jpg", trans, src_fps, start or 0.0)
+            spec["key_frames"] = key_frames(video, out / "frames", keys, start or 0.0)
+            (out / "spec.json").write_text(json.dumps(spec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return spec
 
 

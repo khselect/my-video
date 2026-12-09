@@ -1,0 +1,73 @@
+/* 클로드 스타일 — 공용 부품. film/assets/claude.css 로 복사해 고치지 않고 쓴다(장면별 값은 장면 파일의 <style>에서 덮어쓴다).
+   무대: .stage.dark(먹색) / .stage.cream(크림). 부품: .chapter .source .pill .quote .term .bignum .caption .axis-label .arrow */
+@font-face { font-family: Pretendard; src: url("fonts/Pretendard-Regular.woff2") format("woff2"); font-weight: 400 600; }
+@font-face { font-family: Pretendard; src: url("fonts/Pretendard-Bold.woff2") format("woff2"); font-weight: 700 800; }
+@font-face { font-family: Pretendard; src: url("fonts/Pretendard-Black.woff2") format("woff2"); font-weight: 900; }
+
+:root {
+  --dark: #0C0C0E; --dark-2: #1D1D20; --dark-line: #2A2A2F;
+  --cream: #E8E3DD; --cream-2: #F4F0ED; --paper: #F8F6F2; --stone: #C2B9B4;
+  --hi: #DD805C;          /* 테라코타: 블록 면·알약·화살표·먹색 위 글자 */
+  --hi-ink: #B85A38;      /* 크림 위 테라코타 글자(굵은 40px 이상) */
+  --peach: #F0CFC3;       /* 구절 뒤 색면 */
+  --ok: #9BC9A5;          /* 터미널의 완료 체크만 */
+  --ink: #201F1D; --ink-sub: #605A54;      /* 크림 위 글자 */
+  --snow: #F4F0ED; --snow-sub: #9A948E;    /* 먹색 위 글자 */
+}
+* { box-sizing: border-box; }
+.stage { position: absolute; inset: 0; overflow: hidden; font-family: Pretendard, 'Apple SD Gothic Neo', sans-serif; }
+.stage.dark { background: var(--dark); color: var(--snow); --fg: var(--snow); --fg-sub: var(--snow-sub); --pill-bg: var(--dark-2); --pill-line: var(--dark-line); --hi-text: var(--hi); }
+.stage.cream { background: var(--cream); color: var(--ink); --fg: var(--ink); --fg-sub: var(--ink-sub); --pill-bg: var(--paper); --pill-line: #DDD5CD; --hi-text: var(--hi-ink); }
+.stage p, .stage h1, .stage h2 { margin: 0; }
+.iso { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+
+/* 장 표지 (왼쪽 위, 카메라 바깥) */
+.chapter { position: absolute; left: 48px; top: 40px; display: flex; align-items: center; gap: 16px; }
+.chapter .no { width: 56px; height: 56px; border-radius: 12px; background: var(--hi); color: var(--ink); display: grid; place-items: center; font-size: 30px; font-weight: 900; }
+.chapter .name { font-size: 32px; font-weight: 800; color: var(--fg); }
+.chapter .sub { font-size: 24px; font-weight: 600; color: var(--fg-sub); border: 2px solid var(--pill-line); border-radius: 10px; padding: 4px 12px; }
+/* 출처 표기 (오른쪽 위, 원문 인용이 있을 때만) */
+.source { position: absolute; right: 56px; top: 52px; font-size: 22px; font-weight: 600; color: var(--fg-sub); }
+
+/* 알약 라벨: 기본(무대색) · .hi(테라코타 면 + 먹색 글자) */
+.pill { position: absolute; display: inline-flex; align-items: center; gap: 10px; height: 76px; padding: 0 30px; border-radius: 14px;
+  background: var(--pill-bg); border: 2px solid var(--pill-line); color: var(--fg); font-size: 36px; font-weight: 800; white-space: nowrap; }
+.pill.hi { background: var(--hi); border-color: var(--hi); color: var(--ink); }
+.pill.small { height: 52px; padding: 0 18px; font-size: 26px; border-radius: 10px; }
+.pill .kick { display: block; font-size: 20px; font-weight: 700; opacity: .75; }
+
+/* 인용·정의 카드: 따뜻한 흰 카드, 넓고 흐린 그림자, 구절 강조 */
+.quote { position: absolute; left: 250px; top: 36px; width: 1420px; padding: 34px 48px 38px; border-radius: 22px; background: var(--paper); color: var(--ink);
+  box-shadow: 0 14px 36px rgb(50 38 28 / 16%); }
+.quote .meta { display: flex; justify-content: space-between; font-size: 24px; font-weight: 600; color: var(--ink-sub); margin-bottom: 14px; }
+.quote .meta b { display: inline-grid; place-items: center; width: 30px; height: 30px; margin-right: 10px; border-radius: 6px; background: var(--ink); color: var(--paper); font-size: 17px; }
+.quote h2 { font-size: 46px; font-weight: 900; letter-spacing: -.02em; margin-bottom: 10px; }
+.quote p { font-size: 40px; line-height: 1.45; font-weight: 500; }
+.mark { background: linear-gradient(var(--peach), var(--peach)) no-repeat 0 0 / var(--sweep, 100%) 100%; padding: 0 .12em; border-radius: .1em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+/* 어두운 터미널 패널: 현재 행만 테라코타 굵게, 끝난 행 회색 + 연녹 체크 */
+.term { position: absolute; left: 120px; top: 260px; width: 1680px; border-radius: 22px; background: #141417; color: var(--snow);
+  box-shadow: 0 18px 44px rgb(20 14 10 / 28%); overflow: hidden; }
+.term .bar { display: flex; align-items: center; gap: 10px; height: 64px; padding: 0 28px; border-bottom: 1px solid #26262B; font-size: 24px; font-weight: 700; color: var(--snow-sub); }
+.term .bar i { width: 14px; height: 14px; border-radius: 50%; background: #3A3A40; }
+.term .bar span { margin-left: 14px; }
+.term .body { padding: 28px 44px 36px; }
+.term .ask { border: 2px solid #2C2C32; border-radius: 12px; padding: 18px 24px; font-size: 32px; font-weight: 600; margin-bottom: 22px; }
+.term .row { display: flex; align-items: baseline; gap: 26px; font-size: 36px; line-height: 1.75; color: var(--snow-sub); font-weight: 500; }
+.term .row .n { width: 40px; }
+.term .row .done { margin-left: auto; color: var(--ok); font-weight: 700; font-size: 32px; }
+.term .row.now { color: var(--hi); font-weight: 800; }
+
+/* 큰 수치 (원문 숫자만) */
+.bignum { position: absolute; font-size: 200px; font-weight: 900; letter-spacing: -.05em; line-height: .9; color: var(--hi-text); }
+.bignum small { font-size: .32em; letter-spacing: -.01em; margin-left: 8px; }
+.bignum-note { position: absolute; font-size: 30px; font-weight: 700; color: var(--fg-sub); }
+
+/* 축·바닥 라벨, 화살표 */
+.axis-label { position: absolute; font-size: 28px; font-weight: 700; color: var(--fg-sub); white-space: nowrap; }
+.arrow path { fill: none; stroke: var(--hi); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.arrow.quiet path { stroke: #6B4A3E; }
+
+/* 자막 (아래 가운데, 한 줄) */
+.caption { position: absolute; left: 160px; right: 160px; top: 990px; text-align: center; font-size: 34px; font-weight: 700; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

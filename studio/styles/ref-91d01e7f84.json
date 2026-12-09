@@ -1,0 +1,388 @@
+{
+  "id": "ref-91d01e7f84",
+  "name": "클로드 쓰는데 아직 AI 에이전트 제대로 모르신다면 화면 연출 (초안)",
+  "category": "lecture",
+  "kind": "강의 모션그래픽 · 1920×1080 · 길이 = 나레이션 · 먹빛·크림 두 무대 · 아이소메트릭 블록 · 원문 카드",
+  "summary": "거의 검은 먹빛 무대(개념 설명)와 따뜻한 크림 무대(실습·도구 사용)를 단원마다 통째로 바꾸고, 채도 있는 색은 주황 하나만 지금 말하는 대상에 쓴다. 3톤 평면 음영 아이소메트릭 블록·판 위 아이콘 타일·세리프 원문 카드(연분홍 형광 칠)·터미널 창·연표로 개념을 '쌓아' 보여 주고, 장면은 0.4초 디졸브로 조용히 넘긴다. 왼쪽 위 단원 배지와 아래 한 줄 자막이 있다. 참고 영상(765.8초) 측정·분석에서 만든 카드.",
+  "skill_dir": "video-skills/ref-91d01e7f84",
+  "engine": "skill",
+  "narration": "overlay",
+  "fit": [
+    "AI·소프트웨어 개념 해설",
+    "원문 인용·정의가 있는 강의",
+    "개념 설명 + 도구 실습이 섞인 강의",
+    "둘·셋 비교 (기존 vs 새 방식)",
+    "연도·발전 순서 정리"
+  ],
+  "cautions": [
+    "참고 영상 측정값(전환 분당 10.5회·디졸브 82%·샷 중앙값 4.37초)과 스크린샷 분석으로 만든 카드입니다. 근거 문서는 video-skills/ref-91d01e7f84/source/ 에 있고, (설계) 표시 값은 시작값이라 6단계 검수로 조정하세요.",
+    "참고 영상의 눈 달린 블록 마스코트·출처 로고·글 제목·인용문·터미널 명령·단원 이름·번호 체계·수치는 원본 채널 고유 요소라 쓰지 않습니다. 행위자는 눈 없는 주황 큐브나 라벨 알약으로 그립니다.",
+    "주황(#DE7A5A)은 크림 바탕 대비가 2.3 : 1 이라 크림 위 주황 글자는 짙은 #9C4A2B, 주황 알약 안 글자는 먹색입니다. 강조색을 바꾸면 이 대비를 다시 확인하세요.",
+    "사람·캐릭터·사진·일러스트 그림을 쓰지 않는 스타일이라 이미지 생성 단계가 없습니다. 모든 사물은 블록·타일·카드·선으로 그립니다.",
+    "화면 좌표가 1920×1080 기준이라 해상도는 1080p 고정입니다.",
+    "단어 시각을 'npx hyperframes transcribe'로 얻을 때 처음 한 번 음성 인식 모델을 내려받을 수 있습니다(인터넷 필요). 실패하면 글자 수 비율로 추정합니다.",
+    "원문·대본에 없는 숫자·연도·인용문은 화면에 쓰지 않습니다.",
+    "음성·음악은 6단계 렌더 뒤에 합쳐집니다.",
+    "원문 카드 세리프는 이 PC의 한글 명조(AppleMyungjo 등)에 기댑니다. 다른 PC에서 렌더하면 세리프가 바뀔 수 있습니다."
+  ],
+  "options": [
+    {
+      "key": "hi",
+      "label": "강조색 (주황)",
+      "type": "color",
+      "default": "#DE7A5A",
+      "help": "지금 말하는 대상 하나·단원 배지·경로 선·결론 알약에 쓰는 유일한 채도 색. 먹빛 바탕 대비 6.6 : 1. 크림 위 글자는 짙은 #9C4A2B 를 씁니다."
+    },
+    {
+      "key": "captions",
+      "label": "자막",
+      "type": "select",
+      "default": "on",
+      "choices": [
+        [
+          "on",
+          "아래 가운데 한 줄 자막 (기본 · 34px, 배경 상자 없음)"
+        ],
+        [
+          "off",
+          "자막 없음"
+        ]
+      ],
+      "help": "켜면 나레이션을 한 줄 구절로 나눠 단어 시각에 맞춰 바꿉니다. 끄면 작업 영역을 아래까지 씁니다."
+    },
+    {
+      "key": "stage",
+      "label": "무대",
+      "type": "select",
+      "default": "auto",
+      "choices": [
+        [
+          "auto",
+          "단원마다 먹빛(개념)·크림(실습)을 바꿈 (기본 · 구성표 '무대' 열)"
+        ],
+        [
+          "dark",
+          "먹빛만"
+        ],
+        [
+          "cream",
+          "크림만"
+        ]
+      ],
+      "help": "auto 면 한 단원 안에서는 바탕 하나, 무대 교체는 단원 경계에서만 합니다."
+    },
+    {
+      "key": "chapters",
+      "label": "단원 배지·표지",
+      "type": "select",
+      "default": "on",
+      "choices": [
+        [
+          "on",
+          "왼쪽 위 주황 번호 배지 + 단원 이름, 단원 첫 장면에 표지 (기본)"
+        ],
+        [
+          "off",
+          "끔"
+        ]
+      ],
+      "help": "강의를 대본 흐름으로 단원으로 묶습니다. 구성표의 '단원' 열이 있으면 그 값을 씁니다."
+    },
+    {
+      "key": "source_line",
+      "label": "출처 줄",
+      "type": "select",
+      "default": "on",
+      "choices": [
+        [
+          "on",
+          "원문을 인용하는 장면에만 오른쪽 위 '• 출처 · 제목 · 날짜' (기본)"
+        ],
+        [
+          "off",
+          "끔"
+        ]
+      ],
+      "help": "출처·제목·날짜는 강의 원문에 있는 것만 씁니다."
+    },
+    {
+      "key": "word_timing",
+      "label": "강조 타이밍 기준",
+      "type": "select",
+      "default": "transcribe",
+      "choices": [
+        [
+          "transcribe",
+          "단어 시각 인식 (npx hyperframes transcribe · 권장)"
+        ],
+        [
+          "estimate",
+          "글자 수 비율로 추정 (빠름)"
+        ]
+      ],
+      "help": "강조·자막이 나레이션 단어보다 0.15초 먼저 바뀌도록 맞추는 기준입니다."
+    },
+    {
+      "key": "music_file",
+      "label": "배경 음악 파일 (선택)",
+      "type": "text",
+      "default": "",
+      "help": "가진 음원 파일의 절대 경로. 비우면 음악 없음. 렌더 때 나레이션 아래에 작게 깔립니다."
+    }
+  ],
+  "prompt": "{skill}/SKILL.md 는 이 스타일의 참고 스타일 메모(색·도형·인물·사물·화면 구성·카메라·움직임·전환·강의 적용표·강조 문법·shape 별 적용·금지 패턴·효과 사양표·FX 상수·합격 조건)다. 끝까지 읽고 그 규칙대로 이 강의의 장면을 HyperFrames 로 만든다. 메모 맨 위 '우선순위' 줄을 따른다. 메모 안의 원본 문구·수치·출처는 참고 영상의 것이니 쓰지 않는다.\n- 먼저 기준 화면 {skill}/reference/f01.jpg(배치 E 연표)·f02.jpg(배치 B 원문 카드 + 결론 알약)·f03.jpg(배치 A 먹빛 판)·f05.jpg(배치 A 크림 판)·f06.jpg(배치 D 터미널 창)를 직접 본다. 모든 장면이 이 다섯 장의 밀도·색 배분(먹빛/크림 무대, 주황 하나, 판 위 3톤 블록, 정면 글자)처럼 보여야 한다. 그림 속 마스코트·로고·문구·수치는 원본 고유 요소라 따라 그리지 않는다(메모 10절).\n- 강의 이해: {lecture}/scenes.json(나레이션·on_screen·visual), {lecture}/source/source.md(원문), 있으면 {lecture}/lecture.json 의 brief(기획)를 읽고 메모 7절 대응표로 장면마다 배치를 고른다(정의·인용 = B, 구성 요소·순환 = A, 비교 = C, 연도·순서 = E, 도구·명령·실습 = D 크림).\n- 현재 디렉터리 {work} 가 작업 폴더다. HyperFrames 프로젝트를 {work}/film 에 만든다 (없으면 npx hyperframes init film). 글꼴: cp -R {skill}/fonts film/assets/fonts 로 복사해 @font-face 로 쓰고(외부 CDN 금지), 원문 카드 세리프는 로컬 한글 명조(\"AppleMyungjo\", serif)를 쓴다. 구조·장면 파일 형식은 모션 연출 규칙(motion-rules.md)과 같은 폴더의 html-motion.md 를 참고한다.\n- 장면 = {lecture}/scenes.json 의 장면 1개씩 (같은 순서, 같은 id). 각 장면의 시작·길이는 {lecture}/build/audio/manifest.json 의 start·duration 을 그대로 쓴다. 장면 수도 manifest 와 같다. 제목·엔드카드 장면을 따로 덧붙이지 않는다(단원 표지는 그 단원 첫 장면 안에서 보여 준다). 음성·음악은 컴포지션에 넣지 않는다 (6단계가 렌더 뒤 합친다).\n- 장면 파일 맨 위에 메모 11절의 const FX 묶음을 복사하되 FX.HI = \"{opt.hi}\" 로 바꾼다. 장면 코드 안에 숫자를 직접 쓰지 않고, 장면마다 다른 값은 FX_S 로 덮어쓰며 이유를 주석으로 남긴다.\n- 무대 = {opt.stage}. auto 면 구성표의 '무대' 열(dark/cream)을 따르고, 한 단원 안에서는 바탕 하나, 무대 교체는 단원 경계에서만(메모 6절 무대 교체). dark/cream 이면 모든 장면을 그 무대로.\n- 고정 요소(메모 4절)는 카메라 바깥 층: 단원 배지·단원 이름 = {opt.chapters} (on 이면 대본 흐름으로 단원을 정하고, 구성표 '단원' 열이 있으면 그 값; 크림 무대 단원 꼬리표 문구는 대본에서), 출처 줄 = {opt.source_line} (on 이면 원문을 인용하는 장면에만, 원문에 있는 출처·제목·날짜만), 자막 = {opt.captions} (on 이면 기준선 y 1000 에 34px 한 줄, 배경 상자 없음, 나레이션을 한 줄 구절로 나눠 단어 시각에 맞춰 바꿈; off 면 자막을 만들지 않는다).\n- 배치 A~E·단원 표지 좌표와 글자 크기는 메모 4절 표 그대로. 장면 형태는 구성표의 shape 를, 배치는 구성표의 '배치'를 메모 9절 표대로 그린다. 연속 두 장면이 같은 배치면 블록 무리의 좌우·개수·크기를 바꾼다.\n- 카메라·전환은 구성표 값을 쓰되 메모 5·6절 값(이징·시간)을 따른다. 카메라는 still 기본, breathe·slide-in 만 허용(팬·회전·흔들림·시차 금지). 전환은 디졸브 0.4초 기본, 같은 배치 유지면 빌드, 무대가 바뀌면 무대 교체, 컷은 단원 표지로 들어갈 때만. 한 상태 최대 7초 — 그보다 긴 장면은 요소 추가·강조 이동으로 상태를 바꾼다. 마지막 장면은 먹빛 무대에서 breathe 만 두고 1.5초 이상 거의 정지.\n- 사물은 도형으로만(메모 3절): 개념 = 정육면체, 단계·도구 = 아이콘 타일, 묶음 = 판 위 블록 무리, 흐름 = 점선 경로·곡선 화살표, 문서·원문 = 크림 카드, 행위자 = 눈 없는 주황 큐브(윗면 기호 한 글자). 블록은 30° 아이소메트릭 3톤 평면 음영(메모 1절 tone 표), 외곽선·그라데이션·원근 없음, 판 위에 놓는다. 사람·얼굴·캐릭터·사진·일러스트 PNG 는 쓰지 않는다.\n- 색(메모 1절): 한 시점 주황 대상 1개(+ 단원 배지·경로 선), 주황 면적 ≤ 8%. 크림 위 주황 글자는 #9C4A2B, 주황 알약 안 글자는 #1D1D20. 연분홍 형광 칠은 원문 카드 속 구절 1~3개에만, 초록은 터미널 ✓ 에만. 글자 대비는 메모 1절 표의 짝만 쓴다.\n- 숫자·연도·인용문은 원문·대본에 있는 값만 쓴다. 원문 카드 문장은 원문 그대로. 원문에 없는 숫자는 카운트업하지 않는다.\n- 강조(메모 8절): 핵심 단어·원문 수치·결론을 말하는 순간을 장면 파일 맨 위 CUES 배열(text·start·end·level·target, 장면 로컬 초)에 모으고 L1 ≤ 2·L2 ≤ 1 (장면당), L3 는 3~5장면에 1회. target 은 장면 안 실제 요소의 data-target 이름. 반응은 단어 시작 0.15초 전(허용 −0.3 ~ +0.1초). 단어 시각 = {opt.word_timing}.\n  - transcribe: npx hyperframes transcribe {lecture}/build/audio/<id>.wav --language ko 의 단어 타임스탬프를 쓴다. 결과 파일은 {work} 안에만 둔다. 실패하면 estimate 로 바꾼다.\n  - estimate: 장면 길이 안에서 글자 수 비율로 추정하고 장면 파일에 // timing: estimated 를 남긴다.\n- 대본·나레이션 문구는 바꾸지 않는다. 고칠 점이 있으면 보고에 '대본 제안'으로만 적는다.\n- npx hyperframes check film 으로 오류를 고치고, npx hyperframes snapshot film 으로 장면마다 15·50·85% 시점을 보고 메모 10절 금지 패턴·12절 화면 검사(장면 수·타이밍, 단원 안 무대 하나, 주황 동시 1개·면적 ≤ 8%, 대비, 최소 22px·자막 한 줄·글자 상자 겹침 0, 한 상태 ≤ 7초, 원본 요소 0개, 숫자 출처, 먹빛 엔딩)를 확인해 고친다. 글자 상자는 getBoundingClientRect 로 화면·작업 영역 안인지, 서로·자막과 겹치지 않는지 검사한다.\n- 유료 API·음악·효과음·이미지 생성 서비스는 쓰지 않는다. npx hyperframes render 는 실행하지 않는다 (렌더는 Studio 6단계가 한다).\n- 보고 끝에 '단원 목록 · 무대 배분 · 배치 사용 횟수(A~E) · 강조 큐 수 (L1/L2/L3) · 추정 타이밍 장면 수 · 화면에 쓴 원문 수치 목록' 한 줄을 더한다.",
+  "bash": [
+    "npx hyperframes init *",
+    "npx --yes hyperframes init *",
+    "npx hyperframes check *",
+    "npx --yes hyperframes check *",
+    "npx hyperframes snapshot *",
+    "npx --yes hyperframes snapshot *",
+    "npx hyperframes transcribe *",
+    "npx --yes hyperframes transcribe *",
+    "ffprobe *",
+    "cp -R {skill}/fonts *"
+  ],
+  "qa": [
+    "npx",
+    "--yes",
+    "hyperframes",
+    "snapshot",
+    "{work}/film",
+    "--review",
+    "-o",
+    "{work}/qa"
+  ],
+  "qa_images": "qa/*",
+  "render": [
+    "npx",
+    "--yes",
+    "hyperframes",
+    "render",
+    "{work}/film",
+    "--output",
+    "{out}",
+    "--fps",
+    "30",
+    "--quality",
+    "high",
+    "--resolution",
+    "1080p"
+  ],
+  "plan": {
+    "rows": "scenes",
+    "note": "먹빛(개념 설명)·크림(실습·도구) 두 무대를 단원 단위로 바꿉니다(한 단원 안에서는 바탕 하나, 같은 무대 2~5장면). 배치 A 판 위 아이소메트릭 블록·타일 · B 원문 카드 + 주황 결론 알약 · C 인용 카드 + 아래 블록 무리 비교 · D 터미널 창(크림) · E 가로 연표 · 표지 = 단원 첫 장면. 주황은 지금 말하는 대상 하나. 카메라는 거의 고정(still·breathe·slide-in), 전환은 디졸브 0.4초 기본·무대 교체는 단원 경계만·컷은 단원 표지만. 단원 열을 비우면 대본 흐름으로 묶고, 강조 큐를 비우면 나레이션에서 골라 채웁니다.",
+    "columns": [
+      {
+        "key": "shape",
+        "label": "장면 형태",
+        "type": "select",
+        "choices": [
+          [
+            "axis",
+            "축 위 카드 채우기·블록 무리 비교 (연표 / 값 비교)"
+          ],
+          [
+            "transform",
+            "회색 무리(이전) → 곡선 화살표 → 주황 무리(이후)"
+          ],
+          [
+            "converge",
+            "흩어진 블록이 판 가운데로 + 큰 숫자"
+          ],
+          [
+            "stack",
+            "판 위 블록이 아래→위로 쌓임"
+          ],
+          [
+            "cycle",
+            "판 위 타일 3~4개를 주황 고리가 이음"
+          ],
+          [
+            "checklist-terminal",
+            "터미널 창 입력 → 출력 줄 차례로 (크림)"
+          ],
+          [
+            "source-figure",
+            "원문 카드 + 형광 칠 → 주황 결론 알약"
+          ]
+        ],
+        "default": "scene.shape"
+      },
+      {
+        "key": "layout",
+        "label": "배치",
+        "type": "select",
+        "choices": [
+          [
+            "A",
+            "A 아이소메트릭 무대 도식 (판 + 블록·타일 + 키워드)"
+          ],
+          [
+            "B",
+            "B 원문 인용 카드 + 결론 알약"
+          ],
+          [
+            "C",
+            "C 인용 카드 + 비교 블록 무리"
+          ],
+          [
+            "D",
+            "D 터미널 창"
+          ],
+          [
+            "E",
+            "E 가로 연표"
+          ],
+          [
+            "cover",
+            "단원 표지 (주황 번호 타일 + 단원 이름)"
+          ]
+        ],
+        "default": {
+          "first": "cover",
+          "from": "shape",
+          "map": {
+            "axis": "E",
+            "transform": "C",
+            "converge": "A",
+            "stack": "A",
+            "cycle": "A",
+            "checklist-terminal": "D",
+            "source-figure": "B"
+          },
+          "else": "A"
+        }
+      },
+      {
+        "key": "stage",
+        "label": "무대",
+        "type": "select",
+        "choices": [
+          [
+            "dark",
+            "먹빛 #0C0C0E (개념 설명)"
+          ],
+          [
+            "cream",
+            "크림 #E8E3DD (실습·도구 사용)"
+          ]
+        ],
+        "default": {
+          "first": "dark",
+          "from": "shape",
+          "map": {
+            "axis": "dark",
+            "transform": "dark",
+            "converge": "dark",
+            "stack": "dark",
+            "cycle": "dark",
+            "checklist-terminal": "cream",
+            "source-figure": "dark"
+          },
+          "else": "dark",
+          "last": "dark",
+          "min_run": 2,
+          "max_run": 5
+        }
+      },
+      {
+        "key": "camera",
+        "label": "카메라",
+        "type": "select",
+        "choices": [
+          [
+            "still",
+            "still (고정 · 기본)"
+          ],
+          [
+            "breathe",
+            "breathe (무대 1 → 1.02, 4초 넘는 한 상태·마지막)"
+          ],
+          [
+            "slide-in",
+            "slide-in (판이 x +60px → 0, 0.6초 · 배치 A 첫 등장)"
+          ]
+        ],
+        "default": {
+          "first": "breathe",
+          "from": "shape",
+          "map": {
+            "axis": "still",
+            "transform": "still",
+            "converge": "slide-in",
+            "stack": "slide-in",
+            "cycle": "breathe",
+            "checklist-terminal": "still",
+            "source-figure": "still"
+          },
+          "else": "still",
+          "last": "breathe"
+        }
+      },
+      {
+        "key": "transition",
+        "label": "들어오는 전환",
+        "type": "select",
+        "choices": [
+          [
+            "dissolve",
+            "디졸브 0.4초 (기본 · 같은 무대 장면 사이)"
+          ],
+          [
+            "build",
+            "빌드 (같은 배치 유지, 요소만 추가·교체)"
+          ],
+          [
+            "stage-swap",
+            "무대 교체 (요소 페이드 → 바탕색 0.5초 · 단원 경계만)"
+          ],
+          [
+            "cut",
+            "컷 (단원 표지로 들어갈 때만)"
+          ]
+        ],
+        "default": {
+          "first": "cut",
+          "from": "shape",
+          "map": {},
+          "else": "dissolve"
+        }
+      },
+      {
+        "key": "chapter",
+        "label": "단원 (번호 · 이름)",
+        "type": "text",
+        "default": "",
+        "placeholder": "(비우면 대본 흐름으로 자동 — 예: 2 도구 호출)"
+      },
+      {
+        "key": "headline",
+        "label": "카드·라벨 문구 · 큰 숫자",
+        "type": "text",
+        "default": "scene.on_screen"
+      },
+      {
+        "key": "visual",
+        "label": "블록·카드·창 도해",
+        "type": "text",
+        "default": "scene.visual"
+      },
+      {
+        "key": "cues",
+        "label": "강조 큐 (L1 키워드 · L2 수치 · L3 결론)",
+        "type": "text",
+        "default": "",
+        "placeholder": "(나레이션에서 자동 — 예: L1 형광 칠 구절 / L2 원문 수치 / L3 결론 알약)"
+      }
+    ]
+  },
+  "images": [
+    "{skill}/reference/f01.jpg",
+    "{skill}/reference/f02.jpg",
+    "{skill}/reference/f03.jpg",
+    "{skill}/reference/f05.jpg",
+    "{skill}/reference/f06.jpg"
+  ],
+  "source_guide": "measured-91d01e7f84"
+}

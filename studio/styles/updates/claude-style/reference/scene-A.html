@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- 클로드 스타일 · 배치 A (크림 무대: 위 인용·정의 카드 + 아래 바닥 판 위 좌우 블록 비교) — L1 순간.
+     '머신러닝 기초 1강' s09 나레이션 그대로. 살구색 = 다시 볼 구절, 테라코타 = 지금 비교할 대상 하나. -->
+<html lang="ko"><head><meta charset="utf-8"><title>클로드 스타일 · 배치 A</title>
+<link rel="stylesheet" href="claude.css"><script src="iso.js"></script>
+<style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden}</style></head>
+<body><div class="stage cream" id="s">
+  <div class="chapter"><span class="no">1</span><span class="name">데이터 나누기</span><span class="sub">와인 분류 예제</span></div>
+  <div id="iso"></div>
+  <div class="quote" style="top:120px">
+    <div class="meta"><span><b>원</b>원문 · 지도학습</span><span>학습 · 검증 · 시험</span></div>
+    <p>새 와인에도 통하는 규칙을 배웠는지 보려면, <span class="mark">배울 때 쓰지 않은 와인</span>이 필요합니다.</p>
+  </div>
+  <span class="pill" style="left:330px;top:420px">훈련용 와인</span>
+  <span class="pill" style="left:1360px;top:420px">시험용 와인 · 봉인</span>
+  <span class="pill hi" style="left:812px;top:520px;height:auto;padding:14px 30px;flex-direction:column;align-items:flex-start;gap:2px"><span class="kick">둘을 나누는 것</span>따로 남긴다</span>
+  <p class="caption">배울 때 쓰지 않은 와인이 필요합니다</p>
+</div>
+<script>
+const L = Iso.view({ox: 480, oy: 590, u: 84}), R = Iso.view({ox: 1460, oy: 590, u: 84});
+let g = '';
+g += L.floor(-.3, -.3, 3.6, 3.6, 'cream') + R.floor(-.3, -.3, 3.6, 3.6, 'cream');
+for (const [x, y, h] of [[0,0,1],[1.05,0,1],[0,1.05,1],[1.05,1.05,1],[2.1,0,1],[2.1,1.05,1],[0,2.1,1],[1.05,2.1,1],[2.1,2.1,1]]) g += L.shadow(x, y) + L.block(x, y, 1, 1, h, 'paper');
+g += R.shadow(.8, .8, 1.6, 1.6) + R.block(.8, .8, 1.6, 1.6, 1.5, 'terra') + R.block(.7, .7, 1.8, 1.8, .22, 'paper').replace('<g ', '<g transform="translate(0,-126)" ');
+const [lx, ly] = L.pt(3.3, 0), [rx] = R.pt(-.3, 3.3);
+g += `<line x1="960" y1="640" x2="960" y2="900" stroke="#DD805C" stroke-width="5"/>`;
+document.getElementById('iso').innerHTML = Iso.svg(g);
+</script></body></html>

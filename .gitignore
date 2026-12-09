@@ -66,3 +66,11 @@ lectures/*/assets/music/*
 # global skill: scripts/ are copied from tools/ by tools/install_global_skill.sh; dist/ holds the .skill package
 skills/motion-video/scripts/
 dist/
+
+# 참고 영상 분석 (2026-12-09): 남의 영상에서 뽑은 대표 장면은 공개 저장소에 올리지 않는다
+lectures/*/style-ref/measure/frames/
+lectures/*/style-ref/link.json
+studio/series/library/measured-*/f[0-9]*.jpg
+# contact/cuts sheets are third-party frames too (older guides committed before this rule stay tracked)
+studio/series/library/measured-*/contact.jpg
+studio/series/library/measured-*/cuts.jpg

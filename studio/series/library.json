@@ -45,13 +45,6 @@
           "time": "측정",
           "rule": "대표 프레임의 색·레이아웃·질감을 참고한다.",
           "image": "library/measured-ee292e9602/contact.jpg"
-        },
-        {
-          "id": "contact-detail",
-          "title": "스타일 기준",
-          "time": "측정",
-          "rule": "측정 스펙 시트와 함께 스타일 일관성을 유지한다.",
-          "image": "library/measured-ee292e9602/contact.jpg"
         }
       ],
       "removed": true
@@ -78,16 +71,67 @@
           "time": "측정",
           "rule": "컷 간격과 전환 문법을 참고한다.",
           "image": "library/measured-95ccb39c48/cuts.jpg"
-        },
-        {
-          "id": "contact-detail",
-          "title": "스타일 기준",
-          "time": "측정",
-          "rule": "측정 스펙 시트와 함께 스타일 일관성을 유지한다.",
-          "image": "library/measured-95ccb39c48/contact.jpg"
         }
       ],
       "removed": true
+    },
+    {
+      "id": "measured-91d01e7f84",
+      "name": "클로드 쓰는데 아직 AI 에이전트 제대로 모르신다면 참고 스타일",
+      "source": "https://www.youtube.com/watch?v=AO9IMY-7d5k",
+      "direction": "거의 검은 무대와 따뜻한 크림 무대를 단원마다 통째로 바꾸며, 주황 한 색만 강조로 쓰는 아이소메트릭 블록·원문 인용 카드·터미널 창을 조용한 디졸브(분당 10.5회)로 이어 가는 차분한 해설 영상. 원본 장면·문구·인물은 사용하지 않는다.",
+      "measured": true,
+      "spec_file": "spec.md",
+      "source_lecture": "머신러닝 기초 1강",
+      "measured_at": "2026-12-09T21:45:56",
+      "frames": [
+        {
+          "id": "f03",
+          "title": "어두운 무대 도식",
+          "time": "1:50",
+          "rule": "어두운 판 위 블록·타일 3~4개, 주황은 경로와 핵심 라벨에만",
+          "image": "library/measured-91d01e7f84/f03.jpg"
+        },
+        {
+          "id": "f02",
+          "title": "인용 카드와 결론",
+          "time": "1:35",
+          "rule": "위 카드에 원문·형광 칠, 아래 주황 알약에 한 줄 결론",
+          "image": "library/measured-91d01e7f84/f02.jpg"
+        },
+        {
+          "id": "f05",
+          "title": "크림 무대 도식",
+          "time": "3:22",
+          "rule": "크림 무대로 바꾸면 블록도 크림 3톤, 주황은 주인공 하나",
+          "image": "library/measured-91d01e7f84/f05.jpg"
+        },
+        {
+          "id": "f06",
+          "title": "터미널 창",
+          "time": "4:45",
+          "rule": "크림 바탕 위 어두운 둥근 창, 입력 한 줄 + 출력 줄이 차례로",
+          "image": "library/measured-91d01e7f84/f06.jpg"
+        },
+        {
+          "id": "f01",
+          "title": "연표 채우기",
+          "time": "0:45",
+          "rule": "가로 축 하나에 카드를 왼쪽부터 하나씩, 키워드는 축 아래 주황 알약",
+          "image": "library/measured-91d01e7f84/f01.jpg"
+        },
+        {
+          "id": "cuts",
+          "title": "장면 전환",
+          "time": "측정",
+          "rule": "컷 간격과 전환 문법을 참고한다.",
+          "image": "library/measured-91d01e7f84/cuts.jpg"
+        }
+      ],
+      "analysis_file": "analysis.md",
+      "analyzed_at": "2026-12-09T21:49:58",
+      "analyzed_by": "claude",
+      "card_style": "ref-91d01e7f84"
     }
   ]
 }

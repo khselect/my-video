@@ -1,0 +1,379 @@
+{
+  "id": "claude-style",
+  "name": "클로드 스타일 화면 연출",
+  "category": "lecture",
+  "kind": "강의 모션그래픽 · 1920×1080 · 길이 = 나레이션 · 먹색·크림 두 무대 · 아이소메트릭 블록",
+  "summary": "먹색과 크림 두 무대를 주제 단위로 오가며, 비스듬히 내려다본 아이소메트릭 블록(바닥 판·큐브·기둥·번호 타일)과 정면으로 읽는 인용 카드·터미널 패널·알약 라벨을 한 화면에 놓는다. 테라코타는 지금 말하는 대상 하나, 살구색은 다시 볼 구절, 연녹색은 완료 체크에만. 움직임은 적고 부드럽고(디졸브 0.4초), 왼쪽 위 장 표지와 아래 한 줄 자막이 있다. 참고 영상 측정·분석 두 문서를 합친 카드.",
+  "skill_dir": "video-skills/claude-style",
+  "engine": "skill",
+  "narration": "overlay",
+  "fit": [
+    "개념·절차 설명 (데이터 나누기, 단계별 순서)",
+    "두 대상 비교 (기존 vs 지금)",
+    "원문 인용·정의가 있는 강의",
+    "AI·데이터·소프트웨어 주제"
+  ],
+  "cautions": [
+    "참고 영상(youtu.be/AO9IMY-7d5k)의 측정값(전환·움직임·팔레트)과 스크린샷 분석을 합친 카드입니다. 근거 문서는 studio/styles/updates/claude-style/source/ 에 있습니다.",
+    "블록은 카드에 든 iso.js, 무대·카드·패널·자막은 claude.css 로 그립니다. 제작 도구가 고치지 않고 복사해 쓰므로 장면마다 모양이 같고 토큰도 줄어듭니다.",
+    "테라코타(#DD805C)는 크림 바탕 대비가 2.25 : 1 이라 크림 위 글자에는 짙은 #B85A38 을 씁니다. 테라코타 알약 안 글자는 먹색입니다.",
+    "참고 영상의 눈 달린 큐브 캐릭터·로고·인용 문장은 쓰지 않습니다. 행위자는 기호 큐브나 라벨로 그립니다.",
+    "견본 그림 4장(reference/scene-A·B·C·E.png)을 제작 도구에 함께 보냅니다. 그림의 문구·수치는 '머신러닝 기초 1강' 예시라 다른 강의에서는 그 강의 원문 값으로 바뀝니다.",
+    "그래프·수치는 원문과 대본에 있는 값만 씁니다. 큰 개수는 큐브를 하나하나 그리지 않고 높이 비례 기둥과 라벨로 보여 줍니다.",
+    "글꼴은 스킬 폴더의 Pretendard 를 작업 폴더로 복사해 씁니다(오프라인 렌더). 해상도는 1080p 고정입니다.",
+    "음성·음악은 6단계 렌더 뒤에 합쳐집니다."
+  ],
+  "options": [
+    {
+      "key": "hi",
+      "label": "강조색 (테라코타)",
+      "type": "color",
+      "default": "#DD805C",
+      "help": "지금 말하는 대상 하나·장 번호·화살표에 쓰는 색. 먹색 바탕 대비 6.8 : 1. 크림 위 글자는 자동으로 더 짙은 색(#B85A38)을 씁니다."
+    },
+    {
+      "key": "captions",
+      "label": "자막",
+      "type": "select",
+      "default": "on",
+      "choices": [
+        [
+          "on",
+          "아래 가운데 한 줄 자막 (기본 · 참고 영상과 같음)"
+        ],
+        [
+          "off",
+          "자막 없음"
+        ]
+      ],
+      "help": "켜면 나레이션을 28자 이하 구절로 나눠 단어 시각에 맞춰 바꿉니다."
+    },
+    {
+      "key": "stage",
+      "label": "무대",
+      "type": "select",
+      "default": "auto",
+      "choices": [
+        [
+          "auto",
+          "먹색·크림을 주제 단위로 오감 (기본 · 구성표의 '무대' 열)"
+        ],
+        [
+          "dark",
+          "먹색만"
+        ],
+        [
+          "cream",
+          "크림만"
+        ]
+      ],
+      "help": "auto 면 장면 구성표의 '무대' 값을 따릅니다. 같은 무대는 2~5장면 이어 씁니다."
+    },
+    {
+      "key": "chapters",
+      "label": "장 표지",
+      "type": "select",
+      "default": "on",
+      "choices": [
+        [
+          "on",
+          "왼쪽 위 번호 + 장 이름 (기본)"
+        ],
+        [
+          "off",
+          "끔"
+        ]
+      ],
+      "help": "강의를 주제별 3~6장으로 묶어 표지를 붙입니다. 구성표의 '장' 열이 비면 대본 흐름으로 묶습니다."
+    },
+    {
+      "key": "objects",
+      "label": "사물 그림",
+      "type": "select",
+      "default": "blocks",
+      "choices": [
+        [
+          "blocks",
+          "아이소메트릭 블록 조합 (기본 · iso.js)"
+        ],
+        [
+          "local",
+          "로컬 생성 평면 그림을 보조로 (무료 · FLUX, 이 맥에서)"
+        ]
+      ],
+      "help": "주제 사물을 블록으로 조합합니다. local 은 블록으로 그리기 어려운 사물만 그림으로 보탭니다."
+    },
+    {
+      "key": "word_timing",
+      "label": "강조 타이밍 기준",
+      "type": "select",
+      "default": "transcribe",
+      "choices": [
+        [
+          "transcribe",
+          "단어 시각 인식 (npx hyperframes transcribe · 권장)"
+        ],
+        [
+          "estimate",
+          "글자 수 비율로 추정 (빠름)"
+        ]
+      ],
+      "help": "강조·자막이 나레이션 단어보다 0.15초 먼저 바뀌도록 맞추는 기준입니다."
+    },
+    {
+      "key": "music_file",
+      "label": "배경 음악 파일 (선택)",
+      "type": "text",
+      "default": "",
+      "help": "가진 음원 파일의 절대 경로. 비우면 음악 없음. 렌더 때 나레이션 아래에 작게 깔립니다."
+    }
+  ],
+  "prompt": "{skill}/SKILL.md 는 '클로드 스타일'의 고정 규칙(두 무대·색·아이소메트릭 블록·배치 A~E·글자 크기·카메라·전환·등장 문법·강조·shape 별 적용·금지 패턴·효과 사양표·FX 상수·합격 조건)이다. 끝까지 읽고 그대로 이 강의의 장면을 HyperFrames 로 만든다. 메모 맨 위 '우선순위'를 따른다.\n- 먼저 견본 {skill}/reference/scene-A.png(배치 A)·scene-B.png(배치 D)·scene-C.png(배치 C)·scene-E.png(배치 E)를 직접 본다. 모든 장면이 이 네 장의 밀도·색 배분(먹색/크림 무대, 테라코타 하나, 바닥 판 위 블록, 정면 글자)처럼 보여야 한다. 견본의 문구·수치는 '머신러닝 기초 1강' 예시이니 이 강의에서는 이 강의의 원문·대본 값으로 바꾼다.\n- 강의 이해: {lecture}/scenes.json(나레이션·on_screen·visual), {lecture}/source/source.md(원문), 있으면 {lecture}/lecture.json 의 brief(기획)를 읽고 메모 7절처럼 이 강의의 대상(표본·묶음·절차·원문 수치)을 블록 조합에 대응시킨다. 장 표지 = {opt.chapters}: on 이면 대본 흐름으로 3~6장을 정하고(구성표 '장' 열이 있으면 그 값) 같은 장의 장면은 같은 표지를 쓴다.\n- 현재 디렉터리 {work} 가 작업 폴더다. HyperFrames 프로젝트를 {work}/film 에 만든다 (없으면 npx hyperframes init film). 공용 파일을 복사해 고치지 않고 쓴다: cp -R {skill}/fonts film/assets/fonts · cp {skill}/reference/claude.css film/assets/claude.css · cp {skill}/reference/iso.js film/assets/iso.js. 블록·타일·바닥 판은 iso.js 의 view().block/tile/floor/shadow 로만 그린다(다각형 직접 작성 금지). 구조·장면 파일 형식은 모션 연출 규칙(motion-rules.md)과 같은 폴더의 html-motion.md 를 참고한다.\n- 장면 = {lecture}/scenes.json 의 장면 1개씩 (같은 순서, 같은 id). 시작·길이는 {lecture}/build/audio/manifest.json 의 start·duration 을 그대로 쓴다. 장면 수도 manifest 와 같다. 제목·엔드카드 장면을 덧붙이지 않는다. 음성·음악은 컴포지션에 넣지 않는다 (6단계가 렌더 뒤 합친다).\n- 장면 파일 맨 위에 메모 11절의 const FX 묶음을 복사하되 FX.HI = \"{opt.hi}\" 로 바꾼다. 장면 코드 안에 숫자를 직접 쓰지 않는다.\n- 무대 = {opt.stage}. auto 면 구성표의 '무대' 열(dark/cream)을 따르고 같은 무대를 2~5장면 이어 쓴다. dark/cream 이면 모든 장면을 그 무대로.\n- 배치·카메라·전환은 구성표 값을 쓰되 메모 4~6절 값(이징·시간)을 따른다. 카메라는 still 기본, drift·focus 만 허용(팬·회전 금지). 전환은 디졸브 0.4초 기본, 무대가 바뀌면 반드시 디졸브, 컷은 장 첫 장면에만. 7초가 넘는 장면은 장면 안에서 단계를 한 번 이상 바꾼다(한 상태 ≤ 6초).\n- 고정 요소(장 표지·출처·자막)는 카메라 바깥. 자막 = {opt.captions}: on 이면 .caption 한 줄에 나레이션을 28자 이하 구절로 나눠 단어 시각에 맞춰 바꾼다. off 면 자막을 만들지 않고 작업 영역을 y 1000 까지 쓴다.\n- 색: 테라코타는 지금 말하는 대상 하나(+ 장 번호·화살표). 크림 위 테라코타 글자는 var(--hi-ink). 살구색은 인용·정의 카드 안 구절에만(.mark), 연녹색은 터미널의 ✓ 완료에만.\n- 데이터 수치·큰 수치는 원문·대본에 있는 값만 쓴다. 큰 개수는 높이 비례 기둥 + 라벨. 원문에 없는 숫자는 카운트업하지 않는다. 인용 카드 문장은 대본·원문 문장 그대로.\n- 사물 = {opt.objects}.\n  - blocks: 주제 사물을 블록 조합으로(표본 = 작은 큐브, 묶음 = 큐브 격자·번호 타일, 봉인 = paper 뚜껑 블록, 행위자 = 윗면 기호 큐브). 사람·얼굴·눈 있는 캐릭터는 그리지 않는다.\n  - local: 블록으로 그리기 어려운 사물만 objects.json 에 {\"style_note\": \"<메모 마지막 IMAGE_STYLE 줄>\", \"items\": [{\"subject\": \"<영어, 사물 묘사>\", \"out\": \"film/assets/<이름>.png\", \"seed\": N}]} 로 모아 {image_python} {tools}/sticker_local.py --batch objects.json 로 한 번에 만든다. 전체 4장 이하, 글자·사람 없는 것만. 블록 도해와 같은 영역에 겹치지 않는다.\n- 강조(메모 8절): 핵심 단어·원문 수치·결론을 말하는 순간을 장면 파일 맨 위 CUES 배열(text·start·end·level·target, 장면 로컬 초)에 모으고 L1~L3 예산을 지킨다. target 은 장면 안 실제 요소의 data-target 이름. 단어 시각 = {opt.word_timing}.\n  - transcribe: npx hyperframes transcribe {lecture}/build/audio/<id>.wav --language ko 의 단어 타임스탬프를 쓴다. 결과 파일은 {work} 안에만 둔다. 실패하면 estimate 로 바꾼다.\n  - estimate: 장면 길이 안에서 글자 수 비율로 추정하고 장면 파일에 // timing: estimated 를 남긴다.\n- 대본·나레이션 문구는 바꾸지 않는다. 고칠 점은 보고에 '대본 제안'으로만.\n- npx hyperframes check film 으로 오류를 고치고, npx hyperframes snapshot film 으로 장면마다 15·50·85% 시점을 보고 메모 10절 금지 패턴·12절 합격 조건(테라코타 하나, 블록은 iso.js 로만·바닥 판 위, 숫자 출처, 글자·자막 겹침, 한 상태 ≤ 6초, 무대 덩어리)을 확인해 고친다. 글자 상자는 getBoundingClientRect 로 화면 안·서로 겹치지 않는지 검사한다.\n- 유료 API·음악·효과음·이미지 생성 서비스는 쓰지 않는다. npx hyperframes render 는 실행하지 않는다 (렌더는 Studio 6단계가 한다).\n- 보고 끝에 메모 12절의 '장 표지 목록 · 무대 배분 · 강조 큐 수 (L1/L2/L3) · 추정 타이밍 장면 수 · 화면에 쓴 원문 수치 목록' 한 줄을 더한다.",
+  "bash": [
+    "npx hyperframes init *",
+    "npx --yes hyperframes init *",
+    "npx hyperframes check *",
+    "npx --yes hyperframes check *",
+    "npx hyperframes snapshot *",
+    "npx --yes hyperframes snapshot *",
+    "npx hyperframes transcribe *",
+    "npx --yes hyperframes transcribe *",
+    "ffprobe *",
+    "{image_python} {tools}/sticker_local.py *",
+    "cp -R {skill}/fonts *",
+    "cp {skill}/reference/claude.css *",
+    "cp {skill}/reference/iso.js *",
+    "cmp *"
+  ],
+  "qa": [
+    "npx",
+    "--yes",
+    "hyperframes",
+    "snapshot",
+    "{work}/film",
+    "--review",
+    "-o",
+    "{work}/qa"
+  ],
+  "qa_images": "qa/*",
+  "render": [
+    "npx",
+    "--yes",
+    "hyperframes",
+    "render",
+    "{work}/film",
+    "--output",
+    "{out}",
+    "--fps",
+    "30",
+    "--quality",
+    "high",
+    "--resolution",
+    "1080p"
+  ],
+  "plan": {
+    "rows": "scenes",
+    "note": "먹색·크림 두 무대를 주제 단위로 오가며(같은 무대 2~5장면), 배치 A 카드 + 좌우 도해 · B 좌우 블록 비교 · C 표지 + 터미널 패널 · D 블록 기둥 + 큰 수치 · E 번호 타일 줄. 테라코타는 지금 말하는 대상 하나. 카메라는 거의 고정(still·drift·focus), 전환은 디졸브 0.4초 기본·무대가 바뀌면 디졸브·컷은 장 첫 장면만. 장 열을 비우면 대본 흐름으로 3~6장을 묶습니다. 강조 큐를 비우면 나레이션에서 골라 채웁니다.",
+    "columns": [
+      {
+        "key": "shape",
+        "label": "장면 형태",
+        "type": "select",
+        "choices": [
+          [
+            "axis",
+            "좌우 블록 비교 (일반 회색 / 지금 테라코타)"
+          ],
+          [
+            "transform",
+            "카드 아래 상태 A → B"
+          ],
+          [
+            "converge",
+            "작은 큐브가 기둥 하나로 + 큰 수치"
+          ],
+          [
+            "stack",
+            "번호 타일이 대각선으로 놓임"
+          ],
+          [
+            "cycle",
+            "타일 고리 + 테라코타 화살표"
+          ],
+          [
+            "checklist-terminal",
+            "터미널 패널 단계 목록"
+          ],
+          [
+            "source-figure",
+            "인용·정의 카드 + 구절 강조"
+          ]
+        ],
+        "default": "scene.shape"
+      },
+      {
+        "key": "layout",
+        "label": "배치",
+        "type": "select",
+        "choices": [
+          [
+            "A",
+            "A 카드 + 좌우 도해"
+          ],
+          [
+            "B",
+            "B 좌우 블록 비교"
+          ],
+          [
+            "C",
+            "C 표지 + 터미널 패널"
+          ],
+          [
+            "D",
+            "D 블록 기둥 + 큰 수치"
+          ],
+          [
+            "E",
+            "E 번호 타일 줄"
+          ]
+        ],
+        "default": {
+          "first": "A",
+          "from": "shape",
+          "map": {
+            "axis": "B",
+            "transform": "A",
+            "converge": "D",
+            "stack": "E",
+            "cycle": "E",
+            "checklist-terminal": "C",
+            "source-figure": "A"
+          },
+          "else": "A"
+        }
+      },
+      {
+        "key": "stage",
+        "label": "무대",
+        "type": "select",
+        "choices": [
+          [
+            "dark",
+            "먹색"
+          ],
+          [
+            "cream",
+            "크림"
+          ]
+        ],
+        "default": {
+          "first": "cream",
+          "from": "shape",
+          "map": {
+            "axis": "dark",
+            "transform": "cream",
+            "converge": "dark",
+            "stack": "dark",
+            "cycle": "dark",
+            "checklist-terminal": "cream",
+            "source-figure": "cream"
+          },
+          "else": "cream",
+          "min_run": 2,
+          "max_run": 5
+        }
+      },
+      {
+        "key": "camera",
+        "label": "카메라",
+        "type": "select",
+        "choices": [
+          [
+            "still",
+            "still (고정 · 기본)"
+          ],
+          [
+            "drift",
+            "drift (1 → 1.03, 블록 무리·첫·마지막)"
+          ],
+          [
+            "focus",
+            "focus (지금 대상으로 1.08, L2·L3)"
+          ]
+        ],
+        "default": {
+          "first": "drift",
+          "from": "shape",
+          "map": {
+            "axis": "still",
+            "transform": "still",
+            "converge": "focus",
+            "stack": "drift",
+            "cycle": "drift",
+            "checklist-terminal": "still",
+            "source-figure": "still"
+          },
+          "else": "still",
+          "last": "drift"
+        }
+      },
+      {
+        "key": "transition",
+        "label": "들어오는 전환",
+        "type": "select",
+        "choices": [
+          [
+            "dissolve",
+            "디졸브 0.4초 (기본 · 무대가 바뀔 때 필수)"
+          ],
+          [
+            "build",
+            "빌드 (같은 무대에서 요소만 바꿈)"
+          ],
+          [
+            "cut",
+            "컷 (장 첫 장면만)"
+          ]
+        ],
+        "default": {
+          "first": "cut",
+          "from": "shape",
+          "map": {},
+          "else": "dissolve"
+        }
+      },
+      {
+        "key": "chapter",
+        "label": "장 (번호 · 이름)",
+        "type": "text",
+        "default": "",
+        "placeholder": "(비우면 대본 흐름으로 자동 — 예: 2 교차검증)"
+      },
+      {
+        "key": "headline",
+        "label": "카드·라벨 문구 · 큰 수치",
+        "type": "text",
+        "default": "scene.on_screen"
+      },
+      {
+        "key": "visual",
+        "label": "블록 도해",
+        "type": "text",
+        "default": "scene.visual"
+      },
+      {
+        "key": "cues",
+        "label": "강조 큐 (L1 키워드 · L2 수치 · L3 결론)",
+        "type": "text",
+        "default": "",
+        "placeholder": "(나레이션에서 자동 — 예: L1 교차검증 / L2 0.964)"
+      }
+    ]
+  },
+  "images": [
+    "{skill}/reference/scene-A.png",
+    "{skill}/reference/scene-B.png",
+    "{skill}/reference/scene-C.png",
+    "{skill}/reference/scene-E.png"
+  ]
+}
