@@ -69,6 +69,7 @@ PUBLISH_CHECKS = [
     "도구 라이선스를 확인했다 (Remotion: 4인 이상 회사는 유료)",
     "클론한 목소리는 본인 목소리다 (타인은 서면 동의)",
     "제목·설명·썸네일(위 '유튜브 썸네일'에서 고른 thumbnail.jpg)을 확인했다",
+    "엔딩 화면을 붙였다면 YouTube Studio → 최종 화면에서 '구독 + 동영상 1개' 요소를 엔딩의 채널 원·다음 영상 칸에 맞췄다",
 ]
 DEFAULT_PUBLISH_LINK = "[![시엘아인 로고](https://sielain.com/static/logo.svg)시엘아인sielain.com](https://sielain.com/)"
 DEFAULT_CONFIG = {
@@ -1503,6 +1504,38 @@ def thumb_view(slug: str, st: dict) -> dict:
             "final_kb": final.stat().st_size // 1024 if final.exists() else 0}
 
 
+ENDCARD_IDS = ("a", "b", "c")
+ENDCARD_DEFAULTS = {"channel": "시엘아인", "handle": "@sielain", "line1": "도움이 되셨다면", "line2": "구독과 좋아요 부탁드려요"}
+
+
+def endcard_dir(slug: str) -> Path:
+    return lecture_dir(slug) / "endcard"
+
+
+def endcard_suggest(st: dict) -> str:
+    """The design that matches the lecture's scene card (black → A, green → B, otherwise C)."""
+    sid = str((st.get("visual_style") or {}).get("id") or "")
+    return "a" if sid.startswith("simple-black") else "b" if sid.startswith("simple-green") else "c"
+
+
+def endcard_file(slug: str, st: dict) -> Path | None:
+    """The chosen end screen clip, or None when the lecture renders without one."""
+    chosen = str((st.get("endcard") or {}).get("chosen") or "")
+    f = endcard_dir(slug) / f"{chosen}.mp4"
+    return f if chosen in ENDCARD_IDS and f.is_file() else None
+
+
+def endcard_view(slug: str, st: dict) -> dict:
+    d, e = lecture_dir(slug), endcard_dir(slug)
+    meta = read_json(e / "meta.json", {}) or {}
+    saved = st.get("endcard") or {}
+    inputs = {**ENDCARD_DEFAULTS, "title": st.get("title", slug), **(meta.get("inputs") or {}), **(saved.get("inputs") or {})}
+    drafts = [x for x in meta.get("drafts", []) if x.get("id") in ENDCARD_IDS and (d / x.get("mp4", "")).is_file()]
+    return {"inputs": inputs, "drafts": drafts, "made_at": meta.get("made_at", ""), "duration": meta.get("duration", 10),
+            "chosen": saved.get("chosen", "") if endcard_file(slug, st) else "", "suggest": endcard_suggest(st),
+            "made_inputs": meta.get("inputs") or {}}
+
+
 def _meta_list(value, *, hashtags=False, limit=20) -> list[str]:
     """Turn generated or manually entered tags into a small, stable list."""
     if isinstance(value, list):
@@ -2208,6 +2241,7 @@ def lecture_view(slug: str) -> dict:
                        "text": storyboard_path(slug).read_text(encoding="utf-8") if storyboard_path(slug).exists() else ""},
         "style_assets": style_assets(d, style),
         "thumb": thumb_view(slug, st),
+        "endcard": endcard_view(slug, st),
         "publish_meta": publish_meta_view(slug, st),
         "vault": vault_view(slug, st, load_config()),
         "paid": paid_notice(style, opts),
@@ -2974,7 +3008,9 @@ def do_action(slug: str, action: str, body: dict) -> dict:
     if action == "render":
         note = body.get("note", "")
         if edu:
-            return {"job": run_job(slug, "render", [py, str(TOOLS / "render_version.py"), "render", str(d), "--note", note, "--catalog-selection", json.dumps(st.get("catalog_music"))], ROOT)}
+            card = endcard_file(slug, st)
+            return {"job": run_job(slug, "render", [py, str(TOOLS / "render_version.py"), "render", str(d), "--note", note, "--catalog-selection", json.dumps(st.get("catalog_music")),
+                                                    *(["--endcard", str(card)] if card else [])], ROOT)}
         check_required(style, opts)
         out = d / "build" / f"style-{style['id']}-render.mp4"
         v = style_vars(slug, st, style, opts, out=str(out))
@@ -2996,6 +3032,9 @@ def do_action(slug: str, action: str, body: dict) -> dict:
                 "--note", f"[{style['name']}] {note}".strip()]
         if use_voice:
             args += ["--narration", str(narration)]
+        card = endcard_file(slug, st)
+        if card:
+            args += ["--endcard", str(card)]
         if st.get("catalog_music"):
             args += ["--catalog-music", "--catalog-selection", json.dumps(st["catalog_music"])]
         elif music:
@@ -3068,6 +3107,29 @@ def do_action(slug: str, action: str, body: dict) -> dict:
         images = [p for p in images if p.is_file() and p.suffix.lower() in REF_IMAGE_EXTS]
         cmd = generation_cmd(cfg, prompt_thumb(slug, st, fb or None), bash=[], images=images)
         return {"job": run_job(slug, "claude-thumb", cmd, ROOT, after=capture_all)}
+
+    if action in ("save_endcard", "make_endcard"):
+        raw = body.get("inputs") or {}
+        inputs = {k: re.sub(r"\s+", " ", str(raw.get(k, ""))).strip()[:80] for k in ("title", "channel", "handle", "line1", "line2")}
+        inputs["title"] = inputs["title"] or st.get("title", slug)
+        for k, v in ENDCARD_DEFAULTS.items():
+            inputs[k] = inputs[k] or v
+        st.setdefault("endcard", {})["inputs"] = inputs
+        save_state(slug, st)
+        if action == "save_endcard":
+            return {"ok": True}
+        ids = [i for i in str(body.get("ids") or "a,b,c").split(",") if i in ENDCARD_IDS] or list(ENDCARD_IDS)
+        cmd = [py, str(TOOLS / "endcard.py"), "make", str(lecture_dir(slug)), "--ids", ",".join(ids),
+               *[x for k in ("title", "channel", "handle", "line1", "line2") for x in (f"--{k}", inputs[k])]]
+        return {"job": run_job(slug, "endcard", cmd, ROOT)}
+
+    if action == "choose_endcard":
+        i = str(body.get("id", ""))
+        if i and (i not in ENDCARD_IDS or not (endcard_dir(slug) / f"{i}.mp4").is_file()):
+            raise ValueError("고를 엔딩 시안이 없습니다 — '엔딩 시안 3개 만들기'를 먼저 하세요")
+        st.setdefault("endcard", {}).update(chosen=i, chosen_at=time.strftime("%Y-%m-%dT%H:%M:%S"))
+        save_state(slug, st)
+        return {"ok": True}
 
     if action == "choose_thumb":
         i = str(body.get("id", ""))

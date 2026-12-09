@@ -180,6 +180,18 @@ def add_catalog_music(project, out, item):
     return {}
 
 
+def add_endcard(out: Path, card: str | None) -> dict:
+    """Append the end screen (구독·좋아요) chosen in Studio 6 after music, before loudness/QA."""
+    if not card:
+        return {}
+    path = Path(card)
+    if not path.is_file():
+        sys.exit(f"엔딩 화면 파일이 없습니다: {path} — 6단계에서 엔딩 시안을 다시 만드세요")
+    import endcard
+    endcard.append(out, path)
+    return {"endcard": path.stem}
+
+
 def cmd_render(a) -> None:
     project = Path(a.project).resolve()
     m = Manifest(project)
@@ -221,6 +233,7 @@ def cmd_render(a) -> None:
         sys.exit(f"render failed (exit {proc.returncode}); nothing recorded")
     render_seconds = round((dt.datetime.now() - started).total_seconds(), 1)
     credit = add_catalog_music(project, out, selection)
+    credit.update(add_endcard(out, a.endcard))
     checked = finalize(project, out, a, native=engine == "hyperframes")
 
     entry = {
@@ -250,6 +263,7 @@ def cmd_add(a) -> None:
     m.dir.mkdir(parents=True, exist_ok=True)
     shutil.move(str(src), out) if a.move else shutil.copy2(src, out)
     credit = add_catalog_music(project, out, catalog_selection(project, a.catalog_selection)) if a.catalog_music else {}
+    credit = {**credit, **add_endcard(out, a.endcard)}
     checked = finalize(project, out, a)
     entry = {"version": version, "file": out.name, "kind": a.kind, "derived_from": a.from_version,
              "created": dt.datetime.now().isoformat(timespec="seconds"), "source": git,
@@ -296,6 +310,7 @@ def main() -> None:
     p.add_argument("--require-clean", action="store_true", help="refuse to render uncommitted changes")
     p.add_argument("--no-loudnorm", action="store_true", help="keep the audio level as rendered")
     p.add_argument("--no-qa", action="store_true", help="skip the automatic checks")
+    p.add_argument("--endcard", help="end screen mp4 (tools/endcard.py) to append after the video")
     p.set_defaults(fn=cmd_render)
 
     p = sub.add_parser("add", help="register an existing video as a new version")
@@ -309,6 +324,7 @@ def main() -> None:
     p.add_argument("--move", action="store_true", help="move instead of copy")
     p.add_argument("--no-loudnorm", action="store_true", help="keep the audio level as it is")
     p.add_argument("--no-qa", action="store_true", help="skip the automatic checks")
+    p.add_argument("--endcard", help="end screen mp4 (tools/endcard.py) to append after the video")
     p.set_defaults(fn=cmd_add)
 
     p = sub.add_parser("list", help="list versions")
