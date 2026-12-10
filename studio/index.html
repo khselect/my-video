@@ -172,20 +172,29 @@ main {min-width:0}
   .settings-window .pcset .fields p.muted {margin:4px 0}
   @media(max-width:1100px){.settings-window .setgrid{grid-template-columns:1fr}.settings-window .pcset .fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
   /* 프로젝트 목록: 설정 창에서는 정방형 카드 7칸 (2026-12-10 — 목록이 길어 스크롤이 늘어지던 것 정리) */
-  .settings-window #lectures {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin-bottom:18px}
+  .settings-window .lecgrid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+  .settings-window #lectures {margin-bottom:18px}
+  /* 프로젝트 그룹 (2026-12-10 — 연재물 등을 묶어 관리) */
+  .lecgroup {border-radius:12px;padding:2px 0 10px}
+  .lecgroup.drop {outline:2px dashed var(--accent);outline-offset:4px}
+  .lecghead {display:flex;align-items:center;gap:6px;margin:6px 0 8px}
+  .lecghead .lecfold {font-weight:700;border:0;background:transparent;padding-left:0}
+  .lecrow.dragging {opacity:.4}
+  .newslug {margin-top:8px} .newslug summary {cursor:pointer;font-size:13px} .newslug input {margin-top:6px}
+  .lecgrp {display:none}
+  .settings-window .lecgrp {display:block;position:absolute;top:6px;right:30px;margin:0;padding:0 6px;line-height:20px;border:0;background:transparent}
   .settings-window .lecrow {position:relative;display:block;aspect-ratio:1}
   .settings-window .lecrow .lec {height:100%;margin:0;padding:14px 12px 12px;display:flex;flex-direction:column;justify-content:space-between;
     text-align:left;border-radius:12px;overflow:hidden}
   .settings-window .lec .t {font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;
-    word-break:keep-all;overflow-wrap:anywhere;padding-right:16px}
+    word-break:keep-all;overflow-wrap:anywhere;padding-right:40px}
   .settings-window .lec .meta {display:block}
   .settings-window .lec .dots {display:flex;gap:3px;margin-top:5px}
   .settings-window .lec .dots i {flex:1;height:4px;border-radius:2px;background:var(--line)}
   .settings-window .lec .dots i.on {background:var(--ok)}
   .settings-window .lecdel {position:absolute;top:6px;right:6px;margin:0;padding:0 6px;line-height:20px;border:0;background:transparent}
-  .settings-window #lectures > p {grid-column:1/-1}
-  @media(max-width:1100px){.settings-window #lectures{grid-template-columns:repeat(5,minmax(0,1fr))}}
-  @media(max-width:760px){.settings-window #lectures{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(max-width:1100px){.settings-window .lecgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+  @media(max-width:760px){.settings-window .lecgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
   .settings-window main,.settings-window #manageProjects {display:none}
   #closeSettings,.settings-only {display:none}
   .settings-window #closeSettings {display:inline-block;margin-left:auto}
@@ -245,11 +254,13 @@ main {min-width:0}
     <div id="lectures"></div>
     <div class="setgrid">
     <div class="card newproj">
-      <label for="newSlug">새 프로젝트 이름</label>
-      <input id="newSlug" maxlength="80" placeholder="예: 영상 편집 기초 1강" />
-      <label>제목</label>
-      <input id="newTitle" placeholder="예: 3분 만에 이해하는 핵심 개념" />
+      <label for="newTitle">새 프로젝트 제목</label>
+      <input id="newTitle" maxlength="120" placeholder="예: 고장 데이터 구조화 (연재 3편)" onkeydown="if(event.key==='Enter')createLecture()" />
+      <label for="newGroup">그룹 <span class="muted">(연재물 이름 등 · 선택)</span></label>
+      <input id="newGroup" list="groupNames" maxlength="40" placeholder="예: 신뢰성공학 연재" /><datalist id="groupNames"></datalist>
       <label for="newSeries">시리즈 스타일 가이드</label><select id="newSeries"><option value="">사용 안 함</option><option value="studio-lecture">Lecture Studio 사용법</option></select>
+      <details class="newslug"><summary class="muted">폴더 이름 직접 정하기 (선택)</summary>
+        <input id="newSlug" maxlength="80" placeholder="비워 두면 제목으로 자동 — 겹치면 -2, -3" /></details>
       <div class="row" style="margin-top:8px"><button class="primary" onclick="createLecture()">만들기</button></div>
     </div>
     <details class="card pcset" id="pcSettings"><summary>이 PC 설정</summary><div class="fields">
@@ -373,12 +384,69 @@ async function chooseProject(slug) {
   if (settingsWindow) location.assign("/?project=" + encodeURIComponent(slug));
   else return openLecture(slug);
 }
+// 프로젝트 그룹 (연재물 등) — lecture.json 의 group 값으로 묶어 보여 준다. 그룹 없는 프로젝트는 맨 끝 '그룹 없음'
+let LECTURES = [];
+const byName = (a, b) => a.localeCompare(b, "ko", {numeric: true});
+const foldedGroups = () => { try { return new Set(JSON.parse(localStorage.getItem("studio_folded_groups") || "[]")); } catch (e) { return new Set(); } };
+function projectCard(l) {
+  return `<div class="lecrow" draggable="true" ondragstart="event.dataTransfer.setData('text/plain','${esc(l.slug)}');this.classList.add('dragging')" ondragend="this.classList.remove('dragging')">` +
+    `<button class="lec ${l.slug === cur ? "active" : ""}" title="${esc(l.title)}${l.slug !== l.title ? "\n" + esc(l.slug) : ""}" onclick="chooseProject('${esc(l.slug)}')"><span class="t">${esc(l.title)}</span>` +
+    `<span class="meta"><span class="muted">${l.approved}/7 승인</span><span class="dots">${Array.from({length: 7}, (_, i) => `<i class="${i < l.approved ? "on" : ""}"></i>`).join("")}</span></span></button>` +
+    `<button class="lecgrp" title="그룹 지정 (끌어서 다른 그룹에 놓아도 됩니다)" onclick="pickGroup('${esc(l.slug)}')">⋯</button>` +
+    `<button class="lecdel" title="프로젝트 삭제 (휴지통으로 이동)" onclick="deleteLecture('${esc(l.slug)}')">✕</button></div>`;
+}
+function renderProjectList() {
+  if (!LECTURES.length) { $("lectures").innerHTML = '<p class="muted">아직 없음</p>'; return; }
+  const groups = new Map();
+  for (const l of LECTURES) { const g = l.group || ""; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(l); }
+  const names = [...groups.keys()].filter(Boolean).sort(byName);
+  if (groups.has("")) names.push("");
+  const folded = foldedGroups();
+  const grouped = names.length > 1 || names[0] !== "";
+  $("lectures").innerHTML = names.map((g) => {
+    const items = groups.get(g).sort((a, b) => byName(a.slug, b.slug));
+    const shut = folded.has(g) && !items.some((l) => l.slug === cur);
+    const head = grouped ? `<div class="lecghead"><button class="mini lecfold" aria-expanded="${!shut}" onclick="toggleGroup(${esc(JSON.stringify(g))})">${shut ? "▸" : "▾"} ${g ? esc(g) : "그룹 없음"} <span class="muted">${items.length}</span></button>` +
+      (g ? `<button class="mini" onclick="renameGroup(${esc(JSON.stringify(g))})">이름 바꾸기</button>` : "") + `</div>` : "";
+    return `<section class="lecgroup" data-group="${esc(g)}" ondragover="event.preventDefault();this.classList.add('drop')" ondragleave="this.classList.remove('drop')" ondrop="dropToGroup(event,this)">${head}` +
+      `<div class="lecgrid" ${shut ? "hidden" : ""}>${items.map(projectCard).join("")}</div></section>`;
+  }).join("");
+  $("groupNames").innerHTML = names.filter(Boolean).map((g) => `<option value="${esc(g)}">`).join("");
+}
+function toggleGroup(g) {
+  const f = foldedGroups(); f.has(g) ? f.delete(g) : f.add(g);
+  try { localStorage.setItem("studio_folded_groups", JSON.stringify([...f])); } catch (e) {}
+  renderProjectList();
+}
+async function setGroup(slug, group) {
+  await api(`/api/lectures/${encodeURIComponent(slug)}/group`, {group});
+  await loadList();
+  toast(group ? `"${group}" 그룹으로 옮겼습니다` : "그룹에서 뺐습니다");
+}
+function pickGroup(slug) {
+  const l = LECTURES.find((x) => x.slug === slug);
+  const have = [...new Set(LECTURES.map((x) => x.group).filter(Boolean))].sort(byName);
+  const g = prompt(`"${l?.title || slug}" 그룹 이름 (연재물 이름 등)\n비워 두면 그룹에서 뺍니다.${have.length ? "\n\n지금 있는 그룹: " + have.join(" · ") : ""}`, l?.group || "");
+  if (g === null || g.trim() === (l?.group || "")) return;
+  return setGroup(slug, g.trim());
+}
+function dropToGroup(ev, el) {
+  ev.preventDefault(); el.classList.remove("drop");
+  const slug = ev.dataTransfer.getData("text/plain"), g = el.dataset.group;
+  const l = LECTURES.find((x) => x.slug === slug);
+  if (l && (l.group || "") !== g) setGroup(slug, g);
+}
+async function renameGroup(old) {
+  const g = prompt(`그룹 "${old}"의 새 이름\n비워 두면 그룹을 풀고 프로젝트는 '그룹 없음'으로 갑니다.`, old);
+  if (g === null || g.trim() === old) return;
+  const r = await api("/api/groups/rename", {old, new: g.trim()});
+  await loadList();
+  toast(`${r.count}개 프로젝트의 그룹을 바꿨습니다`);
+}
 async function loadList() {
   const j = await api("/api/lectures");
-  $("lectures").innerHTML = j.lectures.map((l) =>
-    `<div class="lecrow"><button class="lec ${l.slug === cur ? "active" : ""}" title="${esc(l.title)}" onclick="chooseProject('${esc(l.slug)}')"><span class="t">${esc(l.title)}</span>` +
-    `<span class="meta"><span class="muted">${l.approved}/7 승인</span><span class="dots">${Array.from({length: 7}, (_, i) => `<i class="${i < l.approved ? "on" : ""}"></i>`).join("")}</span></span></button>` +
-    `<button class="lecdel" title="프로젝트 삭제 (휴지통으로 이동)" onclick="deleteLecture('${esc(l.slug)}')">✕</button></div>`).join("") || '<p class="muted">아직 없음</p>';
+  LECTURES = j.lectures;
+  renderProjectList();
   CONFIG = j.config; VOICES = j.voices || [];
   restartNote(j.restart_needed);
   $("cfg_speaker").innerHTML = speakerOptions(j.config.speaker);
@@ -464,9 +532,11 @@ async function checkProviders() {
   $("providerStatus").textContent = `Claude · ${state.claude} / Codex · ${state.codex}`;
 }
 async function createLecture() {
-  const slug = $("newSlug").value.trim(); if (!slug) return toast("이름을 입력하세요");
+  const title = $("newTitle").value.trim(), folder = $("newSlug").value.trim();
+  if (!title && !folder) return toast("제목을 입력하세요");
   toast("프로젝트 만드는 중… (npm에서 폰트·GSAP 받는 데 수십 초)");
-  await api("/api/lectures", { slug, series_guide:$('newSeries').value, title: $("newTitle").value.trim() || slug });
+  const {slug} = await api("/api/lectures", { slug: folder, series_guide:$('newSeries').value, group: $("newGroup").value.trim(), title });
+  for (const id of ["newTitle", "newSlug"]) $(id).value = "";
   // Keep the new project selected while the asset restore and API request finish;
   // otherwise the old project remains visually active and a quick file choice can
   // be sent to the wrong project.
@@ -1433,6 +1503,7 @@ function pVisuals() {
       <button onclick="savePlan()">구성표만 저장</button>
       <span id="planSaveHint" class="muted" style="color:var(--warn)">${planDirty() ? "구성표에 저장하지 않은 수정이 있습니다 (제작 버튼을 누르면 함께 저장)" : ""}</span></div>
     ${usageBox()}
+    ${sceneCheckBox()}
     ${sceneLogBox()}
     <details class="promptbox"><summary>제작 도구에 보낼 제작 지시 보기</summary>
       <p class="muted">'장면 제작'을 누르면 Studio가 이 지시문을 선택한 도구에 보냅니다 (저장된 스타일·옵션·구성표 기준). 터미널의 Claude Code에서 직접 돌리고 싶을 때만 복사하세요.</p>
@@ -1471,6 +1542,24 @@ function usageBox() {
         <td>${k(u.input_tokens)}</td><td>${k(u.cache_read)}</td><td>${k(u.cache_creation)}</td><td>${k(u.output_tokens)}</td><td><b>${k(u.total_tokens)}</b></td><td>${u.turns ?? ""}</td><td>${u.rc === 0 && !u.error ? "완료" : "실패"}</td></tr>`).join("")}</table>
       <p class="muted">구독 한도에는 출력과 캐시 생성이 가장 크게 반영됩니다. 같은 강의를 다시 만들 때 이전 기록과 비교하세요. 기록 파일: build/logs/usage.jsonl</p>`
       : '<p class="muted">아직 기록이 없습니다. 다음 장면 제작부터 묶음별 토큰 사용량이 남습니다.</p>'}</details>`;
+}
+let sceneCheckOpen = false;
+function sceneCheckBox() {
+  const c = view.scene_check; if (!c) return "";
+  const head = c.ready ? `${c.at} · 장면 ${c.scenes} · <b style="${c.errors ? "color:var(--warn)" : ""}">오류 ${c.errors}${c.error_scenes.length ? ` (${esc(c.error_scenes.join(", "))})` : ""}</b> · 주의 ${c.warns}`
+    : "아직 없음 — 장면 제작이 끝나면 자동으로 돕니다";
+  const modes = c.ready ? Object.entries(c.modes || {}).map(([k, v]) => `${esc(k)} ${v}`).join(" · ") : "";
+  const copy = (i) => i.kind === "FX 복사" || i.kind === "대본 복사";   // 예전 형식 장면 표시 — 표 대신 한 줄로
+  const legacy = c.ready ? c.rows.filter((r) => r.issues.some(copy)).length : 0;
+  const rows = c.ready ? c.rows.map((r) => ({ ...r, issues: r.issues.filter((i) => !copy(i)) })).filter((r) => r.issues.length) : [];
+  return `<details class="usagebox" style="margin-top:8px" ${sceneCheckOpen ? "open" : ""} ontoggle="if(this.isConnected) sceneCheckOpen=this.open">
+    <summary><b>Studio 장면 점검</b> <span class="muted">— ${head}</span></summary>
+    <p class="muted">장면 제작이 끝나면 Studio 가 장면마다 15·50·85% 시점을 브라우저로 열어 잽니다(모델 없음). <b>오류</b>(글자 겹침·화면 밖·DESIGN 줄 없음·직접 그린 블록·스크립트 오류)가 난 장면만 제작 도구에 다시 맡겨 고칩니다. <b>주의</b>(22px 미만 글자·이름표 거리·이름표 없는 블록)는 표시만 합니다.</p>
+    <div class="row"><button class="mini" onclick="act('scene_check',{})">장면 점검 다시</button>
+      ${c.ready ? `<a class="mini" href="/media/${encodeURIComponent(cur)}/${c.md}" target="_blank">결과 문서 (scene_check.md)</a><span class="muted">방식 배분: ${modes} (권장 3D 30~50% · F 25~45% · T 10~25%)</span>` : ""}</div>
+    ${c.ready && legacy ? `<p class="muted">예전 형식 장면 ${legacy}개: FX 상수·대본을 장면 파일에 복사해 두었습니다 (rev.3 이전에 만든 장면 — '이 구성으로 장면 제작'(전체)을 하면 사라집니다). 표에서는 뺐습니다.</p>` : ""}
+    ${c.ready && rows.length ? `<table><tr><th>장면</th><th>방식</th><th>내용</th></tr>${rows.map((r) => `<tr><td>${esc(r.id)}</td><td>${esc(r.mode || "?")}</td><td>${r.issues.map((i) => `<div style="${i.level === "error" ? "color:var(--warn);font-weight:700" : ""}">${i.level === "error" ? "✕" : "△"} ${esc(i.kind)}${i.at ? ` @${esc(i.at)}` : ""}: ${esc(i.msg)}</div>`).join("")}</td></tr>`).join("")}</table>` : ""}
+  </details>`;
 }
 let sceneLogOpen = false;
 function sceneLogBox() {
@@ -2094,12 +2183,12 @@ async function act(action, body) {
 }
 const JOB_NAME = { extract: "원문 추출·묶음", "claude-script": "대본 초안", narrate: "나레이션 생성",
   "claude-visuals": "장면 제작", snapshot: "스냅샷·미리보기", check: "규칙 검사", render: "렌더",
-  "claude-style": "스킬 분석", "claude-brief": "참고 스타일 분석", "claude-plan": "기획 초안", "claude-analyze-ref": "참고 영상 분석", "claude-card-draft": "강의 카드 초안", "claude-thumb": "유튜브 썸네일",
+  "claude-style": "스킬 분석", "claude-brief": "참고 스타일 분석", "claude-plan": "기획 초안", "claude-analyze-ref": "참고 영상 분석", "scene-check": "장면 점검", "claude-card-draft": "강의 카드 초안", "claude-thumb": "유튜브 썸네일",
   "claude-publish-meta": "유튜브 제목·설명", endcard: "엔딩 화면 시안",
   "fish-clone": "Fish Audio 내 목소리 화자 (Claude · MCP)", "qwen-enroll": "로컬 Qwen 목소리 프로필",
   "voice-design": "목소리 후보 만들기 (VoiceDesign)", "voice-design-save": "만든 목소리 저장" };
 const JOB_STAGE = { extract: "source", "claude-script": "script", narrate: "narration", "claude-visuals": "visuals",
-  snapshot: "visuals", check: "visuals", render: "render", "claude-brief": "visuals", "claude-plan": "brief", "claude-analyze-ref": "visuals", "claude-thumb": "publish", "claude-publish-meta": "publish", endcard: "render", "fish-clone": "narration", "qwen-enroll": "narration", "voice-design": "narration", "voice-design-save": "narration" };
+  snapshot: "visuals", check: "visuals", render: "render", "claude-brief": "visuals", "claude-plan": "brief", "claude-analyze-ref": "visuals", "scene-check": "visuals", "claude-thumb": "publish", "claude-publish-meta": "publish", endcard: "render", "fish-clone": "narration", "qwen-enroll": "narration", "voice-design": "narration", "voice-design-save": "narration" };
 const fmtSec = (s) => s >= 60 ? `${Math.floor(s / 60)}분 ${s % 60}초` : `${s}초`;
 
 function showProgress(j) {

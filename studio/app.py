@@ -345,7 +345,7 @@ def read_usage(slug: str, limit: int = 30) -> list[dict]:
 
 # ---------------- 장면 제작 기록 (5단계 '장면 제작 기록' · 로그 내려받기) ----------------
 LOG_NAME_RE = re.compile(r"^(\d{8}-\d{6})-([a-z0-9-]+)\.log$")
-SCENE_LOG_KINDS = {"visuals": "장면 제작", "storyboard": "스토리보드", "snapshot": "미리보기(QA)", "check": "규칙 검사"}
+SCENE_LOG_KINDS = {"visuals": "장면 제작", "storyboard": "스토리보드", "snapshot": "미리보기(QA)", "check": "규칙 검사", "scene-check": "장면 점검"}
 LOG_END_RE = re.compile(r"===== 작업 끝 · (성공|실패) \(종료 코드 (-?\d+)\) · (\d+)초")
 
 
@@ -405,6 +405,21 @@ def scene_logs(slug: str) -> list[dict]:
             "usage": rows,
         })
     return out[::-1]
+
+
+def scene_check_view(slug: str, style: dict) -> dict | None:
+    """5단계 'Studio 장면 점검' 요약 (tools/scene_check.mjs 결과)."""
+    if not style.get("studio_kit"):
+        return None
+    f = lecture_dir(slug) / f"style-{style['id']}" / "qa" / "scene_check.json"
+    rep = read_json(f, None) if f.is_file() else None
+    if not rep:
+        return {"ready": False}
+    sm = rep.get("summary") or {}
+    rows = [{"id": sid, "mode": sc.get("mode"), "issues": sc.get("issues", [])} for sid, sc in (rep.get("scenes") or {}).items() if sc.get("issues")]
+    return {"ready": True, "at": (rep.get("created") or "")[:16].replace("T", " "), "scenes": sm.get("scenes", 0), "errors": sm.get("errors", 0),
+            "warns": sm.get("warns", 0), "error_scenes": sm.get("error_scenes", []), "modes": sm.get("modes", {}),
+            "md": f"style-{style['id']}/qa/scene_check.md", "rows": rows[:80]}
 
 
 def scene_logs_zip(slug: str) -> bytes:
@@ -620,7 +635,10 @@ def job_progress(job: dict, text: str) -> dict:
             label = f"장면 제작 중 (Claude · {job['style']})" + (f" · 이미지 {n}장 생성" if n else "")
             if job.get("steps", 1) > 1:
                 pct = 95 * (job["step"] - 1) / job["steps"]
-                label += f" · 묶음 {job['step']}/{job['steps']} ({job.get('step_label', '')})"
+                label += f" · {'묶음' if '장면)' in job.get('step_label', '') else '단계'} {job['step']}/{job['steps']} ({job.get('step_label', '')})"
+        elif kind == "scene-check":
+            m = re.findall(r"^(s\d+) ", text, re.M)
+            label = f"장면 점검 중 · {m[-1] if m else ''}"
         elif kind == "claude-plan":
             label = "원문 기반 기획 초안 작성 중 (Claude)"
         elif kind == "claude-brief":
@@ -1244,6 +1262,102 @@ def batch_note(kit: Path, ids: list[str], i: int, n: int, kit_ready: bool, feedb
                 + f"\n3) 장면 파일은 대상 장면만 만든다. 나머지 장면은 다음 실행이 같은 키트로 만든다."
                 f"\n4) {kit} 를 쓴다 ({KIT_SPEC})." + last)
     return head + (reuse if kit_ready or i > 1 else make_kit + reuse) + last
+
+
+CARD_KIT_MARK = "@claude-style-kit"
+
+
+def card_kit_mode(style: dict, work: Path, mode: str) -> bool:
+    """카드가 공용 키트를 갖고(studio_kit) 이 강의가 그 키트를 쓰거나(표시) 아직 키트가 없거나, 전체 제작이면 True.
+    예전에 강의마다 만든 키트로 만든 장면을 부분 제작할 때는 False — 예전 흐름(BUILD_KIT.md 키트)을 그대로 쓴다."""
+    if not style.get("studio_kit"):
+        return False
+    k = work / "film" / "assets" / "kit.js"
+    return mode == "full" or not k.is_file() or CARD_KIT_MARK in k.read_text(encoding="utf-8", errors="replace")[:400]
+
+
+def card_kit_note(v: dict, kit: Path, ids: list[str], i: int, n: int, memo_ready: bool, feedback: bool, check: bool,
+                  every_images: bool = False) -> str:
+    """카드 키트 스타일의 묶음 지시 (batch_note 대신). 키트·루트·단어 시각은 Studio 준비 단계가 이미 만들어 두었다."""
+    doc = Path(v["skill"]) / "reference" / "KIT.md"
+    head = (f"\n\n[묶음 제작 {i}/{n}] 이번 실행의 대상 장면: {', '.join(ids)}." if n > 1
+            else f"\n\n이번 실행의 대상 장면: {', '.join(ids)}.")
+    ready = (f"\nStudio 가 이미 준비했다 — 다시 만들거나 복사하지 않는다: film/assets/kit.js·kit.css(카드 공용 키트, 고치지 않음 · 사용법 {doc}), "
+             "film/assets/claude.css·iso.js·fonts·vendor/gsap.min.js, film/assets/studio.js(장면별 대본·단어 시각·길이·무대·전환·카메라), "
+             "film/index.html(manifest 대로 장면 자리). 단어 시각 인식(transcribe)·FX 상수·대본·단어 배열을 장면 파일에 다시 적지 않는다 — 키트가 studio.js 에서 읽는다. "
+             "강조 큐는 CUES 의 {word: '대본 낱말'} 로 적는다(시각 숫자를 계산하지 않는다). "
+             "키트에 없는 부품이 꼭 필요하면 kit.js 를 고치지 말고 film/assets/kit-local.js·kit-local.css 에 더한다(루트가 이미 불러온다).")
+    if not memo_ready and not feedback and i == 1:
+        work = (f"\n1) {doc} 를 먼저 읽는다(키트 함수·배치별 그리는 법·장면 파일 형식)."
+                "\n2) 루트 film/index.html 의 <!--CHAPTERS--> 와 <!--/CHAPTERS--> 사이에만 장 표지를 쓴다(장면 자리는 고치지 않는다)."
+                "\n3) 장면 파일은 대상 장면만 만든다."
+                f"\n4) {kit} 에 이 강의 메모를 60줄 이내로 쓴다 — 장 표지 목록, 무대 덩어리, 장면별 방식(T/F/A/C/3D)과 다음 장면이 이어 쓸 좌표, 만든 장면 목록. "
+                "키트 사용법은 KIT.md 에 있으니 옮겨 적지 않는다.")
+    else:
+        pics = ("견본 그림은 이번에도 첨부했으니 모양을 맞출 때 본다. " if every_images else "견본 그림도 이 메모로 대신한다. ")
+        work = (f"\n먼저 {kit}(이 강의 메모)와 {doc} 를 읽는다. 스킬 원문(SKILL.md)은 다시 통째로 읽지 않고 판단이 안 될 때만 Grep 으로 필요한 절만 본다. " + pics +
+                "형식 참고가 필요하면 이미 만든 장면 파일 하나만 연다. 대상이 아닌 장면 파일은 고치지 않는다. "
+                f"끝나면 {kit} 의 '만든 장면' 목록을 갱신한다.")
+    last = ("\n이번이 마지막 실행이다. npx hyperframes check film 으로 error 를 0개로 만든다(error 요약만 보고 고친다). " if i == n else
+            "\ncheck·스냅샷은 하지 않는다. 대상 장면 파일만 만들고 멈춘다.")
+    if i == n and check:
+        last += ("스냅샷을 찍어 글자 겹침·이름표 거리·DESIGN 줄·도형 수를 직접 검사하지 않는다 — 이 작업 뒤 Studio 가 장면 점검(tools/scene_check.mjs)을 돌려 "
+                 "걸린 장면만 다시 맡긴다.")
+    return head + ready + work + last
+
+
+def card_prep_step(slug: str, st: dict, style: dict, opts: dict, v: dict, plan: dict, targets: list[str], mode: str) -> dict:
+    """tools/scene_prep.py — 모델을 부르지 않는 준비 단계 (공용 파일 · 단어 시각 · studio.js · 루트 index.html)."""
+    work = Path(v["work"])
+    planfile = work / ".studio" / "plan.json"
+    planfile.parent.mkdir(parents=True, exist_ok=True)
+    planfile.write_text(json.dumps({r["id"]: {k: resolved_row(r).get(k) for k in ("stage", "transition", "camera", "layout")}
+                                    for r in plan["rows"]}, ensure_ascii=False), encoding="utf-8")
+    cmd = [sys.executable, str(TOOLS / "scene_prep.py"), "--lecture", v["lecture"], "--work", str(work), "--skill", v["skill"],
+           "--plan", str(planfile), "--hi", str(opts.get("hi") or "#DD805C"), "--captions", str(opts.get("captions") or "on"),
+           "--timing", "estimate" if opts.get("word_timing") == "estimate" else "transcribe", "--targets", ",".join(targets)]
+    return {"label": "준비 · 공용 파일·단어 시각·루트", "cmd": cmd + (["--force-kit"] if mode == "full" else [])}
+
+
+def card_check_steps(slug: str, st: dict, style: dict, opts: dict, v: dict, cfg: dict, kit: Path, targets: list[str],
+                     partial_ids) -> list[dict]:
+    """점검 → (오류가 있으면) 걸린 장면만 고치기 → 다시 점검. 고칠 것이 없으면 뒤 두 단계는 건너뛴다(true)."""
+    work = Path(v["work"])
+    report = work / "qa" / "scene_check.json"
+    node = shutil.which("node") or "node"
+    check_cmd = [node, str(TOOLS / "scene_check.mjs"), str(work / "film"), "--out", str(report)]
+    if partial_ids:
+        check_cmd += ["--scenes", ",".join(targets)]
+    state = {"fix": []}
+
+    def bad_scenes() -> dict:
+        rep = read_json(report, {}) or {}
+        out = {}
+        for sid, sc in (rep.get("scenes") or {}).items():
+            errs = [i for i in sc.get("issues", []) if i.get("level") == "error"]
+            if errs and sid in targets:
+                out[sid] = "Studio 장면 점검 오류 — " + " / ".join(f"{i['kind']}{' @' + i['at'] if i.get('at') else ''}: {i['msg']}" for i in errs[:6])
+        return out
+
+    def fix_cmd():
+        bad = bad_scenes()
+        state["fix"] = list(bad)
+        if not bad:
+            return ["true"]
+        ids = list(bad)
+        tool = "codex" if provider_name(cfg["provider"]) == "codex" else "claude"
+        note = card_kit_note(v, kit, ids, 1, 1, True, True, False) + (
+            f"\n\n[Studio 장면 점검] 위 '수정 요청'은 {report.with_suffix('.md')} 의 기계 점검 오류다(글자 겹침·화면 밖·DESIGN 줄·직접 그린 polygon·스크립트 오류). "
+            "그 장면 파일만 고쳐 오류를 없앤다. 장면의 방식·내용·강조는 바꾸지 않는다.")
+        return generation_cmd(cfg, prompt_style(slug, st, style, opts, bad, set(ids)) + note, images=[],
+                              bash=fill(style.get("bash", []), v), add_dirs=[Path(v["skill"]), lecture_dir(slug), MOTION_RULES.parent],
+                              model=cfg.get(f"{tool}_build_model", ""), no_mcp=True)
+
+    def recheck_cmd():
+        return check_cmd if state["fix"] else ["true"]
+    return [{"label": "Studio 장면 점검", "cmd": check_cmd},
+            {"label": "점검에 걸린 장면 고치기", "cmd": fix_cmd},
+            {"label": "다시 점검", "cmd": recheck_cmd}]
 
 
 def edu_prompt(slug: str, st: dict, style: dict, opts: dict, feedback: dict | None = None, only=None) -> str:
@@ -2626,8 +2740,38 @@ def list_lectures() -> list[dict]:
             if d.is_dir() and (d / "lecture.json").exists():
                 st = read_json(d / "lecture.json", {})
                 done = [s for s in STAGES if st.get("stages", {}).get(s, {}).get("status") == "approved"]
-                out.append({"slug": d.name, "title": st.get("title", d.name), "approved": len(done)})
+                out.append({"slug": d.name, "title": st.get("title", d.name), "approved": len(done),
+                            "group": st.get("group", "")})
     return out
+
+
+def clean_group(value) -> str:
+    """Project group (e.g. a series name) shown as a folder in the project list. Empty = no group."""
+    value = " ".join(str(value or "").split())
+    if len(value) > 40:
+        raise ValueError("그룹 이름은 40자 이하로 입력하세요")
+    return value
+
+
+def set_lecture_group(slug: str, body: dict) -> dict:
+    st = load_state(slug)
+    st["group"] = clean_group(body.get("group"))
+    if not st["group"]:
+        st.pop("group")
+    save_state(slug, st)
+    return {"ok": True, "group": st.get("group", "")}
+
+
+def rename_group(body: dict) -> dict:
+    old, new = clean_group(body.get("old")), clean_group(body.get("new"))
+    if not old:
+        raise ValueError("바꿀 그룹을 지정하세요")
+    n = 0
+    for item in list_lectures():
+        if item["group"] == old:
+            set_lecture_group(item["slug"], {"group": new})
+            n += 1
+    return {"ok": True, "count": n}
 
 
 def render_review(d: Path, version: dict) -> dict:
@@ -2822,7 +2966,7 @@ def lecture_view(slug: str) -> dict:
         visuals_prompt = prompt_style(slug, st, style, opts)
     running = [job_view(j) for j in JOBS.values() if j["slug"] == slug and j["status"] == "running"]
     return {
-        "series": series_guide(st.get("series_guide")), "series_library": load_series_library(), "usage": read_usage(slug), "scene_logs": [{k: v for k, v in g.items() if k != "usage"} for g in scene_logs(slug)],
+        "series": series_guide(st.get("series_guide")), "series_library": load_series_library(), "usage": read_usage(slug), "scene_check": scene_check_view(slug, style), "scene_logs": [{k: v for k, v in g.items() if k != "usage"} for g in scene_logs(slug)],
         "state": st, "stages": STAGES, "publish_checks": PUBLISH_CHECKS,
         "sources": sorted(p.name for p in SOURCES.glob("*") if p.is_file() and not p.name.startswith(".")),
         "source_preview": src.read_text(encoding="utf-8")[:6000] if src.exists() else "",
@@ -3602,13 +3746,16 @@ def do_action(slug: str, action: str, body: dict) -> dict:
         kit = (d if edu else Path(v["work"])) / KIT_FILE
         kit_ready = kit.exists() and mode != "full"
         n = len(groups)
+        card = not edu and can_batch and card_kit_mode(style, Path(v["work"]), mode)   # 카드 공용 키트 + Studio 준비·점검 단계
+        check = card and bool((style.get("studio_kit") or {}).get("check"))
         forms = plan_forms(plan, groups[0]) if can_batch and n > 1 else ([], [])
         every_images = bool(cfg.get("ref_images_every_batch"))
         steps = []
         for i, ids in enumerate(groups, 1):
             sub_fb = {k: t for k, t in fb.items() if k in ids} if fb else None
             only = set(ids) if partial_ids or (n > 1 and (i > 1 or fb)) else None
-            note = batch_note(kit, ids, i, n, kit_ready, bool(fb), bool(partial_ids), forms, every_images) if can_batch else ""
+            note = (card_kit_note(v, kit, ids, i, n, kit_ready, bool(fb), check, every_images) if card else
+                    batch_note(kit, ids, i, n, kit_ready, bool(fb), bool(partial_ids), forms, every_images) if can_batch else "")
             if partial_ids:
                 note += partial_note(ids, len(plan["rows"]))
             # 첫 묶음 = 설계 모델, 나머지·수정 = 구현 모델. 이번 작업 도구(Claude/Codex)의 설정을 쓴다.
@@ -3630,6 +3777,12 @@ def do_action(slug: str, action: str, body: dict) -> dict:
             reset = i == 1 and mode == "full"
             steps.append({"label": label, "cmd": cmd, "after": (lambda ids=ids, reset=reset: remember_batch(ids=set(ids), reset=reset)) if n > 1 else None})
         after = None if n > 1 else ((lambda: remember_batch(ids=set(targets))) if partial_ids else remember_batch)
+        if card:   # 앞: Studio 준비(공용 파일·단어 시각·루트) · 뒤: Studio 장면 점검 → 걸린 장면만 고치기 → 다시 점검
+            if after:   # 기록은 장면을 만든 단계가 끝날 때 (점검·고치기가 실패해도 만든 장면은 기록)
+                steps[-1]["after"], after = after, None
+            steps = [card_prep_step(slug, st, style, opts, v, plan, targets, mode)] + steps
+            if check:
+                steps += card_check_steps(slug, st, style, opts, v, cfg, kit, targets, partial_ids)
         if edu:
             return {"job": run_job(slug, "claude-visuals", steps[0]["cmd"], ROOT, after=after, steps=steps)}
         return {"job": run_job(slug, "claude-visuals", steps[0]["cmd"], Path(v["work"]), after=after, meta={"style": style["id"]}, steps=steps)}
@@ -3658,6 +3811,15 @@ def do_action(slug: str, action: str, body: dict) -> dict:
             args = ["--at", ",".join(f"{start + duration * part:.3f}" for part in (0.15, 0.5, 0.85)), "--no-end"]
             out = out / sid
         return {"job": run_job(slug, "snapshot", [*hyperframes_command(d), "snapshot", *args, "-o", str(out)], d)}
+
+    if action == "scene_check":   # Studio 장면 점검만 따로 (모델 없음, 몇 초)
+        if edu or not style.get("studio_kit"):
+            raise ValueError("장면 점검은 카드 공용 키트가 있는 스타일(클로드 스타일 rev.3)용입니다")
+        work = Path(style_vars(slug, st, style, opts)["work"])
+        if not (work / "film" / "compositions").is_dir():
+            raise ValueError("아직 만든 장면이 없습니다")
+        return {"job": run_job(slug, "scene-check", [shutil.which("node") or "node", str(TOOLS / "scene_check.mjs"), str(work / "film"),
+                                                     "--out", str(work / "qa" / "scene_check.json")], work)}
 
     if action == "check":
         if not edu:
@@ -3878,18 +4040,35 @@ def do_action(slug: str, action: str, body: dict) -> dict:
     raise ValueError(f"unknown action {action}")
 
 
+def slug_from_title(title: str) -> str:
+    """Folder name made from the title: unsupported characters become spaces, then -2, -3… if the folder exists."""
+    base = " ".join(re.sub(r"[^A-Za-z0-9가-힣 ._-]+", " ", title).split())[:60].strip(" .") or "project"
+    slug, n = base, 2
+    while (LECTURES / slug).exists():
+        slug, n = f"{base}-{n}", n + 1
+    return slug
+
+
 def new_lecture(body: dict) -> dict:
-    slug = body.get("slug", "").strip()
+    title = " ".join(str(body.get("title") or "").split())
+    slug = str(body.get("slug") or "").strip()   # 고급: 폴더 이름을 직접 정할 때만
+    if not title and not slug:
+        raise ValueError("제목을 입력하세요")
+    if not slug:
+        slug = slug_from_title(title)
     if not SLUG_RE.fullmatch(slug):
-        raise ValueError("이름은 1~80자로 입력하세요. 영문, 한글, 숫자, 공백, 하이픈(-), 밑줄(_), 마침표(.)를 사용할 수 있습니다.")
+        raise ValueError("폴더 이름은 1~80자로 입력하세요. 영문, 한글, 숫자, 공백, 하이픈(-), 밑줄(_), 마침표(.)를 사용할 수 있습니다.")
     if (LECTURES / slug).exists():
-        raise ValueError("이미 있는 프로젝트입니다")
+        raise ValueError(f"같은 폴더 이름의 프로젝트가 이미 있습니다: {slug}")
     LECTURES.mkdir(exist_ok=True)
-    cmd = [sys.executable, str(TOOLS / "new_lecture.py"), slug, "--title", body.get("title", slug)]
+    cmd = [sys.executable, str(TOOLS / "new_lecture.py"), slug, "--title", title or slug]
     cmd += ["--series-guide", series_id(body)]
+    group = clean_group(body.get("group"))
     p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if p.returncode:
         raise RuntimeError((p.stdout + p.stderr)[-2000:])
+    if group:
+        set_lecture_group(slug, {"group": group})
     return {"slug": slug}
 
 
@@ -4087,6 +4266,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json({**cfg, "notice": note} if note else cfg)
             if len(parts) == 4 and parts[:2] == ["api", "lectures"] and parts[3] == "delete":
                 return self.send_json(delete_lecture(parts[2]))
+            if len(parts) == 4 and parts[:2] == ["api", "lectures"] and parts[3] == "group":
+                lecture_dir(parts[2])
+                return self.send_json(set_lecture_group(parts[2], self.body()))
+            if parts == ["api", "groups", "rename"]:
+                return self.send_json(rename_group(self.body()))
             if len(parts) == 4 and parts[:2] == ["api", "lectures"] and parts[3] == "upload_source":
                 n = int(self.headers.get("Content-Length") or 0)
                 if not n or n > MAX_UPLOAD:
