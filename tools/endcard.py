@@ -128,20 +128,20 @@ def body(design: str, t: dict) -> str:
   <p class="lecture" style="left:0;right:0;top:976px;text-align:center">{lecture}</p>"""
     words = [("like", "좋아요"), ("sub", "구독"), ("bell", "알림 설정")]
     rows = "".join(
-        f'<div class="word" data-word="{key}" style="top:{148 + i * 146}px"><i class="box">{ICON["check"]}</i>'
+        f'<div class="word" data-word="{key}" style="top:{140 + i * 110}px"><i class="box">{ICON["check"]}</i>'
         f'<span>{label}</span>{"<em>" + ICON["bell"] + "</em>" if key == "bell" else ""}</div>'
         for i, (key, label) in enumerate(words))
     return f"""<div class="band"></div>
   <style>
-  .word {{ position:absolute; left:120px; display:flex; align-items:center; gap:36px; font-size:120px; font-weight:900; letter-spacing:-.04em; }}
-  .word .box {{ width:110px; height:110px; border-radius:24px; border:6px solid var(--ink); display:grid; place-items:center; }}
-  .word .box svg {{ width:76px; height:76px; fill:var(--main); opacity:0; }}
-  .word em {{ display:block; width:96px; height:96px; }} .word em svg {{ width:100%; height:100%; fill:var(--main); }}
+  .word {{ position:absolute; left:120px; display:flex; align-items:center; gap:32px; font-size:96px; font-weight:900; letter-spacing:-.04em; }}
+  .word .box {{ width:92px; height:92px; border-radius:20px; border:6px solid var(--ink); display:grid; place-items:center; }}
+  .word .box svg {{ width:64px; height:64px; fill:var(--main); opacity:0; }}
+  .word em {{ display:block; width:80px; height:80px; }} .word em svg {{ width:100%; height:100%; fill:var(--main); }}
   .word.done span {{ color: var(--main); }}
   </style>
   {rows}
   <p class="kicker" style="left:124px;top:96px;font-size:30px">{esc(t["line1"])} · {esc(t["line2"])}</p>
-  <div class="channel" style="left:132px;top:640px">{channel(t)}</div>
+  <div class="channel" style="left:132px;top:500px">{channel(t)}</div>   <!-- 원 아래 끝 y 796: YouTube 재생 컨트롤·그라데이션(아래 약 25%)에 안 가리게 -->
   <p class="lecture" style="left:1220px;top:228px;max-width:616px">{lecture}</p>
   <p class="slot-label" style="left:1220px;top:278px">다음 영상</p>
   <div class="slot" style="left:1220px;top:330px">{slot}</div>

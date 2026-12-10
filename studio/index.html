@@ -153,7 +153,39 @@
   }
 main {min-width:0}
   aside {display:none}
-  .settings-window aside {display:block;max-width:680px;margin:auto;border:0}
+  .settings-window aside {display:block;max-width:1400px;margin:auto;border:0}
+  /* 설정 창 아래: 새 프로젝트(왼쪽 좁은 칸) + 이 PC 설정(오른쪽, 펼친 채 항목 3열) — 한 화면에 (2026-12-10) */
+  .settings-window .setgrid {display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;align-items:start}
+  .settings-window .setgrid > .card {margin:0}
+  .settings-window .pcset > summary {pointer-events:none;list-style:none;font-weight:700;margin-bottom:4px}
+  .settings-window .pcset > summary::-webkit-details-marker {display:none}
+  .settings-window .pcset .fields {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 16px;align-items:end}
+  .settings-window .pcset .f label {font-size:12px;line-height:1.3;margin:4px 0 2px}
+  .settings-window .pcset .f input, .settings-window .pcset .f select {margin:0;padding-top:6px;padding-bottom:6px}
+  .settings-window .pcset .row.f {margin-top:8px !important;align-items:center}
+  .settings-window .pcset .row.f button {padding-top:6px;padding-bottom:6px}
+  .settings-window aside {padding-top:10px}
+  .settings-window .setgrid > .card {padding:12px 16px}
+  .settings-window aside > h3 {margin:0 0 6px}
+  .settings-window #lectures {margin-bottom:12px !important}
+  .settings-window .pcset .f.wide {grid-column:1/-1}
+  .settings-window .pcset .fields p.muted {margin:4px 0}
+  @media(max-width:1100px){.settings-window .setgrid{grid-template-columns:1fr}.settings-window .pcset .fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  /* 프로젝트 목록: 설정 창에서는 정방형 카드 7칸 (2026-12-10 — 목록이 길어 스크롤이 늘어지던 것 정리) */
+  .settings-window #lectures {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin-bottom:18px}
+  .settings-window .lecrow {position:relative;display:block;aspect-ratio:1}
+  .settings-window .lecrow .lec {height:100%;margin:0;padding:14px 12px 12px;display:flex;flex-direction:column;justify-content:space-between;
+    text-align:left;border-radius:12px;overflow:hidden}
+  .settings-window .lec .t {font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;
+    word-break:keep-all;overflow-wrap:anywhere;padding-right:16px}
+  .settings-window .lec .meta {display:block}
+  .settings-window .lec .dots {display:flex;gap:3px;margin-top:5px}
+  .settings-window .lec .dots i {flex:1;height:4px;border-radius:2px;background:var(--line)}
+  .settings-window .lec .dots i.on {background:var(--ok)}
+  .settings-window .lecdel {position:absolute;top:6px;right:6px;margin:0;padding:0 6px;line-height:20px;border:0;background:transparent}
+  .settings-window #lectures > p {grid-column:1/-1}
+  @media(max-width:1100px){.settings-window #lectures{grid-template-columns:repeat(5,minmax(0,1fr))}}
+  @media(max-width:760px){.settings-window #lectures{grid-template-columns:repeat(3,minmax(0,1fr))}}
   .settings-window main,.settings-window #manageProjects {display:none}
   #closeSettings,.settings-only {display:none}
   .settings-window #closeSettings {display:inline-block;margin-left:auto}
@@ -211,7 +243,8 @@ main {min-width:0}
   <aside>
     <h3 style="margin-top:0">프로젝트</h3>
     <div id="lectures"></div>
-    <div class="card">
+    <div class="setgrid">
+    <div class="card newproj">
       <label for="newSlug">새 프로젝트 이름</label>
       <input id="newSlug" maxlength="80" placeholder="예: 영상 편집 기초 1강" />
       <label>제목</label>
@@ -219,32 +252,30 @@ main {min-width:0}
       <label for="newSeries">시리즈 스타일 가이드</label><select id="newSeries"><option value="">사용 안 함</option><option value="studio-lecture">Lecture Studio 사용법</option></select>
       <div class="row" style="margin-top:8px"><button class="primary" onclick="createLecture()">만들기</button></div>
     </div>
-    <details class="card"><summary>이 PC 설정</summary>
-      <label>qwen-tts Python</label><input id="cfg_qwen_python" />
-      <label>기본 나레이션 백엔드</label>
-      <select id="cfg_narrate_backend" onchange="setDefault({narrate_backend:this.value})"><option value="customvoice">customvoice — Qwen 기본 화자</option><option value="clone">clone — Qwen 내 목소리 (로컬·무료)</option><option value="fish">fish — Fish Audio 내 목소리 (유료 크레딧)</option><option value="silent">silent — 길이만 (시험용)</option></select>
-      <label>기본 화자 (customvoice · 바로 적용)</label><select id="cfg_speaker" onchange="setDefault({speaker:this.value})"></select>
-      <label>내 목소리 프로필 (clone)</label><input id="cfg_voice" />
-      <label for="cfg_provider">기본 제작 도구</label><select id="cfg_provider"><option value="claude">Claude</option><option value="codex">Codex</option></select>
-      <label for="cfg_codex_cmd">Codex 명령</label><input id="cfg_codex_cmd">
-      <button onclick="checkProviders()">로그인 상태 확인</button><div class="muted" id="providerStatus"></div>
-      <label>Claude Code 명령</label><input id="cfg_claude_cmd" />
-      <label for="cfg_build_batch">장면 묶음 크기 (한 번의 실행이 만들 장면 수 · 0 = 나누지 않음)</label><input id="cfg_build_batch" type="number" min="0" max="40" placeholder="8" oninput="batchWarnLine()">
-      <label for="cfg_codex_build_batch">장면 묶음 크기 · Codex (기본 8 = 품질 우선 · 25 로 올리면 토큰 약 35% 절감, 정밀도 저하 관찰 · 0 = 나누지 않음)</label><input id="cfg_codex_build_batch" type="number" min="0" max="80" placeholder="8" oninput="batchWarnLine()">
-      <label style="display:flex;gap:8px;color:var(--ink)"><input type="checkbox" id="cfg_ref_images_every_batch" style="width:auto"> 견본·시리즈 그림을 모든 묶음에 첨부 (기본 켬 = 품질 우선 · 끄면 첫 묶음만 보고 BUILD_KIT.md 요점으로 대신해 토큰이 조금 준다)</label>
-      <label for="cfg_claude_plan_model">첫 묶음 모델 (공통 키트·설계, Claude)</label><select id="cfg_claude_plan_model"><option value="">Claude Code 기본값</option><option value="opus">opus</option><option value="sonnet">sonnet</option></select>
-      <label for="cfg_claude_build_model">나머지 묶음·수정 모델 (Claude)</label><select id="cfg_claude_build_model"><option value="">Claude Code 기본값</option><option value="opus">opus</option><option value="sonnet">sonnet</option><option value="haiku">haiku</option></select>
-      <label for="cfg_codex_plan_model">첫 묶음 모델 (Codex)</label><select id="cfg_codex_plan_model" class="codexModel"></select>
-      <label for="cfg_codex_build_model">나머지 묶음·수정 모델 (Codex)</label><select id="cfg_codex_build_model" class="codexModel"></select>
-      <div class="row" style="margin-top:6px"><button onclick="tokenDefaults()">권장값으로 (품질 우선)</button><span class="muted" id="batchWarn"></span></div>
-      <p class="muted">권장값: 묶음 8 · Claude 첫 묶음 opus / 나머지 sonnet · Codex 첫 묶음 gpt-6.2-sol / 나머지 Codex 기본값. 원리는 docs/TOKEN_SAVING.md 에 있습니다.</p>
-      <label>이미지 생성 Python (스토리 캐릭터, 로컬 FLUX)</label><input id="cfg_image_python" />
-      <label for="cfg_vault_dir">Obsidian 볼트 폴더 (Wiki/ 가 있는 최상위 폴더 · 1단계 가져오기·7단계 Wiki 기록)</label><input id="cfg_vault_dir" placeholder="/Users/…/Obsidian">
-      <label for="cfg_vault_folder">Raw 노트 기본 폴더 (볼트 기준 · 1단계 'Raw 노트 고르기'가 처음 여는 곳)</label><input id="cfg_vault_folder" placeholder="예: Raw/learning/머신러닝">
-      <p class="muted" style="margin:4px 0 0">볼트 폴더 칸에 노트나 하위 폴더 경로를 넣어도 저장할 때 볼트 폴더로 고치고, 그 폴더를 기본 폴더로 옮깁니다. 노트는 프로젝트마다 1단계에서 고릅니다.</p>
-      <div class="row" style="margin-top:8px"><button onclick="saveConfig()">저장</button><button class="primary settings-only" onclick="closeSettings(true)">저장하고 닫기</button><button class="settings-only" onclick="closeSettings()">닫기</button></div>
-      <p class="muted">studio/config.local.json 에 저장 (git 제외, 맥북에서는 따로 설정)</p>
-    </details>
+    <details class="card pcset" id="pcSettings"><summary>이 PC 설정</summary><div class="fields">
+      <div class="f"><label>qwen-tts Python</label><input id="cfg_qwen_python" /></div>
+      <div class="f"><label>기본 나레이션 백엔드</label><select id="cfg_narrate_backend" onchange="setDefault({narrate_backend:this.value})"><option value="customvoice">customvoice — Qwen 기본 화자</option><option value="clone">clone — Qwen 내 목소리 (로컬·무료)</option><option value="fish">fish — Fish Audio 내 목소리 (유료 크레딧)</option><option value="silent">silent — 길이만 (시험용)</option></select></div>
+      <div class="f"><label>기본 화자 (customvoice · 바로 적용)</label><select id="cfg_speaker" onchange="setDefault({speaker:this.value})"></select></div>
+      <div class="f"><label>내 목소리 프로필 (clone)</label><input id="cfg_voice" /></div>
+      <div class="f"><label for="cfg_provider">기본 제작 도구</label><select id="cfg_provider"><option value="claude">Claude</option><option value="codex">Codex</option></select></div>
+      <div class="f"><label for="cfg_codex_cmd">Codex 명령</label><input id="cfg_codex_cmd"></div>
+      <div class="f"><button onclick="checkProviders()">로그인 상태 확인</button><div class="muted" id="providerStatus"></div></div>
+      <div class="f"><label>Claude Code 명령</label><input id="cfg_claude_cmd" /></div>
+      <div class="f"><label for="cfg_build_batch" title="한 번의 실행이 만들 장면 수 · 0 = 나누지 않음">장면 묶음 크기 · Claude (0 = 안 나눔)</label><input id="cfg_build_batch" type="number" min="0" max="40" placeholder="8" oninput="batchWarnLine()"></div>
+      <div class="f"><label for="cfg_codex_build_batch" title="기본 8 = 품질 우선 · 25 로 올리면 토큰 약 35% 절감, 정밀도 저하 관찰 · 0 = 나누지 않음">장면 묶음 크기 · Codex (기본 8 · 0 = 안 나눔)</label><input id="cfg_codex_build_batch" type="number" min="0" max="80" placeholder="8" oninput="batchWarnLine()"></div>
+      <div class="f wide"><label style="display:flex;gap:8px;color:var(--ink)"><input type="checkbox" id="cfg_ref_images_every_batch" style="width:auto"> 견본·시리즈 그림을 모든 묶음에 첨부 (기본 켬 = 품질 우선 · 끄면 첫 묶음만 보고 BUILD_KIT.md 요점으로 대신해 토큰이 조금 준다)</label></div>
+      <div class="f"><label for="cfg_claude_plan_model">첫 묶음 모델 (공통 키트·설계, Claude)</label><select id="cfg_claude_plan_model"><option value="">Claude Code 기본값</option><option value="opus">opus</option><option value="sonnet">sonnet</option></select></div>
+      <div class="f"><label for="cfg_claude_build_model">나머지 묶음·수정 모델 (Claude)</label><select id="cfg_claude_build_model"><option value="">Claude Code 기본값</option><option value="opus">opus</option><option value="sonnet">sonnet</option><option value="haiku">haiku</option></select></div>
+      <div class="f"><label for="cfg_codex_plan_model">첫 묶음 모델 (Codex)</label><select id="cfg_codex_plan_model" class="codexModel"></select></div>
+      <div class="f"><label for="cfg_codex_build_model">나머지 묶음·수정 모델 (Codex)</label><select id="cfg_codex_build_model" class="codexModel"></select></div>
+      <div class="row f wide" style="margin-top:6px"><button onclick="tokenDefaults()">권장값으로 (품질 우선)</button><span class="muted">권장값: 묶음 8 · Claude 첫 묶음 opus / 나머지 sonnet · Codex 첫 묶음 gpt-6.2-sol / 나머지 Codex 기본값 (docs/TOKEN_SAVING.md)</span><span class="muted" id="batchWarn"></span></div>
+      <div class="f"><label>이미지 생성 Python (스토리 캐릭터, 로컬 FLUX)</label><input id="cfg_image_python" /></div>
+      <div class="f"><label for="cfg_vault_dir" title="Wiki/ 가 있는 최상위 폴더 · 1단계 가져오기·7단계 Wiki 기록">Obsidian 볼트 폴더 (Wiki/ 가 있는 최상위)</label><input id="cfg_vault_dir" placeholder="/Users/…/Obsidian"></div>
+      <div class="f"><label for="cfg_vault_folder" title="볼트 기준 · 1단계 'Raw 노트 고르기'가 처음 여는 곳">Raw 노트 기본 폴더 (볼트 기준)</label><input id="cfg_vault_folder" placeholder="예: Raw/learning/머신러닝"></div>
+      <div class="f wide"><p class="muted" style="margin:4px 0 0">볼트 폴더 칸에 노트나 하위 폴더 경로를 넣어도 저장할 때 볼트 폴더로 고치고, 그 폴더를 기본 폴더로 옮깁니다. 노트는 프로젝트마다 1단계에서 고릅니다.</p></div>
+      <div class="row f wide" style="margin-top:8px"><button onclick="saveConfig()">저장</button><button class="primary settings-only" onclick="closeSettings(true)">저장하고 닫기</button><button class="settings-only" onclick="closeSettings()">닫기</button><span class="muted">studio/config.local.json 에 저장 (git 제외, 맥북에서는 따로 설정)</span></div>
+    </div></details>
+    </div>
   </aside>
   <main id="main"><p class="muted">불러오는 중…</p></main>
 </div>
@@ -312,9 +343,10 @@ async function api(path, body) {
 
 const settingsWindow = new URLSearchParams(location.search).has("settings");
 document.body.classList.toggle("settings-window", settingsWindow);
-if (settingsWindow) document.title = "프로젝트 · 설정 — Lecture Studio";
+if (settingsWindow) { document.title = "프로젝트 · 설정 — Lecture Studio"; $("pcSettings").open = true; }
 function openSettings(event) {
-  const popup = window.open(event.currentTarget.href, "studioSettings", "popup,width=610,height=780,resizable=yes,scrollbars=yes");
+  const w = Math.min(1480, screen.availWidth - 40), h = Math.min(1040, screen.availHeight - 20);   // 프로젝트 7칸 + 설정 3열이 한 화면에
+  const popup = window.open(event.currentTarget.href, "studioSettings", `popup,width=${w},height=${h},resizable=yes,scrollbars=yes`);
   if (!popup) return true;
   popup.focus();
   return false;
@@ -344,7 +376,8 @@ async function chooseProject(slug) {
 async function loadList() {
   const j = await api("/api/lectures");
   $("lectures").innerHTML = j.lectures.map((l) =>
-    `<div class="lecrow"><button class="lec ${l.slug === cur ? "active" : ""}" onclick="chooseProject('${esc(l.slug)}')">${esc(l.title)}<br><span class="muted">${l.approved}/7 승인</span></button>` +
+    `<div class="lecrow"><button class="lec ${l.slug === cur ? "active" : ""}" title="${esc(l.title)}" onclick="chooseProject('${esc(l.slug)}')"><span class="t">${esc(l.title)}</span>` +
+    `<span class="meta"><span class="muted">${l.approved}/7 승인</span><span class="dots">${Array.from({length: 7}, (_, i) => `<i class="${i < l.approved ? "on" : ""}"></i>`).join("")}</span></span></button>` +
     `<button class="lecdel" title="프로젝트 삭제 (휴지통으로 이동)" onclick="deleteLecture('${esc(l.slug)}')">✕</button></div>`).join("") || '<p class="muted">아직 없음</p>';
   CONFIG = j.config; VOICES = j.voices || [];
   restartNote(j.restart_needed);
