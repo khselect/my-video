@@ -1554,8 +1554,10 @@ function sceneCheckBox() {
   const rows = c.ready ? c.rows.map((r) => ({ ...r, issues: r.issues.filter((i) => !copy(i)) })).filter((r) => r.issues.length) : [];
   return `<details class="usagebox" style="margin-top:8px" ${sceneCheckOpen ? "open" : ""} ontoggle="if(this.isConnected) sceneCheckOpen=this.open">
     <summary><b>Studio 장면 점검</b> <span class="muted">— ${head}</span></summary>
-    <p class="muted">장면 제작이 끝나면 Studio 가 장면마다 15·50·85% 시점을 브라우저로 열어 잽니다(모델 없음). <b>오류</b>(글자 겹침·화면 밖·DESIGN 줄 없음·직접 그린 블록·스크립트 오류)가 난 장면만 제작 도구에 다시 맡겨 고칩니다. <b>주의</b>(22px 미만 글자·이름표 거리·이름표 없는 블록)는 표시만 합니다.</p>
+    <p class="muted">장면 제작이 끝나면 Studio 가 장면마다 15·50·85% 시점을 브라우저로 열어 잽니다(모델 없음). <b>오류</b>(글자 겹침·화면 밖·DESIGN 줄 없음·직접 그린 블록·떠 있는 선·스크립트 오류)가 난 장면만 제작 도구에 다시 맡겨 고칩니다. <b>주의</b>(22px 미만 글자·이름표 거리·이름표 없는 블록)는 표시만 합니다. 사물 그림이 '블록'인데 3D 가 30% 미만이면 전체 제작 끝에 <b>3D 비율 맞추기</b>로 후보 장면을 3D 로 다시 맡깁니다.</p>
+    ${c.ready && c.ratio_warn ? `<p style="color:var(--warn)">△ 방식 비율: ${esc(c.ratio_warn)}</p>` : ""}
     <div class="row"><button class="mini" onclick="act('scene_check',{})">장면 점검 다시</button>
+      <button class="mini" title="점검 → 3D 비율 맞추기 → 오류 장면 고치기 → 다시 점검 (모델 사용, 위 '이번 작업 도구' 기준)" onclick="if(confirm('지금 장면을 점검하고, 3D 가 모자라면 후보 장면을 3D 로, 오류 장면은 고치도록 제작 도구에 맡깁니다. 진행할까요?')) act('scene_fix',{})">점검하고 고치기</button>
       ${c.ready ? `<a class="mini" href="/media/${encodeURIComponent(cur)}/${c.md}" target="_blank">결과 문서 (scene_check.md)</a><span class="muted">방식 배분: ${modes} (권장 3D 30~50% · F 25~45% · T 10~25%)</span>` : ""}</div>
     ${c.ready && legacy ? `<p class="muted">예전 형식 장면 ${legacy}개: FX 상수·대본을 장면 파일에 복사해 두었습니다 (rev.3 이전에 만든 장면 — '이 구성으로 장면 제작'(전체)을 하면 사라집니다). 표에서는 뺐습니다.</p>` : ""}
     ${c.ready && rows.length ? `<table><tr><th>장면</th><th>방식</th><th>내용</th></tr>${rows.map((r) => `<tr><td>${esc(r.id)}</td><td>${esc(r.mode || "?")}</td><td>${r.issues.map((i) => `<div style="${i.level === "error" ? "color:var(--warn);font-weight:700" : ""}">${i.level === "error" ? "✕" : "△"} ${esc(i.kind)}${i.at ? ` @${esc(i.at)}` : ""}: ${esc(i.msg)}</div>`).join("")}</td></tr>`).join("")}</table>` : ""}
@@ -2170,7 +2172,7 @@ async function act(action, body) {
   if ((action === "source_audit" || action === "draft_brief") && (!view?.source_preview || sourceUploadName || view.running?.kind === "extract")) {
     return toast("먼저 1단계에서 파일을 선택하고 원문 추출이 끝날 때까지 기다려 주세요. Obsidian 가져오기는 선택사항입니다.");
   }
-  if (["draft_brief", "draft_script", "make_brief", "build_visuals", "make_storyboard", "make_thumb", "make_publish_meta"].includes(action)) {
+  if (["draft_brief", "draft_script", "make_brief", "build_visuals", "scene_fix", "make_storyboard", "make_thumb", "make_publish_meta"].includes(action)) {
     body = {...body, provider: $("jobProvider")?.value || CONFIG.provider};
     if (action === "build_visuals" && body.provider === "codex" && view.paid?.length)
       return toast("이 장면 옵션에는 Claude 커넥터가 필요합니다. 이번 생성 도구에서 Claude를 선택하세요.");

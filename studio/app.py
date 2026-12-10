@@ -419,7 +419,7 @@ def scene_check_view(slug: str, style: dict) -> dict | None:
     rows = [{"id": sid, "mode": sc.get("mode"), "issues": sc.get("issues", [])} for sid, sc in (rep.get("scenes") or {}).items() if sc.get("issues")]
     return {"ready": True, "at": (rep.get("created") or "")[:16].replace("T", " "), "scenes": sm.get("scenes", 0), "errors": sm.get("errors", 0),
             "warns": sm.get("warns", 0), "error_scenes": sm.get("error_scenes", []), "modes": sm.get("modes", {}),
-            "md": f"style-{style['id']}/qa/scene_check.md", "rows": rows[:80]}
+            "md": f"style-{style['id']}/qa/scene_check.md", "rows": rows[:80], "ratio_warn": sm.get("ratio_warn", "")}
 
 
 def scene_logs_zip(slug: str) -> bytes:
@@ -1276,6 +1276,32 @@ def card_kit_mode(style: dict, work: Path, mode: str) -> bool:
     return mode == "full" or not k.is_file() or CARD_KIT_MARK in k.read_text(encoding="utf-8", errors="replace")[:400]
 
 
+WANT_3D = (30, 60)   # 강의 전체 3D 비율 기준 % (카드 권장 30~50 · 상한 60) — 사물 그림 '블록'일 때
+
+
+def scene_modes(work: Path) -> dict:
+    """장면 파일의 // DESIGN: 줄에서 방식(3D·F·T·A·C)을 읽는다."""
+    out = {}
+    for f in sorted((work / "film" / "compositions").glob("s*.html")):
+        m = re.search(r"//\s*DESIGN:[^\n]*?mode=([^\s(·]+)", f.read_text(encoding="utf-8", errors="replace"))
+        out[f.stem] = re.sub(r"[-+].*$", "", m.group(1)) if m else "?"
+    return out
+
+
+def mode_tally_note(work: Path, total: int) -> str:
+    """묶음 지시문 앞: 지금까지 만든 장면의 방식 배분 — 모델이 도중에 균형을 맞추게 한다."""
+    modes = scene_modes(work)
+    if not modes:
+        return ""
+    cnt = {k: list(modes.values()).count(k) for k in ("3D", "F", "T", "A", "C")}
+    pct = round(100 * cnt["3D"] / len(modes))
+    need = max(0, -(-WANT_3D[0] * total // 100) - cnt["3D"])
+    return (f"\n[지금까지 만든 장면의 방식] {len(modes)}장면 중 " + " · ".join(f"{k} {v}" for k, v in cnt.items()) +
+            f" (3D {pct}%). 강의 전체({total}장면) 권장은 3D 30~50%다." +
+            (f" 3D 가 {need}장면 더 필요하다 — 이번 묶음에서 KIT.md '3D 후보 찾기'(계층 → 쌓는 블록, 순서·등급 → 기둥, 같은 집합 → 번호 타일, 실제 사물·배치 → 블록 줄)에 맞는 장면을 3D 로 고른다. 맞는 장면이 없으면 억지로 만들지 않는다."
+             if need else ""))
+
+
 def card_kit_note(v: dict, kit: Path, ids: list[str], i: int, n: int, memo_ready: bool, feedback: bool, check: bool,
                   every_images: bool = False) -> str:
     """카드 키트 스타일의 묶음 지시 (batch_note 대신). 키트·루트·단어 시각은 Studio 준비 단계가 이미 만들어 두었다."""
@@ -1321,14 +1347,51 @@ def card_prep_step(slug: str, st: dict, style: dict, opts: dict, v: dict, plan: 
 
 def card_check_steps(slug: str, st: dict, style: dict, opts: dict, v: dict, cfg: dict, kit: Path, targets: list[str],
                      partial_ids) -> list[dict]:
-    """점검 → (오류가 있으면) 걸린 장면만 고치기 → 다시 점검. 고칠 것이 없으면 뒤 두 단계는 건너뛴다(true)."""
+    """점검 → (블록 강의 전체 제작에서 3D 가 30% 미만이면) 3D 비율 맞추기 → 점검 → (오류가 있으면) 걸린 장면만 고치기 → 다시 점검.
+    할 일이 없는 단계는 건너뛴다(true)."""
     work = Path(v["work"])
     report = work / "qa" / "scene_check.json"
     node = shutil.which("node") or "node"
     check_cmd = [node, str(TOOLS / "scene_check.mjs"), str(work / "film"), "--out", str(report)]
+    blocks = (opts.get("objects") or "blocks") == "blocks"
     if partial_ids:
         check_cmd += ["--scenes", ",".join(targets)]
-    state = {"fix": []}
+    elif blocks:
+        check_cmd += ["--want-3d", f"{WANT_3D[0]},{WANT_3D[1]}"]
+    state = {"fix": [], "balance": []}
+    tool = "codex" if provider_name(cfg["provider"]) == "codex" else "claude"
+
+    def balance_cmd():
+        """전체 제작 · 사물 그림 '블록' · 3D 가 기준 미만이면 후보 장면을 3D 로 다시 맡긴다 (한 번)."""
+        if partial_ids or not blocks:
+            return ["true"]
+        modes = scene_modes(work)
+        n3d, total = list(modes.values()).count("3D"), len(modes)
+        need = -(-WANT_3D[0] * total // 100) - n3d
+        if not total or need <= 0:
+            return ["true"]
+        pool = [sid for sid, m in modes.items() if m in ("F", "?") and sid in targets]
+        if not pool:
+            return ["true"]
+        state["balance"] = pool
+        lines = []
+        for sid in pool:
+            m = re.search(r"//\s*DESIGN:([^\n]*)", (work / "film" / "compositions" / f"{sid}.html").read_text(encoding="utf-8", errors="replace"))
+            lines.append(f"- {sid}: {(m.group(1).strip() if m else '(DESIGN 없음)')[:260]}")
+        note = card_kit_note(v, kit, pool, 1, 1, True, True, False) + (
+            f"\n\n[3D 비율 맞추기] Studio 장면 점검 결과 3D 장면이 {n3d}/{total} ({round(100 * n3d / total)}%)로 강의 전체 권장(30~50%)보다 적다. "
+            f"아래 F 장면 중 높이·부피·위치·쌓임이 뜻이 되는 장면을 **최대 {need}개** 골라 3D(B·D·E)로 다시 그린다. "
+            "고르는 기준은 KIT.md '3D 후보 찾기'(계층·포함 → 한 층씩 쌓는 블록 · 순서·등급 → 높이가 다른 기둥 · 같은 집합의 여러 항목 → 번호 타일 격자 · 실제 사물·배치 → 블록 줄)와 SKILL.md 의 3D 절이다. "
+            "두 개념 대조·화살표 하나로 끝나는 관계는 F 로 둔다. 맞는 장면이 모자라면 덜 고른다 — 억지 3D 금지. "
+            "고른 장면은 메시지·이름 붙은 항목·강조 큐(CUES)·대본 낱말·무대·길이를 그대로 두고 그리는 방식만 바꾼다. 견본 " + str(Path(v["skill"]) / "reference") + "/scene-R.png·scene-B.png·scene-E.png 를 보고 블록 모양을 맞춘다. "
+            "블록마다 같은 data-target 의 이름표를 40px 안에 둔다. 장면 파일 맨 위 // DESIGN: 줄의 mode 를 3D-B|3D-D|3D-E 와 이유로 고친다. 고르지 않은 장면 파일은 열지도 고치지도 않는다. "
+            "끝에 고른 장면과 이유, 고르지 않은 이유를 한 줄씩 보고한다.\n후보 장면 (지금 DESIGN 줄):\n" + "\n".join(lines))
+        return generation_cmd(cfg, prompt_style(slug, st, style, opts, None, set(pool)) + note, images=style_images(style, v),
+                              bash=fill(style.get("bash", []), v), add_dirs=[Path(v["skill"]), lecture_dir(slug), MOTION_RULES.parent],
+                              model=cfg.get(f"{tool}_plan_model", ""), no_mcp=True)
+
+    def check_after_balance():
+        return check_cmd if state["balance"] else ["true"]
 
     def bad_scenes() -> dict:
         rep = read_json(report, {}) or {}
@@ -1345,9 +1408,9 @@ def card_check_steps(slug: str, st: dict, style: dict, opts: dict, v: dict, cfg:
         if not bad:
             return ["true"]
         ids = list(bad)
-        tool = "codex" if provider_name(cfg["provider"]) == "codex" else "claude"
         note = card_kit_note(v, kit, ids, 1, 1, True, True, False) + (
-            f"\n\n[Studio 장면 점검] 위 '수정 요청'은 {report.with_suffix('.md')} 의 기계 점검 오류다(글자 겹침·화면 밖·DESIGN 줄·직접 그린 polygon·스크립트 오류). "
+            f"\n\n[Studio 장면 점검] 위 '수정 요청'은 {report.with_suffix('.md')} 의 기계 점검 오류다(글자 겹침·화면 밖·DESIGN 줄·직접 그린 polygon·떠 있는 선·스크립트 오류). "
+            "떠 있는 선은 양 끝이 아무것도 잇지 않는 막대다 — 잇는 대상이 있으면 끝을 그 글자·상자에 붙이고, 없으면 그 선과 그 선을 움직이는 코드를 지운다. "
             "그 장면 파일만 고쳐 오류를 없앤다. 장면의 방식·내용·강조는 바꾸지 않는다.")
         return generation_cmd(cfg, prompt_style(slug, st, style, opts, bad, set(ids)) + note, images=[],
                               bash=fill(style.get("bash", []), v), add_dirs=[Path(v["skill"]), lecture_dir(slug), MOTION_RULES.parent],
@@ -1356,6 +1419,8 @@ def card_check_steps(slug: str, st: dict, style: dict, opts: dict, v: dict, cfg:
     def recheck_cmd():
         return check_cmd if state["fix"] else ["true"]
     return [{"label": "Studio 장면 점검", "cmd": check_cmd},
+            {"label": "3D 비율 맞추기", "cmd": balance_cmd},
+            {"label": "점검 (3D 바꾼 뒤)", "cmd": check_after_balance},
             {"label": "점검에 걸린 장면 고치기", "cmd": fix_cmd},
             {"label": "다시 점검", "cmd": recheck_cmd}]
 
@@ -3769,6 +3834,12 @@ def do_action(slug: str, action: str, body: dict) -> dict:
                 cmd = generation_cmd(cfg, edu_prompt(slug, st, style, opts, sub_fb, only) + note,
                                      images=[] if html_mode(style) or not see else series_images(st), bash=["npx hyperframes:*", "npx --yes hyperframes:*", *fill(style.get("bash", []), v)],
                                      tools=",".join(["Read", "Write", "Edit", "Glob", "Grep", *(["ToolSearch", *mcp] if mcp else [])]), model=model, no_mcp=True)
+            elif card and i > 1 and (opts.get("objects") or "blocks") == "blocks":
+                # 앞 묶음이 만든 장면의 방식 배분을 실행 직전에 읽어 지시문에 넣는다
+                cmd = (lambda sub_fb=sub_fb, only=only, note=note, see=see, model=model: generation_cmd(
+                    cfg, prompt_style(slug, st, style, opts, sub_fb, only) + note + mode_tally_note(Path(v["work"]), len(plan["rows"])),
+                    images=(series_images(st) + style_images(style, v)) if see else [], bash=fill(style.get("bash", []), v),
+                    add_dirs=[Path(v["skill"]), d, MOTION_RULES.parent], model=model, no_mcp=True))
             else:
                 cmd = generation_cmd(cfg, prompt_style(slug, st, style, opts, sub_fb, only) + note, images=(series_images(st) + style_images(style, v)) if see else [],
                                      bash=fill(style.get("bash", []), v),
@@ -3820,6 +3891,21 @@ def do_action(slug: str, action: str, body: dict) -> dict:
             raise ValueError("아직 만든 장면이 없습니다")
         return {"job": run_job(slug, "scene-check", [shutil.which("node") or "node", str(TOOLS / "scene_check.mjs"), str(work / "film"),
                                                      "--out", str(work / "qa" / "scene_check.json")], work)}
+
+    if action == "scene_fix":   # 점검 → 3D 비율 맞추기 → 오류 장면 고치기 (전체 다시 만들지 않고 지금 장면을 보완)
+        if edu or not (style.get("studio_kit") or {}).get("check"):
+            raise ValueError("점검하고 고치기는 카드 공용 키트가 있는 스타일(클로드 스타일 rev.3)용입니다")
+        v = style_vars(slug, st, style, opts)
+        work = Path(v["work"])
+        if not (work / "film" / "compositions").is_dir():
+            raise ValueError("아직 만든 장면이 없습니다")
+        if cfg["provider"] == "codex" and style_mcp_tools(style, opts):
+            raise ValueError("선택한 장면 옵션에는 Claude 커넥터가 필요합니다. 이번 작업 도구에서 Claude를 선택하세요.")
+        plan = plan_view(slug, st, style, opts)
+        mark_changed(st, "visuals")
+        save_state(slug, st)
+        steps = card_check_steps(slug, st, style, opts, v, cfg, work / KIT_FILE, [r["id"] for r in plan["rows"]], None)
+        return {"job": run_job(slug, "claude-visuals", steps[0]["cmd"], work, meta={"style": style["id"]}, steps=steps)}
 
     if action == "check":
         if not edu:

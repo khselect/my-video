@@ -5,7 +5,9 @@
 //
 // 장면 파일 하나씩 브라우저(puppeteer-core + Chrome)로 열어 장면 길이의 15·50·85% 시점을 재고, 결과를 JSON·Markdown 으로 쓴다.
 //   error : 스크립트 오류 · 글자 상자 겹침 · 화면 밖 글자 · DESIGN 줄 없음 · 직접 그린 <polygon>
+//           · 떠 있는 선 (곧은 막대 모양 선의 양 끝이 글자·도형·상자·다른 선 어디에도 40px 안으로 닿지 않고, 보이는 동안 내내 그렇다 — 뜻 없는 막대)
 //   warn  : 22px 미만 글자 · 이름표가 도형에서 40px 넘게 떨어짐 · 이름표 없는 블록 · 장면 파일에 FX·대본·단어 시각 복사
+//   summary.ratio : 방식 비율. --want-3d 30,60 이면 3D 가 그 범위를 벗어날 때 summary.ratio_warn
 // error 가 있는 장면만 Studio 가 제작 도구에 '고치기'로 다시 맡긴다.
 import puppeteer from 'puppeteer-core';
 import http from 'node:http';
@@ -17,6 +19,8 @@ const film = path.resolve(args.find(a => !a.startsWith('--')) || '.');
 const opt = k => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : null; };
 const out = path.resolve(opt('out') || path.join(film, '..', 'qa', 'scene_check.json'));
 const only = (opt('scenes') || '').split(',').filter(Boolean);
+const shots = opt('shots');   // 시점별 화면 저장 폴더 (확인용)
+const want3d = (opt('want-3d') || '').split(',').map(Number).filter(n => !Number.isNaN(n));   // [최소 %, 최대 %]
 const LABEL_GAP = 40, MIN_FONT = 22, OVERLAP = 0.2;
 
 const compDir = path.join(film, 'compositions');
@@ -60,7 +64,7 @@ const base = `http://127.0.0.1:${server.address().port}`;
 
 // 브라우저 안에서 도는 측정 (한 시점)
 function measure({ LABEL_GAP, MIN_FONT, OVERLAP, final }) {
-  const W = 1920, H = 1080, issues = [];
+  const W = 1920, H = 1080, issues = [], lineState = [];
   const shown = el => { for (let e = el; e && e.nodeType === 1; e = e.parentElement) { const cs = getComputedStyle(e);
     if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) < 0.35) return false; } return true; };
   const ownText = el => [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
@@ -84,6 +88,54 @@ function measure({ LABEL_GAP, MIN_FONT, OVERLAP, final }) {
     const small = Math.min(A.r.width * A.r.height, B.r.width * B.r.height);
     if (w * h > OVERLAP * small && w * h > 150) issues.push({ level: 'error', kind: '글자 겹침', msg: `${name(A.el)} ↔ ${name(B.el)} (${Math.round(w)}×${Math.round(h)}px)` });
   }
+  // 떠 있는 선: 선(채움 없는 path·line·polyline)의 양 끝이 글자·채운 도형·상자 테두리 어디에도 40px 안으로 닿지 않으면 뜻 없는 막대
+  {
+    const near = (p, r, edge) => {
+      const dx = Math.max(0, r.left - p.x, p.x - r.right), dy = Math.max(0, r.top - p.y, p.y - r.bottom);
+      if (!edge || dx || dy) return Math.hypot(dx, dy);
+      return Math.min(p.x - r.left, r.right - p.x, p.y - r.top, r.bottom - p.y);   // 상자 안쪽이면 테두리까지 거리
+    };
+    const anchors = [];
+    const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
+    for (let n; (n = walker.nextNode());) {
+      if (!n.textContent.trim() || !shown(n.parentElement)) continue;
+      const rg = document.createRange(); rg.selectNodeContents(n);
+      for (const r of rg.getClientRects()) if (r.width > 1) anchors.push({ r, edge: false });
+    }
+    for (const el of host.querySelectorAll('rect, circle, ellipse, polygon, path, img, image')) {
+      if (!shown(el)) continue;
+      if (el instanceof SVGElement && el.tagName !== 'image') { const cs = getComputedStyle(el);
+        if (cs.fill === 'none' || Number(cs.fillOpacity) === 0) continue; }
+      const r = el.getBoundingClientRect(); if (r.width > 1 || r.height > 1) anchors.push({ r, edge: false });
+    }
+    for (const el of host.querySelectorAll('div, span, b, section, figure')) {
+      const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+      const boxed = (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') || parseFloat(cs.borderTopWidth) > 0
+        || parseFloat(cs.borderBottomWidth) > 0 || parseFloat(cs.borderLeftWidth) > 0;
+      if (boxed && shown(el) && r.width * r.height < 0.6 * W * H && r.width > 1 && r.height > 1) anchors.push({ r, edge: true });
+    }
+    const lines = [...host.querySelectorAll('svg path, svg line, svg polyline')].map((ln, idx) => ({ ln, idx })).filter(({ ln }) => {
+      if (!shown(ln) || ln.classList.contains('arrow-head')) return false;
+      const cs = getComputedStyle(ln);
+      return cs.stroke !== 'none' && parseFloat(cs.strokeWidth) > 0 && (cs.fill === 'none' || Number(cs.fillOpacity) === 0);
+    });
+    const pts = ({ ln }, from, to) => {   // 선 위 점 (화면 좌표), from~to 길이 구간을 6px 간격으로
+      const m = ln.getScreenCTM(), out = [];
+      for (let l = Math.max(0, from); l <= to; l += 6) { const p = ln.getPointAtLength(l); out.push(new DOMPoint(p.x, p.y).matrixTransform(m)); }
+      return out;
+    };
+    for (const o of lines) { try { o.len = o.ln.getTotalLength(); } catch (e) { o.len = 0; } }
+    const bar = ({ ln }) => { const r = ln.getBoundingClientRect(); return Math.min(r.width, r.height) < 12; };   // 곧은 막대만 (윤곽 그림은 제외)
+    for (const o of lines) if (o.len >= 24 && o.ln.getScreenCTM() && bar(o)) {
+      // 다른 선도 닿을 대상 (가지선 → 줄기선)
+      const others = lines.filter(x => x !== o && x.len > 0 && x.ln.getScreenCTM()).flatMap(x => pts(x, 0, x.len)).map(p => ({ r: { left: p.x, right: p.x, top: p.y, bottom: p.y }, edge: false }));
+      const touch = seg => seg.some(p => [...anchors, ...others].some(a => near(p, a.r, a.edge) <= LABEL_GAP));
+      const head = pts(o, 0, Math.min(60, o.len)), tail = pts(o, Math.max(0, o.len - 60), o.len);   // 끝 60px (화살촉을 한 path 에 그린 경우 포함)
+      const loose = !touch(head) && !touch(tail);
+      const a0 = head[0], a1 = tail[tail.length - 1];
+      lineState.push({ key: o.idx, loose, msg: `${name(o.ln)} 길이 ${Math.round(o.len)}px (${Math.round(a0.x)},${Math.round(a0.y)})–(${Math.round(a1.x)},${Math.round(a1.y)}) — 양 끝이 글자·도형·상자·다른 선 어디에도 닿지 않음 (뜻 없는 막대). 잇는 대상이 없으면 지운다` });
+    }
+  }
   if (final) {
     // 이름표: SVG 도형(data-target) 은 안에 글자가 있거나, 같은 data-target 의 HTML 글자가 40px 안에 있어야 한다
     const dist = (a, b) => Math.hypot(Math.max(0, a.left - b.right, b.left - a.right), Math.max(0, a.top - b.bottom, b.top - a.bottom));
@@ -103,7 +155,7 @@ function measure({ LABEL_GAP, MIN_FONT, OVERLAP, final }) {
     const bare = [...host.querySelectorAll('svg g')].filter(g => g.querySelector(':scope > polygon') && shown(g) && !labelled(g));
     if (bare.length) issues.push({ level: 'warn', kind: '이름표 없는 블록', msg: `data-target·윗면 글자가 없는 블록 ${bare.length}개` });
   }
-  return issues;
+  return { issues, lineState };
 }
 
 const browser = await puppeteer.launch({ executablePath: chrome, headless: true, protocolTimeout: 60000, args: ['--force-device-scale-factor=1'] });
@@ -131,12 +183,16 @@ try {
     if (ok) {
       const dur = await page.evaluate(id => window.__timelines[id].duration(), id);
       const scene = Number((src.match(/duration:\s*([\d.]+)/) || [])[1]) || dur;
+      const lineSeen = new Map();   // 선 → 보인 시점마다 떠 있었나 (보이는 동안 늘 떠 있어야 오류: 이름이 나중에 붙는 가지선은 통과)
       for (const [k, frac] of [['15%', .15], ['50%', .5], ['85%', .85]]) {
         const t = Math.min(dur, scene * frac);
         await page.evaluate((id, t) => { window.__timelines[id].seek(t, false); }, id, t);   // 타임라인 객체를 돌려주면 직렬화하다 멈춘다
-        const got = await page.evaluate(measure, { LABEL_GAP, MIN_FONT, OVERLAP, final: k === '85%' });
+        const { issues: got, lineState } = await page.evaluate(measure, { LABEL_GAP, MIN_FONT, OVERLAP, final: k === '85%' });
+        for (const l of lineState) { const x = lineSeen.get(l.key) || { loose: true, at: [] }; x.loose = x.loose && l.loose; x.at.push(k); x.msg = l.msg; lineSeen.set(l.key, x); }
+        if (shots) { mkdirSync(shots, { recursive: true }); await page.screenshot({ path: path.join(shots, `${id}-${k.replace('%', '')}.png`) }); }
         for (const g of got) if (!issues.some(x => x.msg === g.msg)) issues.push({ ...g, at: k });
       }
+      for (const x of lineSeen.values()) if (x.loose) issues.push({ level: 'error', kind: '떠 있는 선', msg: x.msg, at: x.at.join('·') });
     } else if (!errors.length) errors.push('장면 타임라인이 등록되지 않음 (window.__timelines)');
     for (const e of [...new Set(errors)].slice(0, 3)) issues.push({ level: 'error', kind: '스크립트 오류', msg: e.slice(0, 240) });
     report.scenes[id] = { mode: mode || null, issues };
@@ -152,11 +208,17 @@ for (const s of all) { const m = (s.mode || '?').replace(/[-+].*$/, ''); modes[m
 report.summary = { scenes: all.length, error_scenes: Object.keys(report.scenes).filter(k => report.scenes[k].issues.some(i => i.level === 'error')),
   errors: all.reduce((a, s) => a + s.issues.filter(i => i.level === 'error').length, 0),
   warns: all.reduce((a, s) => a + s.issues.filter(i => i.level === 'warn').length, 0), modes };
+const pct3d = all.length ? Math.round(100 * (modes['3D'] || 0) / all.length) : 0;
+report.summary.ratio = { '3D': pct3d };
+if (want3d.length === 2 && !only.length && (pct3d < want3d[0] || pct3d > want3d[1]))
+  report.summary.ratio_warn = `3D ${modes['3D'] || 0}/${all.length}장면 (${pct3d}%) — 기준 ${want3d[0]}% 이상 · ${want3d[1]}% 이하`;
 mkdirSync(path.dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify(report, null, 1));
 const md = [`# 장면 점검 — ${report.created.slice(0, 16).replace('T', ' ')}`, '',
   `장면 ${all.length} · 오류 ${report.summary.errors}(${report.summary.error_scenes.length}장면) · 주의 ${report.summary.warns} · 방식 ${Object.entries(modes).map(([k, v]) => `${k} ${v}`).join(' · ')}`, '',
+  ...(report.summary.ratio_warn ? [`△ 방식 비율: ${report.summary.ratio_warn}`, ''] : []),
   ...Object.entries(report.scenes).filter(([, s]) => s.issues.length).flatMap(([id, s]) =>
     [`## ${id} (${s.mode || '?'})`, ...s.issues.map(i => `- ${i.level === 'error' ? '✕' : '△'} ${i.kind}${i.at ? ` @${i.at}` : ''}: ${i.msg}`), ''])];
 writeFileSync(out.replace(/\.json$/, '.md'), md.join('\n') + '\n');
+if (report.summary.ratio_warn) console.log(`\n△ 방식 비율: ${report.summary.ratio_warn}`);
 console.log(`\n점검 끝: 장면 ${all.length} · 오류 ${report.summary.errors}(${report.summary.error_scenes.join(', ') || '없음'}) · 주의 ${report.summary.warns} → ${out}`);
