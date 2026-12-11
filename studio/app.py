@@ -446,6 +446,15 @@ def scene_logs_zip(slug: str) -> bytes:
     return buf.getvalue()
 
 
+def stop_reason(out: str) -> str:
+    """실패한 제작 도구 출력에서 사람이 할 일이 분명한 원인을 찾는다 (크레딧·사용 한도·로그인 만료)."""
+    if re.search(r"out of credits|usage limit|hit your (?:usage )?limit|quota exceeded|insufficient_quota", out, re.I):
+        return "제작 도구 구독의 사용량(크레딧)이 다 떨어졌습니다 — 충전·한도 초기화 뒤 다시 하거나 다른 제작 도구(Claude/Codex)로 바꾸세요"
+    if re.search(r"Failed to authenticate|reached its time limit|not logged in|Please (?:run|log ?in)|auth login", out, re.I):
+        return "제작 도구 로그인이 만료됐습니다 — 터미널에서 claude auth login (Codex 는 codex login) 뒤 다시 하세요"
+    return ""
+
+
 def run_job(slug: str, kind: str, cmd: list[str], cwd: Path, after=None, meta: dict | None = None,
             steps: list[dict] | None = None) -> str:
     """steps: [{"label", "cmd", "after"?}] run in order in one job (묶음 제작). A step's own `after`
@@ -499,6 +508,7 @@ def run_job(slug: str, kind: str, cmd: list[str], cwd: Path, after=None, meta: d
                 f.flush()
                 pos = f.tell()
                 t0 = time.time()
+                out = ""
                 try:
                     p = subprocess.Popen(step["cmd"], cwd=cwd, stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT, env=env)
                     rc = p.wait()
@@ -521,7 +531,13 @@ def run_job(slug: str, kind: str, cmd: list[str], cwd: Path, after=None, meta: d
                 except Exception as e:  # noqa: BLE001
                     f.write(f"\n(사용량 기록 실패: {e})\n")
                 if rc != 0:
-                    if len(steps) > 1:
+                    why = stop_reason(out)
+                    if why:
+                        f.write(f"\n멈춘 이유: {why}\n")
+                    if len(steps) > 1 and re.search(r"점검|3D 비율|고치기", step["label"]):
+                        f.write(f"\n묶음 {i}/{len(steps)}({step['label']})에서 멈췄습니다. 장면은 모두 만들어졌습니다 — "
+                                "5단계 장면 점검의 '점검하고 고치기'로 이어서 하세요(제작 도구를 바꿔도 됩니다).\n")
+                    elif len(steps) > 1:
                         f.write(f"\n묶음 {i}/{len(steps)}에서 멈췄습니다. 끝난 묶음은 저장됐습니다 — '바뀐 행만 반영'으로 남은 장면을 이어서 만드세요.\n")
                     break
                 if step.get("after"):
