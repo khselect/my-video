@@ -576,6 +576,7 @@ async function openLecture(slug) {
   openLecture.keepStage = false;
   render(); loadList();
   if (view.running) watchJob(view.running.id, view.running.kind);
+  else if (view.auto?.status === "running") { clearTimeout(autoTimer); autoTimer = setTimeout(() => cur === slug && refresh(), 3000); }
 }
 async function refresh() { openLecture.keepStage = true; await openLecture(cur); }
 
@@ -591,10 +592,37 @@ function gate(s, extra = "") {
   return `<div class="gate"><span class="badge ${status(s)}">${label}</span><div class="row">${extra}<button class="ok" onclick="approve('${s}')">이 단계 승인 →</button></div></div>`;
 }
 
+/* 자동 제작: 나레이션 → 장면(점검·고치기) → 엔딩 → 렌더, 단계마다 자동 승인 (게시는 사람이) */
+const AUTO_STEPS = [["prep", "원문·기획·대본"], ["music", "배경음악"], ["narration", "나레이션"], ["visuals", "장면·점검"], ["endcard", "엔딩"], ["render", "렌더"]];
+function autoBox() {
+  const a = view.auto, left = ["narration", "visuals", "render"].filter((s) => status(s) !== "approved");
+  if (!a && !left.length) return "";
+  const run = a?.status === "running", at = AUTO_STEPS.findIndex(([k]) => k === a?.step);
+  const chips = AUTO_STEPS.map(([k, label], i) => {
+    const cls = !a ? "" : (a.done || []).includes(k) ? "approved" : i === at ? (run ? "editing" : a.status === "failed" ? "stale" : "") : "";
+    return `<span class="badge ${cls}">${i + 1}. ${label}</span>`;
+  }).join(" ");
+  const head = run ? `자동 제작 중 · ${esc((AUTO_STEPS[at] || [])[1] || "")}` : a?.status === "done" ? "자동 제작 완료" : a?.status === "failed" ? "자동 제작이 멈췄습니다" : a?.status === "stopped" ? "자동 제작을 멈췄습니다" : "자동 제작";
+  return `<div class="card" style="margin-top:10px"><h3 style="margin-top:0">⚡ ${head} <span class="muted">— 나레이션부터 렌더까지 이어서 만들고 단계마다 자동 승인</span></h3>
+    <div class="row" style="gap:6px;flex-wrap:wrap">${chips}</div>
+    <p class="muted" style="margin:8px 0 0">나레이션은 이 PC 기본 화자(${esc(CONFIG.speaker || "")}), 배경음악은 골라 둔 곡(없으면 같은 그룹 앞 편의 곡), 엔딩은 같은 그룹 앞 편의 디자인으로 만듭니다. 이미 승인된 단계는 건너뜁니다. 7 게시는 영상을 확인한 뒤 직접 하세요.</p>
+    ${a?.error ? `<p style="color:var(--warn,#b45309);margin:6px 0 0">${esc(a.error)}</p>` : ""}
+    ${a?.log?.length ? `<pre style="max-height:160px;overflow:auto;margin:8px 0 0;font-size:12px">${a.log.map(esc).join("\n")}</pre>` : ""}
+    <div class="row" style="margin-top:8px">${run ? `<button onclick="act('auto_stop').then(()=>toast('지금 작업이 끝나면 멈춥니다'))">멈추기 (지금 작업 뒤)</button>`
+      : `<label for="autoProvider" style="margin:0">장면 제작 도구</label><select id="autoProvider" style="width:auto"><option value="">${defaultProviderLabel()}</option><option value="claude">Claude</option><option value="codex">Codex</option></select>
+         <button class="primary" onclick="startAuto()">${a ? "다시 자동 제작" : "자동 제작 시작"}</button>`}</div></div>`;
+}
+async function startAuto() {
+  if (!confirm("나레이션 → 장면 → 엔딩 → 렌더를 이어서 만들고 각 단계를 자동으로 승인합니다. 시작할까요?")) return;
+  await act("auto_produce", { provider: $("autoProvider")?.value || "" });
+}
+let autoTimer = null;
+
 function render() {
   const st = view.state;
   let h = `<h2>${esc(st.title)}</h2><div class="muted">lectures/${esc(st.slug)}</div><div class="steps">` +
     view.stages.map((s) => `<span class="step ${status(s)} ${s === stage ? "active" : ""}" onclick="stage='${s}';render()"><span class="dot"></span>${LABEL[s]}</span>`).join("") + "</div>";
+  h += autoBox();
   if (["brief","script","visuals","publish"].includes(stage)) {
     h += `<div class="row"><label for="jobProvider">이번 생성에 사용할 도구</label>
       <select id="jobProvider" onchange="nextProvider=this.value" style="width:auto"><option value="">${defaultProviderLabel()}</option>

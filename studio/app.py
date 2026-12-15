@@ -3124,6 +3124,7 @@ def lecture_view(slug: str) -> dict:
         "script_quality": script_quality(slug, st),
         "prompts": {"script": prompt_script(slug, st), "visuals": visuals_prompt},
         "running": running[0] if running else None,
+        "auto": auto_view(slug),
     }
 
 
@@ -3206,12 +3207,223 @@ def vault_publish(slug: str, cfg: dict) -> dict:
     return res
 
 
+# ---------------- 자동 제작 (나레이션 → 장면 → 엔딩 → 렌더, 단계마다 자동 승인) ----------------
+# 화면의 각 단계 버튼과 같은 do_action 을 차례로 부르고, 작업이 끝나면 그 단계를 승인한 뒤 다음으로 넘어간다.
+# 이미 승인된 단계는 건너뛴다. 배경음악·엔딩 디자인은 같은 그룹(연재)의 앞 편 선택을 이어 쓴다.
+
+AUTO: dict[str, dict] = {}
+AUTO_STEPS = [("prep", "원문·기획·대본 확인"), ("music", "배경음악"), ("narration", "나레이션"),
+              ("visuals", "장면 제작·점검"), ("endcard", "엔딩"), ("render", "렌더")]
+AUTO_NOTE = "자동 제작"
+STAGE_KO = {"source": "1 원문", "brief": "2 기획", "script": "3 대본", "narration": "4 나레이션", "visuals": "5 장면",
+            "render": "6 렌더", "publish": "7 게시"}
+
+
+def auto_view(slug: str) -> dict | None:
+    a = AUTO.get(slug)
+    return {k: a[k] for k in ("status", "step", "done", "log", "error", "started", "ended", "provider") if k in a} if a else None
+
+
+def series_prev(slug: str, st: dict, pick) -> tuple[str, dict] | None:
+    """Most recently changed other lecture of the same group for which pick(state, dir) is truthy."""
+    group = st.get("group")
+    if not group:
+        return None
+    others = [x for x in list_lectures() if x["group"] == group and x["slug"] != slug]
+    others.sort(key=lambda x: (LECTURES / x["slug"] / "lecture.json").stat().st_mtime, reverse=True)
+    for x in others:
+        s2 = read_json(LECTURES / x["slug"] / "lecture.json", {}) or {}
+        if pick(s2, LECTURES / x["slug"]):
+            return x["slug"], s2
+    return None
+
+
+def _auto_wait(res: dict) -> dict:
+    job = JOBS[res["job"]]
+    while job["status"] == "running":
+        time.sleep(2)
+    return job
+
+
+def _auto_run(slug: str, provider: str) -> None:
+    a = AUTO[slug]
+    say = lambda text: a["log"].append(f"{time.strftime('%H:%M:%S')} {text}")   # noqa: E731
+    act = lambda action, body=None: do_action(slug, action, {"provider": provider, **(body or {})})   # noqa: E731
+
+    def stopped() -> bool:
+        if a.get("stop"):
+            say("멈춤 요청 — 여기서 멈춥니다")
+            return True
+        return False
+
+    def approved(stage: str) -> bool:
+        return (load_state(slug)["stages"].get(stage) or {}).get("status") == "approved"
+
+    def job_ok(job: dict, what: str) -> bool:
+        if job["status"] == "done":
+            return True
+        a["error"] = f"{what} 작업이 실패했습니다 — 로그: {Path(job['log']).name}"
+        return False
+
+    d = lecture_dir(slug)
+    # 1) 원문·기획·대본: 대본(scenes.json)까지 있어야 시작. 승인 안 된 앞 단계는 결과물이 있으면 승인
+    a["step"] = "prep"
+    for stage, need in (("source", d / "source" / "source.md"), ("brief", None), ("script", d / "scenes.json")):
+        if approved(stage):
+            continue
+        if need is not None and not need.is_file():
+            a["error"] = f"{need.relative_to(d)} 이 없습니다 — {STAGE_KO.get(stage, stage)} 단계까지는 먼저 만들어야 자동 제작을 할 수 있습니다"
+            return
+        act("approve", {"stage": stage, "note": AUTO_NOTE})
+        say(f"{STAGE_KO.get(stage, stage)} 승인")
+    a["done"].append(a["step"])
+    if stopped():
+        return
+
+    # 2) 배경음악: 이미 골랐거나 올린 음원이 있으면 그대로, 없으면 같은 연재 앞 편의 곡을 복사
+    a["step"] = "music"
+    st = load_state(slug)
+    cm = st.get("catalog_music") or {}
+    if cm.get("file") and (d / "assets" / "catalog-music" / cm["file"]).is_file():
+        say(f"배경음악: {cm.get('title', cm['file'])} (이미 골라 둠)")
+    elif project_music(slug):
+        say(f"배경음악: 올린 음원 {project_music(slug).name}")
+    else:
+        prev = series_prev(slug, st, lambda s2, pd: (s2.get("catalog_music") or {}).get("file")
+                           and (pd / "assets" / "catalog-music" / s2["catalog_music"]["file"]).is_file())
+        if prev:
+            ps, s2 = prev
+            item = s2["catalog_music"]
+            (d / "assets" / "catalog-music").mkdir(parents=True, exist_ok=True)
+            shutil.copy2(LECTURES / ps / "assets" / "catalog-music" / item["file"], d / "assets" / "catalog-music" / item["file"])
+            st["catalog_music"] = item
+            mark_changed(st, "render")
+            save_state(slug, st)
+            say(f"배경음악: {item.get('title', item['file'])} ({ps}에서 이어 씀)")
+        else:
+            say("배경음악: 고른 곡도 앞 편 곡도 없어 음악 없이 진행")
+    a["done"].append(a["step"])
+    if stopped():
+        return
+
+    # 3) 나레이션: 이 PC 기본 화자(4단계 설정)로 만들고 승인
+    a["step"] = "narration"
+    if approved("narration") and (d / "build" / "audio" / "manifest.json").is_file():
+        say("나레이션: 이미 승인됨 — 건너뜀")
+    else:
+        cfg = load_config()
+        if cfg["narrate_backend"] == "fish":
+            a["error"] = "나레이션 방식이 Fish Audio(유료)라 자동 제작에서 쓰지 않습니다 — 4단계에서 이 PC 화자로 바꾸세요"
+            return
+        say(f"나레이션 만드는 중 · 화자 {cfg['speaker']}")
+        if not job_ok(_auto_wait(act("narrate")), "나레이션"):
+            return
+        act("approve", {"stage": "narration", "note": AUTO_NOTE})
+        say("나레이션 승인")
+    a["done"].append(a["step"])
+    if stopped():
+        return
+
+    # 4) 장면: 전체 제작(+ 카드 스타일은 점검·고치기까지). 점검 단계에서 멈췄으면 '점검하고 고치기' 한 번 더
+    a["step"] = "visuals"
+    if approved("visuals"):
+        say("장면: 이미 승인됨 — 건너뜀")
+    else:
+        say(f"장면 만드는 중 · 제작 도구 {provider}")
+        job = _auto_wait(act("build_visuals", {"mode": "full"}))
+        if job["status"] != "done":
+            text = Path(job["log"]).read_text(encoding="utf-8", errors="replace")
+            if "장면은 모두 만들어졌습니다" not in text:
+                job_ok(job, "장면 제작")
+                return
+            say("점검에서 걸린 장면이 남아 '점검하고 고치기'를 한 번 더 합니다")
+            if not job_ok(_auto_wait(act("scene_fix")), "점검하고 고치기"):
+                return
+        act("approve", {"stage": "visuals", "note": AUTO_NOTE})
+        say("장면 승인")
+    a["done"].append(a["step"])
+    if stopped():
+        return
+
+    # 5) 엔딩: 붙일 엔딩이 없으면 같은 연재 앞 편의 디자인(없으면 카드에 어울리는 것)으로 하나 만든다
+    a["step"] = "endcard"
+    st = load_state(slug)
+    if endcard_file(slug, st):
+        say(f"엔딩: {str(st['endcard']['chosen']).upper()} 이미 있음 — 건너뜀")
+    else:
+        ev = endcard_view(slug, st)
+        design = (st.get("endcard") or {}).get("design")
+        if design not in ENDCARD_IDS:
+            prev = series_prev(slug, st, lambda s2, pd: (s2.get("endcard") or {}).get("chosen") in ENDCARD_IDS)
+            design = prev[1]["endcard"]["chosen"] if prev else ev["suggest"]
+        inputs = {**ev["inputs"], "voice": "on" if ev["voice"]["ok"] else "off"}
+        say(f"엔딩 {design.upper()} 만드는 중{' · 나레이션 ' + ev['voice']['label'] if inputs['voice'] == 'on' else ''}")
+        if not job_ok(_auto_wait(act("make_endcard", {"inputs": inputs, "design": design})), "엔딩"):
+            return
+    a["done"].append(a["step"])
+    if stopped():
+        return
+
+    # 6) 렌더 → 새 버전 승인 (게시 단계는 사람이 YouTube 에 올린 뒤 직접)
+    a["step"] = "render"
+    if approved("render"):   # 다시 시작해도 이미 승인한 렌더는 다시 만들지 않는다
+        say("렌더: 이미 승인됨 — 건너뜀")
+        a["done"].append("render")
+        a["step"] = "done"
+        return
+    say("렌더 중")
+    if not job_ok(_auto_wait(act("render", {"note": AUTO_NOTE})), "렌더"):
+        return
+    versions = (read_json(d / "renders" / "manifest.json", {}) or {}).get("versions") or []
+    if not versions:
+        a["error"] = "렌더 기록이 없습니다"
+        return
+    ver = versions[-1]["version"]
+    act("approve", {"stage": "render", "version": ver, "note": AUTO_NOTE})
+    qa = " · ".join(f"{k} {v.get('status')}" for k, v in (versions[-1].get("qa") or {}).items() if isinstance(v, dict))
+    say(f"렌더 {ver} 승인{' · 자동 검사: ' + qa if qa else ''} — 7 게시는 영상을 확인한 뒤 직접 하세요")
+    a["done"].append("render")
+    a["step"] = "done"
+
+
+def auto_start(slug: str, body: dict) -> dict:
+    with JOB_LOCK:
+        if (AUTO.get(slug) or {}).get("status") == "running":
+            raise ValueError("이미 자동 제작 중입니다")
+        if any(j["slug"] == slug and j["status"] == "running" for j in JOBS.values()):
+            raise ValueError("진행 중인 작업이 끝난 뒤 자동 제작을 시작하세요")
+        provider = provider_name(body.get("provider") or load_config()["provider"])
+        AUTO[slug] = {"status": "running", "step": "prep", "done": [], "log": [], "error": "", "provider": provider,
+                      "started": time.strftime("%Y-%m-%dT%H:%M:%S")}
+
+    def worker():
+        a = AUTO[slug]
+        try:
+            _auto_run(slug, provider)
+        except Exception as e:  # noqa: BLE001
+            a["error"] = a["error"] or f"{type(e).__name__}: {e}"
+        a["status"] = "failed" if a["error"] else "stopped" if a.get("stop") and a["step"] != "done" else "done"
+        a["ended"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+        if a["error"]:
+            a["log"].append(f"{time.strftime('%H:%M:%S')} 멈춤: {a['error']}")
+    threading.Thread(target=worker, daemon=True).start()
+    return {"ok": True, "auto": auto_view(slug)}
+
+
 def do_action(slug: str, action: str, body: dict) -> dict:
     cfg = load_config()
     d = lecture_dir(slug)
     st = load_state(slug)
     py = sys.executable
     cfg["provider"] = provider_name(body.get("provider", cfg["provider"]))
+
+    if action == "auto_produce":
+        return auto_start(slug, body)
+    if action == "auto_stop":
+        if (AUTO.get(slug) or {}).get("status") != "running":
+            raise ValueError("자동 제작 중이 아닙니다")
+        AUTO[slug]["stop"] = True
+        return {"ok": True}
 
     if action == "style_rules":
         return style_rules(slug, st, body["id"], body.get("options", {}))
