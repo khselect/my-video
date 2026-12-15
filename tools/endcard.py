@@ -2,8 +2,11 @@
 """End screen (구독·좋아요) for Lecture Studio renders.
 
   endcard.py make <lecture-dir> [--ids a,b,c] [--title T] [--channel C] [--handle H] [--line1 L] [--line2 L]
+                  [--voice <wav> --voice-text T --voice-label L]
       Builds a small HyperFrames project per design under <lecture>/endcard/<id>/, saves a still of the
-      action moment and the final pose (<id>.png, <id>-action.png) and renders <id>.mp4 (10 s, silent AAC).
+      action moment and the final pose (<id>.png, <id>-action.png) and renders <id>.mp4 (10 s, AAC).
+      With --voice the ending narration (made by Studio with the lecture's own narration voice, tools/narrate.py)
+      starts at VOICE_AT s; without it the clip is silent. The voice must end before the clip does.
   endcard.py append <video.mp4> <endcard.mp4>
       Appends the end card to a rendered video in place (re-encodes to the video's size/fps).
 
@@ -25,6 +28,8 @@ FONTS = ROOT / "studio" / "thumb" / "fonts"
 PROFILE = ROOT / "studio" / "assets" / "youtube-profile-sielain.png"
 GSAP_CANDIDATES = [ROOT / "studio" / "endcard" / "gsap.min.js", *sorted(ROOT.glob("lectures/*/assets/vendor/gsap.min.js"))]
 DURATION = 10.0
+VOICE_AT = 0.8          # 엔딩 나레이션 시작 (제목 글자가 들어온 뒤)
+VOICE_TAIL = 0.5        # 끝나고 남길 여백
 # YouTube Studio end screen elements at 1080p (measured in the Studio editor preview, 2026-12-07;
 # a third-party guide lists 294 px and 615x345). Elements cannot be resized to arbitrary sizes,
 # so the reserved spots use these sizes and stay inside the editor's guide frame (x 40-1878, y 138-942).
@@ -244,7 +249,13 @@ def probe(path: Path) -> dict:
     return info
 
 
-def make_one(lecture: Path, design: str, t: dict) -> dict:
+def voice_seconds(wav: Path) -> float:
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(wav)],
+                         capture_output=True, text=True).stdout.strip()
+    return float(out or 0)
+
+
+def make_one(lecture: Path, design: str, t: dict, voice: Path | None = None) -> dict:
     base = lecture / "endcard"
     work = base / design
     if work.exists():
@@ -267,9 +278,15 @@ def make_one(lecture: Path, design: str, t: dict) -> dict:
     silent = work / "video.mp4"
     sh([npx, "--yes", "hyperframes", "render", "-o", str(silent)], cwd=work)
     out = base / f"{design}.mp4"
-    sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(silent), "-f", "lavfi", "-i",
-        "anullsrc=channel_layout=stereo:sample_rate=48000", "-map", "0:v", "-map", "1:a", "-shortest",
-        "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", str(out)])
+    if voice:   # 엔딩 나레이션: VOICE_AT 초부터, 클립 길이까지 무음으로 채움
+        ms = int(VOICE_AT * 1000)
+        sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(silent), "-i", str(voice), "-filter_complex",
+            f"[1:a]aformat=sample_rates=48000:channel_layouts=stereo,adelay={ms}|{ms},apad,atrim=0:{DURATION}[a]",
+            "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-t", str(DURATION), str(out)])
+    else:
+        sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(silent), "-f", "lavfi", "-i",
+            "anullsrc=channel_layout=stereo:sample_rate=48000", "-map", "0:v", "-map", "1:a", "-shortest",
+            "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", str(out)])
     shutil.rmtree(shots, ignore_errors=True)
     silent.unlink(missing_ok=True)
     return {"id": design, "name": DESIGNS[design]["name"], "note": DESIGNS[design]["note"],
@@ -280,13 +297,23 @@ def cmd_make(a) -> None:
     lecture = Path(a.lecture).resolve()
     t = {"title": a.title, "channel": a.channel, "handle": a.handle, "line1": a.line1, "line2": a.line2}
     ids = [i for i in a.ids.split(",") if i in DESIGNS] or list(IDS)
+    voice = Path(a.voice).resolve() if a.voice else None
+    voice_info = None
+    if voice:
+        if not voice.is_file():
+            sys.exit(f"엔딩 나레이션 파일이 없습니다: {voice}")
+        secs, room = voice_seconds(voice), DURATION - VOICE_AT - VOICE_TAIL
+        if secs > room:
+            sys.exit(f"엔딩 나레이션이 {secs:.1f}초로 엔딩({DURATION:.0f}초)에 들어가지 않습니다 — {room:.1f}초 이하가 되게 문장을 줄이세요")
+        voice_info = {"text": a.voice_text, "label": a.voice_label, "seconds": round(secs, 2), "at": VOICE_AT}
+        print(f"엔딩 나레이션 {secs:.1f}초 · {a.voice_label} — {VOICE_AT}초부터", flush=True)
     meta_path = lecture / "endcard" / "meta.json"
     meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.is_file() else {}
     drafts = {d["id"]: d for d in meta.get("drafts", [])}
     for design in ids:
         print(f"엔딩 시안 {design.upper()} · {DESIGNS[design]['name']}", flush=True)
-        drafts[design] = make_one(lecture, design, t)
-    meta.update(inputs=t, made_at=dt.datetime.now().isoformat(timespec="seconds"), duration=DURATION,
+        drafts[design] = make_one(lecture, design, t, voice)
+    meta.update(voice=voice_info, inputs=t, made_at=dt.datetime.now().isoformat(timespec="seconds"), duration=DURATION,
                 drafts=[drafts[i] for i in IDS if i in drafts])
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"엔딩 시안 {len(ids)}개 완료 → {meta_path.parent}", flush=True)
@@ -320,6 +347,9 @@ def main() -> None:
     m.add_argument("--handle", default="@sielain")
     m.add_argument("--line1", default="도움이 되셨다면")
     m.add_argument("--line2", default="구독과 좋아요 부탁드려요")
+    m.add_argument("--voice", help="ending narration wav (Studio makes it with the lecture's narration voice)")
+    m.add_argument("--voice-text", default="")
+    m.add_argument("--voice-label", default="")
     m.set_defaults(func=cmd_make)
     ap = sub.add_parser("append")
     ap.add_argument("video")

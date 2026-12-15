@@ -4,7 +4,7 @@
 //   node tools/scene_check.mjs <work>/film [--scenes s01,s02] [--out <work>/qa/scene_check.json]
 //
 // 장면 파일 하나씩 브라우저(puppeteer-core + Chrome)로 열어 장면 길이의 15·50·85% 시점을 재고, 결과를 JSON·Markdown 으로 쓴다.
-//   error : 스크립트 오류 · 글자 상자 겹침 · 화면 밖 글자 · DESIGN 줄 없음 · 직접 그린 <polygon>
+//   error : 스크립트 오류 · 글자 상자 겹침 · 화면 밖 글자 · DESIGN 줄 없음 · 직접 그린 <polygon> · 빈 타일 반복(rev.3.1)
 //           · 떠 있는 선 (곧은 막대 모양 선의 양 끝이 글자·도형·상자·다른 선 어디에도 40px 안으로 닿지 않고, 보이는 동안 내내 그렇다 — 뜻 없는 막대)
 //   warn  : 22px 미만 글자 · 이름표가 도형에서 40px 넘게 떨어짐 · 이름표 없는 블록 · 장면 파일에 FX·대본·단어 시각 복사
 //   summary.ratio : 방식 비율. --want-3d 30,60 이면 3D 가 그 범위를 벗어날 때 summary.ratio_warn
@@ -63,7 +63,7 @@ await new Promise(r => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
 // 브라우저 안에서 도는 측정 (한 시점)
-function measure({ LABEL_GAP, MIN_FONT, OVERLAP, final }) {
+function measure({ LABEL_GAP, MIN_FONT, OVERLAP, final, items = '' }) {
   const W = 1920, H = 1080, issues = [], lineState = [];
   const shown = el => { for (let e = el; e && e.nodeType === 1; e = e.parentElement) { const cs = getComputedStyle(e);
     if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) < 0.35) return false; } return true; };
@@ -115,7 +115,7 @@ function measure({ LABEL_GAP, MIN_FONT, OVERLAP, final }) {
       if (boxed && shown(el) && r.width * r.height < 0.6 * W * H && r.width > 1 && r.height > 1) anchors.push({ r, edge: true });
     }
     const lines = [...host.querySelectorAll('svg path, svg line, svg polyline')].map((ln, idx) => ({ ln, idx })).filter(({ ln }) => {
-      if (!shown(ln) || ln.classList.contains('arrow-head')) return false;
+      if (!shown(ln) || ln.classList.contains('arrow-head') || ln.closest('.prop')) return false;   // 사물 그림(CK.prop) 속 선은 관계선이 아님
       const cs = getComputedStyle(ln);
       return cs.stroke !== 'none' && parseFloat(cs.strokeWidth) > 0 && (cs.fill === 'none' || Number(cs.fillOpacity) === 0);
     });
@@ -150,10 +150,34 @@ function measure({ LABEL_GAP, MIN_FONT, OVERLAP, final }) {
     }
     // data-target 도 글자도 없는 블록 (바닥 판·그림자·강조 덧그림 제외)
     const labelled = g => { for (let e = g; e && e.tagName.toLowerCase() !== 'svg'; e = e.parentElement) {
-      if (e.hasAttribute('data-target') || e.classList.contains('floor') || e.classList.contains('hi-ov')) return true;
+      if (e.hasAttribute('data-target') || e.classList.contains('floor') || e.classList.contains('hi-ov') || e.classList.contains('prop')) return true;
       if (e !== g && e.querySelector('text')) return true; } return false; };   // 타일 = 블록 g + 윗면 글자를 감싼 g
     const bare = [...host.querySelectorAll('svg g')].filter(g => g.querySelector(':scope > polygon') && shown(g) && !labelled(g));
     if (bare.length) issues.push({ level: 'warn', kind: '이름표 없는 블록', msg: `data-target·윗면 글자가 없는 블록 ${bare.length}개` });
+    // 빈 타일 반복 (rev.3.1): 같은 크기의 납작한 타일이 3개 이상인데 윗면 글자도 사물 그림(CK.prop)도 없음 — 사례·분류가 구분되지 않는 큐브 나열
+    const props = [...host.querySelectorAll('svg .prop')].filter(shown).map(p => p.getBoundingClientRect());
+    const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    const blank = [...host.querySelectorAll('svg g[data-target]')].filter(g => shown(g) && g.querySelector('polygon') && !g.querySelector('text'))
+      .map(g => ({ t: g.getAttribute('data-target'), r: g.getBoundingClientRect() }))
+      .filter(({ r }) => r.height > 8 && r.width / r.height > 1.15 && !props.some(p => hit(p, r)));
+    // 나란히 놓인 타일만 센다 — 겹쳐 쌓은 판(3D-B 층·우선순위 더미)은 빈 판이 뜻이므로 제외
+    const apart = blank.filter(a => !blank.some(b => b !== a && hit(a.r, b.r)));
+    const bySize = {};
+    for (const b of apart) { const k = `${Math.round(b.r.width / 6)}x${Math.round(b.r.height / 6)}`; (bySize[k] = bySize[k] || []).push(b.t); }
+    for (const ts of Object.values(bySize)) if (ts.length >= 3)
+      issues.push({ level: 'error', kind: '빈 타일 반복', msg: `같은 모양 빈 타일 ${ts.length}개 (${ts.slice(0, 6).join(', ')}) — 사물·사례·분류면 타일마다 CK.propTile(v, x, y, 이름, tone, attrs) 로 다른 그림을 얹고 이름표는 K.pinOver 로(KIT.md 사물 그림), 순서·번호만 뜻하면 윗면에 번호를 쓴다` });
+    // 직접 조립한 사물 (rev.3.1): 장면 항목이 그림 목록의 사물인데, 이름표 붙은 도형을 그림(CK.prop) 없이 블록 2개 이상으로 쌓아 만듦
+    const words = (window.CK && CK.PROP_WORDS) || {};
+    const want = Object.keys(words).filter(k => words[k].some(w => items.includes(w)));
+    if (want.length) {
+      const blocks = g => [...g.querySelectorAll('g')].filter(b => b.querySelector(':scope > polygon')
+        && !b.closest('.hi-ov') && !b.closest('.floor') && !b.closest('.prop')).length;
+      const built = [...host.querySelectorAll('svg g[data-target]')].filter(g => shown(g) && !g.querySelector('text')
+        && !g.querySelector('.prop') && !props.some(p => hit(p, g.getBoundingClientRect())) && blocks(g) >= 2)
+        .map(g => g.getAttribute('data-target'));
+      if (built.length)
+        issues.push({ level: 'error', kind: '직접 조립한 사물', msg: `블록을 쌓아 만든 사물 ${built.length}개 (${[...new Set(built)].slice(0, 6).join(', ')}) — 키트 그림이 있다: ${want.join(', ')}. CK.propTile(v, x, y, 이름, tone, attrs) 로 바꾸고 이름표는 K.pinOver 로(KIT.md 사물 그림). 위치·크기 관계가 뜻이면 바닥 판 위 propTile 을 그 자리에 둔다` });
+    }
   }
   return { issues, lineState };
 }
@@ -187,7 +211,7 @@ try {
       for (const [k, frac] of [['15%', .15], ['50%', .5], ['85%', .85]]) {
         const t = Math.min(dur, scene * frac);
         await page.evaluate((id, t) => { window.__timelines[id].seek(t, false); }, id, t);   // 타임라인 객체를 돌려주면 직렬화하다 멈춘다
-        const { issues: got, lineState } = await page.evaluate(measure, { LABEL_GAP, MIN_FONT, OVERLAP, final: k === '85%' });
+        const { issues: got, lineState } = await page.evaluate(measure, { LABEL_GAP, MIN_FONT, OVERLAP, final: k === '85%', items: (design && (design[1].match(/items=\[([^\]]*)\]/) || [])[1]) || '' });
         for (const l of lineState) { const x = lineSeen.get(l.key) || { loose: true, at: [] }; x.loose = x.loose && l.loose; x.at.push(k); x.msg = l.msg; lineSeen.set(l.key, x); }
         if (shots) { mkdirSync(shots, { recursive: true }); await page.screenshot({ path: path.join(shots, `${id}-${k.replace('%', '')}.png`) }); }
         for (const g of got) if (!issues.some(x => x.msg === g.msg)) issues.push({ ...g, at: k });

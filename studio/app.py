@@ -1283,6 +1283,22 @@ def batch_note(kit: Path, ids: list[str], i: int, n: int, kit_ready: bool, feedb
 CARD_KIT_MARK = "@claude-style-kit"
 
 
+def sync_card_kit(v: dict, work: Path) -> list[str]:
+    """'점검하고 고치기'처럼 준비 단계(scene_prep)를 건너뛰는 작업 전에 카드 공용 파일을 새 판으로 맞춘다.
+    claude.css·iso.js 는 늘, kit.js·kit.css 는 이 강의가 카드 키트(@claude-style-kit)를 쓸 때만 덮어쓴다 (scene_prep.copy_assets 와 같은 기준)."""
+    ref, assets, done = Path(v["skill"]) / "reference", work / "film" / "assets", []
+    for name in ("claude.css", "iso.js", "kit.js", "kit.css"):
+        src, dst = ref / name, assets / name
+        if not src.is_file() or not dst.is_file():
+            continue
+        if name.startswith("kit") and CARD_KIT_MARK not in dst.read_text(encoding="utf-8", errors="replace")[:400]:
+            continue
+        if src.read_bytes() != dst.read_bytes():
+            shutil.copyfile(src, dst)
+            done.append(name)
+    return done
+
+
 def card_kit_mode(style: dict, work: Path, mode: str) -> bool:
     """카드가 공용 키트를 갖고(studio_kit) 이 강의가 그 키트를 쓰거나(표시) 아직 키트가 없거나, 전체 제작이면 True.
     예전에 강의마다 만든 키트로 만든 장면을 부분 제작할 때는 False — 예전 흐름(BUILD_KIT.md 키트)을 그대로 쓴다."""
@@ -1314,7 +1330,7 @@ def mode_tally_note(work: Path, total: int) -> str:
     need = max(0, -(-WANT_3D[0] * total // 100) - cnt["3D"])
     return (f"\n[지금까지 만든 장면의 방식] {len(modes)}장면 중 " + " · ".join(f"{k} {v}" for k, v in cnt.items()) +
             f" (3D {pct}%). 강의 전체({total}장면) 권장은 3D 30~50%다." +
-            (f" 3D 가 {need}장면 더 필요하다 — 이번 묶음에서 KIT.md '3D 후보 찾기'(계층 → 쌓는 블록, 순서·등급 → 기둥, 같은 집합 → 번호 타일, 실제 사물·배치 → 블록 줄)에 맞는 장면을 3D 로 고른다. 맞는 장면이 없으면 억지로 만들지 않는다."
+            (f" 3D 가 {need}장면 더 필요하다 — 이번 묶음에서 KIT.md '3D 후보 찾기'(계층 → 쌓는 블록, 순서·등급 → 기둥, 같은 집합 → 타일 격자(사물·사례면 타일마다 CK.propTile 그림, 순서뿐이면 윗면 번호), 실제 사물·배치 → 블록 줄)에 맞는 장면을 3D 로 고른다. 맞는 장면이 없으면 억지로 만들지 않는다."
              if need else ""))
 
 
@@ -1397,7 +1413,7 @@ def card_check_steps(slug: str, st: dict, style: dict, opts: dict, v: dict, cfg:
         note = card_kit_note(v, kit, pool, 1, 1, True, True, False) + (
             f"\n\n[3D 비율 맞추기] Studio 장면 점검 결과 3D 장면이 {n3d}/{total} ({round(100 * n3d / total)}%)로 강의 전체 권장(30~50%)보다 적다. "
             f"아래 F 장면 중 높이·부피·위치·쌓임이 뜻이 되는 장면을 **최대 {need}개** 골라 3D(B·D·E)로 다시 그린다. "
-            "고르는 기준은 KIT.md '3D 후보 찾기'(계층·포함 → 한 층씩 쌓는 블록 · 순서·등급 → 높이가 다른 기둥 · 같은 집합의 여러 항목 → 번호 타일 격자 · 실제 사물·배치 → 블록 줄)와 SKILL.md 의 3D 절이다. "
+            "고르는 기준은 KIT.md '3D 후보 찾기'(계층·포함 → 한 층씩 쌓는 블록 · 순서·등급 → 높이가 다른 기둥 · 같은 집합의 여러 항목 → 타일 격자 · 실제 사물·배치 → 블록 줄)와 SKILL.md 의 3D 절이다. 타일에 놓는 항목이 사물·사례·분류면 타일마다 다른 사물 그림(CK.propTile, 목록은 KIT.md '사물 그림')을 얹고 이름표는 K.pinOver 로 붙인다 — 같은 빈 타일 3개 이상은 점검 오류('빈 타일 반복')다. "
             "두 개념 대조·화살표 하나로 끝나는 관계는 F 로 둔다. 맞는 장면이 모자라면 덜 고른다 — 억지 3D 금지. "
             "고른 장면은 메시지·이름 붙은 항목·강조 큐(CUES)·대본 낱말·무대·길이를 그대로 두고 그리는 방식만 바꾼다. 견본 " + str(Path(v["skill"]) / "reference") + "/scene-R.png·scene-B.png·scene-E.png 를 보고 블록 모양을 맞춘다. "
             "블록마다 같은 data-target 의 이름표를 40px 안에 둔다. 장면 파일 맨 위 // DESIGN: 줄의 mode 를 3D-B|3D-D|3D-E 와 이유로 고친다. 고르지 않은 장면 파일은 열지도 고치지도 않는다. "
@@ -2028,7 +2044,22 @@ def thumb_view(slug: str, st: dict) -> dict:
 
 
 ENDCARD_IDS = ("a", "b", "c")
-ENDCARD_DEFAULTS = {"channel": "시엘아인", "handle": "@sielain", "line1": "도움이 되셨다면", "line2": "구독과 좋아요 부탁드려요"}
+ENDCARD_DEFAULTS = {"channel": "시엘아인", "handle": "@sielain", "line1": "도움이 되셨다면", "line2": "구독과 좋아요 부탁드려요",
+                    "narration": "시청해 주셔서 감사합니다. 도움이 되셨다면 구독과 좋아요 부탁드려요.", "voice": "on"}
+ENDCARD_TEXT_KEYS = ("title", "channel", "handle", "line1", "line2")
+
+
+def endcard_voice(slug: str, cfg: dict) -> dict:
+    """엔딩 나레이션 목소리 = 이 강의 나레이션에 실제로 쓴 목소리(build/audio/manifest.json). 없으면 이 PC 기본 화자."""
+    m = read_json(lecture_dir(slug) / "build" / "audio" / "manifest.json", {}) or {}
+    backend = m.get("backend") or cfg.get("narrate_backend") or "customvoice"
+    speaker = m.get("speaker") or cfg.get("speaker") or "sohee"
+    voice = (m.get("voice") if backend == "clone" else None) or cfg.get("voice") or "me"
+    src = "이 강의 나레이션" if m else "이 PC 기본 화자 (강의 나레이션 전)"
+    label = {"clone": f"내 목소리 {voice}", "fish": "Fish Audio", "silent": "소리 없음"}.get(backend, speaker)
+    why = {"fish": "Fish Audio 나레이션은 크레딧이 들어 엔딩 나레이션은 아직 지원하지 않습니다",
+           "silent": "강의 나레이션이 '소리 없음'이라 엔딩 나레이션을 만들 목소리가 없습니다"}.get(backend, "")
+    return {"backend": backend, "speaker": speaker, "voice": voice, "label": label, "source": src, "ok": not why, "why": why}
 
 
 def endcard_dir(slug: str) -> Path:
@@ -2055,6 +2086,7 @@ def endcard_view(slug: str, st: dict) -> dict:
     inputs = {**ENDCARD_DEFAULTS, "title": st.get("title", slug), **(meta.get("inputs") or {}), **(saved.get("inputs") or {})}
     drafts = [x for x in meta.get("drafts", []) if x.get("id") in ENDCARD_IDS and (d / x.get("mp4", "")).is_file()]
     return {"inputs": inputs, "drafts": drafts, "made_at": meta.get("made_at", ""), "duration": meta.get("duration", 10),
+            "voice": endcard_voice(slug, load_config()), "made_voice": meta.get("voice"),
             "chosen": saved.get("chosen", "") if endcard_file(slug, st) else "", "suggest": endcard_suggest(st),
             "made_inputs": meta.get("inputs") or {}}
 
@@ -2348,7 +2380,9 @@ def prompt_thumb(slug: str, st: dict, feedback: dict | None = None) -> str:
               f"마지막으로 {tdir}/notes.json 에 {{\"a\": \"구도·문구 한 줄 설명\", ...}} 을 쓴다(이번에 바꾸지 않은 항목은 그대로 둔다)."]
     if feedback:
         ids = ", ".join(f"{k}.html" for k in feedback)
-        lines += ["", f"이번에는 {ids} 만 아래 피드백대로 고친다. 다른 시안 파일은 건드리지 않는다:",
+        lines += ["", f"이번에는 {ids} 만 아래 피드백대로 고친다. 다른 시안 파일은 건드리지 않는다. "
+                  "피드백이 색·배경·구도를 정하면 위 시안별 규칙(a 의 밝은 배경 등)보다 피드백이 우선한다. "
+                  "피드백에 없는 부분(지금 시안의 색·배경·문구·그림)은 그대로 둔다:",
                   *(f"- {k}: {v}" for k, v in feedback.items())]
     return "\n".join(lines) + series_hint(st) + style_background_hint(style)
 
@@ -3922,6 +3956,7 @@ def do_action(slug: str, action: str, body: dict) -> dict:
             raise ValueError("아직 만든 장면이 없습니다")
         if cfg["provider"] == "codex" and style_mcp_tools(style, opts):
             raise ValueError("선택한 장면 옵션에는 Claude 커넥터가 필요합니다. 이번 작업 도구에서 Claude를 선택하세요.")
+        sync_card_kit(v, work)   # 카드 키트가 새 판(rev.3.1 CK.propTile 등)이면 고치기 전에 맞춘다 — 준비 단계를 거치지 않으므로
         plan = plan_view(slug, st, style, opts)
         mark_changed(st, "visuals")
         save_state(slug, st)
@@ -4039,7 +4074,9 @@ def do_action(slug: str, action: str, body: dict) -> dict:
 
     if action in ("save_endcard", "make_endcard"):
         raw = body.get("inputs") or {}
-        inputs = {k: re.sub(r"\s+", " ", str(raw.get(k, ""))).strip()[:80] for k in ("title", "channel", "handle", "line1", "line2")}
+        inputs = {k: re.sub(r"\s+", " ", str(raw.get(k, ""))).strip()[:80] for k in ENDCARD_TEXT_KEYS}
+        inputs["narration"] = re.sub(r"\s+", " ", str(raw.get("narration", ""))).strip()[:120]
+        inputs["voice"] = "off" if str(raw.get("voice", "on")) == "off" else "on"
         inputs["title"] = inputs["title"] or st.get("title", slug)
         for k, v in ENDCARD_DEFAULTS.items():
             inputs[k] = inputs[k] or v
@@ -4048,9 +4085,24 @@ def do_action(slug: str, action: str, body: dict) -> dict:
         if action == "save_endcard":
             return {"ok": True}
         ids = [i for i in str(body.get("ids") or "a,b,c").split(",") if i in ENDCARD_IDS] or list(ENDCARD_IDS)
-        cmd = [py, str(TOOLS / "endcard.py"), "make", str(lecture_dir(slug)), "--ids", ",".join(ids),
-               *[x for k in ("title", "channel", "handle", "line1", "line2") for x in (f"--{k}", inputs[k])]]
-        return {"job": run_job(slug, "endcard", cmd, ROOT)}
+        make = [py, str(TOOLS / "endcard.py"), "make", str(lecture_dir(slug)), "--ids", ",".join(ids),
+                *[x for k in ENDCARD_TEXT_KEYS for x in (f"--{k}", inputs[k])]]
+        if inputs["voice"] == "off":
+            return {"job": run_job(slug, "endcard", make, ROOT)}
+        # 엔딩 나레이션: 이 강의 나레이션과 같은 목소리로 문장 하나를 만든 뒤(narrate.py, 캐시) 시안에 넣는다
+        vo = endcard_voice(slug, cfg)
+        if not vo["ok"]:
+            raise ValueError(vo["why"] + " — '엔딩 나레이션 넣기'를 끄고 만드세요")
+        vdir = endcard_dir(slug) / "voice"
+        vdir.mkdir(parents=True, exist_ok=True)
+        write_json(vdir / "script.json", {"title": "엔딩 나레이션", "language": "korean",
+                                          "scenes": [{"id": "end", "narration": inputs["narration"]}]})
+        say = [cfg["qwen_python"], str(TOOLS / "narrate.py"), str(vdir / "script.json"), "--out", str(vdir),
+               "--backend", vo["backend"], "--speaker", vo["speaker"], "--voice", vo["voice"],
+               "--lead", "0", "--pause", "0", "--min", "0"]
+        make += ["--voice", str(vdir / "end.wav"), "--voice-text", inputs["narration"], "--voice-label", vo["label"]]
+        steps = [{"label": f"엔딩 나레이션 ({vo['label']})", "cmd": say}, {"label": "엔딩 시안 만들기", "cmd": make}]
+        return {"job": run_job(slug, "endcard", say, ROOT, steps=steps)}
 
     if action == "choose_endcard":
         i = str(body.get("id", ""))

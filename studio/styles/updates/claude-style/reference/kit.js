@@ -1,4 +1,4 @@
-// @claude-style-kit rev.3 — 클로드 스타일 카드 공용 키트 (window.CK). film/assets/kit.js 로 복사해 고치지 않고 쓴다.
+// @claude-style-kit rev.3.1 — 클로드 스타일 카드 공용 키트 (window.CK). film/assets/kit.js 로 복사해 고치지 않고 쓴다.
 // 처음 판은 'RAMS 용어 지도'(45장면) 제작에서 rev.2 규칙대로 만들어진 키트다. 사용법: reference/KIT.md
 // 루트 index.html 이 gsap → iso.js → studio.js(Studio 가 만듦: 대본·단어 시각·길이·무대·옵션) → kit.js 순서로 불러온다.
 // 장면 파일은 const K = CK.scene(id, {cues, …}) 로 시작해 K.enter / K.swap / K.exit … 를 부르고 K.done() 으로 끝낸다.
@@ -87,6 +87,222 @@
     `<g ${attrs} data-layout-allow-overlap>${v.tile(x, y, label, tone)}<g class="hi-ov" opacity="0">${v.tile(x, y, label, 'terra')}</g></g>`;   // 글자 두 겹은 의도(강조 덧그림)
   const lift = (svg, px) => svg.replace('<g ', `<g transform="translate(0,-${f(px)})" `);   // 위 블록 얹기(뚜껑·지붕)
 
+  // ---- 사물 그림 (rev.3.1) — CK.prop(v, 이름, x, y, z0): 1×1 타일 윗면(z0, 기본 .35)에 얹는 단순 사물.
+  //   iso 블록 + path 로만 그린다(장면 파일에 <polygon> 이 생기지 않음). 색은 iso.js 톤(먹·돌·종이·테라코타)만.
+  //   타일 강조는 그대로 tileHi 가 맡는다: tiles += CK.tileHi(v,0,0,'','paper',attrs) + CK.prop(v,'wheel',0,0)
+  const PROP_INFO = {
+    circuit: '감시·제어 회로 기판', wheel: '차륜(레일 위 바퀴, 균열 표시)', sensor: '센서(신호가 늦게 닿음)', lamp: '조명(꺼진 전구)',
+    hidden: '숨은 고장(닫힌 장치 + 돋보기)', safety: '안전·환경(경고 표지)', train: '객차·운행', repair: '수리·비용(스패너 + 동전)',
+    door: '출입문', motor: '모터', brake: '제동 장치(디스크 + 캘리퍼)', fan: '냉각 팬', battery: '배터리',
+    pantograph: '팬터그래프·전차선', track: '선로', signal: '신호기', clock: '시간·주기(시계)', checklist: '점검표',
+    server: '서버·데이터', gear: '부품·기어',
+  };
+  // 장면 항목 낱말 → 그림 (제작 도구가 고를 때·장면 점검이 '직접 조립한 사물'을 찾을 때 같이 쓴다)
+  const PROP_WORDS = {
+    circuit: ['회로', '기판', '제어기', '제어 장치'], wheel: ['차륜', '바퀴', '윤축'], sensor: ['센서', '검지', '감지'],
+    lamp: ['조명', '등기구', '전등', '표시등'], hidden: ['숨은 고장', '숨은', '잠재'], safety: ['안전', '위험', '환경'],
+    train: ['운행', '열차', '객차', '편성', '차량'], repair: ['비운행', '수리', '비용', '정비'], door: ['출입문', '도어'],
+    motor: ['모터', '전동기', '구동'], brake: ['제동', '브레이크'], fan: ['팬', '환기', '냉각'], battery: ['배터리', '축전지'],
+    pantograph: ['팬터그래프', '집전', '전차선'], track: ['선로', '궤도', '레일'], signal: ['신호'],
+    clock: ['주기', '나이', '간격', '시각'], checklist: ['점검표', '법령', '기술기준', '체크리스트'], server: ['데이터', '서버', '기록'],
+    gear: ['기어', '기계 부품'],
+  };
+  const PT = { hi: '#DD805C', hiD: '#9E4E36', hiS: '#C9684A', ink: '#201F1D', ink2: '#2C2C31', ink3: '#3A3A40', gray: '#5A5A60',
+    st1: '#E6E6EA', st2: '#B6B6BE', st3: '#86868F', pap: '#FBF8F4', pap2: '#DDD5CC', snow: '#F4F0ED', mute: '#605A54' };
+  const pPath = (pts, close = true) => 'M' + pts.map(p => f(p[0]) + ' ' + f(p[1])).join(' L') + (close ? ' Z' : '');
+  const pUp = (v, svg, z) => svg.replace('<g ', `<g transform="translate(0,-${f(z * v.u)})" `);
+  const pBox = (v, x, y, z, w, d, h, tone) => pUp(v, v.block(x, y, w, d, h, tone), z);
+  // axis 에 수직인 평면의 원 (화면 좌표 점들). axis: 'x' | 'y' | 'z'
+  const pRing = (v, [cx, cy, cz], r, axis, n = 40) => {
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2, p = r * Math.cos(a), q = r * Math.sin(a);
+      out.push(axis === 'y' ? v.pt(cx + p, cy, cz + q) : axis === 'x' ? v.pt(cx, cy + p, cz + q) : v.pt(cx + p, cy + q, cz));
+    }
+    return out;
+  };
+  const pShift = ([x, y, z], axis, k) => axis === 'y' ? [x, y + k, z] : axis === 'x' ? [x + k, y, z] : [x, y, z + k];
+  const pFill = (pts, fill, extra = '') => `<path d="${pPath(pts)}" fill="${fill}" ${extra}/>`;
+  const pLine = (pts, stroke, w = 5, extra = '') =>
+    `<path d="${pPath(pts, false)}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+  // 원기둥: 뒤(축의 작은 쪽)에서 앞으로 원판을 겹쳐 옆면을 만들고, 맨 앞 원판을 면 색으로
+  const pCyl = (v, c, r, len, axis, side, face, steps = 10) => {
+    let s = '';
+    for (let i = 0; i <= steps; i++) s += pFill(pRing(v, pShift(c, axis, len * i / steps), r, axis), i === steps ? face : side);
+    return s;
+  };
+  // 세운 면 위 점: y 고정 면(가로 = x, 높이 = z), x 고정 면(가로 = y)
+  const onY = (v, y, pts) => pts.map(([a, z]) => v.pt(a, y, z));
+  const onX = (v, x, pts) => pts.map(([a, z]) => v.pt(x, a, z));
+  const rectY = (v, y, a, b, z1, z2) => onY(v, y, [[a, z1], [b, z1], [b, z2], [a, z2]]);
+  const PROPS = {
+    circuit(v, x, y, z) {
+      let s = pBox(v, x + .1, y + .1, z, .8, .8, .06, 'stone'); const t = z + .06;
+      s += pLine([v.pt(x + .22, y + .3, t), v.pt(x + .55, y + .3, t), v.pt(x + .55, y + .72, t)], PT.st3, 4);
+      s += pLine([v.pt(x + .3, y + .55, t), v.pt(x + .3, y + .78, t), v.pt(x + .75, y + .78, t)], PT.st3, 4);
+      s += pBox(v, x + .18, y + .16, t, .26, .26, .09, 'ink') + pBox(v, x + .58, y + .5, t, .2, .2, .09, 'ink');
+      return s + pCyl(v, [x + .72, y + .26, t], .06, .07, 'z', PT.gray, PT.st3, 4);
+    },
+    wheel(v, x, y, z) {
+      let s = pBox(v, x + .02, y + .4, z, .96, .2, .06, 'stone');
+      const c = [x + .5, y + .38, z + .43]; s += pCyl(v, c, .37, .2, 'y', PT.st3, PT.st1, 12);
+      const fc = pShift(c, 'y', .2);
+      s += pFill(pRing(v, fc, .25, 'y'), '#C9C9CF') + pFill(pRing(v, fc, .08, 'y'), PT.mute);
+      return s + pLine(onY(v, fc[1], [[fc[0] + .05, fc[2] + .33], [fc[0] + .13, fc[2] + .24], [fc[0] + .08, fc[2] + .17], [fc[0] + .16, fc[2] + .08]]), PT.hi, 6);
+    },
+    sensor(v, x, y, z) {
+      let s = pBox(v, x + .25, y + .15, z, .5, .4, .42, 'stone');
+      const c = [x + .5, y + .55, z + .22];
+      s += pFill(pRing(v, c, .13, 'y'), PT.ink) + pFill(pRing(v, c, .06, 'y'), PT.gray);
+      [.24, .36, .48].forEach((R, i) => {
+        const pts = []; for (let k = -6; k <= 6; k++) pts.push(v.pt(c[0] + R * Math.sin(k * .1), c[1] + R * Math.cos(k * .1) * .9, c[2]));
+        s += pLine(pts, i === 2 ? PT.hi : PT.st2, 5, i === 2 ? 'stroke-dasharray="6 9"' : '');
+      });
+      return s;
+    },
+    lamp(v, x, y, z) {
+      let s = pBox(v, x + .38, y + .38, z, .24, .24, .22, 'stone');
+      const [bx, by] = v.pt(x + .5, y + .5, z + .52), r = .27 * v.u;
+      s += `<circle cx="${f(bx)}" cy="${f(by)}" r="${f(r)}" fill="${PT.ink3}" stroke="${PT.st3}" stroke-width="4"/>`;
+      s += pLine([[bx - r * .35, by + r * .2], [bx - r * .15, by - r * .25], [bx + r * .05, by + r * .15], [bx + r * .3, by - r * .2]], PT.st3, 4);
+      for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + (i - 2.5) * .42;
+        s += pLine([[bx + Math.cos(a) * r * 1.35, by + Math.sin(a) * r * 1.35], [bx + Math.cos(a) * r * 1.75, by + Math.sin(a) * r * 1.75]], PT.gray, 4, 'stroke-dasharray="4 6"'); }
+      return s;
+    },
+    hidden(v, x, y, z) {
+      let s = pBox(v, x + .1, y + .2, z, .5, .56, .34, 'paper'); const t = z + .34;
+      s += pLine([v.pt(x + .2, y + .3, t), v.pt(x + .5, y + .3, t), v.pt(x + .5, y + .66, t), v.pt(x + .2, y + .66, t), v.pt(x + .2, y + .3, t)], '#BEB4AA', 4, 'stroke-dasharray="7 7"');
+      const [dx, dy] = v.pt(x + .35, y + .48, t); s += `<circle cx="${f(dx)}" cy="${f(dy)}" r="9" fill="${PT.hi}"/>`;
+      const c = [x + .78, y + .42, z + .62];
+      s += pLine([v.pt(c[0], c[1] + .2, c[2] - .2), v.pt(c[0], c[1] + .44, c[2] - .5)], PT.mute, 14);
+      return s + pFill(pRing(v, c, .27, 'x'), 'rgb(244 240 237 / 18%)', `stroke="${PT.mute}" stroke-width="11"`);
+    },
+    safety(v, x, y, z) {
+      let s = pBox(v, x + .3, y + .42, z, .4, .16, .08, 'stone'); const yy = y + .5, b = z + .08;
+      s += pFill(onY(v, yy, [[x + .5, b + .78], [x + .1, b + .06], [x + .9, b + .06]]), PT.hi, `stroke="${PT.hiD}" stroke-width="5" stroke-linejoin="round"`);
+      s += pLine(onY(v, yy, [[x + .5, b + .55], [x + .5, b + .3]]), PT.ink, 10);
+      const [ex, ey] = v.pt(x + .5, yy, b + .17); return s + `<circle cx="${f(ex)}" cy="${f(ey)}" r="6.5" fill="${PT.ink}"/>`;
+    },
+    train(v, x, y, z) {
+      let s = ''; [x + .22, x + .72].forEach(wx => { s += pCyl(v, [wx, y + .66, z + .1], .1, .04, 'y', PT.ink, PT.ink3, 4); });
+      s += pBox(v, x + .04, y + .28, z + .08, .92, .4, .42, 'paper') + pBox(v, x + .08, y + .32, z + .5, .84, .32, .05, 'stone');
+      const fy = y + .68, b = z + .08;
+      [[.1, .3], [.38, .58], [.66, .86]].forEach(([a, c]) => { s += pFill(rectY(v, fy, x + a, x + c, b + .2, b + .34), PT.ink2); });
+      return s + pFill(rectY(v, fy, x + .04, x + .96, b + .1, b + .14), PT.hi);
+    },
+    repair(v, x, y, z) {
+      let s = pBox(v, x + .12, y + .5, z, .5, .12, .08, 'ink') + pBox(v, x + .04, y + .42, z, .12, .28, .08, 'ink');
+      s += pBox(v, x + .56, y + .42, z, .14, .09, .08, 'ink') + pBox(v, x + .56, y + .61, z, .14, .09, .08, 'ink');
+      [0, 1, 2].forEach(i => { s += pCyl(v, [x + .7, y + .22, z + i * .09], .16, .07, 'z', PT.hiS, '#E58F6B', 4); });
+      const r = pRing(v, [x + .7, y + .22, z + .27], .09, 'z');
+      return s + pFill(r, 'none', `stroke="${PT.hiD}" stroke-width="4"`);
+    },
+    door(v, x, y, z) {
+      let s = pBox(v, x + .08, y + .42, z, .84, .16, .8, 'stone'); const fy = y + .58;
+      s += pFill(rectY(v, fy, x + .16, x + .84, z, z + .7), PT.ink2);
+      [[.18, .49], [.51, .82]].forEach(([a, b]) => {
+        s += pFill(rectY(v, fy, x + a, x + b, z, z + .68), PT.pap);
+        s += pFill(rectY(v, fy, x + a + .06, x + b - .06, z + .36, z + .6), PT.st2);
+      });
+      return s + pFill(rectY(v, fy, x + .16, x + .84, z + .72, z + .78), PT.hi);
+    },
+    motor(v, x, y, z) {
+      let s = pBox(v, x + .18, y + .3, z, .5, .4, .08, 'ink');
+      s += pCyl(v, [x + .16, y + .5, z + .34], .24, .52, 'x', PT.st3, PT.st1, 12);
+      s += pCyl(v, [x + .68, y + .5, z + .34], .05, .2, 'x', PT.ink3, PT.gray, 5);
+      for (let k = 0; k < 4; k++) s += pLine([v.pt(x + .22 + k * .11, y + .26, z + .34 + .2), v.pt(x + .22 + k * .11, y + .74, z + .34 + .2)], PT.st2, 3);
+      return s + pBox(v, x + .3, y + .42, z + .56, .2, .16, .1, 'terra');
+    },
+    brake(v, x, y, z) {
+      let s = pBox(v, x + .3, y + .4, z, .4, .2, .06, 'ink');
+      const c = [x + .5, y + .44, z + .42]; s += pCyl(v, c, .36, .06, 'y', PT.st3, PT.st1, 6);
+      const fc = pShift(c, 'y', .06);
+      for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; s += pFill(pRing(v, [fc[0] + .22 * Math.cos(a), fc[1], fc[2] + .22 * Math.sin(a)], .035, 'y', 16), PT.st3); }
+      s += pFill(pRing(v, fc, .08, 'y'), PT.mute);
+      return s + pBox(v, x + .62, y + .36, z + .58, .2, .2, .22, 'terra');
+    },
+    fan(v, x, y, z) {
+      let s = pBox(v, x + .12, y + .42, z, .76, .16, .76, 'paper'); const fy = y + .58, c = [x + .5, fy, z + .38];
+      s += pFill(pRing(v, c, .32, 'y'), PT.ink2);
+      for (let k = 0; k < 3; k++) {
+        const a = k / 3 * Math.PI * 2, pts = [];
+        for (let i = 0; i <= 12; i++) { const t = i / 12, rr = .27 * t, w = Math.sin(t * Math.PI) * .5;
+          pts.push([c[0] + rr * Math.cos(a + w), c[2] + rr * Math.sin(a + w)]); }
+        for (let i = 12; i >= 0; i--) { const t = i / 12, rr = .27 * t; pts.push([c[0] + rr * Math.cos(a), c[2] + rr * Math.sin(a)]); }
+        s += pFill(onY(v, fy, pts), PT.st1);
+      }
+      return s + pFill(pRing(v, c, .06, 'y'), PT.hi);
+    },
+    battery(v, x, y, z) {
+      let s = pBox(v, x + .2, y + .25, z, .6, .5, .52, 'paper');
+      s += pCyl(v, [x + .34, y + .42, z + .52], .06, .07, 'z', PT.ink, PT.ink3, 4) + pCyl(v, [x + .66, y + .42, z + .52], .06, .07, 'z', PT.hiS, PT.hi, 4);
+      const fy = y + .75;
+      return s + [0, 1, 2].map(i => pFill(rectY(v, fy, x + .28 + i * .16, x + .4 + i * .16, z + .12, z + .4), i < 2 ? PT.hi : PT.st2)).join('');
+    },
+    pantograph(v, x, y, z) {
+      let s = pBox(v, x + .2, y + .35, z, .6, .3, .1, 'ink'); const yy = y + .5, b = z + .1;
+      s += pLine(onY(v, yy, [[x + .3, b], [x + .62, b + .32], [x + .36, b + .62]]), PT.st2, 7);
+      s += pLine(onY(v, yy, [[x + .7, b], [x + .42, b + .32], [x + .64, b + .62]]), PT.st3, 7);
+      s += pBox(v, x + .2, y + .44, b + .62, .6, .12, .05, 'stone');
+      return s + pLine([v.pt(x - .05, yy, b + .72), v.pt(x + 1.05, yy, b + .72)], PT.hi, 5);
+    },
+    track(v, x, y, z) {
+      let s = '';
+      for (let k = 0; k < 4; k++) s += pBox(v, x + .1 + k * .22, y + .1, z, .12, .8, .05, 'ink');
+      return s + pBox(v, x + .02, y + .26, z + .05, .96, .08, .08, 'stone') + pBox(v, x + .02, y + .64, z + .05, .96, .08, .08, 'stone');
+    },
+    signal(v, x, y, z) {
+      let s = pBox(v, x + .38, y + .38, z, .24, .24, .06, 'stone') + pBox(v, x + .46, y + .46, z + .06, .08, .08, .4, 'ink');
+      s += pBox(v, x + .36, y + .4, z + .46, .28, .2, .54, 'ink'); const fy = y + .6;
+      [[.88, PT.hi], [.73, PT.gray], [.58, PT.gray]].forEach(([h, col]) => { s += pFill(pRing(v, [x + .5, fy, z + h], .055, 'y', 20), col); });
+      return s;
+    },
+    clock(v, x, y, z) {
+      let s = pBox(v, x + .3, y + .38, z, .4, .24, .06, 'stone');
+      const c = [x + .5, y + .42, z + .44]; s += pCyl(v, c, .36, .1, 'y', PT.st3, PT.pap, 8);
+      const fc = pShift(c, 'y', .1);
+      for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, r1 = k % 3 ? .3 : .26;
+        s += pLine(onY(v, fc[1], [[fc[0] + r1 * Math.cos(a), fc[2] + r1 * Math.sin(a)], [fc[0] + .32 * Math.cos(a), fc[2] + .32 * Math.sin(a)]]), PT.st3, 3); }
+      s += pLine(onY(v, fc[1], [[fc[0], fc[2]], [fc[0], fc[2] + .2]]), PT.ink, 6);
+      return s + pLine(onY(v, fc[1], [[fc[0], fc[2]], [fc[0] + .16, fc[2] - .06]]), PT.hi, 6);
+    },
+    checklist(v, x, y, z) {
+      let s = pBox(v, x + .14, y + .1, z, .72, .8, .04, 'stone') + pBox(v, x + .2, y + .16, z + .04, .6, .68, .02, 'paper');
+      s += pBox(v, x + .38, y + .08, z + .04, .24, .12, .06, 'ink'); const t = z + .06;
+      [.3, .48, .66].forEach((yy, i) => {
+        s += pLine([v.pt(x + .4, y + yy, t), v.pt(x + .72, y + yy, t)], PT.st2, 5);
+        s += i < 2 ? pLine([v.pt(x + .25, y + yy, t), v.pt(x + .29, y + yy + .04, t), v.pt(x + .35, y + yy - .05, t)], PT.hi, 5)
+                   : pLine([v.pt(x + .25, y + yy - .04, t), v.pt(x + .33, y + yy - .04, t), v.pt(x + .33, y + yy + .04, t), v.pt(x + .25, y + yy + .04, t), v.pt(x + .25, y + yy - .04, t)], PT.st3, 3);
+      });
+      return s;
+    },
+    server(v, x, y, z) {
+      let s = '';
+      [0, 1, 2].forEach(i => {
+        const b = z + i * .24; s += pBox(v, x + .22, y + .2, b, .56, .56, .2, 'ink');
+        const fy = y + .76;
+        s += pFill(rectY(v, fy, x + .3, x + .55, b + .08, b + .12), PT.gray);
+        s += pFill(pRing(v, [x + .68, fy, b + .1], .03, 'y', 14), i === 1 ? PT.hi : PT.st3);
+      });
+      return s;
+    },
+    gear(v, x, y, z) {
+      const c = [x + .5, y + .5], n = 10, ring = zz => { const out = [];
+        for (let i = 0; i < n * 4; i++) { const a = i / (n * 4) * Math.PI * 2, r = (i % 4 < 2) ? .36 : .27; out.push(v.pt(c[0] + r * Math.cos(a), c[1] + r * Math.sin(a), zz)); }
+        return out; };
+      let s = ''; for (let i = 0; i <= 6; i++) s += pFill(ring(z + .02 * i), i === 6 ? PT.st1 : PT.st3);
+      return s + pFill(pRing(v, [c[0], c[1], z + .12], .1, 'z'), PT.ink3);
+    },
+  };
+  const prop = (v, name, x = 0, y = 0, z = .35) => {
+    const draw = PROPS[name];
+    if (!draw) throw new Error(`CK.prop: '${name}' 은 없는 그림 — 있는 것: ${Object.keys(PROPS).join(', ')}`);
+    return `<g class="prop" data-prop="${name}">${draw(v, x, y, z)}</g>`;
+  };
+  // 타일 + 강조 덧그림 + 사물 그림을 한 <g> 로 (data-target 하나로 등장·강조·이름표 거리를 함께 잰다). 덧그림 위에 그림이 온다
+  const propTile = (v, x, y, name, tone = 'paper', attrs = '') =>
+    `<g ${attrs} data-layout-allow-overlap>${v.tile(x, y, '', tone)}<g class="hi-ov" opacity="0">${v.tile(x, y, '', 'terra')}</g>${prop(v, name, x, y)}</g>`;
+
   // CK.scene(id, cfg) — 새 방식. CK.scene(id, FX, cfg) — 예전 장면 파일(FX 를 직접 넘김)도 그대로 돈다.
   function scene(id, a, b) {
     const base = SCENES[id] || {};
@@ -136,6 +352,18 @@
     const pin = (sel, v, x, y, z, side = 'c') => { const [sx, sy] = v.pt(x, y, z), [px, py] = SIDES[side];
       $(sel).forEach(el => gsap.set(el, { left: sx, top: sy, xPercent: px, yPercent: py })); };
     const iso = (sel, inner) => { $(sel)[0].innerHTML = Iso.svg(inner); };
+    // (rev.3.1) 그려진 SVG 도형(타일 + 사물 그림) 윗끝 바로 위 가운데에 이름표를 붙인다 — 그림 높이가 달라도 간격이 같다
+    const pinOver = (sel, target, gap = 16) => {
+      const g = typeof target === 'string' ? stage.querySelector(target) : target;
+      if (!g || !g.getBBox) throw new Error(`K.pinOver: '${target}' 도형을 찾지 못함 — K.iso 로 그린 뒤에 부른다`);
+      // SVG 좌표(1920×1080)의 상자 — 도형 자신과 조상에 걸린 transform(CK.lift 등)까지 반영, 카메라 확대와 무관
+      const bb = g.getBBox(), svg = g.ownerSVGElement, m = svg.getScreenCTM().inverse().multiply(g.getScreenCTM());
+      const pts = [[bb.x, bb.y], [bb.x + bb.width, bb.y], [bb.x, bb.y + bb.height], [bb.x + bb.width, bb.y + bb.height]]
+        .map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
+      const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+      const b = { x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs) };
+      $(sel).forEach(el => gsap.set(el, { left: b.x + b.width / 2, top: b.y - gap, xPercent: -50, yPercent: -100 }));
+    };
 
     const FROM = {
       floor: [{ opacity: 0, y: FX.FLOOR_RISE }, { opacity: 1, y: 0, duration: FX.FLOOR_IN, ease: EASE.in }],
@@ -273,7 +501,7 @@
       window.__timelines[id] = tl;
       return tl;
     }
-    return { id, FX, tl, stage, cam, P, dur, toks, at, end: endOf, lead, place, pin, iso, enter, exit, swap, hi, focus, count, type, encircle, now, check, local, done };
+    return { id, FX, tl, stage, cam, P, dur, toks, at, end: endOf, lead, place, pin, pinOver, iso, enter, exit, swap, hi, focus, count, type, encircle, now, check, local, done };
   }
 
   // 루트: 장 표지 층(관통 요소)의 글자색을 무대에 맞춰 디졸브와 함께 바꾼다.
@@ -293,5 +521,5 @@
     window.__timelines.main = tl;
   }
 
-  window.CK = { FX, EASE, STYLE, PAL, VOICE_LEAD, align, phrases, elbow, head, arc, blockHi, tileHi, lift, scene, film };
+  window.CK = { FX, EASE, STYLE, PAL, VOICE_LEAD, align, phrases, elbow, head, arc, blockHi, tileHi, lift, prop, propTile, PROP_INFO, PROP_WORDS, scene, film };
 })();
