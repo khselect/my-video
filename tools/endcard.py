@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """End screen (구독·좋아요) for Lecture Studio renders.
 
-  endcard.py make <lecture-dir> [--ids a,b,c] [--title T] [--channel C] [--handle H] [--line1 L] [--line2 L]
+  endcard.py make <lecture-dir> [--ids a] [--title T] [--channel C] [--handle H] [--line1 L] [--line2 L]
                   [--voice <wav> --voice-text T --voice-label L]
       Builds a small HyperFrames project per design under <lecture>/endcard/<id>/, saves a still of the
       action moment and the final pose (<id>.png, <id>-action.png) and renders <id>.mp4 (10 s, AAC).
+      Studio makes only the one design picked from the samples; drafts of the other designs are removed so
+      the lecture keeps a single ending that matches the current inputs.
+  endcard.py samples
+      Saves the final pose of every design with placeholder text to studio/assets/endcard/<id>.png — the
+      pictures Studio shows for picking a design before anything is rendered. Rerun after changing a design.
       With --voice the ending narration (made by Studio with the lecture's own narration voice, tools/narrate.py)
       starts at VOICE_AT s; without it the clip is silent. The voice must end before the clip does.
   endcard.py append <video.mp4> <endcard.mp4>
@@ -255,9 +260,8 @@ def voice_seconds(wav: Path) -> float:
     return float(out or 0)
 
 
-def make_one(lecture: Path, design: str, t: dict, voice: Path | None = None) -> dict:
-    base = lecture / "endcard"
-    work = base / design
+def build(work: Path, design: str, t: dict) -> None:
+    """Write the HyperFrames project of one design (fonts, gsap, profile picture, page)."""
     if work.exists():
         shutil.rmtree(work)
     (work / "assets" / "fonts").mkdir(parents=True)
@@ -267,6 +271,12 @@ def make_one(lecture: Path, design: str, t: dict, voice: Path | None = None) -> 
     shutil.copy2(PROFILE, work / "assets" / "profile.png")
     (work / "meta.json").write_text(json.dumps({"id": f"endcard-{design}", "name": DESIGNS[design]["name"]}, ensure_ascii=False), encoding="utf-8")
     (work / "index.html").write_text(page(design, t), encoding="utf-8")
+
+
+def make_one(lecture: Path, design: str, t: dict, voice: Path | None = None) -> dict:
+    base = lecture / "endcard"
+    work = base / design
+    build(work, design, t)
     npx = shutil.which("npx") or "npx"
     shots = work / "shots"
     sh([npx, "--yes", "hyperframes", "snapshot", str(work), "--at", "4.4,9.0", "--no-end", "-o", str(shots)])
@@ -296,7 +306,7 @@ def make_one(lecture: Path, design: str, t: dict, voice: Path | None = None) -> 
 def cmd_make(a) -> None:
     lecture = Path(a.lecture).resolve()
     t = {"title": a.title, "channel": a.channel, "handle": a.handle, "line1": a.line1, "line2": a.line2}
-    ids = [i for i in a.ids.split(",") if i in DESIGNS] or list(IDS)
+    ids = [i for i in a.ids.split(",") if i in DESIGNS] or [IDS[0]]
     voice = Path(a.voice).resolve() if a.voice else None
     voice_info = None
     if voice:
@@ -309,14 +319,42 @@ def cmd_make(a) -> None:
         print(f"엔딩 나레이션 {secs:.1f}초 · {a.voice_label} — {VOICE_AT}초부터", flush=True)
     meta_path = lecture / "endcard" / "meta.json"
     meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.is_file() else {}
-    drafts = {d["id"]: d for d in meta.get("drafts", [])}
+    drafts = {}
     for design in ids:
-        print(f"엔딩 시안 {design.upper()} · {DESIGNS[design]['name']}", flush=True)
+        print(f"엔딩 {design.upper()} · {DESIGNS[design]['name']}", flush=True)
         drafts[design] = make_one(lecture, design, t, voice)
+    for old in IDS:   # 다른 디자인의 예전 시안은 지금 입력과 다르므로 지운다 (강의당 엔딩 하나)
+        if old not in drafts:
+            shutil.rmtree(meta_path.parent / old, ignore_errors=True)
+            for f in (f"{old}.mp4", f"{old}.png", f"{old}-action.png"):
+                (meta_path.parent / f).unlink(missing_ok=True)
     meta.update(voice=voice_info, inputs=t, made_at=dt.datetime.now().isoformat(timespec="seconds"), duration=DURATION,
                 drafts=[drafts[i] for i in IDS if i in drafts])
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"엔딩 시안 {len(ids)}개 완료 → {meta_path.parent}", flush=True)
+    print(f"엔딩 {', '.join(i.upper() for i in ids)} 완료 → {meta_path.parent}", flush=True)
+
+
+SAMPLES = ROOT / "studio" / "assets" / "endcard"
+
+
+def cmd_samples(a) -> None:
+    """Final pose of each design with placeholder text — Studio's design picker (no render, a few seconds each)."""
+    import tempfile
+    t = {"title": "강의 제목이 여기에 들어갑니다", "channel": "시엘아인", "handle": "@sielain",
+         "line1": "도움이 되셨다면", "line2": "구독과 좋아요 부탁드려요"}
+    SAMPLES.mkdir(parents=True, exist_ok=True)
+    npx = shutil.which("npx") or "npx"
+    with tempfile.TemporaryDirectory() as tmp:
+        for design in IDS:
+            work = Path(tmp) / design
+            build(work, design, t)
+            sh([npx, "--yes", "hyperframes", "snapshot", str(work), "--at", "9.0", "--no-end", "-o", str(work / "shots")])
+            still = sorted((work / "shots").glob("frame-*.png"))
+            if not still:
+                sys.exit(f"{design} 견본을 만들지 못했습니다")
+            sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(still[0]), "-vf", "scale=960:-1",
+                str(SAMPLES / f"{design}.png")])
+            print(f"견본 {design.upper()} → {SAMPLES / (design + '.png')}", flush=True)
 
 
 def append(video: Path, card: Path) -> None:
@@ -341,7 +379,7 @@ def main() -> None:
     sub = p.add_subparsers(dest="cmd", required=True)
     m = sub.add_parser("make")
     m.add_argument("lecture")
-    m.add_argument("--ids", default="a,b,c")
+    m.add_argument("--ids", default="a", help="designs to make, comma separated (Studio sends one)")
     m.add_argument("--title", default="")
     m.add_argument("--channel", default="시엘아인")
     m.add_argument("--handle", default="@sielain")
@@ -351,6 +389,7 @@ def main() -> None:
     m.add_argument("--voice-text", default="")
     m.add_argument("--voice-label", default="")
     m.set_defaults(func=cmd_make)
+    sub.add_parser("samples").set_defaults(func=cmd_samples)
     ap = sub.add_parser("append")
     ap.add_argument("video")
     ap.add_argument("card")

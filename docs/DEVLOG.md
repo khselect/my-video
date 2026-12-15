@@ -5,6 +5,7 @@
 
 | 기능 | 상태 | 핵심 파일 |
 |---|---|---|
+| [엔딩 — 디자인 먼저 고르고 하나만 만들기](#엔딩--디자인-먼저-고르고-하나만-만들기-2026-12-15) | 완료 (임시 사본에서 B 하나 7초, 다른 시안 삭제 확인 · 화면 확인) | `tools/endcard.py` `build`·`samples`, `studio/app.py` `ENDCARD_DESIGNS`·`make_endcard`, `index.html` `endcardBox`·`pickEndcard`, `studio/assets/endcard/*.png` |
 | [엔딩 나레이션 — 강의 나레이션 목소리로](#엔딩-나레이션--강의-나레이션-목소리로-2026-12-14) | 완료 (연재5 실제 생성 · 음성 0.84~4.83초 확인) | `tools/endcard.py` `--voice`, `studio/app.py` `endcard_voice`·`make_endcard`, `index.html` `endcardBox` |
 | [클로드 스타일 rev.3.1 — 사물 그림 부품](#클로드-스타일-rev31--사물-그림-부품-2026-12-14) | 완료 (연재5 사본 s28·s30 점검 오류·주의 0, 카드 설치) · 새 제작 실측 전 | `reference/kit.js` `CK.prop`·`propTile`·`K.pinOver`, `KIT.md`, `tools/scene_check.mjs` |
 | [썸네일 A 시안 — 밝은 그림 중심으로 차별화](#썸네일-a-시안--밝은-그림-중심으로-차별화-2026-12-14) | 지시문 변경 완료 (실제 생성 확인 전) | `studio/app.py` `prompt_thumb`·`THUMB_LAYOUT` |
@@ -1171,6 +1172,24 @@ v.3 카드에 CUES 텍스트 안전 앵커와 이미지·모션 충돌 검수가
 **남은 일**
 - rev.3로 실제 전체 제작을 한 번 해서 시간·토큰을 TOKEN_SAVING 표에 채우고, 렌더 품질을 rev.2와 비교한다(첫 묶음은 여전히 opus — ②는 진행하지 않음).
 - 이름표 거리 판정은 `data-target` 을 강조 큐와 이름표가 함께 쓰는 경우(예: 터미널 행) 멀리 떨어졌다고 잡을 수 있다. 실제 제작 결과를 보고 기준을 다듬는다.
+
+## 엔딩 — 디자인 먼저 고르고 하나만 만들기 (2026-12-15)
+
+**왜** 엔딩 A·B·C는 디자인이 고정이고 강의마다 '이번 강의' 제목(과 문구)만 바뀐다. 매번 세 개를 렌더하고 그중 하나를 고르는 건 시간 낭비였다(모델 토큰은 원래 0이지만 렌더 3번 + 고르는 단계).
+
+**무엇을**
+- `tools/endcard.py`
+  - `build()`로 프로젝트 쓰기를 분리하고, 새 명령 `samples`가 세 디자인의 마지막 자세를 견본 글자로 찍어 `studio/assets/endcard/{a,b,c}.png`(960px)에 둔다. 렌더 없이 스냅샷만이라 몇 초. 디자인을 바꾸면 다시 실행.
+  - `make --ids` 기본값을 `a` 하나로. 만든 디자인 외의 예전 시안 파일·폴더는 지운다(강의당 엔딩 하나 — 옛 입력으로 만든 다른 시안이 남아 잘못 붙는 일 방지).
+- `studio/app.py`: `ENDCARD_DESIGNS`(이름·설명·견본 주소), `endcard_view`에 `design`(저장값, 없으면 카드에 어울리는 추천). `save_endcard`/`make_endcard`가 `design`을 받아 저장하고, `make_endcard`는 그 하나만 만들며 바로 `chosen`으로 지정(다 만들어지면 다음 렌더에 붙음).
+- `studio/index.html` `endcardBox`: ① 견본 3장 중 클릭해 고르기(`pickEndcard` → 저장) ② 문구·나레이션 ③ **엔딩 X 만들기**. 아래에 만든 엔딩 하나만 영상으로 보인다. 고른 디자인과 지금 엔딩이 다르면 안내.
+
+**검증**
+- `endcard.py samples` → a·b·c 견본 그림 확인.
+- 연재5 `endcard/` 임시 사본에 `make --ids b --voice …` → 7초, 결과 폴더에 b만 남고 meta drafts `['b']`, 나레이션 4.16초 들어감.
+- Studio 재시작 뒤 `/api/lectures/<연재5>` 의 endcard에 `design`·`designs` 확인, `/assets/endcard/b.png` 200, 브라우저로 6 렌더 엔딩 상자 스크린숏 확인(견본 3장 · C 선택 표시 · 만든 엔딩 C 하나).
+
+**남은 일** 기존 강의에 남은 세 시안은 다음 '엔딩 만들기' 때 하나로 정리된다.
 
 ## 엔딩 나레이션 — 강의 나레이션 목소리로 (2026-12-14)
 

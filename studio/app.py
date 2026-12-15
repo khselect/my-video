@@ -2047,6 +2047,10 @@ ENDCARD_IDS = ("a", "b", "c")
 ENDCARD_DEFAULTS = {"channel": "시엘아인", "handle": "@sielain", "line1": "도움이 되셨다면", "line2": "구독과 좋아요 부탁드려요",
                     "narration": "시청해 주셔서 감사합니다. 도움이 되셨다면 구독과 좋아요 부탁드려요.", "voice": "on"}
 ENDCARD_TEXT_KEYS = ("title", "channel", "handle", "line1", "line2")
+# 디자인 고르기용 견본 (tools/endcard.py samples → studio/assets/endcard/<id>.png). 이름·설명은 endcard.py DESIGNS 와 같게
+ENDCARD_DESIGNS = [{"id": "a", "name": "블랙 정보형", "note": "검정 바탕·초록 띠. 왼쪽 문구와 버튼, 오른쪽 다음 영상 칸.", "sample": "/assets/endcard/a.png"},
+                   {"id": "b", "name": "그린 정보형", "note": "밝은 회청색 바탕·청록 띠. 가운데 정렬.", "sample": "/assets/endcard/b.png"},
+                   {"id": "c", "name": "웜 키네틱", "note": "따뜻한 바탕에 '좋아요·구독·알림'이 차례로 체크. 다른 스타일에도 무난.", "sample": "/assets/endcard/c.png"}]
 
 
 def endcard_voice(slug: str, cfg: dict) -> dict:
@@ -2085,7 +2089,9 @@ def endcard_view(slug: str, st: dict) -> dict:
     saved = st.get("endcard") or {}
     inputs = {**ENDCARD_DEFAULTS, "title": st.get("title", slug), **(meta.get("inputs") or {}), **(saved.get("inputs") or {})}
     drafts = [x for x in meta.get("drafts", []) if x.get("id") in ENDCARD_IDS and (d / x.get("mp4", "")).is_file()]
+    design = saved.get("design") if saved.get("design") in ENDCARD_IDS else endcard_suggest(st)
     return {"inputs": inputs, "drafts": drafts, "made_at": meta.get("made_at", ""), "duration": meta.get("duration", 10),
+            "design": design, "designs": ENDCARD_DESIGNS,
             "voice": endcard_voice(slug, load_config()), "made_voice": meta.get("voice"),
             "chosen": saved.get("chosen", "") if endcard_file(slug, st) else "", "suggest": endcard_suggest(st),
             "made_inputs": meta.get("inputs") or {}}
@@ -4080,12 +4086,18 @@ def do_action(slug: str, action: str, body: dict) -> dict:
         inputs["title"] = inputs["title"] or st.get("title", slug)
         for k, v in ENDCARD_DEFAULTS.items():
             inputs[k] = inputs[k] or v
-        st.setdefault("endcard", {})["inputs"] = inputs
+        ec = st.setdefault("endcard", {})
+        ec["inputs"] = inputs
+        design = str(body.get("design") or ec.get("design") or endcard_suggest(st))
+        if design not in ENDCARD_IDS:
+            raise ValueError("엔딩 디자인은 A·B·C 중 하나입니다")
+        ec["design"] = design
+        if action == "make_endcard":   # 고른 디자인 하나만 만든다 — 다 만들어지면 바로 다음 렌더 끝에 붙음
+            ec.update(chosen=design, chosen_at=time.strftime("%Y-%m-%dT%H:%M:%S"))
         save_state(slug, st)
         if action == "save_endcard":
             return {"ok": True}
-        ids = [i for i in str(body.get("ids") or "a,b,c").split(",") if i in ENDCARD_IDS] or list(ENDCARD_IDS)
-        make = [py, str(TOOLS / "endcard.py"), "make", str(lecture_dir(slug)), "--ids", ",".join(ids),
+        make = [py, str(TOOLS / "endcard.py"), "make", str(lecture_dir(slug)), "--ids", design,
                 *[x for k in ENDCARD_TEXT_KEYS for x in (f"--{k}", inputs[k])]]
         if inputs["voice"] == "off":
             return {"job": run_job(slug, "endcard", make, ROOT)}
@@ -4101,13 +4113,13 @@ def do_action(slug: str, action: str, body: dict) -> dict:
                "--backend", vo["backend"], "--speaker", vo["speaker"], "--voice", vo["voice"],
                "--lead", "0", "--pause", "0", "--min", "0"]
         make += ["--voice", str(vdir / "end.wav"), "--voice-text", inputs["narration"], "--voice-label", vo["label"]]
-        steps = [{"label": f"엔딩 나레이션 ({vo['label']})", "cmd": say}, {"label": "엔딩 시안 만들기", "cmd": make}]
+        steps = [{"label": f"엔딩 나레이션 ({vo['label']})", "cmd": say}, {"label": f"엔딩 {design.upper()} 만들기", "cmd": make}]
         return {"job": run_job(slug, "endcard", say, ROOT, steps=steps)}
 
     if action == "choose_endcard":
         i = str(body.get("id", ""))
         if i and (i not in ENDCARD_IDS or not (endcard_dir(slug) / f"{i}.mp4").is_file()):
-            raise ValueError("고를 엔딩 시안이 없습니다 — '엔딩 시안 3개 만들기'를 먼저 하세요")
+            raise ValueError("붙일 엔딩이 없습니다 — 디자인을 고르고 '엔딩 만들기'를 먼저 하세요")
         st.setdefault("endcard", {}).update(chosen=i, chosen_at=time.strftime("%Y-%m-%dT%H:%M:%S"))
         save_state(slug, st)
         return {"ok": True}
