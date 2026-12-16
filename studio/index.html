@@ -1246,7 +1246,7 @@ function styleGroups(selId) {
 }
 function styleCard(s, active, kind = s.kind) {
   const [nl, nc] = NARR[s.narration] || ["", ""];
-  const flags = [s.error && `<span class="badge stale">${esc(s.error)}</span>`, s.engine === "skill" && !s.installed && '<span class="badge stale">스킬 파일 없음</span>',
+  const flags = [s.id === view.default_style && '<span class="badge approved">기본</span>', s.error && `<span class="badge stale">${esc(s.error)}</span>`, s.engine === "skill" && !s.installed && '<span class="badge stale">스킬 파일 없음</span>',
     s.draft && '<span class="badge editing">기본 설정 — 분석 필요</span>', `<span class="badge ${nc === "ok" ? "approved" : ""}">${nl}</span>`].filter(Boolean).join(" ");
   return `<div class="style-card"><button data-style="${esc(s.id)}" class="style ${active ? "active" : ""}" onclick="pickStyle('${esc(s.id)}')" ${s.error ? "disabled" : ""}>
     <b>${esc(s.name)}</b><span class="muted" title="${esc(s.kind || "")}">${esc(kind || "")}</span><span>${flags}</span></button>
@@ -1588,12 +1588,12 @@ function sceneCheckBox() {
   const legacy = c.ready ? c.rows.filter((r) => r.issues.some(copy)).length : 0;
   const rows = c.ready ? c.rows.map((r) => ({ ...r, issues: r.issues.filter((i) => !copy(i)) })).filter((r) => r.issues.length) : [];
   return `<details class="usagebox" style="margin-top:8px" ${sceneCheckOpen ? "open" : ""} ontoggle="if(this.isConnected) sceneCheckOpen=this.open">
-    <summary><b>Studio 장면 점검</b> <span class="muted">— ${head}</span></summary>
-    <p class="muted">장면 제작이 끝나면 Studio 가 장면마다 15·50·85% 시점을 브라우저로 열어 잽니다(모델 없음). <b>오류</b>(글자 겹침·화면 밖·DESIGN 줄 없음·직접 그린 블록·떠 있는 선·스크립트 오류)가 난 장면만 제작 도구에 다시 맡겨 고칩니다. <b>주의</b>(22px 미만 글자·이름표 거리·이름표 없는 블록)는 표시만 합니다. 사물 그림이 '블록'인데 3D 가 30% 미만이면 전체 제작 끝에 <b>3D 비율 맞추기</b>로 후보 장면을 3D 로 다시 맡깁니다.</p>
+    <summary><b>Studio ${c.short ? "세로 화면" : "장면"} 점검</b> <span class="muted">— ${head}</span></summary>
+    ${c.short ? `<p class="muted">장면 제작이 끝나면 Studio 가 완성 화면을 0.25초마다 잽니다(모델 없음). <b>오류</b>(글자 잘림·겹침·자막 자리 침범·얼굴 가림·1.5초 넘게 멈춘 화면·컷 없음·움직임 적음·인물 안 보임)가 난 장면만 제작 도구에 다시 맡깁니다. 대표 화면은 아래 미리보기에 나옵니다.</p>` : `<p class="muted">장면 제작이 끝나면 Studio 가 장면마다 15·50·85% 시점을 브라우저로 열어 잽니다(모델 없음). <b>오류</b>(글자 겹침·화면 밖·DESIGN 줄 없음·직접 그린 블록·떠 있는 선·스크립트 오류)가 난 장면만 제작 도구에 다시 맡겨 고칩니다. <b>주의</b>(22px 미만 글자·이름표 거리·이름표 없는 블록)는 표시만 합니다. 사물 그림이 '블록'인데 3D 가 30% 미만이면 전체 제작 끝에 <b>3D 비율 맞추기</b>로 후보 장면을 3D 로 다시 맡깁니다.</p>`}
     ${c.ready && c.ratio_warn ? `<p style="color:var(--warn)">△ 방식 비율: ${esc(c.ratio_warn)}</p>` : ""}
     <div class="row"><button class="mini" onclick="act('scene_check',{})">장면 점검 다시</button>
-      <button class="mini" title="점검 → 3D 비율 맞추기 → 오류 장면 고치기 → 다시 점검 (모델 사용, 위 '이 단계에서 사용할 도구' 기준)" onclick="if(confirm('지금 장면을 점검하고, 3D 가 모자라면 후보 장면을 3D 로, 오류 장면은 고치도록 제작 도구에 맡깁니다. 진행할까요?')) act('scene_fix',{})">점검하고 고치기</button>
-      ${c.ready ? `<a class="mini" href="/media/${encodeURIComponent(cur)}/${c.md}" target="_blank">결과 문서 (scene_check.md)</a><span class="muted">방식 배분: ${modes} (권장 3D 30~50% · F 25~45% · T 10~25%)</span>` : ""}</div>
+      <button class="mini" title="점검 → ${c.short ? "" : "3D 비율 맞추기 → "}오류 장면 고치기 → 다시 점검 (모델 사용, 위 '이 단계에서 사용할 도구' 기준)" onclick="if(confirm('${c.short ? "지금 화면을 점검하고 오류가 난 장면만 제작 도구에 맡겨 고칩니다. 진행할까요?" : "지금 장면을 점검하고, 3D 가 모자라면 후보 장면을 3D 로, 오류 장면은 고치도록 제작 도구에 맡깁니다. 진행할까요?"}')) act('scene_fix',{})">점검하고 고치기</button>
+      ${c.ready ? `<a class="mini" href="/media/${encodeURIComponent(cur)}/${c.md}" target="_blank">결과 문서 (scene_check.md)</a><span class="muted">${c.short ? `컷 배분: ${modes}` : `방식 배분: ${modes} (권장 3D 30~50% · F 25~45% · T 10~25%)`}</span>` : ""}</div>
     ${c.ready && legacy ? `<p class="muted">예전 형식 장면 ${legacy}개: FX 상수·대본을 장면 파일에 복사해 두었습니다 (rev.3 이전에 만든 장면 — '이 구성으로 장면 제작'(전체)을 하면 사라집니다). 표에서는 뺐습니다.</p>` : ""}
     ${c.ready && rows.length ? `<table><tr><th>장면</th><th>방식</th><th>내용</th></tr>${rows.map((r) => `<tr><td>${esc(r.id)}</td><td>${esc(r.mode || "?")}</td><td>${r.issues.map((i) => `<div style="${i.level === "error" ? "color:var(--warn);font-weight:700" : ""}">${i.level === "error" ? "✕" : "△"} ${esc(i.kind)}${i.at ? ` @${esc(i.at)}` : ""}: ${esc(i.msg)}</div>`).join("")}</td></tr>`).join("")}</table>` : ""}
   </details>`;
@@ -1986,13 +1986,15 @@ async function pickEndcard(id) { await act("save_endcard", { inputs: endcardInpu
 function pRender() {
   const vs = view.renders;
   const last = vs.find((v) => v.version === renderVersion) || vs[vs.length - 1];
+  const short = view.styles.find((x) => x.id === view.style.id)?.studio_short;   // 세로 쇼츠 카드: 가로 엔딩을 붙이지 않는다
   return `<div class="card"><h3 style="margin-top:0">렌더 (버전 관리)</h3>
+    ${short ? `<p style="margin:0 0 6px"><b>세로 쇼츠 ${short.width}×${short.height} · ${short.fps}fps</b> <span class="muted">— 5단계에서 고른 '${esc(view.style.name || view.style.id)}' 카드로 렌더합니다. 다른 카드를 고르면 1920×1080 입니다.</span></p>` : ""}
     <p class="muted">다음 렌더 배경음악 · ${esc(view.state.catalog_music?.title || "API 음원 미선택")}${view.state.catalog_music ? " · "+Number(view.state.catalog_music.level)+"%" : ""} <button class="mini" onclick="stage='narration';render();$('catalogPanel').scrollIntoView()">음악 찾기</button></p><div class="row"><input id="rnote" placeholder="이번 버전에서 바뀐 점" style="flex:1"><button class="primary" onclick="act('render',{note:$('rnote').value})">새 버전 렌더</button></div>
-    <p class="muted" style="margin:6px 0 0">엔딩 화면 · ${view.endcard?.chosen ? `${esc(view.endcard.chosen.toUpperCase())} 를 끝에 붙임` : "붙이지 않음"} <button class="mini" onclick="$('endcardCard').scrollIntoView()">엔딩 고르기</button></p>
+    ${short ? '<p class="muted" style="margin:6px 0 0">엔딩 화면 · 세로 쇼츠에는 가로 엔딩을 붙이지 않습니다</p>' : `<p class="muted" style="margin:6px 0 0">엔딩 화면 · ${view.endcard?.chosen ? `${esc(view.endcard.chosen.toUpperCase())} 를 끝에 붙임` : "붙이지 않음"} <button class="mini" onclick="$('endcardCard').scrollIntoView()">엔딩 고르기</button></p>`}
     ${last ? `<h3>${esc(last.version)}${last.note ? ` · ${esc(last.note)}` : ""}</h3><small>이 버전의 API 음원 · ${esc(last.catalog_music?.title || "선택 기록 없음")}</small><div class="reviewLayout"><div class="reviewMedia"><button class="mini" style="margin-bottom:8px" onclick="toggleCompare(this)" aria-expanded="false" aria-controls="seriesCompare">시리즈 기준 화면 비교</button><div class="seriesPlayer"><video id="renderVideo" controls preload="metadata" src="/media/${encodeURIComponent(cur)}/renders/${encodeURIComponent(last.file)}"></video>${comparePanel()}</div>${timelinePanel(last)}</div><section id="sceneInspector"><h3>장면 구성표</h3><p>장면 구간 기록이 없습니다.</p></section></div>${qaBox(last)}` : '<p class="muted">아직 렌더 없음</p>'}
     <table><tr><th>버전</th><th>날짜</th><th>커밋</th><th>길이</th><th>검사</th><th>메모</th></tr>${vs.slice().reverse().map((v) =>
       `<tr><td><button class="mini" data-version="${esc(v.version)}" onclick="renderVersion=this.dataset.version;render()">${esc(v.version)}</button></td><td>${esc(v.created.slice(0, 10))}</td><td>${esc(v.source.commit)}${v.source.dirty ? "*" : ""}</td><td>${v.seconds ?? ""}s</td><td>${qaBadge(v.qa)}</td><td>${esc(v.note)}</td></tr>`).join("")}</table>
-    <p class="muted">* = 커밋 안 된 수정으로 렌더. 다시 만들 수 있게 하려면 먼저 git 커밋.</p>${gate("render")}</div>${endcardBox()}`;
+    <p class="muted">* = 커밋 안 된 수정으로 렌더. 다시 만들 수 있게 하려면 먼저 git 커밋.</p>${gate("render")}</div>${short ? "" : endcardBox()}`;
 }
 
 /* 7 publish */

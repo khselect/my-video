@@ -409,17 +409,17 @@ def scene_logs(slug: str) -> list[dict]:
 
 def scene_check_view(slug: str, style: dict) -> dict | None:
     """5단계 'Studio 장면 점검' 요약 (tools/scene_check.mjs 결과)."""
-    if not style.get("studio_kit"):
+    if not (style.get("studio_kit") or is_short(style)):
         return None
     f = lecture_dir(slug) / f"style-{style['id']}" / "qa" / "scene_check.json"
     rep = read_json(f, None) if f.is_file() else None
     if not rep:
-        return {"ready": False}
+        return {"ready": False, "short": is_short(style)}
     sm = rep.get("summary") or {}
     rows = [{"id": sid, "mode": sc.get("mode"), "issues": sc.get("issues", [])} for sid, sc in (rep.get("scenes") or {}).items() if sc.get("issues")]
     return {"ready": True, "at": (rep.get("created") or "")[:16].replace("T", " "), "scenes": sm.get("scenes", 0), "errors": sm.get("errors", 0),
             "warns": sm.get("warns", 0), "error_scenes": sm.get("error_scenes", []), "modes": sm.get("modes", {}),
-            "md": f"style-{style['id']}/qa/scene_check.md", "rows": rows[:80], "ratio_warn": sm.get("ratio_warn", "")}
+            "md": f"style-{style['id']}/qa/scene_check.md", "short": is_short(style), "rows": rows[:80], "ratio_warn": sm.get("ratio_warn", "")}
 
 
 def scene_logs_zip(slug: str) -> bytes:
@@ -918,10 +918,11 @@ def generation_cmd(cfg: dict, prompt: str, bash: list[str] | None = None, add_di
 STYLES_DIR = STUDIO / "styles"
 SKILLS_DIR = ROOT / "video-skills"
 MAX_SKILL_FILE = 50 << 20   # per file when importing a skill folder
-DEFAULT_STYLE = "edu-video"
+DEFAULT_STYLE = "edu-video"          # 카드를 저장하지 않은 예전 프로젝트가 쓰는 카드 — 바꾸면 이미 만든 강의의 카드가 바뀐다
+NEW_LECTURE_STYLE = "claude-style"   # 새 프로젝트에 미리 골라 두는 강의 카드 (2026-12-17)
 CATEGORY = {"lecture": "강의 동영상", "story": "스토리 애니메이션", "promo": "홍보·짧은 클립"}
 # 저장소에 함께 제공되는 예제 카드는 삭제하지 않는다. 가져온 스킬 카드만 정리할 수 있다.
-BUILTIN_STYLE_IDS = {"ai-motion", "edu-html", "edu-video", "ink-crumble", "paper-cutout", "plush-crew", "bs-launchmotion-ui-agent-shortlists-influencers"}
+BUILTIN_STYLE_IDS = {"stickman-shorts", "ai-motion", "edu-html", "edu-video", "ink-crumble", "paper-cutout", "plush-crew", "bs-launchmotion-ui-agent-shortlists-influencers"}
 _SCAN_SKIP = {"node_modules", "vendor", "fonts", "engine"}
 
 
@@ -963,6 +964,12 @@ def load_styles() -> dict[str, dict]:
         s["builtin"] = s["id"] in BUILTIN_STYLE_IDS
         out[s["id"]] = s
     return out
+
+
+def new_lecture_style(styles: dict | None = None) -> str:
+    """새 프로젝트에 미리 고를 카드. 카드나 스킬 파일이 없는 PC 에서는 DEFAULT_STYLE."""
+    s = (styles or load_styles()).get(NEW_LECTURE_STYLE) or {}
+    return NEW_LECTURE_STYLE if s.get("installed") and not s.get("error") else DEFAULT_STYLE
 
 
 def lecture_style(st: dict, styles: dict | None = None) -> tuple[dict, dict]:
@@ -1190,7 +1197,7 @@ def prompt_style(slug: str, st: dict, style: dict, opts: dict, feedback: dict | 
 - 유료 API(FAL, ElevenLabs, ChatCut 등)는 호출하지 않는다. 키도 설정되어 있지 않다.
 - 내용은 이 강의의 원문·기획·대본에서 온다. 스킬 예시의 문구·장면을 그대로 쓰지 않는다.{out_rule}
 - 끝나면 만든 파일과 사람이 확인할 점을 짧게 보고한다."""
-    text += series_hint(st) + style_background_hint(style) + motion_hint(skill_owned=True) + ref_hint(slug) + beat_hint(slug, style) + storyboard_hint(slug, st)
+    text += series_hint(st) + style_background_hint(style) + ("" if is_short(style) else motion_hint(skill_owned=True)) + ref_hint(slug) + beat_hint(slug, style) + storyboard_hint(slug, st)
     if feedback:
         lines = "\n".join(f"- {sid}: {txt}" for sid, txt in feedback.items() if txt.strip())
         text += f"\n\n이미 만든 결과를 아래 피드백대로만 고친다(다른 부분은 건드리지 않는다):\n{lines}"
@@ -1363,6 +1370,81 @@ def card_kit_note(v: dict, kit: Path, ids: list[str], i: int, n: int, memo_ready
         last += ("스냅샷을 찍어 글자 겹침·이름표 거리·DESIGN 줄·도형 수를 직접 검사하지 않는다 — 이 작업 뒤 Studio 가 장면 점검(tools/scene_check.mjs)을 돌려 "
                  "걸린 장면만 다시 맡긴다.")
     return head + ready + work + last
+
+
+def is_short(style: dict) -> bool:
+    """세로 쇼츠 카드(manifest 의 studio_short)인가. 쇼츠 전용 동작은 모두 이 값으로만 켜진다 — 가로 카드는 그대로."""
+    return bool(style.get("studio_short"))
+
+
+def short_note(v: dict, kit: Path, ids: list[str], i: int, n: int, memo_ready: bool, can_run: bool) -> str:
+    """세로 쇼츠 묶음 지시 (batch_note·card_kit_note 대신)."""
+    film = Path(v["work"]) / "film"
+    text = (f"\n\n[묶음 제작 {i}/{n}] " if n > 1 else "\n\n") + f"이번 실행의 대상 장면: {', '.join(ids)}."
+    text += (f"\nStudio 가 이미 준비했다 — 고치거나 다시 만들지 않는다: {film}/index.html(장면 자리), assets/shorts.js·shorts.css·fonts·배경·gsap, "
+             "assets/studio.js(장면별 낱말 시각·길이). 자막도 저절로 나온다."
+             f"\n만들 파일은 {film}/scenes/<장면 id>.js 뿐이다. 대상이 아닌 장면 파일은 고치지 않는다.")
+    text += (f"\n먼저 {kit}(이 영상 메모)를 읽고 이미 정한 사물·색의 뜻을 이어 쓴다. 끝나면 만든 장면을 한 줄씩 더한다." if memo_ready or i > 1 else
+             f"\n장면을 그리기 전에 전체 장면의 사물·구도·이어지는 요소를 정해 {kit} 에 30줄 이내로 쓴다.")
+    if can_run:
+        text += (f"\n다 만들면 `node {TOOLS / 'shorts_check.mjs'} {film} --scenes {','.join(ids)}` 를 실행해 오류를 0개로 만들고, "
+                 f"{film.parent}/qa/sheet.jpg 를 열어 눈으로 확인한다 — 그림이 문장의 뜻을 보여 주는지, 무대가 비어 보이지 않는지, 겹치거나 떠 있는 것이 없는지. 어색하면 고치고 다시 본다.")
+    else:
+        text += "\n브라우저 점검은 실행하지 않는다 — 이 작업 뒤 Studio 가 점검해 걸린 장면만 다시 맡긴다. `node --check` 로 문법만 확인한다."
+    return text
+
+
+def short_prep_step(opts: dict, v: dict, targets: list[str], mode: str) -> dict:
+    """tools/shorts_prep.py — 모델을 부르지 않는 세로 준비 단계."""
+    cmd = [sys.executable, str(TOOLS / "shorts_prep.py"), "--lecture", v["lecture"], "--work", v["work"], "--skill", v["skill"],
+           "--captions", str(opts.get("captions") or "on"), "--timing", "estimate" if opts.get("word_timing") == "estimate" else "transcribe",
+           "--targets", ",".join(targets)]
+    return {"label": "준비 · 세로 화면·낱말 시각", "cmd": cmd + (["--reset"] if mode == "full" else [])}
+
+
+def short_check_cmd(v: dict) -> list[str]:
+    qa = Path(v["work"]) / "qa"
+    return [shutil.which("node") or "node", str(TOOLS / "shorts_check.mjs"), str(Path(v["work"]) / "film"),
+            "--out", str(qa / "scene_check.json"), "--sheet", str(qa / "sheet.jpg")]
+
+
+def short_check_steps(slug: str, st: dict, style: dict, opts: dict, v: dict, cfg: dict, kit: Path, targets: list[str]) -> list[dict]:
+    """점검 → 오류 장면만 고치기 → 다시 점검 을 두 번까지. 오류가 없으면 뒤 단계는 건너뛴다(true). 세 번째에도 남으면 실패로 알린다."""
+    report = Path(v["work"]) / "qa" / "scene_check.json"
+    tool = "codex" if provider_name(cfg["provider"]) == "codex" else "claude"
+    check_cmd = short_check_cmd(v)   # 쇼츠는 짧아서 늘 전체를 잰다
+
+    def bad_scenes() -> dict:
+        rep = read_json(report, {}) or {}
+        out = {}
+        for sid, sc in (rep.get("scenes") or {}).items():
+            errs = [i for i in sc.get("issues", []) if i.get("level") == "error"]
+            if errs and sid in targets:
+                out[sid] = "Studio 화면 점검 오류 — " + " / ".join(f"{i['kind']}{' @' + i['at'] if i.get('at') else ''}: {i['msg']}" for i in errs[:8])
+        return out
+
+    def fix_cmd():
+        bad = bad_scenes()
+        if not bad:
+            return ["true"]
+        note = short_note(v, kit, list(bad), 1, 1, True, tool == "claude") + (
+            "\n\n[Studio 화면 점검] 위 피드백은 기계가 0.25초마다 잰 오류다. @ 뒤는 장면 시작부터의 시각이다. 그 장면 파일만 고쳐 오류를 없앤다. "
+            "첨부한 대표 화면(sheet.jpg)을 보고 뜻이 안 보이거나 겹친 곳도 함께 고친다. 움직임을 빼서 오류를 없애지 않는다.")
+        sheet = report.with_name("sheet.jpg")
+        return generation_cmd(cfg, prompt_style(slug, st, style, opts, bad, set(bad)) + note, images=[sheet] if sheet.is_file() else [],
+                              bash=fill(style.get("bash", []), v), add_dirs=[Path(v["skill"]), lecture_dir(slug), MOTION_RULES.parent],
+                              model=cfg.get(f"{tool}_build_model", ""), no_mcp=True)
+
+    def recheck_cmd():
+        return check_cmd if bad_scenes() else ["true"]
+
+    def left():
+        bad = bad_scenes()
+        if bad:
+            raise RuntimeError("장면은 모두 만들어졌습니다. 화면 점검 오류가 남은 장면: " + ", ".join(bad) + " — 5단계 '화면 점검' 표를 보고 '점검하고 고치기'를 누르세요")
+    return [{"label": "Studio 화면 점검", "cmd": check_cmd},
+            {"label": "점검에 걸린 장면 고치기", "cmd": fix_cmd}, {"label": "다시 점검", "cmd": recheck_cmd},
+            {"label": "남은 장면 고치기", "cmd": fix_cmd}, {"label": "마지막 점검", "cmd": recheck_cmd, "after": left}]
 
 
 def card_prep_step(slug: str, st: dict, style: dict, opts: dict, v: dict, plan: dict, targets: list[str], mode: str) -> dict:
@@ -1564,8 +1646,10 @@ NOTE_COL = {"key": "note", "label": "수정 요청", "type": "text", "default": 
 
 def _plan_default(spec, i: int, n: int, scene: dict, row: dict, opts: dict) -> str:
     """Default cell value. spec: "scene.<field>" | "opt.<key>" | literal |
-    {"first","last","cycle"} sequence by position | {"from": <column>, "map": {...}} derived from another column."""
+    {"any": [spec, ...]} first non-empty | {"first","last","cycle"} sequence by position | {"from": <column>, "map": {...}} derived from another column."""
     if isinstance(spec, dict):
+        if "any" in spec:   # 앞에서부터 처음으로 값이 있는 것 (예: 대본에 적힌 동작 → 구간 기본값)
+            return next((v for v in (_plan_default(x, i, n, scene, row, opts) for x in spec["any"]) if v.strip()), "")
         if i == 0 and "first" in spec:
             return str(spec["first"])
         if i == n - 1 and n > 2 and "last" in spec:   # 마지막 장면 고정값이 map 보다 먼저 (예: pull-out)
@@ -3107,7 +3191,7 @@ def lecture_view(slug: str) -> dict:
         "config": load_config(),
         "snapshots": [p.relative_to(d).as_posix() for p in snaps],
         "renders": [{**v, **render_review(d, v)} for v in renders["versions"]],
-        "styles": list(styles.values()), "categories": CATEGORY,
+        "styles": list(styles.values()), "categories": CATEGORY, "default_style": new_lecture_style(styles),
         "style": {"id": style["id"], "options": opts},
         "plan": plan_view(slug, st, style, opts),
         "ref": ref_view(slug),
@@ -3350,7 +3434,9 @@ def _auto_run(slug: str, provider: str) -> None:
     # 5) 엔딩: 붙일 엔딩이 없으면 같은 연재 앞 편의 디자인(없으면 카드에 어울리는 것)으로 하나 만든다
     a["step"] = "endcard"
     st = load_state(slug)
-    if endcard_file(slug, st):
+    if is_short(lecture_style(st)[0]):
+        say("엔딩: 세로 쇼츠에는 가로 엔딩을 붙이지 않음 — 건너뜀")
+    elif endcard_file(slug, st):
         say(f"엔딩: {str(st['endcard']['chosen']).upper()} 이미 있음 — 건너뜀")
     else:
         ev = endcard_view(slug, st)
@@ -4088,15 +4174,17 @@ def do_action(slug: str, action: str, body: dict) -> dict:
         n = len(groups)
         card = not edu and can_batch and card_kit_mode(style, Path(v["work"]), mode)   # 카드 공용 키트 + Studio 준비·점검 단계
         check = card and bool((style.get("studio_kit") or {}).get("check"))
+        short = not edu and is_short(style)   # 세로 쇼츠 카드: 준비·지시·점검이 모두 세로용
         forms = plan_forms(plan, groups[0]) if can_batch and n > 1 else ([], [])
         every_images = bool(cfg.get("ref_images_every_batch"))
         steps = []
         for i, ids in enumerate(groups, 1):
             sub_fb = {k: t for k, t in fb.items() if k in ids} if fb else None
             only = set(ids) if partial_ids or (n > 1 and (i > 1 or fb)) else None
-            note = (card_kit_note(v, kit, ids, i, n, kit_ready, bool(fb), check, every_images) if card else
+            note = (short_note(v, kit, ids, i, n, kit_ready, tool == "claude") if short else
+                    card_kit_note(v, kit, ids, i, n, kit_ready, bool(fb), check, every_images) if card else
                     batch_note(kit, ids, i, n, kit_ready, bool(fb), bool(partial_ids), forms, every_images) if can_batch else "")
-            if partial_ids:
+            if partial_ids and not short:
                 note += partial_note(ids, len(plan["rows"]))
             # 첫 묶음 = 설계 모델, 나머지·수정 = 구현 모델. 이번 작업 도구(Claude/Codex)의 설정을 쓴다.
             # 선택 제작에서 키트가 이미 있으면 설계할 것이 없으므로 첫 묶음도 구현 모델 (토큰 절감)
@@ -4129,6 +4217,10 @@ def do_action(slug: str, action: str, body: dict) -> dict:
             steps = [card_prep_step(slug, st, style, opts, v, plan, targets, mode)] + steps
             if check:
                 steps += card_check_steps(slug, st, style, opts, v, cfg, kit, targets, partial_ids)
+        if short:
+            if after:   # 기록은 장면을 만든 단계가 끝날 때 (점검이 실패해도 만든 장면은 기록)
+                steps[-1]["after"], after = after, None
+            steps = [short_prep_step(opts, v, targets, mode)] + steps + short_check_steps(slug, st, style, opts, v, cfg, kit, targets)
         if edu:
             return {"job": run_job(slug, "claude-visuals", steps[0]["cmd"], ROOT, after=after, steps=steps)}
         return {"job": run_job(slug, "claude-visuals", steps[0]["cmd"], Path(v["work"]), after=after, meta={"style": style["id"]}, steps=steps)}
@@ -4157,6 +4249,23 @@ def do_action(slug: str, action: str, body: dict) -> dict:
             args = ["--at", ",".join(f"{start + duration * part:.3f}" for part in (0.15, 0.5, 0.85)), "--no-end"]
             out = out / sid
         return {"job": run_job(slug, "snapshot", [*hyperframes_command(d), "snapshot", *args, "-o", str(out)], d)}
+
+    if action == "scene_check" and not edu and is_short(style):
+        v = style_vars(slug, st, style, opts)
+        if not (Path(v["work"]) / "film" / "index.html").is_file():
+            raise ValueError("아직 만든 장면이 없습니다")
+        return {"job": run_job(slug, "scene-check", short_check_cmd(v), Path(v["work"]))}
+
+    if action == "scene_fix" and not edu and is_short(style):
+        v = style_vars(slug, st, style, opts)
+        work = Path(v["work"])
+        if not (work / "film" / "index.html").is_file():
+            raise ValueError("아직 만든 장면이 없습니다")
+        ids = [r["id"] for r in plan_view(slug, st, style, opts)["rows"]]
+        mark_changed(st, "visuals")
+        save_state(slug, st)
+        steps = [short_prep_step(opts, v, ids, "fix")] + short_check_steps(slug, st, style, opts, v, cfg, work / KIT_FILE, ids)
+        return {"job": run_job(slug, "claude-visuals", steps[0]["cmd"], work, meta={"style": style["id"]}, steps=steps)}
 
     if action == "scene_check":   # Studio 장면 점검만 따로 (모델 없음, 몇 초)
         if edu or not style.get("studio_kit"):
@@ -4216,7 +4325,7 @@ def do_action(slug: str, action: str, body: dict) -> dict:
                 "--note", f"[{style['name']}] {note}".strip()]
         if use_voice:
             args += ["--narration", str(narration)]
-        card = endcard_file(slug, st)
+        card = None if is_short(style) else endcard_file(slug, st)   # 엔딩은 1920×1080 — 세로 영상에는 붙이지 않는다
         if card:
             args += ["--endcard", str(card)]
         if st.get("catalog_music"):
@@ -4452,6 +4561,9 @@ def new_lecture(body: dict) -> dict:
     p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if p.returncode:
         raise RuntimeError((p.stdout + p.stderr)[-2000:])
+    st = load_state(slug)
+    st["visual_style"] = {"id": new_lecture_style(), "options": {}}   # 5단계에서 바꿀 수 있다. 빈 options = 카드 기본값
+    save_state(slug, st)
     if group:
         set_lecture_group(slug, {"group": group})
     return {"slug": slug}

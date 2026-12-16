@@ -1,0 +1,48 @@
+{
+  "id": "stickman-shorts",
+  "name": "스틱맨 쇼츠 (세로)",
+  "category": "promo",
+  "kind": "세로 쇼츠 · 1080×1920 · 24fps · 길이 = 나레이션 (2분 이하)",
+  "summary": "손그림 막대 인물이 사물을 밀고 걷고 세면서 한 가지 주장을 보여 주는 세로 쇼츠. 움직임은 내용에서 나오고(달리는 열차, 자라는 곡선, 쌓이는 동전), 한 장면을 2~3컷으로 나눈다. 흔들리는 것은 인물 선뿐이다.",
+  "skill_dir": "video-skills/stickman-shorts",
+  "engine": "skill",
+  "narration": "overlay",
+  "fit": ["유튜브 쇼츠·인스타 릴스", "강의 홍보", "개념 하나를 1분 안에"],
+  "cautions": [
+    "이 카드만 세로(1080×1920)로 만듭니다. 다른 카드는 그대로 1920×1080 입니다.",
+    "가로 엔딩 화면은 세로 영상에 붙이지 않습니다. 엔딩을 골라 두었어도 이 카드로 렌더할 때는 빠집니다.",
+    "권장 길이는 30~60초, 장면 5~8개입니다. 3단계 대본은 아직 쇼츠 길이로 자동 작성되지 않습니다."
+  ],
+  "options": [
+    { "key": "captions", "label": "자막", "type": "select", "default": "on",
+      "choices": [["on", "화면 아래 한 줄 자막 (기본)"], ["off", "자막 없음"]],
+      "help": "대본 문구를 17자 안팎 구절로 나눠 낱말 시각에 맞춰 바꿉니다. 쇼츠는 소리 없이 보는 사람이 많아 켜 두기를 권합니다." },
+    { "key": "word_timing", "label": "낱말 시각", "type": "select", "default": "transcribe",
+      "choices": [["transcribe", "음성 인식 (이 PC · 무료 · 권장)"], ["estimate", "글자 수로 추정 (빠름)"]],
+      "help": "자막과 그림이 바뀌는 시각의 기준입니다." },
+    { "key": "music_file", "label": "배경 음악 파일 (선택)", "type": "text", "default": "", "help": "가진 음원 파일의 절대 경로. 비우면 4단계에서 고른 음악을 쓰고, 그것도 없으면 나레이션만 들어갑니다." }
+  ],
+  "prompt": "세로 쇼츠(1080×1920 · 24fps)다. 가로 강의 화면을 줄여 넣지 않고 세로 구도로 새로 그린다.\n1) {skill}/reference/KIT.md 를 끝까지 읽는다 — 장면 파일 형식·그리는 함수·지킬 것. 이 문서가 형식의 기준이다.\n2) {skill}/reference/example-scenes.js 견본 장면을 모두 읽고 구조와 움직임의 밀도를 본뜬다(문구·사물은 가져오지 않는다).\n3) {skill}/SKILL.md 에서는 '3. 색', '4. 화면 구성', '10. 금지 패턴', '동작 기본표' 절만 찾아 읽는다. SKILL.md 의 index.html·build.sh·make_bg.py 제작 순서는 따르지 않는다 — Studio 가 준비했다.\n4) 견본 그림 f01~f06 은 화풍·배치 참고다. 그보다 움직임이 많아야 한다.\n5) 장면마다 먼저 '이 문장이 참임을 어떤 사물의 움직임으로 보여 줄까'를 정하고 DESIGN 줄에 적은 뒤 그린다. 글자 카드만 튀어나오는 장면은 만들지 않는다. KIT.md '움직임 세 겹'(끝까지 흐르는 바탕 움직임 + 낱말에 맞춘 사건 + 움직이는 인물)을 장면마다 모두 넣는다. Studio 가 장면별 움직임 양을 재서 모자라면 돌려보낸다.\n6) 무대(y 420~1100)를 크게 채운다. 인물 배율은 0.55~1.1, 주인공 사물의 폭은 화면의 절반 이상. 같은 구도를 잇달아 쓰지 않는다.\n7) 결과는 {work}/film/scenes/<장면 id>.js 파일뿐이다. 전체 제작이면 build/ 아래의 이전 장면이나 렌더를 찾아 베끼지 않고 새로 그린다.",
+  "bash": ["node {tools}/shorts_check.mjs *", "node --check *"],
+  "qa": ["node", "{tools}/shorts_check.mjs", "{work}/film", "--out", "{work}/qa/scene_check.json", "--sheet", "{work}/qa/sheet.jpg"],
+  "qa_images": "qa/sheet*.jpg",
+  "render": ["npx", "--yes", "hyperframes@0.10.45", "render", "{work}/film", "--output", "{out}", "--fps", "24", "--quality", "high"],
+  "plan": {
+    "rows": "scenes",
+    "note": "장면마다 '인물 동작'과 '사물 움직임'을 정합니다. 칸은 구간에 맞춰 미리 채워 두었고, 고친 칸은 그대로 따릅니다. 화면은 세로 1080×1920, 한 장면 2~3컷입니다.",
+    "columns": [
+      { "key": "segment", "label": "구간", "type": "select", "choices": [["질문", "질문 (첫 장면)"], ["비유", "비유"], ["정의", "설명"], ["정리", "정리 (마지막)"]],
+        "default": { "any": ["scene.segment", { "first": "질문", "last": "정리", "cycle": ["정의"] }] } },
+      { "key": "actor", "label": "인물 동작", "type": "text",
+        "default": { "any": ["scene.actor_action", { "from": "segment", "map": { "질문": "고개를 갸웃한다", "비유": "걸어 들어와 사물을 가리킨다", "정의": "사물을 밀거나 옮겨 변화를 만든다", "정리": "도장을 찍고 두 팔을 든다" }, "else": "" }] } },
+      { "key": "props", "label": "사물 움직임", "type": "text",
+        "default": { "any": ["scene.prop_motion", "scene.visual", { "from": "segment", "map": { "질문": "물음표가 떠오르고 대상이 계속 움직이다 멈춘다", "비유": "같은 사물이 서로 다른 간격으로 지나간다", "정의": "값에 따라 막대·선·개수가 자라거나 줄어든다", "정리": "틀린 답에 줄, 맞는 답에 체크가 찍힌다" }, "else": "" }] } },
+      { "key": "headline", "label": "화면 글자", "type": "text", "default": "scene.on_screen" },
+      { "key": "cuts", "label": "컷", "type": "select", "choices": [["auto", "자동 (5초 넘으면 2~3컷)"], ["2", "2컷"], ["3", "3컷"], ["4", "4컷"]], "default": "auto" },
+      { "key": "bg", "label": "바탕", "type": "select", "choices": [["cream", "크림 종이"], ["kraft", "나무결"], ["blush", "분홍 종이 (마지막)"]],
+        "default": { "last": "blush", "cycle": ["cream", "cream", "kraft"] } }
+    ]
+  },
+  "images": ["{skill}/reference/f01.jpg", "{skill}/reference/f02.jpg", "{skill}/reference/f03.jpg", "{skill}/reference/f04.jpg", "{skill}/reference/f05.jpg", "{skill}/reference/f06.jpg"],
+  "studio_short": { "width": 1080, "height": 1920, "fps": 24 }
+}

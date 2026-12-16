@@ -59,6 +59,12 @@ Lecture Studio 5단계(장면)에서 고를 수 있는 "영상 생성 스킬" �
 }
 ```
 
+- 기본값 `{ "any": ["scene.actor_action", "segment.actor"] }` 은 앞에서부터 빈칸이 아닌 첫 값을 쓴다.
+
+## studio_short — 세로 쇼츠
+
+`"studio_short": { "width": 1080, "height": 1920, "fps": 24 }` 가 있으면 Studio 가 쇼츠 카드로 다룬다: `tools/shorts_prep.py` 로 준비, `tools/shorts_check.mjs` 로 점검·고치기, 가로 엔딩 없음. 카드 폴더에 `reference/shorts.js`·`shorts.css`·`KIT.md`·`bg/` 가 있어야 한다.
+
 ## HyperFrames 기반 스타일 (engine "edu-video" + prompt)
 
 `engine: "edu-video"` 이면서 `prompt` 가 있으면 기본 강의 지시(HyperFrames·나레이션 동기화) 위에 이 스타일의 지시를 덧붙인다
