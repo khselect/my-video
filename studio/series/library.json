@@ -131,7 +131,8 @@
       "analysis_file": "analysis.md",
       "analyzed_at": "2026-12-09T21:49:58",
       "analyzed_by": "claude",
-      "card_style": "ref-91d01e7f84"
+      "card_style": "ref-91d01e7f84",
+      "removed": true
     }
   ]
 }

@@ -2019,7 +2019,7 @@ def ref_hint(slug: str) -> str:
 # ---- YouTube thumbnail (stage 7): 3 drafts as 1280x720 HTML in the video's style → PNG (tools/thumbnail.py)
 # Lives in stage 7 so remaking it never unapproves stages 5-6; it inherits the stage-5 style and reference memo.
 THUMB_IDS = ("a", "b", "c")
-THUMB_LAYOUT = {"a": "밝은 그림 중심 (b·c와 다른 그림)", "b": "두 줄 제목 중심", "c": "소재 그림 중심"}
+THUMB_LAYOUT = {"a": "밝은 그림 중심 (b·c와 다른 그림, 같은 바탕)", "b": "두 줄 제목 중심", "c": "소재 그림 중심"}
 # 기본 디자인: 정보형 템플릿 (2026-12-01, '차량을 늘릴 수 없을 때' 썸네일 분석). 글꼴은 시안 폴더로 복사해 오프라인 캡처
 THUMB_KIT = STUDIO / "thumb"
 THUMB_TEMPLATE = THUMB_KIT / "template-info.html"
@@ -2351,10 +2351,11 @@ def prompt_thumb(slug: str, st: dict, feedback: dict | None = None) -> str:
         "  c = 소재 그림 중심(템플릿 디자인 언어: 주제 사물·도식을 화면 절반 크기로 크게 그리고 설명 2~3개를 강조색 점선으로 연결, 제목 두 줄은 왼쪽).",
         "  a = **밝은 그림 중심 — 템플릿 구도를 따르지 않는 다른 방식**. b·c 를 다 쓴 뒤 두 파일의 주 그림을 확인하고, 그 둘과 **다른 종류의 그림**을 고른다"
         "(예: b 가 막대면 a 는 곡선·면적·도넛·지도·흐름·확대한 사물 장면처럼 다른 모양, 같은 데이터면 다른 관점 — 전후 비교·한 점 확대·비율). "
-        "그림이 화면의 55~65% 를 차지하게 크게, 면을 채운 밝은 색(파스텔·밝은 채도의 2~3색, 옅은 그라디언트 허용)으로 그린다. "
-        "배경은 크림색 대신 밝고 맑은 색 면(하늘·민트·연노랑 같은 밝은 단색이나 두 밝은 색 분할) — 이 시안만 아래 '배경 규칙'과 '밝은 배경 + 3색' 보다 이것이 우선한다. "
+        "그림이 화면의 55~65% 를 차지하게 크게, 그림 자체는 면을 채운 밝은 색(파스텔·밝은 채도의 2~3색, 옅은 그라디언트 허용)으로 그린다. "
+        "**바탕·틀은 b·c 와 통일한다** — b·c 와 같은 배경색(크림색) 한 가지, 같은 왼쪽 주색 띠, 같은 높이의 아래 기준선과 시리즈/맥락 한 줄, 같은 모양의 태그(남색 알약에 흰 글자)와 주색·남색·강조색 값. "
+        "하늘·민트·연노랑 배경 면, 화면을 둘로 나누는 색 분할, 그라디언트 배경은 쓰지 않는다 — 밝은 색은 그림 안에만 쓴다. 기준선이 그림과 겹치면 기준선은 글자 쪽에만 긋는다. "
         "어두운 배경·남색 큰 면·어두운 프레임은 쓰지 않는다. 제목 두 줄은 그림과 겹치지 않는 쪽에 56px 이상 900 으로, 수치는 그림 안의 이름표로 녹인다(큰 숫자 블록을 따로 두지 않는다). "
-        "notes.json 의 a 설명에 'b·c 와 다른 점(그림 종류·배경색)'을 한 줄 적는다.",
+        "notes.json 의 a 설명에 'b·c 와 다른 점(그림 종류)'을 한 줄 적는다.",
         "",
         f"영상 스타일(5단계): '{style['name']}' — {style.get('summary', '')}" + (f" 옵션: {opt_txt}." if opt_txt else ""),
         f"장면 파일({work}/index.html, {work}/compositions/*.html)은 소재·도형·데이터를 찾는 자료로 읽는다. 영상의 대표색이 뚜렷하면 주색으로 "
@@ -2388,7 +2389,7 @@ def prompt_thumb(slug: str, st: dict, feedback: dict | None = None) -> str:
     if feedback:
         ids = ", ".join(f"{k}.html" for k in feedback)
         lines += ["", f"이번에는 {ids} 만 아래 피드백대로 고친다. 다른 시안 파일은 건드리지 않는다. "
-                  "피드백이 색·배경·구도를 정하면 위 시안별 규칙(a 의 밝은 배경 등)보다 피드백이 우선한다. "
+                  "피드백이 색·배경·구도를 정하면 위 시안별 규칙보다 피드백이 우선한다. "
                   "피드백에 없는 부분(지금 시안의 색·배경·문구·그림)은 그대로 둔다:",
                   *(f"- {k}: {v}" for k, v in feedback.items())]
     return "\n".join(lines) + series_hint(st) + style_background_hint(style)

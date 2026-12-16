@@ -333,7 +333,14 @@ function speakerOptions(sel, short = false) {
     (made ? `<optgroup label="만든 목소리 · 내 목소리">${made}</optgroup>` : "");
 }
 let CONFIG = {};
-let nextProvider = "";
+/* 고른 제작 도구: 프로젝트·단계 탭별로 기억 (브라우저 탭을 닫을 때까지). "" = PC 기본값 */
+let toolPicks = {};
+try { toolPicks = JSON.parse(sessionStorage.getItem("studio_tool_picks")) || {}; } catch (e) {}
+const toolPick = (slot) => toolPicks[`${cur}|${slot}`] || "";
+function setToolPick(slot, value) {
+  toolPicks[`${cur}|${slot}`] = value;
+  try { sessionStorage.setItem("studio_tool_picks", JSON.stringify(toolPicks)); } catch (e) {}
+}
 let cur = null, view = null, stage = "source", pollTimer = null, review = {};
 let sourceUploadName = "";
 const timelinePositions = new Map();
@@ -563,7 +570,7 @@ async function deleteLecture(slug) {
 async function openLecture(slug) {
   const changed = slug !== cur;
   if (changed) {
-    optionsOpen = musicOpen = false; nextProvider = ""; styleDraft = null; planDraft = null; renderVersion = null; reviewScene = null; sceneSel = new Set(); vaultList = vaultRaw = vaultMatches = null; vaultNotes = []; vaultPick = ""; vaultLinkMode = false;
+    optionsOpen = musicOpen = false; styleDraft = null; planDraft = null; renderVersion = null; reviewScene = null; sceneSel = new Set(); vaultList = vaultRaw = vaultMatches = null; vaultNotes = []; vaultPick = ""; vaultLinkMode = false;
     cur = slug; view = null; stage = "source"; sourceUploadName = "";
     try { localStorage.setItem("studio_last_lecture", slug); } catch (e) {}
     renderLoading(slug, "프로젝트를 불러오는 중…");
@@ -609,7 +616,7 @@ function autoBox() {
     ${a?.error ? `<p style="color:var(--warn,#b45309);margin:6px 0 0">${esc(a.error)}</p>` : ""}
     ${a?.log?.length ? `<pre style="max-height:160px;overflow:auto;margin:8px 0 0;font-size:12px">${a.log.map(esc).join("\n")}</pre>` : ""}
     <div class="row" style="margin-top:8px">${run ? `<button onclick="act('auto_stop').then(()=>toast('지금 작업이 끝나면 멈춥니다'))">멈추기 (지금 작업 뒤)</button>`
-      : `<label for="autoProvider" style="margin:0">장면 제작 도구</label><select id="autoProvider" style="width:auto"><option value="">${defaultProviderLabel()}</option><option value="claude">Claude</option><option value="codex">Codex</option></select>
+      : `<label for="autoProvider" style="margin:0">장면 제작 도구</label><select id="autoProvider" onchange="setToolPick('auto',this.value)" style="width:auto"><option value="">${defaultProviderLabel()}</option><option value="claude">Claude</option><option value="codex">Codex</option></select>
          <button class="primary" onclick="startAuto()">${a ? "다시 자동 제작" : "자동 제작 시작"}</button>`}</div></div>`;
 }
 async function startAuto() {
@@ -624,15 +631,16 @@ function render() {
     view.stages.map((s) => `<span class="step ${status(s)} ${s === stage ? "active" : ""}" onclick="stage='${s}';render()"><span class="dot"></span>${LABEL[s]}</span>`).join("") + "</div>";
   h += autoBox();
   if (["brief","script","visuals","publish"].includes(stage)) {
-    h += `<div class="row"><label for="jobProvider">이번 생성에 사용할 도구</label>
-      <select id="jobProvider" onchange="nextProvider=this.value" style="width:auto"><option value="">${defaultProviderLabel()}</option>
+    h += `<div class="row"><label for="jobProvider">이 단계에서 사용할 도구</label>
+      <select id="jobProvider" onchange="setToolPick(stage,this.value)" style="width:auto"><option value="">${defaultProviderLabel()}</option>
       <option value="claude">Claude</option><option value="codex">Codex</option></select></div>`;
   }
   h += { source: pSource, brief: pBrief, script: pScript, narration: pNarration, visuals: pVisuals, render: pRender, publish: pPublish }[stage]();
   $("catalogPreview")?.pause(); $("catalogVoice")?.pause();
   $("main").innerHTML = h;
   if (stage === "render") connectTimeline();
-  if ($("jobProvider")) $("jobProvider").value = nextProvider;
+  if ($("jobProvider")) $("jobProvider").value = toolPick(stage);
+  if ($("autoProvider")) $("autoProvider").value = toolPick("auto");
   if (stage === "script") updateCounts();
 }
 
@@ -1409,7 +1417,6 @@ async function analyzeRef(measure) {
 }
 async function cardDraft(id) {
   const j = await api(`/api/series/${encodeURIComponent(id)}/card`, {provider: $("jobProvider")?.value || CONFIG.provider});
-  nextProvider = ""; if ($("jobProvider")) $("jobProvider").value = "";
   watchJob(j.job, "claude-card-draft");
 }
 async function deleteGuide(button) {
@@ -1585,7 +1592,7 @@ function sceneCheckBox() {
     <p class="muted">장면 제작이 끝나면 Studio 가 장면마다 15·50·85% 시점을 브라우저로 열어 잽니다(모델 없음). <b>오류</b>(글자 겹침·화면 밖·DESIGN 줄 없음·직접 그린 블록·떠 있는 선·스크립트 오류)가 난 장면만 제작 도구에 다시 맡겨 고칩니다. <b>주의</b>(22px 미만 글자·이름표 거리·이름표 없는 블록)는 표시만 합니다. 사물 그림이 '블록'인데 3D 가 30% 미만이면 전체 제작 끝에 <b>3D 비율 맞추기</b>로 후보 장면을 3D 로 다시 맡깁니다.</p>
     ${c.ready && c.ratio_warn ? `<p style="color:var(--warn)">△ 방식 비율: ${esc(c.ratio_warn)}</p>` : ""}
     <div class="row"><button class="mini" onclick="act('scene_check',{})">장면 점검 다시</button>
-      <button class="mini" title="점검 → 3D 비율 맞추기 → 오류 장면 고치기 → 다시 점검 (모델 사용, 위 '이번 작업 도구' 기준)" onclick="if(confirm('지금 장면을 점검하고, 3D 가 모자라면 후보 장면을 3D 로, 오류 장면은 고치도록 제작 도구에 맡깁니다. 진행할까요?')) act('scene_fix',{})">점검하고 고치기</button>
+      <button class="mini" title="점검 → 3D 비율 맞추기 → 오류 장면 고치기 → 다시 점검 (모델 사용, 위 '이 단계에서 사용할 도구' 기준)" onclick="if(confirm('지금 장면을 점검하고, 3D 가 모자라면 후보 장면을 3D 로, 오류 장면은 고치도록 제작 도구에 맡깁니다. 진행할까요?')) act('scene_fix',{})">점검하고 고치기</button>
       ${c.ready ? `<a class="mini" href="/media/${encodeURIComponent(cur)}/${c.md}" target="_blank">결과 문서 (scene_check.md)</a><span class="muted">방식 배분: ${modes} (권장 3D 30~50% · F 25~45% · T 10~25%)</span>` : ""}</div>
     ${c.ready && legacy ? `<p class="muted">예전 형식 장면 ${legacy}개: FX 상수·대본을 장면 파일에 복사해 두었습니다 (rev.3 이전에 만든 장면 — '이 구성으로 장면 제작'(전체)을 하면 사라집니다). 표에서는 뺐습니다.</p>` : ""}
     ${c.ready && rows.length ? `<table><tr><th>장면</th><th>방식</th><th>내용</th></tr>${rows.map((r) => `<tr><td>${esc(r.id)}</td><td>${esc(r.mode || "?")}</td><td>${r.issues.map((i) => `<div style="${i.level === "error" ? "color:var(--warn);font-weight:700" : ""}">${i.level === "error" ? "✕" : "△"} ${esc(i.kind)}${i.at ? ` @${esc(i.at)}` : ""}: ${esc(i.msg)}</div>`).join("")}</td></tr>`).join("")}</table>` : ""}
@@ -1706,7 +1713,6 @@ async function saveStyle() {
 }
 async function analyzeStyle(id) {
   const j = await api(`/api/styles/${encodeURIComponent(id)}/analyze`, {provider: $("jobProvider")?.value || CONFIG.provider});
-  nextProvider = ""; if ($("jobProvider")) $("jobProvider").value = "";
   watchJob(j.job, "claude-style");
 }
 async function importSkill(fileList) {
@@ -2219,16 +2225,14 @@ async function act(action, body) {
   if ((action === "source_audit" || action === "draft_brief") && (!view?.source_preview || sourceUploadName || view.running?.kind === "extract")) {
     return toast("먼저 1단계에서 파일을 선택하고 원문 추출이 끝날 때까지 기다려 주세요. Obsidian 가져오기는 선택사항입니다.");
   }
-  if (["draft_brief", "draft_script", "make_brief", "build_visuals", "scene_fix", "make_storyboard", "make_thumb", "make_publish_meta"].includes(action)) {
+  if (["draft_brief", "draft_script", "make_brief", "analyze_ref", "build_visuals", "scene_fix", "make_storyboard", "make_thumb", "make_publish_meta"].includes(action)) {
     body = {...body, provider: $("jobProvider")?.value || CONFIG.provider};
     if (action === "build_visuals" && body.provider === "codex" && view.paid?.length)
-      return toast("이 장면 옵션에는 Claude 커넥터가 필요합니다. 이번 생성 도구에서 Claude를 선택하세요.");
+      return toast("이 장면 옵션에는 Claude 커넥터가 필요합니다. '이 단계에서 사용할 도구'에서 Claude를 선택하세요.");
   }
   const j = await api(`/api/lectures/${encodeURIComponent(cur)}/${action}`, body);
-  if (j.job) {
-    if (body.provider) { nextProvider = ""; if ($("jobProvider")) $("jobProvider").value = ""; }
-    watchJob(j.job, action);
-  } else await refresh();
+  if (j.job) watchJob(j.job, action);
+  else await refresh();
 }
 const JOB_NAME = { extract: "원문 추출·묶음", "claude-script": "대본 초안", narrate: "나레이션 생성",
   "claude-visuals": "장면 제작", snapshot: "스냅샷·미리보기", check: "규칙 검사", render: "렌더",
