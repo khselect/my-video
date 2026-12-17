@@ -45,6 +45,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 import html_scene_capture
 from youtube_reference import video_url
 import music_catalog
+import shorts_gate
+import shorts_plan
 import shorts_source
 import vault_source
 from scene_timeline import scene_timeline
@@ -1468,6 +1470,56 @@ def short_check_steps(slug: str, st: dict, style: dict, opts: dict, v: dict, cfg
             {"label": "남은 장면 고치기", "cmd": fix_cmd}, {"label": "마지막 점검", "cmd": recheck_cmd, "after": left}]
 
 
+def short_sheet(slug: str, st: dict, style: dict, plan: dict | None = None) -> dict:
+    """대표 화면(qa/sheet.jpg)이 지금 장면의 것인지, 사람이 그것을 보고 승인했는지. 승인은 5단계 승인 하나로 한다.
+    승인 기록에는 장면 파일의 지문을 남겨, 승인한 뒤 파일이 하나라도 바뀌면 다시 확인하게 한다."""
+    work = lecture_dir(slug) / f"style-{style['id']}"
+    film, sheet, report = work / "film", work / "qa" / "sheet.jpg", work / "qa" / "scene_check.json"
+    files = sorted(p for g in ("index.html", "scenes/*.js", "assets/*.js", "assets/*.css") for p in film.glob(g))
+    if not files or not (film / "scenes").is_dir():
+        return {"ready": False, "approved": False, "why": "아직 만든 장면이 없습니다"}
+    digest = hashlib.sha256()
+    for p in files:
+        digest.update(f"{p.relative_to(film)}\0{file_digest(p, (p.stat().st_mtime_ns, p.stat().st_size))}\n".encode())
+    out = {"ready": True, "sig": digest.hexdigest()[:16], "approved": False, "why": "", "file": "", "at": "", "errors": None}
+    rep = read_json(report, {}) or {}
+    plan = plan or plan_view(slug, st, style, lecture_style(st)[1])
+    moved = [r["id"] for r in plan["rows"] if r.get("reasons")]          # 나레이션·길이가 바뀌었는데 장면은 예전 것
+    missing = [r["id"] for r in plan["rows"] if not (film / "scenes" / f"{r['id']}.js").is_file()]
+    if sheet.is_file():
+        out.update(file=f"style-{style['id']}/qa/sheet.jpg", at=time.strftime("%Y-%m-%d %H:%M", time.localtime(sheet.stat().st_mtime)))
+    if missing:
+        out["why"] = f"아직 만들지 않은 장면이 있습니다: {', '.join(missing)}"
+    elif moved:
+        out["why"] = f"나레이션이 바뀐 장면이 있습니다: {', '.join(moved)} — '바뀐 행만 반영'을 먼저 누르세요 (대본을 고쳤으면 4 나레이션부터)"
+    elif not (sheet.is_file() and rep) or min(sheet.stat().st_mtime, report.stat().st_mtime) < max(p.stat().st_mtime for p in files):
+        out["why"] = "대표 화면이 지금 장면보다 오래됐습니다 — '장면 점검 다시'를 누르세요"
+    out["fresh"] = not out["why"]
+    out["errors"] = (rep.get("summary") or {}).get("errors") if rep else None
+    rec = st["stages"].get("visuals") or {}
+    out["approved"] = out["fresh"] and rec.get("status") == "approved" and rec.get("sheet") == out["sig"]
+    if out["fresh"] and not out["approved"]:
+        out["why"] = ("승인한 뒤 장면이 바뀌었습니다 — 대표 화면을 다시 확인하고 승인하세요" if rec.get("sheet") and rec["sheet"] != out["sig"]
+                      else "5단계에서 대표 화면을 확인하고 승인하세요")
+    return out
+
+
+def short_gate_before(slug: str, st: dict, style: dict, plan: dict) -> dict:
+    """합격 검사 중 렌더 전에 알 수 있는 줄 (근거·동작·길이·화면 점검)."""
+    d = lecture_dir(slug)
+    scenes = (read_json(d / "scenes.json", {}) or {}).get("scenes") or []
+    audio = read_json(d / "build" / "audio" / "manifest.json", {}) or {}
+    check = (read_json(d / f"style-{style['id']}" / "qa" / "scene_check.json", {}) or {}).get("summary")
+    rows = [{"id": r["id"], "actor": resolved_row(r).get("actor"), "props": resolved_row(r).get("props")} for r in plan["rows"]]
+    target = short_target(st)
+    out = shorts_gate.before(scenes, short_pack_text(slug) if short_mode(st) else "", target, rows, check,
+                             audio.get("total_duration") or shorts_source.seconds_of(scenes))
+    left = [r["id"] for r in plan["rows"] if r["id"] in plan["changed"] or r["id"] not in plan["built_rows"]]
+    out.append(shorts_gate.row("applied", "구성표대로 만든 장면", f"{len(rows) - len(left)}/{len(rows)}장면", not left,
+                               f"아직 반영 안 됨: {', '.join(left)} — '바뀐 행만 반영'" if left else ""))
+    return {"target": target, "rows": out}
+
+
 def card_prep_step(slug: str, st: dict, style: dict, opts: dict, v: dict, plan: dict, targets: list[str], mode: str) -> dict:
     """tools/scene_prep.py — 모델을 부르지 않는 준비 단계 (공용 파일 · 단어 시각 · studio.js · 루트 index.html)."""
     work = Path(v["work"])
@@ -1742,6 +1794,12 @@ def plan_view(slug: str, st: dict, style: dict, opts: dict) -> dict:
                          "say": (sc.get("narration") or sc.get("text") or "").strip(),
                          "timing": {k: a[k] for k in ("start", "duration")} if a else None})
         _smooth_runs(rows, cols)
+        if is_short(style):   # 세로 쇼츠: 인물 동작·사물 움직임을 대본·기획 제안에서 채운다. 사람이 고친 칸(values)은 아래에서 그대로 얹힌다
+            auto = shorts_plan.autofill(scenes, short_pack_text(slug))
+            for r in rows:
+                got = auto[r["id"]]
+                r["defaults"].update({k: got[k] for k in ("actor", "props") if k in r["defaults"]})
+                r["auto"], r["suggest"] = got["why"], got["suggest"]
     else:
         fixed = spec.get("fixed_rows", [])
         for i, r in enumerate(fixed):
@@ -3083,7 +3141,9 @@ def render_review(d: Path, version: dict) -> dict:
         sid = row["scene"]
         review.append({"kind": "readtime", "time": starts.get(sid), "scenes": [sid],
                        "seconds": row["seconds"], "need": row["need"], "chars": row["chars"]})
-    return {"review": review, "timeline": timeline}
+    out = {"review": review, "timeline": timeline}
+    gate = read_json(d / "renders" / (file + ".gate.json"), None)   # 세로 쇼츠 합격 검사 (tools/shorts_gate.py)
+    return {**out, "gate": gate} if gate else out
 
 
 def hyperframes_command(d: Path) -> list[str]:
@@ -3256,11 +3316,13 @@ def lecture_view(slug: str) -> dict:
                        if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")) if w.exists() else []
         visuals_prompt = prompt_style(slug, st, style, opts)
     running = [job_view(j) for j in JOBS.values() if j["slug"] == slug and j["status"] == "running"]
+    plan = plan_view(slug, st, style, opts)
+    sheet = {"sheet": {**short_sheet(slug, st, style, plan), "gate": short_gate_before(slug, st, style, plan)["rows"]}} if is_short(style) else {}
     return {
         "series": series_guide(st.get("series_guide")), "series_library": load_series_library(), "usage": read_usage(slug), "scene_check": scene_check_view(slug, style), "scene_logs": [{k: v for k, v in g.items() if k != "usage"} for g in scene_logs(slug)],
         "state": st, "stages": STAGES, "publish_checks": PUBLISH_CHECKS,
         "short": {"on": short_mode(st), "lectures": [{k: x[k] for k in ("slug", "title", "source", "script", "published")}
-                                                     for x in shorts_source.lectures(LECTURES, slug)]},
+                                                     for x in shorts_source.lectures(LECTURES, slug)], **sheet},
         "sources": sorted(p.name for p in SOURCES.glob("*") if p.is_file() and not p.name.startswith(".")),
         "source_preview": src.read_text(encoding="utf-8")[:6000] if src.exists() else "",
         "source_refs": list(dict.fromkeys(s["ref"] for s in source_sections(src))),
@@ -3274,7 +3336,7 @@ def lecture_view(slug: str) -> dict:
         "renders": [{**v, **render_review(d, v)} for v in renders["versions"]],
         "styles": list(styles.values()), "categories": CATEGORY, "default_style": new_lecture_style(styles),
         "style": {"id": style["id"], "options": opts},
-        "plan": plan_view(slug, st, style, opts),
+        "plan": plan,
         "ref": ref_view(slug),
         "music": music_view(slug), "music_providers": music_catalog.providers(),
         "catalog_usage": with_music_usage([st["catalog_music"]])[0]["usage"] if st.get("catalog_music") else None,
@@ -3494,7 +3556,33 @@ def _auto_run(slug: str, provider: str) -> None:
 
     # 4) 장면: 전체 제작(+ 카드 스타일은 점검·고치기까지). 점검 단계에서 멈췄으면 '점검하고 고치기' 한 번 더
     a["step"] = "visuals"
-    if approved("visuals"):
+    st = load_state(slug)
+    style, opts = lecture_style(st)
+    if is_short(style):   # 세로 쇼츠: 만들고 점검까지 하고, 대표 화면 승인은 사람에게 받는다
+        plan = plan_view(slug, st, style, opts)
+        sheet = short_sheet(slug, st, style, plan)
+        if not sheet["approved"]:
+            stale = plan["changed"] or not plan["built"] or plan["full_reason"]
+            if stale or not sheet.get("fresh") or sheet["errors"]:
+                if stale:   # 만들다 멈췄거나 일부만 바뀌었으면 만든 장면은 두고 나머지만
+                    mode = "changed" if plan["built"] and not plan["full_reason"] else "full"
+                    say(f"장면 만드는 중 · 제작 도구 {provider}" + (f" · {len(plan['changed'])}장면만" if mode == "changed" else ""))
+                    job = _auto_wait(act("build_visuals", {"mode": mode}))
+                    retry = job["status"] != "done"
+                    if retry and "장면은 모두 만들어졌습니다" not in Path(job["log"]).read_text(encoding="utf-8", errors="replace"):
+                        job_ok(job, "장면 제작")
+                        return
+                else:
+                    retry = True
+                if retry:
+                    say("대표 화면을 점검하고 걸린 장면을 고칩니다")
+                    if not job_ok(_auto_wait(act("scene_fix")), "점검하고 고치기"):
+                        return
+            a["wait"] = True
+            say("대표 화면이 준비됐습니다 — 5 장면·연출에서 확인하고 승인하면 렌더로 이어집니다")
+            return
+        say("장면: 대표 화면 승인됨")
+    elif approved("visuals"):
         say("장면: 이미 승인됨 — 건너뜀")
     else:
         say(f"장면 만드는 중 · 제작 도구 {provider}")
@@ -3549,6 +3637,12 @@ def _auto_run(slug: str, provider: str) -> None:
         a["error"] = "렌더 기록이 없습니다"
         return
     ver = versions[-1]["version"]
+    if is_short(style):
+        gate = read_json(d / "renders" / (versions[-1]["file"] + ".gate.json"), {}) or {}
+        if not gate.get("ok"):
+            a["error"] = "렌더는 끝났지만 합격 검사에 걸렸습니다 — " + (", ".join(r["name"] for r in gate.get("rows", []) if r["ok"] is False) or "검사 기록 없음") + ". 6 렌더에서 영상을 보고 직접 승인하세요"
+            return
+        say("합격 검사: 모두 합격")
     act("approve", {"stage": "render", "version": ver, "note": AUTO_NOTE})
     qa = " · ".join(f"{k} {v.get('status')}" for k, v in (versions[-1].get("qa") or {}).items() if isinstance(v, dict))
     say(f"렌더 {ver} 승인{' · 자동 검사: ' + qa if qa else ''} — 7 게시는 영상을 확인한 뒤 직접 하세요")
@@ -3556,14 +3650,14 @@ def _auto_run(slug: str, provider: str) -> None:
     a["step"] = "done"
 
 
-def auto_start(slug: str, body: dict) -> dict:
+def auto_start(slug: str, body: dict, resume: bool = False) -> dict:
     with JOB_LOCK:
         if (AUTO.get(slug) or {}).get("status") == "running":
             raise ValueError("이미 자동 제작 중입니다")
         if any(j["slug"] == slug and j["status"] == "running" for j in JOBS.values()):
             raise ValueError("진행 중인 작업이 끝난 뒤 자동 제작을 시작하세요")
         provider = provider_name(body.get("provider") or default_provider(load_config(), "auto_produce"))
-        AUTO[slug] = {"status": "running", "step": "prep", "done": [], "log": [], "error": "", "provider": provider,
+        AUTO[slug] = {"status": "running", "step": "prep", "done": [], "log": AUTO[slug]["log"] if resume else [], "error": "", "provider": provider,
                       "started": time.strftime("%Y-%m-%dT%H:%M:%S")}
 
     def worker():
@@ -3572,7 +3666,7 @@ def auto_start(slug: str, body: dict) -> dict:
             _auto_run(slug, provider)
         except Exception as e:  # noqa: BLE001
             a["error"] = a["error"] or f"{type(e).__name__}: {e}"
-        a["status"] = "failed" if a["error"] else "stopped" if a.get("stop") and a["step"] != "done" else "done"
+        a["status"] = "failed" if a["error"] else "waiting" if a.get("wait") else "stopped" if a.get("stop") and a["step"] != "done" else "done"
         a["ended"] = time.strftime("%Y-%m-%dT%H:%M:%S")
         if a["error"]:
             a["log"].append(f"{time.strftime('%H:%M:%S')} 멈춤: {a['error']}")
@@ -4473,6 +4567,14 @@ def do_action(slug: str, action: str, body: dict) -> dict:
             return {"job": run_job(slug, "render", [py, str(TOOLS / "render_version.py"), "render", str(d), "--note", note, "--catalog-selection", json.dumps(st.get("catalog_music")),
                                                     *(["--endcard", str(card)] if card else [])], ROOT)}
         check_required(style, opts)
+        if is_short(style):   # 세로 쇼츠: 사람이 대표 화면을 승인해야 렌더한다
+            plan = plan_view(slug, st, style, opts)
+            sheet = short_sheet(slug, st, style, plan)
+            if not sheet["approved"]:
+                raise ValueError(f"렌더 전에 대표 화면 승인이 필요합니다 — {sheet['why']}")
+            before = d / "build" / "short_gate.json"
+            before.parent.mkdir(parents=True, exist_ok=True)
+            write_json(before, short_gate_before(slug, st, style, plan))
         out = d / "build" / f"style-{style['id']}-render.mp4"
         v = style_vars(slug, st, style, opts, out=str(out))
         work = Path(v["work"])
@@ -4500,7 +4602,9 @@ def do_action(slug: str, action: str, body: dict) -> dict:
             args += ["--catalog-music", "--catalog-selection", json.dumps(st["catalog_music"])]
         elif music:
             args += ["--music", str(music)]
-        return {"job": run_job(slug, "render", args, ROOT, meta={"style": style["id"]})}
+        steps = [{"label": "세로 렌더", "cmd": args},
+                 {"label": "합격 검사", "cmd": [py, str(TOOLS / "shorts_gate.py"), str(d), "--before", str(before)]}] if is_short(style) else None
+        return {"job": run_job(slug, "render", args, ROOT, meta={"style": style["id"]}, steps=steps)}
 
     if action == "save_thumb":
         meta = st.setdefault("thumbnail", {})
@@ -4679,7 +4783,14 @@ def do_action(slug: str, action: str, body: dict) -> dict:
                 raise ValueError("게시 체크리스트를 모두 확인하세요")
             st["publish"] = {"version": body.get("version"), "url": body.get("url", ""),
                              "at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+        sheet = None
+        if stage == "visuals" and is_short(lecture_style(st)[0]):
+            sheet = short_sheet(slug, st, lecture_style(st)[0])
+            if not sheet.get("fresh"):
+                raise ValueError(sheet["why"])
         approve(st, stage, body.get("note", ""))
+        if sheet:   # 쇼츠의 5단계 승인 = 대표 화면 승인
+            st["stages"][stage]["sheet"] = sheet["sig"]
         if stage in ("render", "publish"):
             st["stages"][stage]["version"] = version
         if stage == "render" and st.get("publish", {}).get("version") != version:
@@ -4697,6 +4808,9 @@ def do_action(slug: str, action: str, body: dict) -> dict:
                 return {"ok": True, "vault": f"Wiki 기록 실패: {e}"}
         if stage == "publish" and str(cfg.get("vault_dir") or "").strip():
             return {"ok": True, "vault": "Obsidian 노트와 연결되지 않은 원문이라 Wiki 기록을 건너뛰었습니다 — 아래 'Obsidian Wiki 기록'에서 노트를 연결하세요"}
+        if sheet and (AUTO.get(slug) or {}).get("status") == "waiting":   # 자동 제작이 이 승인을 기다리고 있었다 → 렌더로 이어 간다
+            auto_start(slug, {"provider": AUTO[slug]["provider"]}, resume=True)
+            return {"ok": True, "auto": "자동 제작을 이어서 렌더합니다"}
         return {"ok": True}
 
     raise ValueError(f"unknown action {action}")
