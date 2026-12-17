@@ -5,6 +5,8 @@
 
 | 기능 | 상태 | 핵심 파일 |
 |---|---|---|
+| [배경음악 사용 이력 표시](#배경음악-사용-이력-표시-2026-12-17) | 완료 (임시 서버에서 실제 검색·화면 확인) | `studio/app.py` `music_usage`·`with_music_usage`, `studio/index.html` `musicUsageHtml` |
+| [단계별 기본 제작 도구](#단계별-기본-제작-도구-2026-12-17) | 완료 (임시 서버·브라우저에서 요청 확인, 실제 생성 전) | `studio/app.py` `default_provider`, `studio/index.html` `stageProvider` |
 | [새 강의의 기본 카드 = 클로드 스타일](#새-강의의-기본-카드--클로드-스타일-2026-12-17) | 완료 (임시 프로젝트 생성·화면 확인, 기존 17개 카드 변화 없음) | `studio/app.py` `NEW_LECTURE_STYLE`·`new_lecture_style`·`new_lecture`, `studio/index.html` `styleCard` |
 | [쇼츠 1묶음 — 세로 제작·렌더를 Studio 에](#쇼츠-1묶음--세로-제작렌더를-studio-에-2026-12-17) | 완료 (MTBF 41.2초를 손대지 않고 자동 제작·렌더, 점검 오류 0 · 가로 강의 명령 비교 동일). 입력·대본 자동화(2묶음)와 연기 자동 입력(3묶음)은 미구현 | `studio/styles/stickman-shorts.json`, `tools/shorts_prep.py`·`shorts_check.mjs`, `studio/app.py` `is_short`·`short_*`, `studio/index.html` |
 | [스틱맨 쇼츠 카드 · 세로 샘플](#스틱맨-쇼츠-카드--세로-샘플-2026-12-16) | 카드 md·48초 샘플 렌더·측정 대조 완료 (Studio 등록은 아래 '쇼츠 1묶음') | `video-skills/stickman-shorts/` (SKILL.md·reference/kit.js·sample/) |
@@ -1190,6 +1192,31 @@ v.3 카드에 CUES 텍스트 안전 앵커와 이미지·모션 충돌 검수가
 **남은 일**
 - rev.3로 실제 전체 제작을 한 번 해서 시간·토큰을 TOKEN_SAVING 표에 채우고, 렌더 품질을 rev.2와 비교한다(첫 묶음은 여전히 opus — ②는 진행하지 않음).
 - 이름표 거리 판정은 `data-target` 을 강조 큐와 이름표가 함께 쓰는 경우(예: 터미널 행) 멀리 떨어졌다고 잡을 수 있다. 실제 제작 결과를 보고 기준을 다듬는다.
+
+## 배경음악 사용 이력 표시 (2026-12-17)
+
+**왜**: 검색하면 늘 비슷한 곡이 나와 같은 곡을 되풀이해 고르게 됐다(Etude.mp3 가 5개 프로젝트에 쓰임). 고를 때 이전 사용 여부와 횟수가 보여야 했다.
+
+**무엇을**
+- 검색 결과와 '적용 중' 줄에 사용 N회 / 골랐다가 바꿈 N회 / 처음 쓰는 곡과 프로젝트 이름을 표시.
+- 새 기록 파일은 만들지 않는다. `lecture.json`(현재 곡)·`renders/manifest.json`·`assets/catalog-music/` 파일에서 매번 센다(20개 프로젝트 0.01초). 그래서 과거 선택도 바로 나온다.
+- 같은 곡 비교는 freesound 페이지 번호로 한다(Openverse·Freesound 번호가 서로 달라도 같은 곡).
+
+- 검색 결과 아래에 **← 이전 / 다음 12건 →**. 전에는 늘 첫 12건만 가져와 같은 검색어면 같은 곡이 나왔다(`tools/music_catalog.py` `search`, 최대 20쪽).
+- 함께 고친 버그: Openverse 의 `duration` 은 밀리초인데 초로 읽어 길이가 1000배로 나오고(Etude 1:46 → 1766:27) '10초 이상' 필터가 듣지 않았다. 이제 짧은 곡을 걸러 한 쪽이 12건보다 적을 수 있다.
+
+**검증**: 임시 포트에서 Openverse 로 실제 검색 — 횟수를 `lecture.json` 과 대조, 다음·이전 이동, Etude 길이를 ffprobe(105.99초)와 대조, 스크립트 오류 0. Freesound 는 이 PC에 키가 없어 시험하지 않았다.
+
+## 단계별 기본 제작 도구 (2026-12-17)
+
+**왜**: 기획·대본은 Claude 품질이 낫고 장면은 Codex로 만드는데, 기본 도구가 하나뿐이라 매번 바꿔 골라야 했다(사용자 요청).
+
+**무엇을**
+- 설정 `provider` 하나를 셋으로 나눴다: `provider_write`(기획·대본, 처음 값 claude), `provider_scene`(장면·자동 제작, codex), `provider`(게시 등 나머지, 기존 값 유지). 이 PC 설정에 칸 2개 추가.
+- 고른 도구가 없으면 서버는 `default_provider`, 화면은 `stageProvider`로 정한다 — 두 규칙을 함께 고칠 것.
+- 자동 제작은 대본이 있어야 시작하므로 기획·대본을 만들지 않는다. 나레이션(로컬 음성)·엔딩(`endcard.py`)은 Claude·Codex를 부르지 않아 도구 설정이 적용되지 않는다.
+
+**검증**: 임시 포트(8799)와 헤드리스 Chrome에서 생성 요청을 가로채 확인(실제 생성 없음) — 기획·대본 `claude`, 장면·자동 제작·게시 `codex`, 스크립트 오류 0. 설정 저장은 시험하지 않았다.
 
 ## 제작 도구 선택 유지 (단계 탭별) (2026-12-16)
 

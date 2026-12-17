@@ -58,11 +58,18 @@ def fetch(url, *, headers=None, data=None, limit=2 << 20):
 
 
 def query(provider, term=None, track=None, min_seconds=0):
+    return search(provider, term, track, min_seconds)["tracks"]
+
+
+def search(provider, term=None, track=None, min_seconds=0, page=1):
+    """{"tracks": 이 쪽의 곡, "more": 다음 쪽이 있는지}. 길이·라이선스로 걸러 한 쪽이 12곡보다 적을 수 있다."""
     keys = credentials()
     if track and not re.fullmatch(r"[a-zA-Z0-9-]{1,64}", track):
         raise ValueError("잘못된 곡 번호입니다")
     if type(min_seconds) is not int or not 0 <= min_seconds <= 3600:
         raise ValueError("최소 음원 길이는 0~3600초 사이여야 합니다")
+    if type(page) is not int or not 1 <= page <= 20:
+        raise ValueError("검색 쪽 번호는 1~20 사이여야 합니다")
     if provider == "openverse":
         headers = {}
         ident, secret = keys.get("OPENVERSE_CLIENT_ID"), keys.get("OPENVERSE_CLIENT_SECRET")
@@ -72,7 +79,7 @@ def query(provider, term=None, track=None, min_seconds=0):
             form = urlencode(dict(client_id=ident, client_secret=secret, grant_type="client_credentials")).encode()
             token = json.loads(fetch(OPEN+"/auth_tokens/token/", data=form))["access_token"]
             headers = {"Authorization": "Bearer "+token}
-        params = dict(q=term, source="freesound", license="cc0,by", page_size=12)
+        params = dict(q=term, source="freesound", license="cc0,by", page_size=12, page=page)
         url = OPEN+"/audio/"+(track+"/" if track else "?"+urlencode(params))
     elif provider == "freesound":
         token = keys.get("FREESOUND_API_KEY") or keys.get("FREESOUND_API_TOKEN")
@@ -81,7 +88,7 @@ def query(provider, term=None, track=None, min_seconds=0):
         headers = {"Authorization":"Token "+token}
         fields = "id,name,username,url,license,previews,duration"
         params = dict(query=term, filter='tag:music (license:"Creative Commons 0" OR license:"Attribution")',
-                      fields=fields, page_size=12)
+                      fields=fields, page_size=12, page=page)
         url = FREE+("/sounds/"+track+"/?fields="+fields if track else "/search/?"+urlencode(params))
     else:
         raise ValueError("지원하지 않는 음원 서비스입니다")
@@ -96,10 +103,12 @@ def query(provider, term=None, track=None, min_seconds=0):
         loc = urlsplit(media)
         if loc.scheme != "https" or loc.netloc not in {"cdn.freesound.org","freesound.org"} or not loc.path.endswith((".mp3",".ogg",".wav",".flac")):
             continue
-        page = row.get("foreign_landing_url") or row["url"]
-        if urlsplit(page).scheme not in {"http","https"}:
+        source = row.get("foreign_landing_url") or row["url"]
+        if urlsplit(source).scheme not in {"http","https"}:
             continue
         duration = row.get("duration")
+        if provider == "openverse" and duration is not None:
+            duration = float(duration) / 1000   # Openverse 는 밀리초, Freesound 는 초
         if min_seconds:
             try:
                 if duration is None or float(duration) < min_seconds:
@@ -107,10 +116,11 @@ def query(provider, term=None, track=None, min_seconds=0):
             except (TypeError, ValueError):
                 continue
         result.append(dict(provider=provider,id=str(row["id"]),title=row.get("title") or row.get("name"),
-                           creator=row.get("creator") or row.get("username"),page=page,license_url=license_url,
+                           creator=row.get("creator") or row.get("username"),page=source,license_url=license_url,
                            license="CC0" if "/zero/" in license_url else "CC BY",preview=media,
                            duration=float(duration) if duration is not None else None))
-    return result
+    more = bool(payload.get("next")) if provider == "freesound" else page < int(payload.get("page_count") or 0)
+    return {"tracks": result, "more": not track and page < 20 and more}
 
 
 def acquire(project, provider, track):

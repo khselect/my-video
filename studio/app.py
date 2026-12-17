@@ -85,7 +85,9 @@ DEFAULT_CONFIG = {
     "narrate_backend": "customvoice",    # customvoice | clone | silent
     "speaker": "uncle_fu",         # male; sohee is the only Korean-native (female)
     "voice": "me",
-    "provider": "codex",
+    "provider": "codex",                 # 게시(제목·설명·썸네일) 등 아래 두 칸에 없는 작업
+    "provider_write": "claude",          # 2 기획 · 3 대본 (2026-12-17: 글 품질이 나아 Claude 기본)
+    "provider_scene": "codex",           # 5 장면(참고 영상 분석·스토리보드·점검 고치기·카드) · 자동 제작
     "codex_cmd": shutil.which("codex") or "codex",
     "claude_cmd": "claude",
     "image_python": str(Path.home() / ".edu-video" / "image-venv" / "bin" / "python"),   # tools/setup_image_gen.sh
@@ -860,6 +862,16 @@ def provider_name(value):
     if value not in ("claude", "codex"):
         raise ValueError("제작 도구는 Claude 또는 Codex를 선택하세요")
     return value
+
+
+WRITE_ACTIONS = ("draft_brief", "draft_script")
+SCENE_ACTIONS = ("auto_produce", "analyze_ref", "make_brief", "make_storyboard", "build_visuals", "scene_fix")
+
+
+def default_provider(cfg: dict, action: str) -> str:
+    """고른 도구가 없을 때 쓰는 단계별 기본 제작 도구. index.html 의 stageProvider 와 같은 규칙."""
+    key = "provider_write" if action in WRITE_ACTIONS else "provider_scene" if action in SCENE_ACTIONS else "provider"
+    return cfg[key]
 
 
 def subscription_env():
@@ -2768,7 +2780,7 @@ def card_draft_job(guide_id: str, provider: str) -> str:
     # 카드가 다른 카드 폴더(예: claude-style/fonts)에 기대지 않도록 저장소의 Pretendard 를 함께 둔다
     shutil.copytree(THUMB_KIT / "fonts", sd / "fonts", dirs_exist_ok=True)
     cfg = load_config()
-    cfg["provider"] = provider_name(provider or cfg["provider"])
+    cfg["provider"] = provider_name(provider or cfg["provider_scene"])
     title = guide["name"].replace(" 참고 스타일", "")[:60] + " 화면 연출 (초안)"
     images = [f"{{skill}}/reference/{p.name}" for p in sorted((sd / "reference").glob("*.jpg"))][:6]
 
@@ -2954,6 +2966,45 @@ def list_lectures() -> list[dict]:
                 done = [s for s in STAGES if st.get("stages", {}).get(s, {}).get("status") == "approved"]
                 out.append({"slug": d.name, "title": st.get("title", d.name), "approved": len(done),
                             "group": st.get("group", "")})
+    return out
+
+
+def music_key(item: dict) -> str:
+    """같은 곡인지 비교하는 값. Openverse·Freesound 는 곡 번호가 달라도 freesound 페이지 번호가 같다."""
+    m = re.search(r"/sounds/(\d+)", str(item.get("page") or ""))
+    return f"freesound:{m.group(1)}" if m else f"{item.get('provider')}:{item.get('id')}"
+
+
+def music_usage() -> dict[str, dict[str, list[str]]]:
+    """곡 -> {"used": 지금 그 곡을 쓰는 프로젝트, "past": 골라 썼다가 다른 곡으로 바꾼 프로젝트} (폴더 이름).
+    따로 기록하지 않고 lecture.json·렌더 기록·받아 둔 음원 파일에서 센다."""
+    current, past, by_file = {}, {}, {}
+    dirs = [LECTURES / x["slug"] for x in list_lectures()]
+    for d in dirs:
+        item = (read_json(d / "lecture.json", {}) or {}).get("catalog_music")
+        current[d.name] = music_key(item) if item else ""
+        old = [v["catalog_music"] for v in (read_json(d / "renders" / "manifest.json", {}) or {}).get("versions") or []
+               if v.get("catalog_music")]
+        past[d.name] = {music_key(x) for x in old}
+        by_file.update({x["file"]: music_key(x) for x in [*old, *([item] if item else [])] if x.get("file")})
+    out: dict[str, dict[str, list[str]]] = {}
+    for d in dirs:
+        # 렌더 전에 바꾼 곡은 파일만 남는다. 파일 이름 = <서비스>-<곡 번호>.<확장자>
+        files = [f.name for f in (d / "assets" / "catalog-music").glob("*-*.*")]
+        past[d.name] |= {by_file.get(n) or ":".join(Path(n).stem.split("-", 1)) for n in files}
+        if current[d.name]:
+            out.setdefault(current[d.name], {"used": [], "past": []})["used"].append(d.name)
+        for key in past[d.name] - {current[d.name]}:
+            out.setdefault(key, {"used": [], "past": []})["past"].append(d.name)
+    return out
+
+
+def with_music_usage(tracks: list[dict]) -> list[dict]:
+    usage = music_usage()
+    out = []
+    for t in tracks:   # 곡 정보 없이 파일만 남은 곡은 '서비스:번호'로 기록돼 있어 두 값으로 찾는다
+        found = [usage[k] for k in {music_key(t), f"{t.get('provider')}:{t.get('id')}"} if k in usage]
+        out.append({**t, "usage": {k: sorted({n for u in found for n in u[k]}) for k in ("used", "past")}})
     return out
 
 
@@ -3196,6 +3247,7 @@ def lecture_view(slug: str) -> dict:
         "plan": plan_view(slug, st, style, opts),
         "ref": ref_view(slug),
         "music": music_view(slug), "music_providers": music_catalog.providers(),
+        "catalog_usage": with_music_usage([st["catalog_music"]])[0]["usage"] if st.get("catalog_music") else None,
         "stt": stt_view(slug, st),
         "narration_plan": narration_plan(slug, st, load_config()),
         "storyboard": {**(st.get("storyboard") or {}),
@@ -3480,7 +3532,7 @@ def auto_start(slug: str, body: dict) -> dict:
             raise ValueError("이미 자동 제작 중입니다")
         if any(j["slug"] == slug and j["status"] == "running" for j in JOBS.values()):
             raise ValueError("진행 중인 작업이 끝난 뒤 자동 제작을 시작하세요")
-        provider = provider_name(body.get("provider") or load_config()["provider"])
+        provider = provider_name(body.get("provider") or default_provider(load_config(), "auto_produce"))
         AUTO[slug] = {"status": "running", "step": "prep", "done": [], "log": [], "error": "", "provider": provider,
                       "started": time.strftime("%Y-%m-%dT%H:%M:%S")}
 
@@ -3503,7 +3555,7 @@ def do_action(slug: str, action: str, body: dict) -> dict:
     d = lecture_dir(slug)
     st = load_state(slug)
     py = sys.executable
-    cfg["provider"] = provider_name(body.get("provider", cfg["provider"]))
+    cfg["provider"] = provider_name(body.get("provider") or default_provider(cfg, action))
 
     if action == "auto_produce":
         return auto_start(slug, body)
@@ -3523,7 +3575,8 @@ def do_action(slug: str, action: str, body: dict) -> dict:
         min_seconds = body.get("min_seconds", 0)
         if type(min_seconds) is not int or not 0 <= min_seconds <= 3600:
             raise ValueError("최소 음원 길이는 0~3600초 사이여야 합니다")
-        return {"tracks": music_catalog.query(body.get("service"), term, min_seconds=min_seconds)}
+        found = music_catalog.search(body.get("service"), term, min_seconds=min_seconds, page=body.get("page", 1))
+        return {**found, "tracks": with_music_usage(found["tracks"])}
 
     if action == "catalog_music":
         level = body.get("level", 30)
@@ -4757,7 +4810,8 @@ class Handler(BaseHTTPRequestHandler):
             if parts == ["api", "config"]:
                 cfg = load_config()
                 cfg.update({k: (bool(v) if isinstance(DEFAULT_CONFIG[k], bool) else v) for k, v in self.body().items() if k in DEFAULT_CONFIG})
-                provider_name(cfg["provider"])
+                for k in ("provider", "provider_write", "provider_scene"):
+                    provider_name(cfg[k])
                 note = normalize_vault(cfg)
                 save_config(cfg)
                 return self.send_json({**cfg, "notice": note} if note else cfg)
@@ -4837,7 +4891,7 @@ class Handler(BaseHTTPRequestHandler):
                         manifest.write_text(backup, encoding="utf-8")
                         raise
                 cfg = load_config()
-                cfg["provider"] = provider_name(self.body().get("provider", cfg["provider"]))
+                cfg["provider"] = provider_name(self.body().get("provider") or cfg["provider_scene"])
                 cmd = generation_cmd(cfg, prompt_analyze(s), bash=[])
                 return self.send_json({"job": run_job(STUDIO_SLUG, "claude-style", cmd, ROOT, after=validate)})
             self.send_json({"error": "not found"}, HTTPStatus.NOT_FOUND)

@@ -268,7 +268,9 @@ main {min-width:0}
       <div class="f"><label>기본 나레이션 백엔드</label><select id="cfg_narrate_backend" onchange="setDefault({narrate_backend:this.value})"><option value="customvoice">customvoice — Qwen 기본 화자</option><option value="clone">clone — Qwen 내 목소리 (로컬·무료)</option><option value="fish">fish — Fish Audio 내 목소리 (유료 크레딧)</option><option value="silent">silent — 길이만 (시험용)</option></select></div>
       <div class="f"><label>기본 화자 (customvoice · 바로 적용)</label><select id="cfg_speaker" onchange="setDefault({speaker:this.value})"></select></div>
       <div class="f"><label>내 목소리 프로필 (clone)</label><input id="cfg_voice" /></div>
-      <div class="f"><label for="cfg_provider">기본 제작 도구</label><select id="cfg_provider"><option value="claude">Claude</option><option value="codex">Codex</option></select></div>
+      <div class="f"><label for="cfg_provider_write">기본 도구 · 기획·대본</label><select id="cfg_provider_write"><option value="claude">Claude</option><option value="codex">Codex</option></select></div>
+      <div class="f"><label for="cfg_provider_scene">기본 도구 · 장면·자동 제작</label><select id="cfg_provider_scene"><option value="claude">Claude</option><option value="codex">Codex</option></select></div>
+      <div class="f"><label for="cfg_provider">기본 도구 · 게시(제목·썸네일)</label><select id="cfg_provider"><option value="claude">Claude</option><option value="codex">Codex</option></select></div>
       <div class="f"><label for="cfg_codex_cmd">Codex 명령</label><input id="cfg_codex_cmd"></div>
       <div class="f"><button onclick="checkProviders()">로그인 상태 확인</button><div class="muted" id="providerStatus"></div></div>
       <div class="f"><label>Claude Code 명령</label><input id="cfg_claude_cmd" /></div>
@@ -383,7 +385,7 @@ window.addEventListener("message", async ({origin, data}) => {
   if (data.type === "studio-config") {
     await loadList();
     if (view) view.config = CONFIG;
-    if ($("jobProvider")) $("jobProvider").options[0].textContent = defaultProviderLabel();
+    updateProviderLabels();
   }
 });
 async function chooseProject(slug) {
@@ -504,7 +506,7 @@ async function tokenDefaults() {
   batchWarnLine();
   await saveConfig();
 }
-const CFG_KEYS = ["qwen_python", "narrate_backend", "speaker", "voice", "provider", "codex_cmd", "claude_cmd", "image_python", "claude_plan_model", "claude_build_model", "codex_plan_model", "codex_build_model", "build_batch", "codex_build_batch", "ref_images_every_batch", "vault_dir", "vault_folder"];
+const CFG_KEYS = ["qwen_python", "narrate_backend", "speaker", "voice", "provider", "provider_write", "provider_scene", "codex_cmd", "claude_cmd", "image_python", "claude_plan_model", "claude_build_model", "codex_plan_model", "codex_build_model", "build_batch", "codex_build_batch", "ref_images_every_batch", "vault_dir", "vault_folder"];
 let cfgSaved = null;   // 마지막으로 불러오거나 저장한 칸 값 — 닫을 때 저장 안 한 변경 확인용
 const cfgVal = (k) => { const el = $("cfg_" + k); return !el ? "" : el.type === "checkbox" ? el.checked : el.value; };
 const cfgValues = () => Object.fromEntries(CFG_KEYS.map((k) => [k, cfgVal(k)]));
@@ -524,14 +526,24 @@ async function saveConfig() {
   const cbatch = parseInt(body.codex_build_batch, 10);
   body.codex_build_batch = Number.isNaN(cbatch) ? (CONFIG?.token_defaults?.codex_build_batch ?? 8) : Math.max(0, cbatch);
   CONFIG = await api("/api/config", body);
-  if ($("jobProvider")) $("jobProvider").options[0].textContent = defaultProviderLabel();
+  updateProviderLabels();
   notifyWorkspace({type:"studio-config"});
   for (const k of ["vault_dir", "vault_folder"]) $("cfg_" + k).value = CONFIG[k] ?? "";   // 서버가 볼트 경로를 고쳤을 수 있음
   cfgSaved = cfgValues();
   toast(CONFIG.notice ? "설정 저장됨 · " + CONFIG.notice : "설정 저장됨");
 }
-function defaultProviderLabel() {
-  return "PC 기본값 (" + (CONFIG.provider === "codex" ? "Codex" : "Claude") + ")";
+/* 단계별 기본 제작 도구 — app.py default_provider 와 같은 규칙. slot = 단계 이름 또는 "auto" */
+function stageProvider(slot) {
+  if (slot === "brief" || slot === "script") return CONFIG.provider_write || "claude";
+  if (slot === "visuals" || slot === "auto") return CONFIG.provider_scene || "codex";
+  return CONFIG.provider;
+}
+function defaultProviderLabel(slot) {
+  return "PC 기본값 (" + (stageProvider(slot) === "codex" ? "Codex" : "Claude") + ")";
+}
+function updateProviderLabels() {
+  if ($("jobProvider")) $("jobProvider").options[0].textContent = defaultProviderLabel(stage);
+  if ($("autoProvider")) $("autoProvider").options[0].textContent = defaultProviderLabel("auto");
 }
 async function checkProviders() {
   $("providerStatus").textContent = "확인 중…";
@@ -616,12 +628,12 @@ function autoBox() {
     ${a?.error ? `<p style="color:var(--warn,#b45309);margin:6px 0 0">${esc(a.error)}</p>` : ""}
     ${a?.log?.length ? `<pre style="max-height:160px;overflow:auto;margin:8px 0 0;font-size:12px">${a.log.map(esc).join("\n")}</pre>` : ""}
     <div class="row" style="margin-top:8px">${run ? `<button onclick="act('auto_stop').then(()=>toast('지금 작업이 끝나면 멈춥니다'))">멈추기 (지금 작업 뒤)</button>`
-      : `<label for="autoProvider" style="margin:0">장면 제작 도구</label><select id="autoProvider" onchange="setToolPick('auto',this.value)" style="width:auto"><option value="">${defaultProviderLabel()}</option><option value="claude">Claude</option><option value="codex">Codex</option></select>
+      : `<label for="autoProvider" style="margin:0">장면 제작 도구</label><select id="autoProvider" onchange="setToolPick('auto',this.value)" style="width:auto"><option value="">${defaultProviderLabel("auto")}</option><option value="claude">Claude</option><option value="codex">Codex</option></select>
          <button class="primary" onclick="startAuto()">${a ? "다시 자동 제작" : "자동 제작 시작"}</button>`}</div></div>`;
 }
 async function startAuto() {
   if (!confirm("나레이션 → 장면 → 엔딩 → 렌더를 이어서 만들고 각 단계를 자동으로 승인합니다. 시작할까요?")) return;
-  await act("auto_produce", { provider: $("autoProvider")?.value || "" });
+  await act("auto_produce", { provider: $("autoProvider")?.value || stageProvider("auto") });
 }
 let autoTimer = null;
 
@@ -632,7 +644,7 @@ function render() {
   h += autoBox();
   if (["brief","script","visuals","publish"].includes(stage)) {
     h += `<div class="row"><label for="jobProvider">이 단계에서 사용할 도구</label>
-      <select id="jobProvider" onchange="setToolPick(stage,this.value)" style="width:auto"><option value="">${defaultProviderLabel()}</option>
+      <select id="jobProvider" onchange="setToolPick(stage,this.value)" style="width:auto"><option value="">${defaultProviderLabel(stage)}</option>
       <option value="claude">Claude</option><option value="codex">Codex</option></select></div>`;
   }
   h += { source: pSource, brief: pBrief, script: pScript, narration: pNarration, visuals: pVisuals, render: pRender, publish: pPublish }[stage]();
@@ -918,6 +930,15 @@ const CATALOG_KEYWORDS = [
   { label: "반복형 배경음악 · 루프형 (10건+)", query: "background instrumental", minSeconds: 10 },
 ];
 let catalogMinSeconds = 10;
+/* 곡 사용 이력 (app.py music_usage): used = 지금 쓰는 프로젝트, past = 골랐다가 바꾼 프로젝트 */
+function musicUsageHtml(u) {
+  if (!u) return "";
+  const names = (list) => list.map((s) => s === cur ? "이 강의" : s).join(", ");
+  if (!u.used.length && !u.past.length) return '<span class="badge approved">처음 쓰는 곡</span>';
+  return (u.used.length ? `<span class="badge stale" title="${esc(names(u.used))}">사용 ${u.used.length}회</span> ` : "") +
+    (u.past.length ? `<span class="badge" title="${esc(names(u.past))}">골랐다가 바꿈 ${u.past.length}회</span> ` : "") +
+    `<small class="muted">${esc([u.used.length && names(u.used), u.past.length && `바꿈: ${names(u.past)}`].filter(Boolean).join(" / "))}</small>`;
+}
 const CATALOG_MIN_RESULTS = 10;
 function chooseCatalogKeyword(keyword, minSeconds) {
   $("catalogQuery").value = keyword;
@@ -944,7 +965,7 @@ function catalogPanel(){
     <input type="range" id="catalogLevel" min="1" max="30" value="${m?.level||30}" oninput="catalogVolume()"></label>
     <audio id="catalogPreview" controls preload="none" onpause="$('catalogVoice')?.pause()" onplay="catalogVolume();if($('withVoice')?.checked){$('catalogVoice').currentTime=0;$('catalogVoice').play().catch(()=>{})}" ${m?`src="/media/${encodeURIComponent(cur)}/assets/catalog-music/${encodeURIComponent(m.file)}"`:""}></audio>
     ${voice?`<label><input style="width:auto" type="checkbox" id="withVoice" checked> 첫 장면 나레이션과 함께 듣기</label><audio id="catalogVoice" preload="none" src="/media/${encodeURIComponent(cur)}/build/audio/${encodeURIComponent(voice.file)}"></audio>`:""}
-    ${m?`<p>적용 중 · ${esc(m.title)} · ${esc(m.creator)} · 저장 음량 ${m.level}%</p>
+    ${m?`<p>적용 중 · ${esc(m.title)} · ${esc(m.creator)} · 저장 음량 ${m.level}%${view.catalog_usage ? `<br>${musicUsageHtml(view.catalog_usage)}` : ""}</p>
     <button onclick="act('catalog_music',{level:Number($('catalogLevel').value)})">음량 저장</button>
     <button onclick="act('catalog_music',{remove:true})">음악 해제</button>`:""}</section>`;
 }
@@ -952,21 +973,21 @@ function catalogVolume(){
   $("catalogPreview").volume=Number($("catalogLevel").value)/100;
   $("catalogGain").textContent=$("catalogLevel").value+"%";
 }
-async function searchCatalog(){
+async function searchCatalog(page=1){
   const hits=$("catalogHits"), service=$("catalogService").value;
   const request=String(Number(hits.dataset.request||0)+1);hits.dataset.request=request;
   hits.textContent="검색 중…";
-  let rows;
+  let rows, more;
   try{
-    rows=(await api("/api/lectures/"+encodeURIComponent(cur)+"/search_music",{service,q:$("catalogQuery").value,min_seconds:catalogMinSeconds})).tracks;
+    ({tracks:rows, more}=await api("/api/lectures/"+encodeURIComponent(cur)+"/search_music",{service,q:$("catalogQuery").value,min_seconds:catalogMinSeconds,page}));
   }catch(e){if(hits.dataset.request===request)hits.textContent=e.message;return;}
   if(!hits.isConnected || hits.dataset.request!==request)return;
   hits.replaceChildren();
-  if(!rows.length)hits.textContent=`${catalogMinSeconds}초 이상 조건에 맞는 음원이 없습니다. 검색어를 바꾸거나 직접 입력해 보세요.`;
+  if(!rows.length)hits.textContent=`${page>1?page+"쪽: ":""}${catalogMinSeconds}초 이상 조건에 맞는 음원이 없습니다. 검색어를 바꾸거나 직접 입력해 보세요.`;
   else {
     const count=document.createElement("p");
-    count.className=rows.length >= CATALOG_MIN_RESULTS ? "muted" : "warnbox";
-    count.textContent=`검색 결과 ${rows.length}건${rows.length < CATALOG_MIN_RESULTS ? ` · ${CATALOG_MIN_RESULTS}건 미만 — 더 넓은 검색어를 사용해 보세요` : ""}`;
+    count.className=rows.length >= CATALOG_MIN_RESULTS || more || page > 1 ? "muted" : "warnbox";
+    count.textContent=`검색 결과 ${page > 1 || more ? page+"쪽 · " : ""}${rows.length}건${rows.length < CATALOG_MIN_RESULTS && !more && page === 1 ? ` · ${CATALOG_MIN_RESULTS}건 미만 — 더 넓은 검색어를 사용해 보세요` : ""}${rows[0].usage ? ` · 처음 쓰는 곡 ${rows.filter(t=>!t.usage.used.length&&!t.usage.past.length).length}건` : ""}`;
     hits.append(count);
   }
   for(const track of rows){
@@ -986,7 +1007,15 @@ async function searchCatalog(){
       }catch(e){use.textContent="다시 적용";source.title=e.message;const error=document.createElement("small");error.textContent=e.message;row.append(error);}
       finally{buttons.forEach(b=>b.disabled=false);}
     };
-    row.append(source,preview,use);hits.append(row);
+    const usage=document.createElement("div");usage.style.flexBasis="100%";usage.innerHTML=musicUsageHtml(track.usage);
+    row.append(source,preview,use);if(track.usage)row.append(usage);hits.append(row);
+  }
+  if(page>1||more){   // 같은 검색어에서 다른 곡을 보려면 쪽을 넘긴다
+    const nav=document.createElement("div");nav.className="row";nav.style.margin="10px 0";
+    const go=(label,to)=>{const b=document.createElement("button");b.textContent=label;b.onclick=()=>searchCatalog(to);nav.append(b);};
+    if(page>1)go("← 이전",page-1);
+    if(more)go("다음 12건 →",page+1);
+    hits.append(nav);
   }
 }
 let narrJob = null;   // running narrate job: {id, scenes: {id: speaker}, made: [ids]} — rows show the new speaker until it ends
@@ -1416,7 +1445,7 @@ async function analyzeRef(measure) {
   await act(measure ? "analyze_ref" : "make_brief", body);
 }
 async function cardDraft(id) {
-  const j = await api(`/api/series/${encodeURIComponent(id)}/card`, {provider: $("jobProvider")?.value || CONFIG.provider});
+  const j = await api(`/api/series/${encodeURIComponent(id)}/card`, {provider: $("jobProvider")?.value || stageProvider("visuals")});
   watchJob(j.job, "claude-card-draft");
 }
 async function deleteGuide(button) {
@@ -1712,7 +1741,7 @@ async function saveStyle() {
   toast(miss.length ? `저장됨 — 필수 옵션 비어 있음: ${miss.join(", ")}` : "스타일 저장됨");
 }
 async function analyzeStyle(id) {
-  const j = await api(`/api/styles/${encodeURIComponent(id)}/analyze`, {provider: $("jobProvider")?.value || CONFIG.provider});
+  const j = await api(`/api/styles/${encodeURIComponent(id)}/analyze`, {provider: $("jobProvider")?.value || stageProvider("visuals")});
   watchJob(j.job, "claude-style");
 }
 async function importSkill(fileList) {
@@ -2228,7 +2257,7 @@ async function act(action, body) {
     return toast("먼저 1단계에서 파일을 선택하고 원문 추출이 끝날 때까지 기다려 주세요. Obsidian 가져오기는 선택사항입니다.");
   }
   if (["draft_brief", "draft_script", "make_brief", "analyze_ref", "build_visuals", "scene_fix", "make_storyboard", "make_thumb", "make_publish_meta"].includes(action)) {
-    body = {...body, provider: $("jobProvider")?.value || CONFIG.provider};
+    body = {...body, provider: $("jobProvider")?.value || stageProvider(stage)};
     if (action === "build_visuals" && body.provider === "codex" && view.paid?.length)
       return toast("이 장면 옵션에는 Claude 커넥터가 필요합니다. '이 단계에서 사용할 도구'에서 Claude를 선택하세요.");
   }
