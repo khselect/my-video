@@ -4,7 +4,7 @@
 //   node tools/shorts_check.mjs <work>/film [--scenes s01,s02] [--out <work>/qa/scene_check.json] [--sheet <work>/qa/sheet.jpg]
 //
 // 완성된 루트(index.html)를 1080×1920 으로 열어 0.25초마다 잰다. 결과 형식은 scene_check.json 과 같다.
-//   error : 스크립트 오류·없는 낱말/id · 장면 파일 없음 · DESIGN 줄 없음 · 글자 잘림 · 위 여백/자막 자리 침범 · 글자 겹침 · 글자가 얼굴을 가림
+//   error : 스크립트 오류·없는 낱말/id · 장면 파일 없음 · DESIGN 줄 없음 · 글자 잘림 · 위 여백/자막 자리 침범 · 글자 겹침 · 글자가 얼굴을 가림 · 그림이 글자를 덮음(1초 이상)
 //           · 멈춘 화면(1.5초 넘게) · 움직임 적음 · 인물 안 보임 · 컷 없음(5초 넘는 장면) · 움직이는 사물(live) 없음
 //   warn  : 작은 글자(34px 미만) · 자막에 소리로 적은 숫자 · 무작위/타이머
 import puppeteer from 'puppeteer-core';
@@ -81,6 +81,18 @@ function probe(t) {
     const r = box(f.getBoundingClientRect());
     for (const x of T) if ((!x.el || (f.compareDocumentPosition(x.el) & 4)) && hit(x.b, r) > 0.12 * Math.min(area(x.b), area(r))) push('error', '얼굴 겹침', x.s, `'${x.s.slice(0, 18)}' 이 인물 얼굴과 겹침`);
   }
+  // 나중에 그린 사물·인물이 글자를 덮는지: 글자 상자 안 점들에서 맨 위에 무엇이 있는지 본다
+  for (const x of T) if (x.el) {
+    const clip = x.el.closest('.clip'); let all = 0, hid = 0;
+    for (let i = 1; i <= 12; i++) for (const q of [.3, .5, .7]) {
+      const px = x.b[0] + (x.b[2] - x.b[0]) * (i - .5) / 12, py = x.b[1] + (x.b[3] - x.b[1]) * q;
+      if (px < 0 || px > 1079 || py < 0 || py > 1919) continue;
+      all++;
+      if (document.elementsFromPoint(px, py).some(e => e instanceof SVGGeometryElement && clip.contains(e) && (x.el.compareDocumentPosition(e) & 4) && seen(e)
+        && (parseFloat(getComputedStyle(e).fillOpacity) > .5 && getComputedStyle(e).fill !== 'none'))) hid++;
+    }
+    if (all && hid / all > .2) out.push({ level: 'error', kind: '글자 가림', key: '글자 가림' + x.s, keep: 4, msg: `'${x.s.slice(0, 18)}' 의 ${Math.round(hid / all * 100)}% 를 나중에 그린 그림이 덮음 — 축 이름·이름표는 가리키는 것 옆에 그대로 두고, 덮는 그림이나 인물을 옮긴다` });
+  }
   const cap = [...document.querySelectorAll('#captions .cap')].find(c => Number(getComputedStyle(c).opacity) > .5);
   if (cap) {
     const g = document.createRange(); g.selectNodeContents(cap); const r = g.getBoundingClientRect();
@@ -103,6 +115,7 @@ try {
   page.on('console', m => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) logs.push(m.text()); });
   await page.goto(`http://127.0.0.1:${server.address().port}/index.html`, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
+  await page.addStyleTag({ content: '#main-root, #main-root * { pointer-events: auto !important }' });   // elementsFromPoint 가 보게
   await page.bringToFront();
   const data = await page.evaluate(() => ({ scenes: window.STUDIO.scenes, info: (window.SHORTS && window.SHORTS.info) || null, ok: !!(window.__timelines && window.__timelines.main) }));
   // 앞뒤 화면을 작은 그림으로 견준다 (바뀐 칸의 비율)
@@ -131,7 +144,7 @@ try {
           const at = k * STEP, { out: got, face } = await page.evaluate(probe, m.start + at); got.face = face;
           const now = new Set(got.map(g => g.key));
           for (const key of [...held.keys()]) if (!now.has(key)) held.delete(key);
-          for (const g of got) { const h = (held.get(g.key) || 0) + 1; held.set(g.key, h); if (h === KEEP) { const e = issues.find(x => x.key === g.key); if (!e) issues.push({ ...g, at: (at - STEP).toFixed(1) + '초' }); } }
+          for (const g of got) { const h = (held.get(g.key) || 0) + 1; held.set(g.key, h); if (h === (g.keep || KEEP)) { const e = issues.find(x => x.key === g.key); if (!e) issues.push({ ...g, at: (at - STEP * (h - 1)).toFixed(1) + '초' }); } }
           // 필터가 겹친 SVG 는 일부만 다시 칠해져 캡처에 빈칸이 생긴다(렌더는 정상) → 통째로 다시 칠하게 한다
           await page.evaluate(async () => { const r = document.getElementById('main-root'), f = () => new Promise(requestAnimationFrame); r.style.visibility = 'hidden'; await f(); await f(); r.style.visibility = ''; await f(); });
           const shot = await page.screenshot({ type: 'jpeg', quality: 70, encoding: 'base64' });
@@ -154,7 +167,7 @@ try {
       const own = (l.match(/\[scene (\w+)\]/) || [])[1], byFile = (l.match(/scenes\/(\w+)\.js/) || [])[1];
       if (own === id || byFile === id) add('error', '스크립트 오류', l.slice(0, 260));
     }
-    issues.forEach(x => delete x.key);
+    issues.forEach(x => { delete x.key; delete x.keep; });
     const ne = issues.filter(i => i.level === 'error').length, nw = issues.length - ne;
     console.log(`${id} ${report.scenes[id].mode || '?'} · 움직임 ${report.scenes[id].move ?? '-'}% · 멈춤 ${report.scenes[id].quiet ?? '-'}%  ${ne ? `✕ ${ne}` : '✓'}${nw ? ` · 주의 ${nw}` : ''}`);
   }

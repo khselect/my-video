@@ -745,7 +745,42 @@ async function bundleVault() {
   await act("vault_bundle", { page: vaultPick, related, with_boost: $("vboost")?.checked || false });
 }
 
+let shortPick = null;   // 1단계에서 고르는 중인 종류 (저장 전)
+function shortCard() {
+  const sh = view.state.short, on = view.short?.on, list = view.short?.lectures || [];
+  const kind = shortPick ?? (on ? sh.kind : "off");
+  const locked = !on && !!view.scenes;   // 만들어 둔 강의의 대본을 쇼츠가 덮어쓰지 않게
+  const opt = (v, name, text) => `<label style="display:block;margin:6px 0;cursor:pointer"><input type="radio" name="shortKind" value="${v}" ${kind === v ? "checked" : ""} ${locked && v !== "off" ? "disabled" : ""} style="width:auto"
+    onchange="shortPick=this.value;render()"> <b>${name}</b> <span class="muted">— ${text}</span></label>`;
+  const promo = `<label for="shortLecture">홍보할 강의</label><select id="shortLecture">${list.map((x) => `<option value="${esc(x.slug)}" ${sh?.lecture === x.slug ? "selected" : ""}>${esc(x.slug)}${x.slug === x.title ? "" : " · " + esc(x.title)}${x.published ? " · 게시됨" : ""}${x.script ? "" : " · 대본 승인 전"}</option>`).join("")}</select>
+    <label for="shortMemo">강조할 내용 메모 (선택)</label><textarea id="shortMemo" rows="2" placeholder="예: 폐쇄망이면 안전하다는 오해를 짚어 줘">${esc(sh?.memo || "")}</textarea>`;
+  const simple = `<label for="shortTopic">주제 한 줄</label><input id="shortTopic" value="${esc(sh?.topic || "")}" placeholder="예: 예방정비를 자주 하면 고장이 줄어들까?">
+    <label for="shortMemo">메모 (선택 · 여기 적은 사실도 근거로 씁니다)</label><textarea id="shortMemo" rows="3" placeholder="넣고 싶은 내용이나 알고 있는 사실">${esc(sh?.memo || "")}</textarea>
+    <label for="shortTerms">찾을 낱말 (선택 · 쉼표로 구분, 비우면 주제에서 자동으로 고름)</label><input id="shortTerms" value="${esc(sh?.terms || "")}" placeholder="예: 예방정비, 정비 주기, 욕조 곡선">`;
+  const f = sh?.found;
+  const found = on && f && kind === sh.kind ? `<div class="${f.count ? "okbox" : "warnbox"}"><b>근거 ${f.count}개를 모았습니다</b>${f.lectures?.length ? ` · ${f.lectures.map(esc).join(" · ")}` : ""}
+    ${f.terms?.length ? `<br><span class="muted">찾은 낱말: ${f.terms.map(esc).join(", ")}</span>` : ""}
+    ${f.count ? "" : "<br>승인된 강의에서 근거를 찾지 못했습니다. 찾을 낱말을 바꾸거나 메모에 사실을 적으세요."}</div>` : "";
+  return `<div class="card"><h3 style="margin-top:0">무엇을 만드나요?</h3>
+    ${opt("off", "강의 영상", "가로 1920×1080. 지금까지와 같습니다.")}
+    ${opt("promo", "홍보 쇼츠", "세로, 최대 2분. 만들어 둔 강의의 승인된 원문·대본을 가져옵니다.")}
+    ${opt("simple", "심플 쇼츠", "세로, 최대 2분. 주제 한 줄이나 메모로 승인된 강의에서 근거를 찾습니다.")}
+    ${locked ? `<p class="muted">이미 대본이 있는 강의라 쇼츠로 바꿀 수 없습니다. 이 강의를 알리는 쇼츠는 새 프로젝트를 만들고 '홍보 쇼츠'를 고르세요.</p>` : kind === "promo" ? promo : kind === "simple" ? simple : ""}
+    ${kind === "off" && !on ? "" : `<div class="row" style="margin-top:8px"><button class="primary" onclick="setShort('${kind}')">${kind === "off" ? "강의 영상으로 되돌리기" : on ? "근거 다시 모으기" : "근거 모으기"}</button>
+      <span class="muted">${kind === "off" ? "먼저 올려 둔 원문이 있으면 되살립니다." : "모델을 부르지 않아 바로 끝납니다. 2단계부터 다시 승인합니다."}</span></div>`}${found}</div>`;
+}
+async function setShort(kind) {
+  const v = (id) => $(id)?.value.trim() || "";
+  await api(`/api/lectures/${encodeURIComponent(cur)}/set_short`, { kind, lecture: v("shortLecture"), topic: v("shortTopic"), memo: v("shortMemo"), terms: v("shortTerms") });
+  shortPick = null; await refresh(); toast(kind === "off" ? "강의 영상으로 되돌렸습니다" : "근거를 모았습니다 — 아래에서 확인하세요");
+}
 function pSource() {
+  if (view.short?.on) return `${shortCard()}<div class="card"><h3 style="margin-top:0">근거 묶음 확인</h3>
+    <p class="muted">대본의 사실과 숫자는 여기 있는 것만 씁니다. 주제와 맞는지, 빠진 내용이 없는지 확인하세요.</p>
+    <pre>${esc(view.source_preview)}</pre>${gate("source")}</div>`;
+  return shortCard() + lectureSource();
+}
+function lectureSource() {
   const curName = (view.state.source || "").split("/").pop();
   const extracting = !!sourceUploadName || view.running?.kind === "extract";
   const sourceReady = !!view.source_preview && !extracting;
@@ -795,7 +830,26 @@ async function uploadSource(file) {
 }
 
 /* 2 brief */
+const SHORT_BRIEF = ["one_idea", "hook", "audience", "target_seconds", "scene_count", "points", "conclusion", "emphasis"];
+function pShortBrief() {
+  const b = view.state.brief || {}, q = view.brief_quality || {issues: [], suggestions: []};
+  const f = (k, label, ph, rows = 2) => `<label for="b_${k}">${label}</label><textarea id="b_${k}" rows="${rows}" placeholder="${ph}">${esc(b[k] || "")}</textarea>`;
+  return `<div class="card"><h3 style="margin-top:0">쇼츠 기획</h3>
+    <div class="row"><button class="primary" onclick="act('draft_brief',{})">근거에서 기획 초안 만들기</button><button onclick="refresh()">새로고침</button></div>
+    <p class="muted">길이는 말할 내용 한 줄에 약 15초로 잡습니다(30초~2분). 할 말이 적으면 짧게 둡니다.</p>
+    <label for="b_title">제목</label><input id="b_title" value="${esc(view.state.title)}">
+    ${f("one_idea", "핵심 한 문장", "예: MTBF는 수명이 아니라 고장 간격의 평균이다")}
+    ${f("hook", "첫 질문 (첫 3초)", "예: MTBF 시간 동안은 고장이 안 날까요?")}
+    ${f("points", "말할 내용 (한 줄에 하나, 끝에 근거 번호)", "예: 평균이라 먼저 고장 날 수도 있다 (E03, E12)", 5)}
+    <div class="grid2"><div><label for="b_target_seconds">목표 길이(초, 최대 120)</label><input id="b_target_seconds" value="${esc(b.target_seconds || "")}"></div>
+      <div><label for="b_scene_count">장면 수</label><input id="b_scene_count" value="${esc(b.scene_count || "")}"></div></div>
+    ${f("conclusion", "마지막에 남길 문장", "예: 수명이 아니라 고장 간격의 평균입니다")}
+    <div class="grid2"><div>${f("audience", "보는 사람", "예: 철도 유지관리 실무자")}</div><div>${f("emphasis", "빼거나 조심할 것", "예: 가상 데이터라고 밝히기")}</div></div>
+    <div class="${q.ok ? "okbox" : "warnbox"}" style="margin-top:10px"><b>기획 점검</b>${q.issues.length || q.suggestions.length ? `<ul>${[...q.issues, ...q.suggestions].map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "<p>필수 항목과 근거 번호가 모두 채워졌습니다.</p>"}</div>
+    <div class="row" style="margin-top:10px"><button class="primary" onclick="saveBrief()">저장</button></div>${gate("brief")}</div>`;
+}
 function pBrief() {
+  if (view.short?.on) return pShortBrief();
   const b = view.state.brief || {};
   const f = (k, label, ph, rows = 2) => `<label>${label}</label><textarea id="b_${k}" rows="${rows}" placeholder="${ph}">${esc(b[k] || "")}</textarea>`;
   const q = view.brief_quality || {issues: [], suggestions: []};
@@ -821,31 +875,39 @@ function pBrief() {
 }
 async function saveBrief() {
   const body = { title: $("b_title").value };
-  for (const k of ["one_idea", "audience", "emphasis", "target_seconds", "objectives", "prerequisites", "scope_in", "scope_out", "key_terms", "examples", "misconceptions", "conclusion"]) body[k] = $("b_" + k).value;
+  if (view.short?.on) for (const k of SHORT_BRIEF) body[k] = $("b_" + k).value;
+  else for (const k of ["one_idea", "audience", "emphasis", "target_seconds", "objectives", "prerequisites", "scope_in", "scope_out", "key_terms", "examples", "misconceptions", "conclusion"]) body[k] = $("b_" + k).value;
   await act("save_brief", body); toast("저장됨");
 }
 
 /* 3 script */
+function shortSceneCheck(id) {
+  const rows = view.script_quality?.short?.scenes?.[id] || [];
+  return rows.length ? `<div class="${rows.some((x) => x.fix) ? "warnbox" : "muted"}">${rows.map((x) => `${x.fix ? "⚠ " : ""}${esc(x.msg)}`).join("<br>")}</div>` : "";
+}
 function pScript() {
   const sc = view.scenes;
   const q = view.script_quality || {warnings: []};
-  const quality = `<div class="${q.ok ? "okbox" : "warnbox"}" style="margin-bottom:10px"><b>기획-대본 연결 점검</b>
+  const short = view.short?.on;
+  const quality = short ? `<div class="${q.ok ? "okbox" : "warnbox"}" style="margin-bottom:10px"><b>쇼츠 대본 점검</b>${q.scene_count ? ` · ${q.scene_count}장면 · 예상 ${Math.round(q.short?.seconds || 0)}초 (목표 ${Math.round(q.short?.target || 0)}초)` : ""}
+    ${q.warnings?.length ? `<ul>${q.warnings.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "<p>모든 숫자가 장면에 적힌 근거에 있고, 길이가 목표와 맞습니다. 문장의 뜻이 근거와 같은지는 '근거 보기'로 확인하세요.</p>"}</div>` : `<div class="${q.ok ? "okbox" : "warnbox"}" style="margin-bottom:10px"><b>기획-대본 연결 점검</b>
     ${q.scene_count ? `<span> · ${q.scene_count}장면</span>` : ""}
     ${q.warnings?.length ? `<ul>${q.warnings.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "<p>학습 목표·근거·화면 설명 연결이 확인됐습니다.</p>"}</div>`;
   const scenes = sc ? sc.scenes.map((s, i) => `<div class="scene ${s.id === reviewScene ? "review-target" : ""}" data-i="${i}" data-scene="${esc(s.id)}">
       <div class="row"><input class="s_id" value="${esc(s.id)}" style="width:80px">
         <select class="s_shape" style="width:200px">${SHAPES.map((x) => `<option ${x === s.shape ? "selected" : ""}>${x}</option>`).join("")}</select>
+        ${short ? `<select class="s_segment" aria-label="구간" style="width:90px">${[["질문", "질문"], ["비유", "비유"], ["정의", "설명"], ["정리", "정리"]].map(([v, n]) => `<option value="${v}" ${v === s.segment ? "selected" : ""}>${n}</option>`).join("")}</select>` : ""}
         <span style="flex:1"></span><button onclick="moveScene(${i},-1)">↑</button><button onclick="moveScene(${i},1)">↓</button><button onclick="delScene(${i})">삭제</button></div>
       <label>내레이션 <span class="count"></span></label><textarea class="s_narration" rows="2" oninput="updateCounts()">${esc(s.narration || s.text)}</textarea>
       <div class="grid2"><div><label>화면 문구 ( / 로 구분)</label><input class="s_on" value="${esc((s.on_screen || []).join(" / "))}"></div>
       <div><label>그림 설명</label><input class="s_visual" value="${esc(s.visual)}"></div></div>
       <div class="grid2"><div><label>말투 지시 (customvoice instruct, 선택)</label><input class="s_instruct" value="${esc(s.instruct)}"></div>
       <div><label>원문 위치</label><div class="row"><input class="s_ref" list="sourceRefs" value="${esc(s.source_ref)}">
-        <button type="button" onclick="showEvidence(this)">근거 보기</button></div></div></div></div>`).join("") : '<p class="muted">아직 대본이 없습니다.</p>';
+        <button type="button" onclick="showEvidence(this)">근거 보기</button></div></div></div>${short ? shortSceneCheck(s.id) : ""}</div>`).join("") : '<p class="muted">아직 대본이 없습니다.</p>';
   return `<div class="card"><h3 style="margin-top:0">대본</h3>
     <div class="row"><button class="primary" onclick="act('draft_script',{})">대본 초안 생성</button>
     <button onclick="copyPrompt('script')">프롬프트 복사 (Claude Code에 직접 붙여넣기)</button><button onclick="refresh()">새로고침</button></div>
-    <p class="muted">검토할 것: 모든 학습 목표의 장면 연결, 장면별 원문 위치·그림 설명, 장면당 40~55자, 원문에 없는 숫자 없음, 영어 이름은 한글 발음으로.</p>
+    <p class="muted">${short ? "검토할 것: 첫 장면의 질문, 문장의 뜻이 근거와 같은지, 화면에서 움직일 것. 근거 번호는 쉼표로 여러 개 적을 수 있습니다." : "검토할 것: 모든 학습 목표의 장면 연결, 장면별 원문 위치·그림 설명, 장면당 40~55자, 원문에 없는 숫자 없음, 영어 이름은 한글 발음으로."}</p>
     ${quality}
     <datalist id="sourceRefs">${(view.source_refs || []).map((r) => `<option value="${esc(r)}"></option>`).join("")}</datalist>
     <dialog id="evidence"><form method="dialog"><div class="row"><strong id="evidenceRef"></strong><button>닫기</button></div></form>
@@ -861,6 +923,7 @@ function readScenes() {
     const q = (c) => el.querySelector(c).value.trim();
     const s = { id: q(".s_id"), shape: q(".s_shape"), narration: q(".s_narration"), on_screen: q(".s_on").split("/").map((x) => x.trim()).filter(Boolean), visual: q(".s_visual"), source_ref: q(".s_ref") };
     if (q(".s_instruct")) s.instruct = q(".s_instruct");
+    if (el.querySelector(".s_segment")) s.segment = q(".s_segment");
     return s;
   });
   return { ...base, scenes };
@@ -868,7 +931,7 @@ function readScenes() {
 function updateCounts() {
   document.querySelectorAll("#scenes .scene").forEach((el) => {
     const n = el.querySelector(".s_narration").value.replace(/\s/g, "").length;
-    const c = el.querySelector(".count"); c.textContent = `${n}자 · 약 ${(n / 7.5).toFixed(1)}초`; c.classList.toggle("over", n > 60);
+    const c = el.querySelector(".count"); c.textContent = `${n}자 · 약 ${(n / (view.short?.on ? 5.5 : 7.5)).toFixed(1)}초`; c.classList.toggle("over", n > 60);
   });
 }
 async function showEvidence(button) {

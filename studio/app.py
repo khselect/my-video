@@ -45,6 +45,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import html_scene_capture
 from youtube_reference import video_url
 import music_catalog
+import shorts_source
 import vault_source
 from scene_timeline import scene_timeline
 
@@ -773,6 +774,9 @@ JSON만 {draft_path}에 쓰고 끝낸다."""
 
 
 def prompt_script(slug: str, st: dict) -> str:
+    if short_mode(st):
+        return shorts_source.prompt_script(st["short"], lecture_dir(slug) / "source" / "source.md", f"lectures/{slug}/scenes.json",
+                                           st.get("title", slug), shorts_source.normalize_brief(st.get("brief") or {})) + "\nscenes.json 파일만 쓰고 끝낸다."
     b = st.get("brief", {})
     plan = normalize_brief_payload(b)
     objectives = "\n".join(f"  - {x}" for x in brief_lines(plan.get("objectives"))) or "  - 원문에서 정하라"
@@ -1382,6 +1386,11 @@ def card_kit_note(v: dict, kit: Path, ids: list[str], i: int, n: int, memo_ready
         last += ("스냅샷을 찍어 글자 겹침·이름표 거리·DESIGN 줄·도형 수를 직접 검사하지 않는다 — 이 작업 뒤 Studio 가 장면 점검(tools/scene_check.mjs)을 돌려 "
                  "걸린 장면만 다시 맡긴다.")
     return head + ready + work + last
+
+
+def short_mode(st: dict) -> bool:
+    """1단계에서 쇼츠를 고른 프로젝트. 5단계에서 가로 카드로 바꾸면 꺼진다."""
+    return bool(st.get("short")) and is_short(lecture_style(st)[0])
 
 
 def is_short(style: dict) -> bool:
@@ -3147,8 +3156,22 @@ def source_audit_data(slug: str) -> dict:
     }
 
 
+def short_pack_text(slug: str) -> str:
+    p = lecture_dir(slug) / "source" / "source.md"
+    return p.read_text(encoding="utf-8") if p.is_file() else ""
+
+
+def short_target(st: dict) -> float:
+    try:
+        return float((st.get("brief") or {}).get("target_seconds") or 0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
 def brief_quality(slug: str, st: dict) -> dict:
     """Review the learning design without blocking older projects."""
+    if short_mode(st):
+        return shorts_source.check_brief(shorts_source.normalize_brief(st.get("brief") or {}), short_pack_text(slug))
     b = st.get("brief") or {}
     issues, suggestions = [], []
     if len(str(b.get("one_idea") or "").strip()) < 10:
@@ -3180,6 +3203,11 @@ def script_quality(slug: str, st: dict) -> dict:
     """Check traceability from the approved planning fields to scenes."""
     script = read_json(lecture_dir(slug) / "scenes.json", {}) or {}
     scenes = script.get("scenes") or []
+    if short_mode(st):
+        rep = shorts_source.check_script(scenes, short_pack_text(slug), short_target(st))
+        warn = [x["msg"] for x in rep["issues"]] + [f"{sid}: {x['msg']}" for sid, r in rep["scenes"].items() for x in r if x["fix"]]
+        return {"ok": bool(scenes) and not warn, "scene_count": len(scenes), "missing_refs": [], "empty_visuals": [], "uncovered_objectives": [],
+                "warnings": warn if scenes else ["아직 대본 장면이 없습니다 — 기획을 승인하면 초안을 만듭니다."], "short": rep}
     warnings = []
     if not scenes:
         warnings.append("아직 대본 장면이 없습니다 — 기획을 저장한 뒤 초안을 생성하세요.")
@@ -3231,6 +3259,8 @@ def lecture_view(slug: str) -> dict:
     return {
         "series": series_guide(st.get("series_guide")), "series_library": load_series_library(), "usage": read_usage(slug), "scene_check": scene_check_view(slug, style), "scene_logs": [{k: v for k, v in g.items() if k != "usage"} for g in scene_logs(slug)],
         "state": st, "stages": STAGES, "publish_checks": PUBLISH_CHECKS,
+        "short": {"on": short_mode(st), "lectures": [{k: x[k] for k in ("slug", "title", "source", "script", "published")}
+                                                     for x in shorts_source.lectures(LECTURES, slug)]},
         "sources": sorted(p.name for p in SOURCES.glob("*") if p.is_file() and not p.name.startswith(".")),
         "source_preview": src.read_text(encoding="utf-8")[:6000] if src.exists() else "",
         "source_refs": list(dict.fromkeys(s["ref"] for s in source_sections(src))),
@@ -3634,7 +3664,10 @@ def do_action(slug: str, action: str, body: dict) -> dict:
 
     if action == "source_section":
         requested = str(body.get("ref", "")).strip()
-        matches = [s for s in source_sections(d / "source" / "source.md") if s["ref"] == requested]
+        wanted = shorts_source.refs_of(requested) if short_mode(st) else [requested]   # 쇼츠는 한 장면에 근거가 여럿(E03, E12)
+        matches = [s for s in source_sections(d / "source" / "source.md") if s["ref"] in wanted]
+        if len(wanted) > 1:
+            matches = [{**s, "text": f"[{s['ref']}]\n{s['text']}"} for s in matches]
         if not matches:
             raise ValueError("일치하는 원문 위치가 없습니다. 목록에서 페이지나 제목을 선택하세요.")
         return {"ref": requested, "text": "\n\n".join(s["text"] for s in matches)}
@@ -3745,6 +3778,59 @@ def do_action(slug: str, action: str, body: dict) -> dict:
         save_state(slug, st)
         return {"job": run_job(slug, "extract", [py, str(TOOLS / "extract_source.py"), str(dst), str(d)], ROOT)}
 
+    if action in ("draft_brief", "draft_script") and short_mode(st) and not shorts_source.sections(short_pack_text(slug)):
+        raise ValueError("근거가 없습니다 — 1단계에서 찾을 낱말을 바꾸거나 메모에 사실을 적고 근거를 다시 모으세요")
+
+    if action == "set_short":   # 1단계: 강의 ↔ 홍보 쇼츠 ↔ 심플 쇼츠. 근거 묶음은 모델 없이 만든다
+        kind, src = body.get("kind"), d / "source" / "source.md"
+        keep = d / "source" / "source-before-short.md"
+        if any(j["slug"] == slug and j["status"] == "running" for j in JOBS.values()):
+            raise ValueError("진행 중인 작업이 끝난 뒤 바꾸세요")
+        if kind == "off":
+            if st.pop("short", None) is None:
+                return {"ok": True}
+            st["visual_style"] = {"id": new_lecture_style(), "options": {}}
+            if keep.is_file():
+                keep.replace(src)
+            st["source"] = st.pop("source_before_short", None)
+            mark_changed(st, "source")
+            save_state(slug, st)
+            return {"ok": True}
+        if not st.get("short") and (d / "scenes.json").is_file():   # 만들어 둔 강의의 대본을 덮어쓰지 않게
+            raise ValueError("이미 대본이 있는 강의입니다 — 쇼츠는 새 프로젝트를 만들어 고르세요")
+        text = lambda k, n: str(body.get(k) or "").strip()[:n]   # noqa: E731
+        short = {"kind": kind, "memo": text("memo", 4000), "made_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+        if kind == "promo":
+            md, info = shorts_source.promo_pack(LECTURES, text("lecture", 200))
+            short.update(lecture=text("lecture", 200), lecture_title=info["lectures"][0])
+            label = f"홍보 쇼츠 근거 · {info['lectures'][0]}"
+        elif kind == "simple":
+            short.update(topic=text("topic", 200), terms=text("terms", 400))
+            if not short["topic"] and not short["memo"]:
+                raise ValueError("주제 한 줄이나 메모를 적으세요")
+            words = [w for w in re.split(r"[,\n]+\s*", short["terms"]) if w.strip()]
+            md, info = shorts_source.simple_pack(LECTURES, short["topic"], short["memo"], [w.strip() for w in words] or None, slug)
+            label = f"심플 쇼츠 근거 · {short['topic'] or short['memo'][:30]}"
+        else:
+            raise ValueError("홍보 쇼츠나 심플 쇼츠를 고르세요")
+        short["found"] = info
+        if not is_short(lecture_style(st)[0]):
+            card = next((s["id"] for s in load_styles().values() if is_short(s) and s.get("installed") and not s.get("error")), None)
+            if not card:
+                raise ValueError("이 PC에 세로 쇼츠 카드가 없습니다")
+            st["visual_style"] = {"id": card, "options": {}}
+        src.parent.mkdir(parents=True, exist_ok=True)
+        if not st.get("short"):   # 먼저 올려 둔 원문은 보관했다가 강의로 되돌릴 때 다시 쓴다
+            st["source_before_short"] = st.get("source")
+            if src.is_file():
+                src.replace(keep)
+        src.write_text(md, encoding="utf-8")
+        st["short"], st["source"] = short, label
+        mark_changed(st, "source")
+        save_state(slug, st)
+        write_json(d / "build" / "source_audit.json", source_audit_data(slug))
+        return {"ok": True, "found": info}
+
     if action == "source_audit":
         audit = source_audit_data(slug)
         write_json(d / "build" / "source_audit.json", audit)
@@ -3755,6 +3841,25 @@ def do_action(slug: str, action: str, body: dict) -> dict:
         write_json(d / "build" / "source_audit.json", audit)
         draft = d / "build" / f"brief-draft-{uuid.uuid4().hex}.json"
         draft.parent.mkdir(parents=True, exist_ok=True)
+
+        if short_mode(st):
+            def keep_short_brief():
+                raw = read_json(draft, {}) or {}
+                brief = shorts_source.normalize_brief(raw)
+                pts = shorts_source.points_of(brief)
+                if not brief["one_idea"] or not brief["hook"] or not pts:
+                    raise ValueError("기획 초안의 핵심 한 문장·첫 질문·말할 내용을 확인하세요")
+                sec, n = shorts_source.plan_length(len(pts))
+                brief.update(target_seconds=str(sec), scene_count=str(n))
+                current = load_state(slug)
+                current["brief"] = brief
+                if str(raw.get("title") or "").strip() and current.get("title") in ("", slug, None):
+                    current["title"] = str(raw["title"]).strip()
+                mark_changed(current, "brief")
+                save_state(slug, current)
+            ask = shorts_source.prompt_brief(st["short"], d / "source" / "source.md", draft, st.get("title", slug),
+                                             shorts_source.normalize_brief(st.get("brief") or {}))
+            return {"job": run_job(slug, "claude-plan", generation_cmd(cfg, ask, bash=[], add_dirs=[d]), ROOT, after=keep_short_brief)}
 
         def validate_brief():
             raw = read_json(draft, {}) or {}
@@ -3774,7 +3879,7 @@ def do_action(slug: str, action: str, body: dict) -> dict:
         return {"job": run_job(slug, "claude-plan", cmd, ROOT, after=validate_brief)}
 
     if action == "save_brief":
-        st["brief"] = normalize_brief_payload(body)   # speaker: 4단계·이 PC 설정
+        st["brief"] = shorts_source.normalize_brief(body) if short_mode(st) else normalize_brief_payload(body)   # speaker: 4단계·이 PC 설정
         st["title"] = body.get("title") or st.get("title", slug)
         mark_changed(st, "brief")
         save_state(slug, st)
@@ -3797,10 +3902,20 @@ def do_action(slug: str, action: str, body: dict) -> dict:
                 ids.add(sid)
                 if not isinstance(scene.get("on_screen"), list) or not isinstance(scene.get("narration", scene.get("text")), str):
                     raise ValueError(f"{sid}의 내레이션과 화면 문구를 확인하세요")
-            draft.replace(d / "scenes.json")
+            if short_mode(st):
+                shutil.copyfile(draft, d / "scenes.json")   # 다듬기 단계가 같은 초안을 이어서 고친다
+            else:
+                draft.replace(d / "scenes.json")
             current = load_state(slug)
             mark_changed(current, "script")
             save_state(slug, current)
+        if short_mode(st):   # 쓰기 → 숫자·근거·길이 검사 → 걸린 곳만 한 번 다듬기
+            def polish():
+                rep = shorts_source.check_script((read_json(draft, {}) or {}).get("scenes") or [], short_pack_text(slug), short_target(st))
+                return generation_cmd(cfg, shorts_source.prompt_polish(draft, d / "source" / "source.md", rep)) if rep["fixable"] else ["true"]
+            return {"job": run_job(slug, "claude-script", [], ROOT, steps=[
+                {"label": "쇼츠 대본 쓰기", "cmd": generation_cmd(cfg, prompt), "after": validate_script},
+                {"label": "숫자·근거·길이 다듬기", "cmd": polish, "after": lambda: (validate_script(), draft.unlink(missing_ok=True))}])}
         return {"job": run_job(slug, "claude-script", generation_cmd(cfg, prompt), ROOT, after=validate_script)}
 
     if action == "save_scenes":
