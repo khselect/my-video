@@ -868,6 +868,11 @@ function pBrief() {
     ${f("scope_out", "제외할 범위", "예: 복잡한 수식 유도, 다른 산업 사례", 3)}
     <div class="grid2"><div>${f("key_terms", "핵심 용어·설명 순서 (한 줄에 하나)", "예: MTBF — 고장 사이 평균 시간", 4)}</div><div>${f("examples", "사례·데이터와 사용 목적 (한 줄에 하나)", "예: 101편성 기록 — 지표 계산 예시", 4)}</div></div>
     ${f("misconceptions", "예상 오해와 바로잡는 방법", "예: MTBF가 길면 모든 부품이 안전하다고 오해하지 않기", 3)}
+    <fieldset style="margin-top:10px"><legend>도입 장치 — 자이가르닉 효과</legend>
+      <p class="muted" style="margin-top:0">초반에 답하지 않은 질문을 열고, 영상 후반의 하이라이트에서 닫습니다. '기획 초안 만들기'가 원문에서 채우고, 3단계 대본이 처음 1~3장면을 '도입', 답이 나오는 장면을 '하이라이트'로 표시합니다.</p>
+      <div class="grid2"><div>${f("hook_question", "도입 질문 (답은 넣지 않음)", "예: 사망 1명인데, 왜 등급은 가장 낮은 Low일까?", 2)}</div><div>${f("hook_highlight", "하이라이트 — 답이 드러나는 순간 (영상 후반)", "예: 하드 제약이 20.85점을 60점 High로 올리는 장면 (4장)", 2)}</div></div>
+      <div class="grid2"><div>${f("hook_message", "도입에서 예고할 이번 영상의 메시지", "예: 끝에서 이 숫자가 어떻게 바뀌는지 확인합니다", 2)}</div><div>${f("hook_reveal", "답을 드러내는 낱말·숫자 (쉼표로 · 도입에서 금지)", "예: 60점, High, 하드 제약", 2)}</div></div>
+    </fieldset>
     ${f("emphasis", "강조할 관점 / 빼고 싶은 내용", "예: 자주 하는 오해를 짚기 / 수식 유도는 생략", 3)}
     ${quality}
     <p class="muted">화자는 4단계 나레이션에서 정합니다 (기본 화자 = 왼쪽 '이 PC 설정').</p>
@@ -876,7 +881,7 @@ function pBrief() {
 async function saveBrief() {
   const body = { title: $("b_title").value };
   if (view.short?.on) for (const k of SHORT_BRIEF) body[k] = $("b_" + k).value;
-  else for (const k of ["one_idea", "audience", "emphasis", "target_seconds", "objectives", "prerequisites", "scope_in", "scope_out", "key_terms", "examples", "misconceptions", "conclusion"]) body[k] = $("b_" + k).value;
+  else for (const k of ["one_idea", "audience", "emphasis", "target_seconds", "objectives", "prerequisites", "scope_in", "scope_out", "key_terms", "examples", "misconceptions", "conclusion", "hook_question", "hook_highlight", "hook_message", "hook_reveal"]) body[k] = $("b_" + k).value;
   await act("save_brief", body); toast("저장됨");
 }
 
@@ -892,10 +897,11 @@ function pScript() {
   const quality = short ? `<div class="${q.ok ? "okbox" : "warnbox"}" style="margin-bottom:10px"><b>쇼츠 대본 점검</b>${q.scene_count ? ` · ${q.scene_count}장면 · 예상 ${Math.round(q.short?.seconds || 0)}초 (목표 ${Math.round(q.short?.target || 0)}초)` : ""}
     ${q.warnings?.length ? `<ul>${q.warnings.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "<p>모든 숫자가 장면에 적힌 근거에 있고, 길이가 목표와 맞습니다. 문장의 뜻이 근거와 같은지는 '근거 보기'로 확인하세요.</p>"}</div>` : `<div class="${q.ok ? "okbox" : "warnbox"}" style="margin-bottom:10px"><b>기획-대본 연결 점검</b>
     ${q.scene_count ? `<span> · ${q.scene_count}장면</span>` : ""}
-    ${q.warnings?.length ? `<ul>${q.warnings.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "<p>학습 목표·근거·화면 설명 연결이 확인됐습니다.</p>"}</div>`;
+    ${q.warnings?.length ? `<ul>${q.warnings.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "<p>학습 목표·근거·화면 설명 연결이 확인됐습니다.</p>"}${q.hook?.on ? `<p class="muted">도입 장치: 도입 ${esc((q.hook.hook || []).join(", ") || "없음")} (약 ${q.hook.seconds}초) → 하이라이트 ${esc((q.hook.highlight || []).join(", ") || "없음")}</p>` : ""}</div>`;
   const scenes = sc ? sc.scenes.map((s, i) => `<div class="scene ${s.id === reviewScene ? "review-target" : ""}" data-i="${i}" data-scene="${esc(s.id)}">
       <div class="row"><input class="s_id" value="${esc(s.id)}" style="width:80px">
         <select class="s_shape" style="width:200px">${SHAPES.map((x) => `<option ${x === s.shape ? "selected" : ""}>${x}</option>`).join("")}</select>
+        ${short ? "" : `<select class="s_role" aria-label="역할" title="도입 = 답하지 않은 질문으로 여는 장면 · 하이라이트 = 그 답이 드러나는 장면" style="width:120px">${[["", "역할 없음"], ["hook", "도입"], ["highlight", "하이라이트"]].map(([v, n]) => `<option value="${v}" ${v === (s.role || "") ? "selected" : ""}>${n}</option>`).join("")}</select>`}
         ${short ? `<select class="s_segment" aria-label="구간" style="width:90px">${[["질문", "질문"], ["비유", "비유"], ["정의", "설명"], ["정리", "정리"]].map(([v, n]) => `<option value="${v}" ${v === s.segment ? "selected" : ""}>${n}</option>`).join("")}</select>` : ""}
         <span style="flex:1"></span><button onclick="moveScene(${i},-1)">↑</button><button onclick="moveScene(${i},1)">↓</button><button onclick="delScene(${i})">삭제</button></div>
       <label>내레이션 <span class="count"></span></label><textarea class="s_narration" rows="2" oninput="updateCounts()">${esc(s.narration || s.text)}</textarea>
@@ -924,6 +930,7 @@ function readScenes() {
     const s = { id: q(".s_id"), shape: q(".s_shape"), narration: q(".s_narration"), on_screen: q(".s_on").split("/").map((x) => x.trim()).filter(Boolean), visual: q(".s_visual"), source_ref: q(".s_ref") };
     if (q(".s_instruct")) s.instruct = q(".s_instruct");
     if (el.querySelector(".s_segment")) s.segment = q(".s_segment");
+    if (el.querySelector(".s_role") && q(".s_role")) s.role = q(".s_role");
     return s;
   });
   return { ...base, scenes };

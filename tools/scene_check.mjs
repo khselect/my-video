@@ -6,6 +6,7 @@
 // 장면 파일 하나씩 브라우저(puppeteer-core + Chrome)로 열어 장면 길이의 15·50·85% 시점을 재고, 결과를 JSON·Markdown 으로 쓴다.
 //   error : 스크립트 오류 · 글자 상자 겹침 · 화면 밖 글자 · DESIGN 줄 없음 · 직접 그린 <polygon> · 빈 타일 반복(rev.3.1)
 //           · 떠 있는 선 (곧은 막대 모양 선의 양 끝이 글자·도형·상자·다른 선 어디에도 40px 안으로 닿지 않고, 보이는 동안 내내 그렇다 — 뜻 없는 막대)
+//           · 다른 장면 간섭 (장면 스크립트가 문서 전체에서 찾은 이름이 다른 장면의 요소와도 맞음 — 장면 하나만 열면 멀쩡하고 이어 붙인 영상에서만 깨진다)
 //   warn  : 22px 미만 글자 · 이름표가 도형에서 40px 넘게 떨어짐 · 이름표 없는 블록 · 장면 파일에 FX·대본·단어 시각 복사
 //   summary.ratio : 방식 비율. --want-3d 30,60 이면 3D 가 그 범위를 벗어날 때 summary.ratio_warn
 // error 가 있는 장면만 Studio 가 제작 도구에 '고치기'로 다시 맡긴다.
@@ -45,7 +46,14 @@ window.__load = async id => {
   const scripts = [...frag.querySelectorAll('script')]; scripts.forEach(s => s.remove());
   document.getElementById('host').appendChild(frag);
   await document.fonts.ready;
+  // 스크립트가 도는 동안 문서 전체 검색(GSAP 에 문자열로 준 대상 포함)을 적어 둔다 → 다른 장면 간섭 판정
+  const seen = window.__global = new Set();
+  const all = document.querySelectorAll.bind(document), one = document.querySelector.bind(document), byId = document.getElementById.bind(document);
+  document.querySelectorAll = q => { seen.add(String(q)); return all(q); };
+  document.querySelector = q => { seen.add(String(q)); return one(q); };
+  document.getElementById = q => { seen.add('#' + CSS.escape(q)); return byId(q); };
   for (const s of scripts) { const n = document.createElement('script'); n.textContent = s.textContent; document.body.appendChild(n); }
+  delete document.querySelectorAll; delete document.querySelector; delete document.getElementById;
   return !!(window.__timelines && window.__timelines[id]);
 };
 </script></body></html>`;
@@ -187,6 +195,7 @@ const local = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toIS
 const report = { created: local, film, scenes: {}, summary: {} };
 try {
   const page = await browser.newPage();
+  const globals = {}, dom = {};   // 장면 → 문서 전체에서 찾은 이름, 장면 → 화면 HTML (다른 장면 간섭 판정용)
   await page.setViewport({ width: 1920, height: 1080 });
   for (const id of ids) {
     const src = readFileSync(path.join(compDir, id + '.html'), 'utf8');
@@ -205,6 +214,8 @@ try {
     let ok = false;
     try { ok = await page.evaluate(id => window.__load(id), id); } catch (e) { errors.push(String(e.message || e)); }
     if (ok) {
+      globals[id] = await page.evaluate(() => [...window.__global]);
+      dom[id] = await page.evaluate(() => document.getElementById('host').innerHTML);
       const dur = await page.evaluate(id => window.__timelines[id].duration(), id);
       const scene = Number((src.match(/duration:\s*([\d.]+)/) || [])[1]) || dur;
       const lineSeen = new Map();   // 선 → 보인 시점마다 떠 있었나 (보이는 동안 늘 떠 있어야 오류: 이름이 나중에 붙는 가지선은 통과)
@@ -220,6 +231,22 @@ try {
     } else if (!errors.length) errors.push('장면 타임라인이 등록되지 않음 (window.__timelines)');
     for (const e of [...new Set(errors)].slice(0, 3)) issues.push({ level: 'error', kind: '스크립트 오류', msg: e.slice(0, 240) });
     report.scenes[id] = { mode: mode || null, issues };
+  }
+  // 다른 장면 간섭: 이어 붙인 영상에서는 모든 장면이 한 문서에 있다. 점검 대상이 아니거나 열리지 않은 장면은 파일의 HTML 로 견준다
+  for (const f of readdirSync(compDir)) { const id = f.slice(0, -5); if (/^s\d+\.html$/.test(f) && !dom[id]) dom[id] = readFileSync(path.join(compDir, f), 'utf8'); }
+  const clash = await page.evaluate((globals, dom) => {
+    const docs = Object.entries(dom).map(([id, html]) => { const d = new DOMParser().parseFromString(html, 'text/html'), t = d.querySelector('template'); return [id, t ? t.content : d]; });
+    const out = [];
+    for (const [id, sels] of Object.entries(globals)) for (const q of sels) {
+      const hit = docs.filter(([o, d]) => { try { return o !== id && d.querySelector(q); } catch (e) { return false; } }).map(([o]) => o);
+      if (hit.length) out.push({ id, q, hit });
+    }
+    return out;
+  }, globals, dom);
+  for (const { id, q, hit } of clash) report.scenes[id].issues.push({ level: 'error', kind: '다른 장면 간섭',
+    msg: `${q} 를 문서 전체에서 찾아 ${hit.slice(0, 6).join(', ')}${hit.length > 6 ? ` 등 ${hit.length}장면` : ''} 의 요소와도 맞음 — 이어 붙이면 그 장면이 움직이거나 깨진다. 이 장면(${id})에서 #${id}-stage 를 앞에 붙이거나 K.stage.querySelector 로 찾은 요소를 쓴다. 맞은 장면은 고치지 않는다` });
+  for (const id of ids) {
+    const { mode, issues } = report.scenes[id];
     const ne = issues.filter(i => i.level === 'error').length, nw = issues.length - ne;
     console.log(`${id} ${mode || '?'}  ${ne ? `✕ ${ne}` : '✓'}${nw ? ` · 주의 ${nw}` : ''}`);
   }

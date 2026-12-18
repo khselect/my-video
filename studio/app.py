@@ -72,7 +72,10 @@ STAGES = ["source", "brief", "script", "narration", "visuals", "render", "publis
 BRIEF_KEYS = (
     "one_idea", "audience", "emphasis", "target_seconds", "objectives", "prerequisites",
     "scope_in", "scope_out", "key_terms", "examples", "misconceptions", "conclusion",
+    "hook_question", "hook_highlight", "hook_message", "hook_reveal",
 )
+HOOK_CPS = 6.5        # 나레이션 글자(공백 제외)/초 — 도입 길이 어림 (LLM 에이전트 편 s01: 42자 6.6초)
+HOOK_MAX_SEC = 15     # 도입 장면은 처음 이 시간 안에
 BRIEF_LINE_KEYS = {"objectives", "key_terms", "examples", "misconceptions"}
 PUBLISH_CHECKS = [
     "AI 합성 음성/영상 표시를 업로드 화면에서 체크했다",
@@ -751,7 +754,7 @@ def prompt_brief(slug: str, st: dict, draft_path: Path) -> str:
 - 현재 프로젝트 기획: {json.dumps(current, ensure_ascii=False)}
 
 현재 기획을 무시하지 말고 더 정확하게 보강한다. 원문에 없는 사실·숫자·사례·출처는 만들지 않는다.
-다음 흐름으로 설계한다: 시청 이유(도입) → 선수 개념·용어 → 핵심 근거와 사례 → 실제 적용·판단 → 기억할 결론.
+다음 흐름으로 설계한다: 시청 이유(도입 — 답하지 않은 질문) → 선수 개념·용어 → 핵심 근거와 사례 → 하이라이트(질문의 답) → 실제 적용·판단 → 기억할 결론.
 
 JSON 필드:
 - title: 원문에 근거한 짧은 제목
@@ -767,6 +770,11 @@ JSON 필드:
 - examples: 원문에 있는 사례·데이터와 사용 목적 문자열 배열
 - misconceptions: 시청자가 오해할 수 있는 지점과 바로잡는 방법 문자열 배열
 - conclusion: 마지막에 읽을 한 문장
+- 도입 장치 (자이가르닉 효과 — 사람은 끝나지 않은 일을 더 오래 기억한다. 초반에 답하지 않은 질문을 열고, 영상 후반의 하이라이트에서 닫는다):
+  - hook_question: 첫 장면에서 던질 열린 질문 하나. 원문에서 가장 의외인 대비·결과(직관과 어긋나는 숫자, 풀리지 않은 문제)에서 고른다. 답은 담지 않는다.
+  - hook_highlight: 그 질문의 답이 드러나는 순간 — 원문의 어느 절·어느 숫자·어떤 변화인지 근거와 함께. 영상 뒤쪽 절반에 올 내용이어야 한다.
+  - hook_message: 도입에서 예고할 이번 영상의 메시지 한 줄. 답을 말하지 않고 '끝까지 보면 무엇을 알게 되는지'를 약속한다.
+  - hook_reveal: 답을 드러내는 낱말·숫자를 쉼표로. 도입 장면에는 쓰지 않는다(대본 점검이 찾는다).
 
 목표·용어·사례에는 가능하면 원문 제목이나 페이지를 괄호로 덧붙인다. 근거를 찾지 못하면 "[확인 필요]"라고 표시한다.
 현재 기획:
@@ -804,7 +812,7 @@ lectures/{slug}/source/source.md 를 끝까지 읽고, 장면 대본 lectures/{s
 - 사례·데이터: {plan.get('examples') or '원문에서 확인'}
 - 예상 오해: {plan.get('misconceptions') or '없음'}
 - 마지막 결론: {plan.get('conclusion') or '핵심 아이디어를 한 문장으로 정리'}
-- 원문 1차 진단: 절 {audit.get('sections', 0)}개, 숫자·단위 후보 {len(audit.get('numbers') or [])}개. 숫자·사실이 들어간 모든 장면에는 실제 원문 제목 또는 PDF 페이지를 source_ref로 남긴다.
+{hook_rules(plan)}- 원문 1차 진단: 절 {audit.get('sections', 0)}개, 숫자·단위 후보 {len(audit.get('numbers') or [])}개. 숫자·사실이 들어간 모든 장면에는 실제 원문 제목 또는 PDF 페이지를 source_ref로 남긴다.
 - language "korean" 를 최상위에 넣는다 (화자는 4단계 나레이션에서 정하므로 speaker·voice 는 쓰지 않는다).
 - 장면 id 는 s01, s02 ... ; shape 는 style-guide 의 7가지 중 장면마다 다르게.
 - source_ref 는 근거가 있는 PDF 의 페이지(p.3) 또는 원문 제목을 그대로 적는다. 근거가 없으면 비워 둔다.
@@ -812,6 +820,24 @@ lectures/{slug}/source/source.md 를 끝까지 읽고, 장면 대본 lectures/{s
 - visual 은 그 장면 내레이션의 주장을 화면이 '보여 주는' 구성으로 쓴다: 무엇과 무엇을 비교·대응·분기·순서·크기 차이로 보이는지 적는다. 'A 가 B 위에 얹힌다'·'카드가 상자에 들어간다'처럼 비유를 사물 동작으로만 적지 않는다 — 빈 상자·빈 카드만 남아 뜻이 안 보인다. 앞 편 개념을 다시 쓰는 장면은 그 개념의 실제 항목(예: 분류의 갈래 이름)을 화면에 펼친다.
 - 원문에 없는 숫자·사실·사례는 쓰지 않는다. 영어 고유명사는 내레이션에서 한글 발음으로 적는다.{style_hint(st)}
 scenes.json 파일만 쓰고 끝낸다."""
+
+
+def hook_rules(plan: dict) -> str:
+    """대본 지시문의 도입 장치 (자이가르닉 효과). 기획에 정한 값이 없으면 대본 작성자가 원문에서 정한다."""
+    q = plan.get("hook_question") or "원문에서 가장 의외인 대비·결과를 질문 하나로 정한다"
+    hl = plan.get("hook_highlight") or "그 질문의 답이 드러나는 원문의 숫자·변화를 정한다"
+    msg = plan.get("hook_message") or "답을 말하지 않고 끝까지 보면 알게 될 것을 약속하는 한 줄을 정한다"
+    rv = plan.get("hook_reveal") or "답을 드러내는 낱말·숫자를 스스로 정해 지킨다"
+    return f"""- 도입 장치 (자이가르닉 효과 — 끝나지 않은 질문은 더 오래 기억된다. 초반에 열고 후반 하이라이트에서 닫는다):
+  - 도입 질문: {q}
+  - 하이라이트(질문의 답): {hl}
+  - 도입에서 예고할 메시지: {msg}
+  - 도입에서 쓰지 않을 답 낱말·숫자: {rv}
+  - 처음 1~3장면(합쳐 약 {HOOK_MAX_SEC}초, 나레이션 {int(HOOK_MAX_SEC * HOOK_CPS)}자 이내)에 "role": "hook" 을 붙인다. s01 은 질문으로 열고, 답이 나오기 직전 상황(어긋난 숫자·풀리지 않은 문제)까지만 보여 준다. hook 장면의 narration·on_screen 에는 답 낱말·숫자를 쓰지 않는다.
+  - hook 장면 하나에 메시지를 예고형으로 넣는다(예: '이 숫자가 어떻게 바뀌는지, 끝에서 확인합니다'). 질문을 던진 뒤 바로 답하지 않는다.
+  - 답이 드러나는 장면 하나에 "role": "highlight" 를 붙이고 전체 장면의 뒤쪽 절반에 둔다. 그 장면 나레이션은 도입 질문을 다시 짚고 답한다. 그 전의 장면은 답을 먼저 말하지 않는다.
+  - 마지막 장면은 메시지를 한 문장으로 닫는다. role 은 이 두 값만 쓰고, 나머지 장면에는 붙이지 않는다.
+"""
 
 
 def style_hint(st: dict) -> str:
@@ -1200,7 +1226,7 @@ def prompt_style(slug: str, st: dict, style: dict, opts: dict, feedback: dict | 
     text = f"""[Lecture Studio] 영상 스타일 "{style['name']}" ({CATEGORY[style['category']]} · {style.get('kind', '')}) 로 이 강의의 영상을 만든다.
 강의: "{v['title']}" — 폴더 {v['lecture']}
 - 원문: {v['lecture']}/source/source.md · 대본: {v['lecture']}/scenes.json · 나레이션 타이밍: {v['lecture']}/build/audio/manifest.json
-- 기획: 핵심 아이디어 "{b.get('one_idea', '')}", 대상 "{b.get('audience', '')}", 강조 "{b.get('emphasis', '')}", 목표 {b.get('target_seconds', '')}초
+- 기획: 핵심 아이디어 "{b.get('one_idea', '')}", 대상 "{b.get('audience', '')}", 강조 "{b.get('emphasis', '')}", 목표 {b.get('target_seconds', '')}초{hook_scene_note(slug, b)}
 스킬 폴더: {v['skill']}
 
 고른 옵션 (SKILL.md 에서 사용자에게 물어보라는 항목은 이 값으로 대신하고, 다시 묻지 않는다):
@@ -1848,6 +1874,18 @@ def plan_view(slug: str, st: dict, style: dict, opts: dict) -> dict:
 
 def resolved_row(r: dict) -> dict:
     return {**r["defaults"], **r["values"]}
+
+
+def hook_scene_note(slug: str, b: dict) -> str:
+    """장면 제작 지시문: 대본의 도입·하이라이트 장면 (자이가르닉 효과). 표시가 없으면 빈 문자열."""
+    scenes = (read_json(lecture_dir(slug) / "scenes.json", {}) or {}).get("scenes") or []
+    hook = [s["id"] for s in scenes if s.get("role") == "hook"]
+    high = [s["id"] for s in scenes if s.get("role") == "highlight"]
+    if not hook and not high:
+        return ""
+    rv = str(b.get("hook_reveal") or "").strip()
+    return (f"\n- 도입 장치: 도입 장면 {', '.join(hook) or '없음'} 은 답이 나오기 직전 상태에서 멈춘 화면으로 그리고, 답"
+            + (f"({rv})" if rv else "") + f"은 그리지 않는다. 하이라이트 장면 {', '.join(high) or '없음'} 에서 처음 답을 보여 주며 이 영상에서 가장 강한 강조를 준다.")
 
 
 def plan_text(plan: dict, only=None) -> str:
@@ -3241,6 +3279,8 @@ def brief_quality(slug: str, st: dict) -> dict:
     objectives = brief_lines(b.get("objectives"))
     if len(objectives) < 3:
         issues.append("측정 가능한 학습 목표를 3개 이상 적으세요.")
+    if not str(b.get("hook_question") or "").strip() or not str(b.get("hook_highlight") or "").strip():
+        suggestions.append("도입 질문·하이라이트를 정하면 대본 초반에 답하지 않은 질문을 열고 후반에 닫습니다(자이가르닉 효과).")
     for key, label in (("scope_in", "포함 범위"), ("scope_out", "제외 범위"), ("conclusion", "결론")):
         if not str(b.get(key) or "").strip():
             suggestions.append(f"{label}을 정하면 대본이 옆길로 새지 않습니다.")
@@ -3284,9 +3324,53 @@ def script_quality(slug: str, st: dict) -> dict:
     uncovered = [o for o in objectives if not (set(re.findall(r"[가-힣A-Za-z0-9]{2,}", o.lower())) & words)]
     if uncovered:
         warnings.append("대본에서 연결되지 않은 학습 목표: " + " / ".join(uncovered[:4]))
+    hook = hook_check(scenes, st.get("brief") or {})
+    warnings += hook["warnings"]
     return {"ok": bool(scenes) and not warnings, "scene_count": len(scenes),
             "missing_refs": missing_refs, "empty_visuals": empty_visuals,
-            "uncovered_objectives": uncovered, "warnings": warnings}
+            "uncovered_objectives": uncovered, "warnings": warnings, "hook": hook}
+
+
+def hook_plan(b: dict) -> bool:
+    """기획에 도입 장치(질문·하이라이트)를 정했나 — 정한 강의만 대본 점검이 도입 규칙을 본다 (예전 강의는 그대로)."""
+    return bool(str(b.get("hook_question") or "").strip() or str(b.get("hook_highlight") or "").strip())
+
+
+def hook_check(scenes: list, b: dict) -> dict:
+    """도입 장치 점검: 처음 장면들에 답하지 않은 질문(role=hook), 후반에 답(role=highlight), 도입에 답 낱말 없음."""
+    out = {"on": hook_plan(b), "hook": [], "highlight": [], "seconds": 0, "warnings": []}
+    if not out["on"] or not scenes:
+        return out
+    w = out["warnings"]
+    text = lambda s: " ".join([str(s.get("narration") or s.get("text") or ""), *[str(x) for x in s.get("on_screen") or []]])   # noqa: E731
+    idx = {s.get("id"): i for i, s in enumerate(scenes)}
+    out["hook"] = [s.get("id") for s in scenes if s.get("role") == "hook"]
+    out["highlight"] = [s.get("id") for s in scenes if s.get("role") == "highlight"]
+    if not out["hook"]:
+        w.append("도입 장면(역할 '도입')이 없습니다 — 처음 1~3장면에 답하지 않은 질문을 둡니다")
+    else:
+        if scenes[0].get("role") != "hook":
+            w.append("첫 장면이 도입 장면이 아닙니다 — 질문은 영상 맨 앞에 둡니다")
+        late = [h for h in out["hook"] if idx[h] > 2]
+        if late:
+            w.append(f"도입 장면이 너무 뒤에 있습니다: {', '.join(late)} (처음 3장면 안)")
+        chars = sum(len(re.sub(r"\s", "", str(s.get("narration") or s.get("text") or ""))) for s in scenes if s.get("role") == "hook")
+        out["seconds"] = round(chars / HOOK_CPS, 1)
+        if out["seconds"] > HOOK_MAX_SEC:
+            w.append(f"도입이 약 {out['seconds']:.0f}초로 깁니다 (권장 {HOOK_MAX_SEC}초 이내)")
+        if not any("?" in text(s) for s in scenes if s.get("role") == "hook"):
+            w.append("도입 장면에 질문(?)이 없습니다 — 답하지 않은 질문으로 엽니다")
+        reveal = [x.strip() for x in re.split(r"[,，、\n]", str(b.get("hook_reveal") or "")) if x.strip()]
+        for s in scenes:
+            if s.get("role") == "hook":
+                leak = [x for x in reveal if x in text(s)]
+                if leak:
+                    w.append(f"{s.get('id')}: 도입에서 답을 드러냄 — {', '.join(leak)} (하이라이트까지 미룹니다)")
+    if not out["highlight"]:
+        w.append("하이라이트 장면(역할 '하이라이트')이 없습니다 — 도입 질문의 답이 드러나는 장면에 표시합니다")
+    elif idx[out["highlight"][0]] < len(scenes) / 2:
+        w.append(f"하이라이트 {out['highlight'][0]} 가 영상 앞쪽 절반에 있습니다 — 답은 후반에 줍니다")
+    return out
 
 
 def normalize_brief_payload(value: dict) -> dict:
