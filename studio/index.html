@@ -631,6 +631,14 @@ function autoBox() {
       : `<label for="autoProvider" style="margin:0">장면 제작 도구</label><select id="autoProvider" onchange="setToolPick('auto',this.value)" style="width:auto"><option value="">${defaultProviderLabel("auto")}</option><option value="claude">Claude</option><option value="codex">Codex</option></select>
          <button class="primary" onclick="startAuto()">${a ? "다시 자동 제작" : "자동 제작 시작"}</button>`}</div></div>`;
 }
+function autoLine() {
+  const a = view.auto;
+  if (!a || !["running", "waiting", "failed"].includes(a.status)) return "";
+  const at = AUTO_STEPS.findIndex(([k]) => k === a.step);
+  const text = a.status === "running" ? `⚡ 자동 제작 중 · ${esc((AUTO_STEPS[at] || [])[1] || "")}` : a.status === "waiting" ? "⚡ 자동 제작 — 대표 화면 승인을 기다립니다" : "⚡ 자동 제작이 멈췄습니다";
+  const go = a.status === "waiting" ? ["visuals", "5 장면에서 승인"] : ["source", "1 원문에서 보기"];
+  return `<p class="muted" style="margin:8px 0 0">${text} · <a href="#" onclick="stage='${go[0]}';render();return false">${go[1]}</a></p>`;
+}
 async function startAuto() {
   if (!confirm(view.short?.sheet ? "나레이션 → 장면 → 화면 점검까지 만들고 대표 화면 승인을 기다립니다. 승인하면 렌더로 이어집니다. 시작할까요?" : "나레이션 → 장면 → 엔딩 → 렌더를 이어서 만들고 각 단계를 자동으로 승인합니다. 시작할까요?")) return;
   await act("auto_produce", { provider: $("autoProvider")?.value || stageProvider("auto") });
@@ -641,13 +649,14 @@ function render() {
   const st = view.state;
   let h = `<h2>${esc(st.title)}</h2><div class="muted">lectures/${esc(st.slug)}</div><div class="steps">` +
     view.stages.map((s) => `<span class="step ${status(s)} ${s === stage ? "active" : ""}" onclick="stage='${s}';render()"><span class="dot"></span>${LABEL[s]}</span>`).join("") + "</div>";
-  h += autoBox();
+  if (stage !== "source") h += autoLine();   // 자동 제작 상자는 1 원문 아래에만. 다른 단계에는 진행 중·멈춤일 때 한 줄만
   if (["brief","script","visuals","publish"].includes(stage)) {
     h += `<div class="row"><label for="jobProvider">이 단계에서 사용할 도구</label>
       <select id="jobProvider" onchange="setToolPick(stage,this.value)" style="width:auto"><option value="">${defaultProviderLabel(stage)}</option>
       <option value="claude">Claude</option><option value="codex">Codex</option></select></div>`;
   }
   h += { source: pSource, brief: pBrief, script: pScript, narration: pNarration, visuals: pVisuals, render: pRender, publish: pPublish }[stage]();
+  if (stage === "source") h += autoBox();
   $("catalogPreview")?.pause(); $("catalogVoice")?.pause();
   $("main").innerHTML = h;
   if (stage === "render") connectTimeline();
@@ -852,6 +861,12 @@ function pBrief() {
   if (view.short?.on) return pShortBrief();
   const b = view.state.brief || {};
   const f = (k, label, ph, rows = 2) => `<label>${label}</label><textarea id="b_${k}" rows="${rows}" placeholder="${ph}">${esc(b[k] || "")}</textarea>`;
+  /* 도입 장치 칸이 비었으면 기획의 결론·예상 오해·핵심 용어로 만든 기본값을 채워 보여 준다(저장하면 적용) */
+  const hd = view.hook_defaults || {}, hookKeys = ["hook_question", "hook_highlight", "hook_message", "hook_reveal"];
+  const filled = hookKeys.filter((k) => !String(b[k] || "").trim() && hd[k]);
+  const hf = (k, label, ph, rows = 2) => filled.includes(k)
+    ? `<label>${label} <span class="badge">기본값</span></label><textarea id="b_${k}" rows="${rows}" placeholder="${ph}" style="background:#fffbea">${esc(hd[k])}</textarea>`
+    : f(k, label, ph, rows);
   const q = view.brief_quality || {issues: [], suggestions: []};
   const quality = `<div class="${q.ok ? "okbox" : "warnbox"}" style="margin-top:10px"><b>기획 품질 점검</b>
     ${q.issues?.length ? `<ul>${q.issues.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "<p>필수 기획 항목이 채워졌습니다.</p>"}
@@ -869,9 +884,9 @@ function pBrief() {
     <div class="grid2"><div>${f("key_terms", "핵심 용어·설명 순서 (한 줄에 하나)", "예: MTBF — 고장 사이 평균 시간", 4)}</div><div>${f("examples", "사례·데이터와 사용 목적 (한 줄에 하나)", "예: 101편성 기록 — 지표 계산 예시", 4)}</div></div>
     ${f("misconceptions", "예상 오해와 바로잡는 방법", "예: MTBF가 길면 모든 부품이 안전하다고 오해하지 않기", 3)}
     <fieldset style="margin-top:10px"><legend>도입 장치 — 자이가르닉 효과</legend>
-      <p class="muted" style="margin-top:0">초반에 답하지 않은 질문을 열고, 영상 후반의 하이라이트에서 닫습니다. '기획 초안 만들기'가 원문에서 채우고, 3단계 대본이 처음 1~3장면을 '도입', 답이 나오는 장면을 '하이라이트'로 표시합니다.</p>
-      <div class="grid2"><div>${f("hook_question", "도입 질문 (답은 넣지 않음)", "예: 사망 1명인데, 왜 등급은 가장 낮은 Low일까?", 2)}</div><div>${f("hook_highlight", "하이라이트 — 답이 드러나는 순간 (영상 후반)", "예: 하드 제약이 20.85점을 60점 High로 올리는 장면 (4장)", 2)}</div></div>
-      <div class="grid2"><div>${f("hook_message", "도입에서 예고할 이번 영상의 메시지", "예: 끝에서 이 숫자가 어떻게 바뀌는지 확인합니다", 2)}</div><div>${f("hook_reveal", "답을 드러내는 낱말·숫자 (쉼표로 · 도입에서 금지)", "예: 60점, High, 하드 제약", 2)}</div></div>
+      <p class="muted" style="margin-top:0">초반에 답하지 않은 질문을 열고, 영상 후반의 하이라이트에서 닫습니다. 여기서는 <b>무엇을 묻고 무엇이 드러나는지</b>만 정하고, 답이 몇 번째 장면에서 나오는지는 3단계 대본이 처음 1~3장면을 '도입', 답이 나오는 장면을 '하이라이트'로 표시해 정합니다.${filled.length ? ` <b>기본값</b> 칸은 위의 결론·예상 오해·핵심 용어로 채운 것입니다 — 고치거나 지운 뒤 <b>저장</b>하면 적용됩니다(저장 전에는 도입 점검이 꺼져 있습니다).` : ""}</p>
+      <div class="grid2"><div>${hf("hook_question", "도입 질문 (답은 넣지 않음)", "예: 사망 1명인데, 왜 등급은 가장 낮은 Low일까?", 2)}</div><div>${hf("hook_highlight", "하이라이트 — 답이 드러나는 순간 (영상 후반)", "예: 하드 제약이 20.85점을 60점 High로 올리는 장면 (4장)", 2)}</div></div>
+      <div class="grid2"><div>${hf("hook_message", "도입에서 예고할 이번 영상의 메시지", "예: 끝에서 이 숫자가 어떻게 바뀌는지 확인합니다", 2)}</div><div>${hf("hook_reveal", "답을 드러내는 낱말·숫자 (쉼표로 · 도입에서 금지)", "예: 60점, High, 하드 제약", 2)}</div></div>
     </fieldset>
     ${f("emphasis", "강조할 관점 / 빼고 싶은 내용", "예: 자주 하는 오해를 짚기 / 수식 유도는 생략", 3)}
     ${quality}

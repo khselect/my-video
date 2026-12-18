@@ -3331,6 +3331,45 @@ def script_quality(slug: str, st: dict) -> dict:
             "uncovered_objectives": uncovered, "warnings": warnings, "hook": hook}
 
 
+def _bigrams(t: str) -> set:
+    t = re.sub(r"\s+", "", t)
+    return {t[i:i + 2] for i in range(len(t) - 1)}
+
+
+def hook_defaults(b: dict) -> dict:
+    """도입 장치 칸이 비었을 때 기획의 다른 칸으로 채울 기본값 (모델 없이).
+    메시지 = 마지막에 기억할 한 문장(없으면 핵심 아이디어). 질문·하이라이트 = 예상 오해 중 핵심 아이디어·강조와
+    가장 많이 겹치는 것의 '오해 → 바로잡기'. 숨길 답 = 바로잡기에 나오는 수치·영문 등급 낱말."""
+    out = {"hook_message": str(b.get("conclusion") or b.get("one_idea") or "").strip(),
+           "hook_question": "", "hook_highlight": "", "hook_reveal": ""}
+    items = []
+    for part in re.split(r"\n+|\s+/\s+", str(b.get("misconceptions") or "")):
+        part = re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*", "", part).strip()
+        if not part:
+            continue
+        wrong, _, fix = (part.partition("→") if "→" in part else part.partition("->"))
+        wrong = re.sub(r"^(?:예상\s*)?오해\s*[:：]\s*", "", wrong).strip().rstrip(".。 ")
+        if wrong:
+            items.append((wrong, fix.strip()))
+    if not items:
+        return out
+    focus = _bigrams(f"{b.get('one_idea') or ''} {b.get('emphasis') or ''} {b.get('conclusion') or ''}")
+    wrong, fix = max(items, key=lambda x: len(_bigrams(x[0] + x[1]) & focus))
+    out["hook_question"] = f"‘{wrong}’ — 정말 그럴까요?"
+    out["hook_highlight"] = fix
+    toks = re.findall(r"\d+(?:[.,]\d+)?\s*(?:시간|개월|퍼센트|점|명|건|분|초|원|배|개|회|년|일|%)?|\b[A-Z][A-Za-z]+\b", fix)
+    seen = []
+    for t in (x.strip() for x in toks):
+        if t and t not in wrong and t not in seen and not re.fullmatch(r"\d", t):
+            seen.append(t)
+    for line in re.split(r"\n+|\s+/\s+", str(b.get("key_terms") or "")):   # 바로잡기에 나오는 핵심 용어도 답이다
+        term = re.split(r"\s*[:：—–(]", re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*", "", line), 1)[0].strip()
+        if len(term) >= 2 and term in fix and term not in wrong and term not in seen:
+            seen.append(term)
+    out["hook_reveal"] = ", ".join(seen[:6])
+    return out
+
+
 def hook_plan(b: dict) -> bool:
     """기획에 도입 장치(질문·하이라이트)를 정했나 — 정한 강의만 대본 점검이 도입 규칙을 본다 (예전 강의는 그대로)."""
     return bool(str(b.get("hook_question") or "").strip() or str(b.get("hook_highlight") or "").strip())
@@ -3412,6 +3451,7 @@ def lecture_view(slug: str) -> dict:
         "source_refs": list(dict.fromkeys(s["ref"] for s in source_sections(src))),
         "source_audit": read_json(d / "build" / "source_audit.json") or (source_audit_data(slug) if src.exists() else None),
         "brief_quality": brief_quality(slug, st) if src.exists() else {"ok": False, "issues": ["원문을 먼저 준비하세요"], "suggestions": []},
+        "hook_defaults": hook_defaults(st.get("brief") or {}),
         "scenes": read_json(d / "scenes.json"),
         "audio": manifest,
         "scene_speakers": st.get("scene_speakers") or {},
