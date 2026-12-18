@@ -18,6 +18,7 @@ import argparse
 import concurrent.futures as cf
 import html
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -118,6 +119,34 @@ def chapters_block(old: str) -> str:
     if CH_OPEN in old and CH_CLOSE in old:
         return old[old.index(CH_OPEN) + len(CH_OPEN):old.index(CH_CLOSE)].strip("\n")
     return ""
+
+
+def retime_chapters(block: str, old: str, rows: list[dict], total: float) -> str:
+    """장 표지는 제작 도구가 쓴 그대로 이어 쓰되, 나레이션이 바뀌어 장면 시각이 밀리면 장 경계도 함께 옮긴다.
+    옛 루트에서 장 시작·끝과 같은 시각에 시작하던 장면을 찾아 그 장면의 새 시작 시각으로 바꾼다(끝이 옛 전체 길이면 새 전체 길이)."""
+    if not block or not old:
+        return block
+    old_start = {m.group(1): float(m.group(2)) for m in re.finditer(
+        r'data-composition-id="(s[^"]+)"[^>]*?data-start="([\d.]+)"', old)}
+    new_start = {r["id"]: float(r["start"]) for r in rows}
+    m = re.search(r'id="main-root"[^>]*data-duration="([\d.]+)"', old)
+    old_total = float(m.group(1)) if m else None
+
+    def move(t: float):
+        if old_total is not None and abs(t - old_total) < 0.06:
+            return total
+        for sid, t0 in old_start.items():
+            if abs(t0 - t) < 0.06 and sid in new_start:
+                return new_start[sid]
+        return None
+
+    def fix(mm):
+        st, du = float(mm.group(2)), float(mm.group(4))
+        ns, ne = move(st), move(st + du)
+        if ns is None or ne is None or ne <= ns:
+            return mm.group(0)
+        return f'{mm.group(1)}{round(ns, 3):g}{mm.group(3)}{round(ne - ns, 3):g}{mm.group(5)}'
+    return re.sub(r'(class="clip chapter"[^>]*?data-start=")([\d.]+)("[^>]*?data-duration=")([\d.]+)(")', fix, block)
 
 
 def root_html(title: str, rows: list[dict], total: float, chapters: str) -> str:
@@ -244,7 +273,8 @@ def main() -> None:
     targets = {t for t in a.targets.split(",") if t}
     keep = [r for r in rows_m if r["id"] in targets or (film / "compositions" / f"{r['id']}.html").is_file() or not targets]
     rows = [{**data[r["id"]], "id": r["id"], "n": i, "last": r["id"] == last_id} for i, r in enumerate(keep)]
-    idx.write_text(root_html(title, rows, float(manifest.get("total_duration") or 0), chapters_block(old)), encoding="utf-8")
+    total = float(manifest.get("total_duration") or 0)
+    idx.write_text(root_html(title, rows, total, retime_chapters(chapters_block(old), old, rows, total)), encoding="utf-8")
     log(f"  장면 자리 {len(rows)}개 · 장 표지 칸 {'이어 씀' if chapters_block(old) else '비어 있음 (제작 도구가 채움)'}")
 
 
