@@ -5,12 +5,12 @@ Lecture Studio 5단계(장면)에서 고를 수 있는 "영상 생성 스킬" �
 
 ```json
 {
-  "id": "paper-cutout",                 // 파일 이름과 같게, 영문 소문자·숫자·-
+  "id": "my-story",                     // 파일 이름과 같게, 영문 소문자·숫자·-
   "name": "종이 콜라주 스토리",           // 화면에 보일 이름
   "category": "story",                  // "lecture"(강의 동영상) | "story"(스토리 애니메이션) | "promo"(홍보·짧은 클립)
   "kind": "스토리북 · 35~50초",           // 짧은 부가 설명 (형식·길이)
   "summary": "한두 문장 설명",
-  "skill_dir": "video-skills/bs-paper-cutout-story-video",   // ROOT 기준 상대 경로
+  "skill_dir": "video-skills/my-story-skill",   // ROOT 기준 상대 경로
   "engine": "skill",                    // "edu-video"(내장 HyperFrames 강의) | "skill"(스킬 자체 스크립트)
   "narration": "overlay",               // "sync"  나레이션 길이가 장면 타이밍을 정함
                                         // "overlay" 장면 길이를 나레이션에 맞추고 렌더 때 음성을 얹음

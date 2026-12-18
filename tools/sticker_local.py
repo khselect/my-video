@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local, free cut-paper "sticker" props for story styles (same idea as the paper-cutout skill's FAL sticker.mjs).
+"""Local, free cut-paper "sticker" props for story styles.
 
 FLUX.1-schnell (Apache-2.0, via mflux on Apple Silicon) draws the subject as layered construction paper on
 white, rembg removes the background, the PNG is trimmed to the subject. Nothing leaves this machine.

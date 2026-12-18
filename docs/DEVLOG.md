@@ -5,6 +5,7 @@
 
 | 기능 | 상태 | 핵심 파일 |
 |---|---|---|
+| [삭제한 스타일 카드 4개의 참조 정리](#삭제한-스타일-카드-4개의-참조-정리-2026-12-18) | 완료 (재시작 후 스타일 목록 확인) | `studio/app.py` `BUILTIN_STYLE_IDS`·`prompt_analyze`, `studio/styles/SCHEMA.md`, `WORKFLOW.md` |
 | [도입 장치 기본값 — 기획에서 채우기](#도입-장치-기본값--기획에서-채우기-2026-12-18) | 완료 (실서버 기획 화면 확인) | `studio/app.py` `hook_defaults`, `studio/index.html` `pBrief` |
 | [자동 제작 상자 — 1 원문 아래로](#자동-제작-상자--1-원문-아래로-2026-12-18) | 완료 (headless Chrome으로 1 원문·3 대본 화면 확인) | `studio/index.html` `autoBox`·`autoLine`·`render` |
 | [장 표지 — 나레이션이 바뀌면 장 경계도 옮기기](#장-표지--나레이션이-바뀌면-장-경계도-옮기기-2026-12-18) | 완료 (LLM 에이전트 v006 장 경계 화면 확인) | `tools/scene_prep.py` `retime_chapters` |
@@ -105,6 +106,16 @@
 | [11. 교훈·문제 해결](#11-교훈문제-해결) | — | — |
 
 ---
+
+## 삭제한 스타일 카드 4개의 참조 정리 (2026-12-18)
+
+- **무엇을**: `bs-launchmotion-ui-agent-shortlists-influencers`·`ink-crumble`·`paper-cutout`·`plush-crew` 카드를 지운 뒤(`d5debcd`) 남은 이름을 정리.
+  - `BUILTIN_STYLE_IDS` 에서 네 id 제거.
+  - '+ 스타일 추가 → Claude로 옵션 분석' 안내문(`prompt_analyze`)의 예시 카드를 `stickman-shorts.json`(자체 렌더·점검 스크립트)·`claude-style.json`(강의 카드 키트)로 교체. 필수 입력 예시는 SCHEMA.md 를 보게 함.
+  - `SCHEMA.md` 예시 id·skill_dir 를 가상의 `my-story` 로, `WORKFLOW.md` 스타일 표·남은 일에서 종이 콜라주·캐릭터 크루 행 제거(클로드 스타일·스틱맨 쇼츠로 교체), `tools/render_style.py`·`sticker_local.py` 설명문 정리.
+- **왜**: 안내문이 없는 파일을 예시로 가리키면 스타일 분석 때 모델이 예시를 찾지 못함.
+- **검증**: Studio 재시작 후 `restart_needed False`, `/api/styles` 에 남은 카드 9개가 나오고 builtin 표시가 stickman-shorts·ai-motion·edu-html·edu-video 에만 붙음. 저장소(강의 폴더·DEVLOG 제외)에서 네 이름 검색 0건.
+- **남은 일**: `claude-style` 은 새 프로젝트 기본 카드(`NEW_LECTURE_STYLE`)인데 builtin 이 아니라 화면에서 지울 수 있음 — 필요하면 `BUILTIN_STYLE_IDS` 에 추가.
 
 ## 도입 장치 기본값 — 기획에서 채우기 (2026-12-18)
 

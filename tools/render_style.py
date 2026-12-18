@@ -3,7 +3,7 @@
 
 Called by Lecture Studio (6 render) with the command already filled from studio/styles/<id>.json:
 
-  render_style.py <lecture-dir> --kind paper-cutout --out <tmp.mp4> --cmd-json '[...]' \
+  render_style.py <lecture-dir> --kind stickman-shorts --out <tmp.mp4> --cmd-json '[...]' \
       [--audio-args-json '["--audio","{audio}"]'] [--narration n.wav] [--music m.mp3] [--cwd dir] \
       [--existing <work>/output.mp4] [--note "..."]
 
