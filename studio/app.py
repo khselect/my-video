@@ -966,7 +966,7 @@ DEFAULT_STYLE = "edu-video"          # 카드를 저장하지 않은 예전 프�
 NEW_LECTURE_STYLE = "claude-style"   # 새 프로젝트에 미리 골라 두는 강의 카드 (2026-12-17)
 CATEGORY = {"lecture": "강의 동영상", "story": "스토리 애니메이션", "promo": "홍보·짧은 클립"}
 # 저장소에 함께 제공되는 예제 카드는 삭제하지 않는다. 가져온 스킬 카드만 정리할 수 있다.
-BUILTIN_STYLE_IDS = {"stickman-shorts", "ai-motion", "edu-html", "edu-video"}
+BUILTIN_STYLE_IDS = {"stickman-shorts", "ai-motion", "edu-html", "edu-video", "claude-style"}
 _SCAN_SKIP = {"node_modules", "vendor", "fonts", "engine"}
 
 

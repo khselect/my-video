@@ -115,7 +115,7 @@
   - `SCHEMA.md` 예시 id·skill_dir 를 가상의 `my-story` 로, `WORKFLOW.md` 스타일 표·남은 일에서 종이 콜라주·캐릭터 크루 행 제거(클로드 스타일·스틱맨 쇼츠로 교체), `tools/render_style.py`·`sticker_local.py` 설명문 정리.
 - **왜**: 안내문이 없는 파일을 예시로 가리키면 스타일 분석 때 모델이 예시를 찾지 못함.
 - **검증**: Studio 재시작 후 `restart_needed False`, `/api/styles` 에 남은 카드 9개가 나오고 builtin 표시가 stickman-shorts·ai-motion·edu-html·edu-video 에만 붙음. 저장소(강의 폴더·DEVLOG 제외)에서 네 이름 검색 0건.
-- **남은 일**: `claude-style` 은 새 프로젝트 기본 카드(`NEW_LECTURE_STYLE`)인데 builtin 이 아니라 화면에서 지울 수 있음 — 필요하면 `BUILTIN_STYLE_IDS` 에 추가.
+- **추가 (2026-12-19)**: `claude-style` 은 새 프로젝트 기본 카드(`NEW_LECTURE_STYLE`)인데 builtin 이 아니라 화면에서 지울 수 있었음 → `BUILTIN_STYLE_IDS` 에 추가. 재시작 후 `/api/styles` builtin 5개(stickman-shorts·ai-motion·edu-html·edu-video·claude-style) 확인.
 
 ## 도입 장치 기본값 — 기획에서 채우기 (2026-12-18)
 
